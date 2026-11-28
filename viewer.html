@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>4层家装 3D 实时协作设计与量尺空间</title>
+  <title>筑境 4D · ArchiSpace 4D | 免费在线 3D 户型漫游与空间体检平台</title>
+  <meta name="description" content="免注册永久免费体验 4 层住宅 3D 全景漫游、过门洞导览、门扇扫掠防碰撞与空间体检；专业版支持多人实时协作、BOM 造价与全链路追踪。" />
+  <meta property="og:title" content="筑境 4D · ArchiSpace 4D | 在线 3D 家装漫游与空间协作平台" />
+  <meta property="og:description" content="打开即用，免注册体验 3D 户型浏览、过门洞导览、家具门扇扫掠防碰撞与 mm 量尺。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0F12'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23D4AF63' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script type="importmap">
   {
     "imports": {
@@ -14,23 +18,23 @@
   </script>
   <style>
     :root {
-      --bg-canvas: #121214;
-      --surface-glass: rgba(20, 20, 22, 0.80);
-      --surface-elevated: rgba(26, 26, 30, 0.92);
+      --bg-canvas: #0E0F12;
+      --surface-glass: rgba(18, 19, 24, 0.84);
+      --surface-elevated: rgba(24, 26, 32, 0.94);
       --surface-subtle: rgba(255, 255, 255, 0.06);
-      --surface-hover: rgba(255, 255, 255, 0.11);
+      --surface-hover: rgba(255, 255, 255, 0.12);
       --border-hairline: rgba(255, 255, 255, 0.11);
-      --border-gold: rgba(201, 162, 75, 0.45);
-      --text-primary: #F7F6F2;
-      --text-secondary: #A3A3AD;
-      --accent-gold: #C9A24B;
-      --accent-gold-hover: #D8B665;
-      --on-gold: #141416;
+      --border-gold: rgba(212, 175, 99, 0.48);
+      --text-primary: #F8F6F1;
+      --text-secondary: #A6A8B3;
+      --accent-gold: #D4AF63;
+      --accent-gold-hover: #E5C57B;
+      --on-gold: #121316;
       --accent-emerald: #34D399;
       --accent-amber: #EAB308;
       --accent-teal: #2DD4BF;
       --accent-danger: #EF4444;
-      --font-display: "Songti SC", "Noto Serif SC", "Cinzel", Georgia, serif;
+      --font-display: "Cinzel", "Songti SC", "Noto Serif SC", Georgia, serif;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --radius-sm: 8px;
@@ -38,8 +42,13 @@
       --radius-lg: 16px;
       --radius-pill: 999px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --shadow-glass: 0 18px 42px rgba(0, 0, 0, 0.52);
+      --shadow-glass: 0 20px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 99, 0.5); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -674,6 +683,51 @@
     }
     .login-submit:hover { background: var(--accent-gold-hover); }
 
+    /* Commercial Tier / Pricing Modal & Plan Badges */
+    .plan-badge-free {
+      font-size: 10.5px; font-weight: 600; color: #6EE7B7;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-pill); padding: 2px 8px; white-space: nowrap;
+    }
+    .plan-badge-pro {
+      font-size: 10.5px; font-weight: 600; color: var(--accent-gold-hover);
+      background: rgba(212, 175, 99, 0.18); border: 1px solid var(--border-gold);
+      border-radius: var(--radius-pill); padding: 2px 8px; white-space: nowrap;
+    }
+    .pro-tier-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; font-size: 11px; line-height: 1.4;
+      background: rgba(212, 175, 99, 0.11); border: 1px dashed var(--border-gold);
+      color: var(--text-primary);
+    }
+    body.pro-unlocked .pro-tier-banner { display: none; }
+    #pricing-modal {
+      position: fixed; inset: 0; z-index: 65;
+      background: rgba(10, 11, 14, 0.80); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    #pricing-modal.hidden { display: none; }
+    .pricing-dialog {
+      width: 100%; max-width: 720px; max-height: calc(100vh - 32px); overflow-y: auto;
+      background: #14151A; border: 1px solid var(--border-gold); border-radius: var(--radius-lg);
+      padding: 22px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78);
+    }
+    .pricing-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .tier-card {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .tier-card.featured {
+      background: linear-gradient(160deg, rgba(212, 175, 99, 0.13), rgba(20, 21, 26, 0.95));
+      border-color: var(--border-gold);
+    }
+    .tier-price { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--text-primary); }
+    .tier-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .tier-list li { display: flex; align-items: flex-start; gap: 6px; }
+    .tier-list li::before { content: '✓'; color: #6EE7B7; font-weight: 700; flex-shrink: 0; }
+    .tier-card.featured .tier-list li::before { color: var(--accent-gold-hover); }
+
     @media (max-width: 979px) {
       #left-hud-stack { top: 56px; left: 12px; right: 12px; width: auto; max-width: calc(100vw - 24px); }
       body.collab-open #left-hud-stack { opacity: 0; pointer-events: none; visibility: hidden; }
@@ -723,15 +777,16 @@
   <div id="left-hud-stack">
     <section id="minimal-brief-card" aria-label="空间概览">
       <div class="brief-brand-line">
-        <span class="brief-brand-title">四层当代中式宅邸</span>
-        <span class="brief-online-badge" id="brief-online-count">0 人在线</span>
+        <span class="brief-brand-title">筑境 4D · ArchiSpace</span>
+        <span class="plan-badge-free" id="brief-plan-badge">免费初级版 · 免注册</span>
       </div>
       <div class="brief-row">
-        <span class="brief-k">用户</span>
+        <span class="brief-k">身份</span>
         <div class="brief-v">
-          <span class="dot" id="brief-user-dot" style="background:#C9A24B;"></span>
-          <strong class="brief-ellipsis" id="brief-user-name">未登录</strong>
-          <span class="brief-role-tag" id="brief-user-role">访客</span>
+          <span class="dot" id="brief-user-dot" style="background:#34D399;"></span>
+          <strong class="brief-ellipsis" id="brief-user-name">免费体验访客</strong>
+          <span class="brief-role-tag" id="brief-user-role">免注册畅用</span>
+          <span class="brief-online-badge" id="brief-online-count" style="margin-left:auto;">在线</span>
         </div>
         <button type="button" class="brief-link-btn" id="brief-switch-btn">切换</button>
       </div>
@@ -795,8 +850,12 @@
     </div>
   </div>
 
-  <!-- Top-Right Minimal Action (Virtual Tour + Garden toggle + Start Collaboration) -->
+  <!-- Top-Right Minimal Action (Pricing + Virtual Tour + Garden toggle + Start Collaboration) -->
   <div id="minimal-actions">
+    <button type="button" class="hud-pill-btn" id="btn-pricing-modal" title="查看免费版与专业协作版功能对比">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+      <span>版本权益</span>
+    </button>
     <button type="button" class="hud-pill-btn" id="btn-guided-tour" aria-pressed="false" title="沿真实门洞与楼梯自动漫游全屋">
       <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
       <span id="btn-guided-tour-txt">实景导览</span>
@@ -924,6 +983,10 @@
     </div>
 
     <div class="tab-body" id="tab-versions">
+      <div class="pro-tier-banner">
+        <span>专业版模块：当前免注册可浏览历史基准；团队多分支提交与总监审批需专业版。</span>
+        <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.28);border-radius:8px;">
         <span style="font-size:11px;color:#6EE7B7;font-weight:600;">当前基础版本：<strong id="base-ver-badge">Base v1</strong></span>
         <span style="font-size:10px;color:var(--text-secondary);">历史版本永久保留</span>
@@ -932,6 +995,10 @@
     </div>
 
     <div class="tab-body" id="tab-bom">
+      <div class="pro-tier-banner">
+        <span>专业版模块：全屋 BOM 材料规格免费开放查看，单价/人工及电商寻源供专业版解锁。</span>
+        <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
+      </div>
       <div id="bom-privacy-banner" style="font-size:11px;padding:7px 9px;border-radius:8px;background:rgba(201,162,75,0.12);border:1px solid var(--border-gold);color:var(--text-primary);"></div>
       <div id="bom-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
@@ -982,6 +1049,10 @@
     </div>
 
     <div class="tab-body" id="tab-lifecycle">
+      <div class="pro-tier-banner">
+        <span>专业版模块：当前免注册可试排 Kept 追踪状态，团队协同与批量 ERP 交付供专业版开放。</span>
+        <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">Kept 全链路构件追踪 (设计→拆单→生产→落地)</span>
         <button type="button" class="mini-btn" id="lc-export-csv-btn">导出 CSV</button>
@@ -998,6 +1069,10 @@
     </div>
 
     <div class="tab-body" id="tab-studio">
+      <div class="pro-tier-banner">
+        <span>专业版模块：CADCraft / Sawhorse / Pascal / Blender MCP 引擎与视频扫描供设计团队专业版开放。</span>
+        <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
+      </div>
       <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">专业设计引擎 &amp; iPhone 现场扫描工作室</div>
       <div id="studio-tool-status" class="list-card" style="gap:5px;"></div>
 
@@ -1149,12 +1224,15 @@
     </div>
   </div>
 
-  <!-- Multi-User Login Modal -->
-  <div id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <!-- Multi-User Login Modal (Optional, Never Blocks Free Entry) -->
+  <div id="login-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="login-card">
-      <h2 id="login-title">4层家装 3D 实时协作空间</h2>
-      <p>进入后保持极简全景视角；随时可在下方询问全屋尺寸与造价，或点击「开始协作」开启多人实时指针、批注与量尺。</p>
-      <label class="field-lbl" for="login-name">你的称呼</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <h2 id="login-title" style="margin-bottom:0;">切换协作身份 · 筑境 4D</h2>
+        <button type="button" class="ctx-close" id="login-close-btn" aria-label="继续免注册免费体验">×</button>
+      </div>
+      <p>无需注册与会员费即可直接漫游、量尺与空间体检；如需多人同屏标注或按角色隔离造价，可填写昵称随时加入协作。</p>
+      <label class="field-lbl" for="login-name">你的称呼（选填）</label>
       <input id="login-name" class="login-input" type="text" placeholder="例如：业主 / 设计师小李 / 施工张工" maxlength="24" />
       <span class="field-lbl">选择身份（造价权限按身份自动隔离）</span>
       <div class="role-pills" id="role-pills">
@@ -1167,7 +1245,53 @@
       </div>
       <span class="field-lbl">你的 3D 指针颜色</span>
       <div class="color-row" id="color-row"></div>
-      <button type="button" class="login-submit" id="login-submit-btn">进入 3D 空间</button>
+      <button type="button" class="login-submit" id="login-submit-btn">确认身份并同步空间</button>
+    </div>
+  </div>
+
+  <!-- Commercial Freemium Plan Modal -->
+  <div id="pricing-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pricing-title">
+    <div class="pricing-dialog">
+      <div class="pricing-head">
+        <div>
+          <span class="plan-badge-free">开箱即用 · 无需注册 · 零门槛</span>
+          <h2 id="pricing-title" style="font-family:var(--font-display);font-size:20px;margin-top:8px;color:var(--text-primary);">筑境 4D · ArchiSpace 商业版本权益</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">业主与个人用户无需注册、无需缴纳任何会员费即可畅用全套初级 3D 漫游与体检功能。</p>
+        </div>
+        <button type="button" class="ctx-close" id="pricing-close-btn" aria-label="关闭版本对比窗口">×</button>
+      </div>
+      <div class="pricing-grid">
+        <div class="tier-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;color:var(--text-primary);">初级体验版 Free</strong>
+            <span class="plan-badge-free" id="tier-free-pill">当前使用中</span>
+          </div>
+          <div class="tier-price">¥0 <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 永久免费 · 免注册</span></div>
+          <ul class="tier-list">
+            <li>4 层住宅 3D 全景交互，楼层/吊顶/墙壁/花园随心显隐</li>
+            <li>9 站过门洞实景自动导览（3D Virtual Tour）</li>
+            <li>全屋尺寸/层高/楼梯 AI 问答与 BFO 构件语义识别</li>
+            <li>柜门原位开合、拖动透视、基础 90cm 门扇扫掠防碰撞</li>
+            <li>本地浏览器量尺（mm）与 3D 修改标注自动保存</li>
+          </ul>
+          <button type="button" class="mini-btn" id="pricing-keep-free-btn" style="margin-top:auto;padding:8px 12px;font-size:12px;">继续免费使用初级版</button>
+        </div>
+        <div class="tier-card featured">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;color:var(--accent-gold-hover);">专业协作版 Pro</strong>
+            <span class="plan-badge-pro" id="tier-pro-pill">团队 &amp; 商业设计</span>
+          </div>
+          <div class="tier-price">Pro <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 设计工作室 · 定制工厂</span></div>
+          <ul class="tier-list">
+            <li>包含初级版全部功能 + 多人 WebSocket 实时指针与视角跟随</li>
+            <li>客户/总监/供应商角色造价隔离、Base 版本审批流</li>
+            <li>Kept 全链路 7 阶段生产追踪看板与 CSV 一键导出</li>
+            <li>CADCraft (.dwg/.dxf)、Sawhorse (.skp)、Blender &amp; Pascal MCP</li>
+            <li>iPhone 现场实拍视频抽帧与 3D 空间锚点建模</li>
+          </ul>
+          <button type="button" class="send-btn" id="btn-toggle-pro-trial" style="margin-top:auto;padding:9px 12px;">免费体验专业版全部功能（演示解锁）</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1270,7 +1394,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261128_opt61';
+    const VIEWER_BUILD = '20261128_opt62';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1739,7 +1863,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261128_opt61';
+    const ASSET_VERSION = '20261128_opt62';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 7007312, 'B1': 905056, 'B2': 2607684, '2F': 5157676 };
@@ -2557,6 +2681,94 @@
       markDirty(3);
     }
 
+    function saveGuestLocalState() {
+      try {
+        localStorage.setItem('house3d_guest_state', JSON.stringify({ pins: pinsList, measures: measuresList }));
+      } catch (_) {}
+    }
+
+    function applyOfflineCollabFallback(payload) {
+      const kind = payload && payload.type;
+      const nowSec = Date.now() / 1000;
+      if (kind === 'pin_add') {
+        const pinObj = {
+          id: 'gpin_' + Math.random().toString(36).slice(2, 8),
+          num: pinsList.length + 1,
+          floor: payload.floor || '1F',
+          meshName: payload.meshName || '构件',
+          note: payload.comment || payload.note || '',
+          comment: payload.comment || payload.note || '',
+          authorName: currentUser?.name || '免费体验访客',
+          authorRole: currentUser?.role || '客户/业主',
+          authorColor: currentUser?.color || '#34D399',
+          status: 'open',
+          x: payload.x || 0, y: payload.y || 0, z: payload.z || 0,
+          nx: payload.nx || 0, ny: payload.ny || 1, nz: payload.nz || 0,
+          camPos: payload.camPos || null, camTarget: payload.camTarget || null,
+          ts: nowSec,
+        };
+        pinsList.push(pinObj);
+        renderPinsTab();
+        saveGuestLocalState();
+      } else if (kind === 'pin_toggle') {
+        const p = pinsList.find((x) => x.id === payload.pinId);
+        if (p) {
+          p.status = p.status === 'resolved' ? 'open' : 'resolved';
+          renderPinsTab();
+          saveGuestLocalState();
+        }
+      } else if (kind === 'pin_delete') {
+        pinsList = pinsList.filter((x) => x.id !== payload.pinId);
+        renderPinsTab();
+        saveGuestLocalState();
+      } else if (kind === 'measure_add') {
+        const a = payload.a || [0, 0, 0];
+        const b = payload.b || [0, 0, 0];
+        const dxMm = Math.round(Math.abs(b[0] - a[0]) * 1000);
+        const dyMm = Math.round(Math.abs(b[2] - a[2]) * 1000);
+        const dzMm = Math.round(Math.abs(b[1] - a[1]) * 1000);
+        const distMm = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 1000);
+        measuresList.push({
+          id: 'gm_' + Math.random().toString(36).slice(2, 8),
+          a, b, dxMm, dyMm, dzMm, distMm,
+          authorName: currentUser?.name || '免费体验访客',
+          camPos: payload.camPos || null, camTarget: payload.camTarget || null,
+          ts: nowSec,
+        });
+        renderMeasuresTab();
+        saveGuestLocalState();
+      } else if (kind === 'measure_delete') {
+        measuresList = measuresList.filter((x) => x.id !== payload.measureId);
+        renderMeasuresTab();
+        saveGuestLocalState();
+      } else if (kind === 'measure_clear') {
+        measuresList = [];
+        renderMeasuresTab();
+        saveGuestLocalState();
+      } else if (kind === 'chat' && payload.text) {
+        messagesList.push({
+          id: 'gc_' + Math.random().toString(36).slice(2, 8),
+          text: payload.text,
+          authorName: currentUser?.name || '免费体验访客',
+          authorRole: currentUser?.role || '客户/业主',
+          authorColor: currentUser?.color || '#34D399',
+          ts: nowSec,
+        });
+        renderChat();
+      } else if (kind === 'update_requirement') {
+        const r = requirementsList.find((x) => x.id === payload.id);
+        if (r && payload.status) r.status = payload.status;
+        else if (payload.title) requirementsList.push({ id: 'req_' + Date.now(), title: payload.title, owner: payload.owner || '访客', status: payload.status || '待确认' });
+        renderHomeTab();
+      } else if (kind === 'update_supplier_task') {
+        const t = supplierTasksList.find((x) => x.id === payload.id);
+        if (t && payload.status) t.status = payload.status;
+        else if (payload.title) supplierTasksList.push({ id: 'sup_' + Date.now(), title: payload.title, detail: payload.detail || '', supplier: payload.supplier || '访客', status: payload.status || '待确认' });
+        renderHomeTab();
+      }
+      markDirty(4);
+    }
+
     async function sendCollabEvent(payload) {
       if (!currentUser) return;
       if (ws && wsConnected && ws.readyState === WebSocket.OPEN) {
@@ -2569,11 +2781,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, clientId: selfId }),
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.clientId && !selfId) selfId = data.clientId;
         if (Array.isArray(data.emitted)) data.emitted.forEach(handleIncomingPacket);
-      } catch (e) {
-        console.warn('HTTP fallback send failed:', e);
+      } catch (_) {
+        applyOfflineCollabFallback(payload);
       }
     }
 
@@ -4440,14 +4653,78 @@
     document.getElementById('login-name').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('login-submit-btn').click();
     });
+    document.getElementById('login-close-btn')?.addEventListener('click', closeLoginModal);
     document.getElementById('switch-user-btn').addEventListener('click', (e) => openLoginModal(e.currentTarget));
     document.getElementById('brief-switch-btn').addEventListener('click', (e) => openLoginModal(e.currentTarget));
+
+    // Commercial Freemium Tier Management (Zero Registration Required for Free Tier)
+    let planTier = localStorage.getItem('house3d_plan_tier') || 'free';
+    function applyPlanTierUI() {
+      const isPro = planTier === 'pro_trial';
+      document.body.classList.toggle('pro-unlocked', isPro);
+      const badge = document.getElementById('brief-plan-badge');
+      const freePill = document.getElementById('tier-free-pill');
+      const proPill = document.getElementById('tier-pro-pill');
+      const toggleBtn = document.getElementById('btn-toggle-pro-trial');
+      if (badge) {
+        badge.className = isPro ? 'plan-badge-pro' : 'plan-badge-free';
+        badge.textContent = isPro ? '专业版演示 · 已解锁' : '免费初级版 · 免注册';
+      }
+      if (freePill) freePill.textContent = isPro ? '基础包含' : '当前使用中';
+      if (proPill) proPill.textContent = isPro ? '已解锁体验中' : '团队 & 商业设计';
+      if (toggleBtn) {
+        toggleBtn.textContent = isPro ? '切换回免费初级版' : '免费体验专业版全部功能（演示解锁）';
+      }
+    }
+    function openPricingModal() {
+      document.getElementById('pricing-modal')?.classList.remove('hidden');
+    }
+    function closePricingModal() {
+      document.getElementById('pricing-modal')?.classList.add('hidden');
+    }
+    document.getElementById('btn-pricing-modal')?.addEventListener('click', openPricingModal);
+    document.getElementById('pricing-close-btn')?.addEventListener('click', closePricingModal);
+    document.getElementById('pricing-keep-free-btn')?.addEventListener('click', () => {
+      planTier = 'free';
+      localStorage.setItem('house3d_plan_tier', planTier);
+      applyPlanTierUI();
+      closePricingModal();
+      showToast('已保持永久免费初级版（免注册直接使用）');
+    });
+    document.getElementById('btn-toggle-pro-trial')?.addEventListener('click', () => {
+      planTier = planTier === 'pro_trial' ? 'free' : 'pro_trial';
+      localStorage.setItem('house3d_plan_tier', planTier);
+      applyPlanTierUI();
+      closePricingModal();
+      showToast(planTier === 'pro_trial' ? '已解锁专业协作版全功能演示' : '已切换回免费初级版');
+    });
+    document.querySelectorAll('[data-open-pricing]').forEach((btn) => btn.addEventListener('click', openPricingModal));
+    applyPlanTierUI();
+
+    try {
+      const gs = JSON.parse(localStorage.getItem('house3d_guest_state') || 'null');
+      if (gs) {
+        if (Array.isArray(gs.pins) && !pinsList.length) { pinsList = gs.pins; renderPinsTab(); }
+        if (Array.isArray(gs.measures) && !measuresList.length) { measuresList = gs.measures; renderMeasuresTab(); }
+      }
+    } catch (_) {}
 
     const urlName = URL_PARAMS.get('name');
     if (urlName) {
       finishLogin(urlName.trim(), URL_PARAMS.get('role') || '客户/业主', URL_PARAMS.get('color') || USER_COLORS[0]);
     } else {
+      let savedProfile = null;
+      try { savedProfile = JSON.parse(localStorage.getItem('house3d_profile') || 'null'); } catch (_) {}
+      currentUser = savedProfile && savedProfile.name
+        ? savedProfile
+        : { name: '免费体验访客', role: '免注册畅用', color: '#34D399', guest: true };
+      closeLoginModal();
       updateBriefSummary();
+      renderBomTab();
+      renderVersionsTab();
+      if (savedProfile && savedProfile.name && (API_BASE.includes('localhost') || API_BASE.includes('127.0.0.1'))) {
+        connectCollab();
+      }
     }
 
     // Keyboard WASD/QE Navigation + Escape + Hotkeys
