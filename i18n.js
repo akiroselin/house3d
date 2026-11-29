@@ -217,9 +217,32 @@
     return result;
   }
 
+  const TOUR_LABELS = {
+    en: {
+      '全屋鸟瞰':'Whole-home overview','1F 入户门外':'Outside the front door','1F 玄关':'Foyer','1F 客厅':'Living room','1F 客卫':'Guest bathroom','1F 餐厅':'Dining room','1F 厨房':'Kitchen','1F 西侧门厅':'West entrance','B1 夹层书房':'Mezzanine study','B2 挑空客厅':'Double-height lounge','B2 酒架':'Wine wall','2F 次卧':'Guest bedroom','2F 次卫':'Guest bathroom','2F 主卧':'Main bedroom','2F 衣帽间':'Dressing room','2F 主卫':'Main bathroom','2F 儿童房':"Child's room",'2F 儿童卫生间':"Child's bathroom",'2F 儿童衣帽间':"Child's dressing room",'2F 洗衣间':'Laundry'
+    },
+    de: {
+      '全屋鸟瞰':'Ganzes Haus','1F 入户门外':'Vor der Haustür','1F 玄关':'Diele','1F 客厅':'Wohnzimmer','1F 客卫':'Gästebad','1F 餐厅':'Esszimmer','1F 厨房':'Küche','1F 西侧门厅':'Westlicher Eingang','B1 夹层书房':'Arbeitszimmer im Zwischengeschoss','B2 挑空客厅':'Hohes Untergeschoss','B2 酒架':'Weinwand','2F 次卧':'Gästezimmer','2F 次卫':'Gästebad','2F 主卧':'Hauptschlafzimmer','2F 衣帽间':'Ankleide','2F 主卫':'Hauptbad','2F 儿童房':'Kinderzimmer','2F 儿童卫生间':'Kinderbad','2F 儿童衣帽间':'Kinder-Ankleide','2F 洗衣间':'Waschraum'
+    },
+    fr: {
+      '全屋鸟瞰':'Vue de toute la maison','1F 入户门外':'Devant la porte','1F 玄关':'Entrée','1F 客厅':'Séjour','1F 客卫':'Toilettes invités','1F 餐厅':'Salle à manger','1F 厨房':'Cuisine','1F 西侧门厅':'Entrée ouest','B1 夹层书房':'Bureau en mezzanine','B2 挑空客厅':'Séjour en double hauteur','B2 酒架':'Mur à vin','2F 次卧':'Chambre d’amis','2F 次卫':'Salle d’eau','2F 主卧':'Chambre principale','2F 衣帽间':'Dressing','2F 主卫':'Salle de bain principale','2F 儿童房':'Chambre d’enfant','2F 儿童卫生间':'Salle d’eau enfant','2F 儿童衣帽间':'Dressing enfant','2F 洗衣间':'Buanderie'
+    },
+    it: {
+      '全屋鸟瞰':'Tutta la casa','1F 入户门外':'Davanti alla porta','1F 玄关':'Ingresso','1F 客厅':'Soggiorno','1F 客卫':'Bagno ospiti','1F 餐厅':'Sala da pranzo','1F 厨房':'Cucina','1F 西侧门厅':'Ingresso ovest','B1 夹层书房':'Studio nel soppalco','B2 挑空客厅':'Soggiorno a doppia altezza','B2 酒架':'Parete dei vini','2F 次卧':'Camera ospiti','2F 次卫':'Bagno ospiti','2F 主卧':'Camera principale','2F 衣帽间':'Cabina armadio','2F 主卫':'Bagno principale','2F 儿童房':'Camera dei bambini','2F 儿童卫生间':'Bagno dei bambini','2F 儿童衣帽间':'Cabina armadio bambini','2F 洗衣间':'Lavanderia'
+    },
+    es: {
+      '全屋鸟瞰':'Toda la casa','1F 入户门外':'Ante la puerta','1F 玄关':'Recibidor','1F 客厅':'Salón','1F 客卫':'Aseo de invitados','1F 餐厅':'Comedor','1F 厨房':'Cocina','1F 西侧门厅':'Entrada oeste','B1 夹层书房':'Estudio en altillo','B2 挑空客厅':'Estar de doble altura','B2 酒架':'Muro de vinos','2F 次卧':'Dormitorio de invitados','2F 次卫':'Baño de invitados','2F 主卧':'Dormitorio principal','2F 衣帽间':'Vestidor','2F 主卫':'Baño principal','2F 儿童房':'Dormitorio infantil','2F 儿童卫生间':'Baño infantil','2F 儿童衣帽间':'Vestidor infantil','2F 洗衣间':'Lavadero'
+    },
+    nl: {
+      '全屋鸟瞰':'Heel het huis','1F 入户门外':'Voor de voordeur','1F 玄关':'Hal','1F 客厅':'Woonkamer','1F 客卫':'Gasten-wc','1F 餐厅':'Eetkamer','1F 厨房':'Keuken','1F 西侧门厅':'Westelijke entree','B1 夹层书房':'Werkkamer op de entresol','B2 挑空客厅':'Hoge kelderkamer','B2 酒架':'Wijnwand','2F 次卧':'Logeerkamer','2F 次卫':'Gastenbadkamer','2F 主卧':'Hoofdslaapkamer','2F 衣帽间':'Kleedkamer','2F 主卫':'Hoofdbadkamer','2F 儿童房':'Kinderkamer','2F 儿童卫生间':'Kinderbadkamer','2F 儿童衣帽间':'Kinderkleedkamer','2F 洗衣间':'Wasruimte'
+    }
+  };
+
   function localize(source) {
     const trimmed = String(source == null ? '' : source).trim();
     if (!trimmed || currentLanguage === 'zh') return trimmed;
+    const tourHit = TOUR_LABELS[currentLanguage] && TOUR_LABELS[currentLanguage][trimmed];
+    if (tourHit) return tourHit;
     if (currentLanguage === 'en') return englishFrom(trimmed);
     const pack = PHRASES[currentLanguage];
     if (!pack) return trimmed;

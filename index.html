@@ -641,6 +641,8 @@
       background: var(--surface-subtle); border: 1px solid var(--border-hairline); color: var(--text-secondary); cursor: pointer;
     }
     .tour-chip.active { background: rgba(201, 162, 75, 0.2); border-color: var(--accent-gold); color: var(--accent-gold-hover); font-weight: 600; }
+    #tour-fade { position: fixed; inset: 0; background: #121214; opacity: 0; pointer-events: none; z-index: 28; transition: opacity .28s linear; }
+    #tour-fade.show { opacity: 1; }
 
     /* Projected 3D Overlays */
     #overlay-layer { position: fixed; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
@@ -974,6 +976,7 @@
     <input type="range" class="tour-scrubber" id="tour-scrubber" min="0" max="1000" value="0" />
     <div class="tour-chips" id="tour-stop-chips"></div>
   </div>
+  <div id="tour-fade" aria-hidden="true"></div>
 
   <!-- Top Collaborative Mode & Roster Bar (Visible ONLY in Collab Mode) -->
   <header id="collab-topbar" aria-label="协作工具栏">
@@ -1398,7 +1401,7 @@
   </div>
 
   <!-- DEPLOY_CONFIG_HOOK -->
-  <script src="./i18n.js?v=97cdea0"></script>
+  <script src="./i18n.js?v=tour1"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -3849,19 +3852,91 @@
 
     // -----------------------------------------------------------------------
     // MengTo 3d-virtual-tour: Real-Opening Guided House Walkthrough
-    // -----------------------------------------------------------------------
-    const TOUR_STOPS = [
-      { id: 'overview', label: '全屋鸟瞰', floors: ['2F', '1F', 'B1', 'B2'], hideCeilings: true, hideWalls: true, pos: [-10.8, 12.6, 16.2], target: [0.2, 0.9, 1.9] },
-      { id: '1f_entry', label: '1F 入户门进门', floors: ['1F'], hideCeilings: false, hideWalls: false, pos: [1.15, 1.48, -0.55], target: [1.35, 1.32, 1.95] },
-      { id: '1f_living', label: '1F 客厅壁炉与波浪天花', floors: ['1F'], hideCeilings: false, hideWalls: false, pos: [2.72, 1.38, 0.25], target: [2.72, 1.32, 5.45] },
-      { id: '1f_corridor', label: '经玄关过道入餐厅', floors: ['1F'], hideCeilings: false, hideWalls: false, pos: [-0.35, 1.36, 2.35], target: [-2.60, 1.24, 2.65] },
-      { id: '1f_dining', label: '1F 餐厅餐边柜 & 宋氏餐桌', floors: ['1F'], hideCeilings: false, hideWalls: false, pos: [-2.55, 1.26, 3.05], target: [-3.78, 1.22, 0.15] },
-      { id: 'b1_stair', label: '顺旋转楼梯下 B1 夹层书房', floors: ['B1', 'B2'], hideCeilings: false, hideWalls: false, pos: [0.25, -1.15, 3.65], target: [2.35, -1.05, 1.35] },
-      { id: 'b2_lounge', label: '沿弧梯进入 B2 挑空客厅与酒架', floors: ['B1', 'B2'], hideCeilings: false, hideWalls: false, pos: [2.15, -3.00, 5.10], target: [4.60, -3.15, 0.20] },
-      { id: '2f_master', label: '2F 主卧与白影木床尾柜', floors: ['2F'], hideCeilings: false, hideWalls: false, pos: [4.60, 4.48, 4.65], target: [4.60, 4.48, 2.35] },
-      { id: '2f_wic_child', label: '过门洞进 2F 衣帽间 & 次卧 40cm 柜', floors: ['2F'], hideCeilings: false, hideWalls: false, pos: [1.50, 4.48, 3.85], target: [3.65, 4.45, -0.35] },
-    ];
-    const tourState = { active: false, playing: false, progress: 0, durationSec: 36, stopIdx: 0 };
+    // Guided walk through real doorways and stairs. The roof overview cuts here; it is not a flight through the building.
+    const TOUR_RAW = [{"x":-10.8,"y":12.6,"z":16.2,"floors":["2F","1F","B1","B2"],"stop":"全屋鸟瞰","look":[0.2,0.9,1.9],"ceil":true,"walls":true},{"x":7.1,"y":1.48,"z":0.09,"floors":["1F"],"stop":"1F 入户门外","look":[6.2,1.25,0.09],"cut":true},{"x":6.48,"y":1.48,"z":0.12,"floors":["1F"]},{"x":6.2,"y":1.48,"z":0.1,"floors":["1F"],"stop":"1F 玄关","look":[3.2,1.25,1.4]},{"x":5.52,"y":1.48,"z":0.36,"floors":["1F"]},{"x":4.88,"y":1.48,"z":0.52,"floors":["1F"]},{"x":4.24,"y":1.48,"z":1.16,"floors":["1F"]},{"x":3.6,"y":1.48,"z":1.64,"floors":["1F"]},{"x":2.96,"y":1.48,"z":2.04,"floors":["1F"]},{"x":2.75,"y":1.48,"z":2.15,"floors":["1F"],"stop":"1F 客厅","look":[2.75,1.15,5.2]},{"x":2.08,"y":1.48,"z":2.36,"floors":["1F"]},{"x":1.44,"y":1.48,"z":2.52,"floors":["1F"]},{"x":0.8,"y":1.48,"z":3.08,"floors":["1F"]},{"x":0.16,"y":1.48,"z":3.32,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["1F"]},{"x":-0.32,"y":1.48,"z":4.2,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":4.6,"floors":["1F"],"stop":"1F 客卫","look":[-0.3,1.15,5.15]},{"x":-0.32,"y":1.48,"z":3.96,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["1F"]},{"x":0.32,"y":1.48,"z":3.48,"floors":["1F"]},{"x":0.96,"y":1.48,"z":3.48,"floors":["1F"]},{"x":1.6,"y":1.48,"z":2.84,"floors":["1F"]},{"x":2.24,"y":1.48,"z":2.36,"floors":["1F"]},{"x":2.4,"y":1.48,"z":2.3,"floors":["1F"]},{"x":1.76,"y":1.48,"z":2.28,"floors":["1F"]},{"x":1.12,"y":1.48,"z":2.28,"floors":["1F"]},{"x":0.48,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-0.16,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-0.8,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-1.44,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-2.08,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["1F"],"stop":"1F 餐厅","look":[-3.7,1.05,0.4]},{"x":-3.12,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-3.76,"y":1.48,"z":3.32,"floors":["1F"]},{"x":-4.15,"y":1.48,"z":3.55,"floors":["1F"],"stop":"1F 厨房","look":[-4.2,1.05,4.25]},{"x":-4.8,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-5.44,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-6.08,"y":1.48,"z":2.2,"floors":["1F"]},{"x":-6.25,"y":1.48,"z":2.15,"floors":["1F"],"stop":"1F 西侧门厅","look":[-7.0,1.15,2.15]},{"x":-5.6,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-4.96,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-4.32,"y":1.48,"z":3.48,"floors":["1F"]},{"x":-4.15,"y":1.48,"z":3.55,"floors":["1F"]},{"x":-3.52,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-2.88,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["1F"]},{"x":-1.84,"y":1.48,"z":1.96,"floors":["1F"]},{"x":-1.2,"y":1.48,"z":1.8,"floors":["1F"]},{"x":-0.85,"y":1.48,"z":1.58,"floors":["1F"]},{"x":-0.82,"y":1.15,"z":1.3,"floors":["1F","B1"]},{"x":-0.7,"y":0.75,"z":1.05,"floors":["1F","B1"]},{"x":-0.5,"y":0.35,"z":0.82,"floors":["1F","B1"]},{"x":-0.2,"y":-0.05,"z":0.62,"floors":["1F","B1"]},{"x":0.1,"y":-0.4,"z":0.48,"floors":["1F","B1"]},{"x":0.48,"y":-0.7,"z":0.36,"floors":["1F","B1"]},{"x":1.2,"y":-0.7,"z":0.42,"floors":["B1","B2"]},{"x":2.35,"y":-0.7,"z":0.55,"floors":["B1","B2"],"stop":"B1 夹层书房","look":[4.3,-1.15,-0.9]},{"x":2.55,"y":-0.7,"z":1.05,"floors":["B1","B2"]},{"x":1.55,"y":-0.7,"z":1.35,"floors":["B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":2.15,"y":-3.05,"z":4.35,"floors":["B1","B2"],"stop":"B2 挑空客厅","look":[2.15,-2.4,1.0]},{"x":2.82,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":3.46,"y":-3.05,"z":3.18,"floors":["B1","B2"]},{"x":3.55,"y":-3.05,"z":3.15,"floors":["B1","B2"],"stop":"B2 酒架","look":[5.15,-3.15,0.4]},{"x":2.9,"y":-3.05,"z":3.82,"floors":["B1","B2"]},{"x":2.26,"y":-3.05,"z":4.38,"floors":["B1","B2"]},{"x":2.15,"y":-3.05,"z":4.35,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["B1","B2"]},{"x":1.55,"y":-0.7,"z":1.35,"floors":["B1","B2"]},{"x":2.55,"y":-0.7,"z":1.05,"floors":["B1","B2"]},{"x":2.35,"y":-0.7,"z":0.55,"floors":["B1","B2"]},{"x":1.2,"y":-0.7,"z":0.42,"floors":["B1","B2"]},{"x":0.48,"y":-0.7,"z":0.36,"floors":["B1","B2"]},{"x":0.1,"y":-0.4,"z":0.48,"floors":["B1","1F"]},{"x":-0.2,"y":-0.05,"z":0.62,"floors":["B1","1F"]},{"x":-0.5,"y":0.35,"z":0.82,"floors":["B1","1F"]},{"x":-0.7,"y":0.75,"z":1.05,"floors":["B1","1F"]},{"x":-0.82,"y":1.15,"z":1.3,"floors":["B1","1F"]},{"x":-0.85,"y":1.48,"z":1.58,"floors":["1F","2F"]},{"x":-0.7,"y":2.05,"z":1.5,"floors":["1F","2F"]},{"x":-0.45,"y":2.65,"z":1.48,"floors":["1F","2F"]},{"x":-0.15,"y":3.25,"z":1.55,"floors":["1F","2F"]},{"x":0.1,"y":3.85,"z":1.68,"floors":["1F","2F"]},{"x":0.35,"y":4.5,"z":1.85,"floors":["1F","2F"]},{"x":0.95,"y":4.5,"z":1.58,"floors":["2F"]},{"x":1.05,"y":4.5,"z":1.55,"floors":["2F"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.99,"y":4.5,"z":1.1,"floors":["2F"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F"]},{"x":2.79,"y":4.5,"z":1.02,"floors":["2F"]},{"x":3.43,"y":4.5,"z":0.94,"floors":["2F"]},{"x":4.07,"y":4.5,"z":0.54,"floors":["2F"]},{"x":4.35,"y":4.5,"z":0.45,"floors":["2F"],"stop":"2F 次卧","look":[4.86,4.35,-1.15]},{"x":3.67,"y":4.5,"z":0.46,"floors":["2F"]},{"x":3.03,"y":4.5,"z":0.54,"floors":["2F"]},{"x":2.87,"y":4.5,"z":0.7,"floors":["2F"]},{"x":2.23,"y":4.5,"z":0.86,"floors":["2F"]},{"x":2.15,"y":4.5,"z":0.85,"floors":["2F"]},{"x":2.15,"y":4.5,"z":0.22,"floors":["2F"]},{"x":2.05,"y":4.5,"z":0.05,"floors":["2F"],"stop":"2F 次卫","look":[2.05,4.35,-0.55]},{"x":2.07,"y":4.5,"z":0.7,"floors":["2F"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F"]},{"x":1.51,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F"]},{"x":1.11,"y":4.5,"z":1.42,"floors":["2F"]},{"x":1.11,"y":4.5,"z":2.06,"floors":["2F"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F"]},{"x":1.75,"y":4.5,"z":2.22,"floors":["2F"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F"]},{"x":2.87,"y":4.5,"z":2.62,"floors":["2F"]},{"x":3.51,"y":4.5,"z":2.78,"floors":["2F"]},{"x":4.15,"y":4.5,"z":3.42,"floors":["2F"]},{"x":4.4,"y":4.5,"z":3.5,"floors":["2F"],"stop":"2F 主卧","look":[4.6,4.35,2.3]},{"x":3.75,"y":4.5,"z":3.5,"floors":["2F"]},{"x":3.11,"y":4.5,"z":3.5,"floors":["2F"]},{"x":2.47,"y":4.5,"z":3.58,"floors":["2F"]},{"x":1.83,"y":4.5,"z":3.9,"floors":["2F"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F"],"stop":"2F 衣帽间","look":[0.3,4.35,4.35]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F"]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F"]},{"x":-1.0,"y":4.5,"z":4.01,"floors":["2F"],"stop":"2F 主卫","look":[-1.7,4.35,4.01]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F"]},{"x":1.83,"y":4.5,"z":3.34,"floors":["2F"]},{"x":2.07,"y":4.5,"z":2.7,"floors":["2F"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F"]},{"x":1.59,"y":4.5,"z":2.38,"floors":["2F"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F"]},{"x":0.47,"y":4.5,"z":2.22,"floors":["2F"]},{"x":0.15,"y":4.5,"z":2.2,"floors":["2F"]},{"x":-0.49,"y":4.5,"z":2.22,"floors":["2F"]},{"x":-1.15,"y":4.5,"z":2.12,"floors":["2F"]},{"x":-1.77,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-2.41,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-3.05,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-3.1,"y":4.5,"z":2.1,"floors":["2F"]},{"x":-3.77,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-4.41,"y":4.5,"z":1.74,"floors":["2F"]},{"x":-5.05,"y":4.5,"z":1.26,"floors":["2F"]},{"x":-5.2,"y":4.5,"z":1.15,"floors":["2F"],"stop":"2F 儿童房","look":[-6.4,4.35,0.8]},{"x":-4.57,"y":4.5,"z":1.18,"floors":["2F"]},{"x":-3.93,"y":4.5,"z":1.5,"floors":["2F"]},{"x":-3.53,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F"]},{"x":-2.9,"y":4.5,"z":1.15,"floors":["2F"],"stop":"2F 儿童卫生间","look":[-2.9,4.35,0.55]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.93,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-4.47,"y":4.5,"z":2.15,"floors":["2F"]},{"x":-4.49,"y":4.5,"z":2.78,"floors":["2F"]},{"x":-4.47,"y":4.5,"z":3.15,"floors":["2F"],"stop":"2F 儿童衣帽间","look":[-4.47,4.35,3.8]},{"x":-4.57,"y":4.5,"z":2.62,"floors":["2F"]},{"x":-4.81,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-5.45,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-5.93,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-6.09,"y":4.5,"z":2.54,"floors":["2F"]},{"x":-6.17,"y":4.5,"z":2.62,"floors":["2F"]},{"x":-6.25,"y":4.5,"z":3.2,"floors":["2F"],"stop":"2F 洗衣间","look":[-7.15,4.35,3.05]}];
+    const tourState = { active: false, playing: false, time: 0, durationSec: 1, stopIdx: 0, sceneSig: '' };
+    let tourKeys = [];
+    let tourStops = [];
+
+    function buildTourKeys() {
+      const raw = prefersReducedMotion
+        ? TOUR_RAW.filter((k) => k.stop).map((k, i) => ({ ...k, cut: i > 0 }))
+        : TOUR_RAW;
+      const out = [];
+      let t = 0;
+      raw.forEach((k, i) => {
+        if (i > 0) {
+          if (k.cut) t += 0.45;
+          else {
+            const p = raw[i - 1];
+            const dist = Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z);
+            t += dist / (Math.abs(k.y - p.y) > 0.18 ? 0.62 : 1.12);
+          }
+        }
+        out.push({ ...k, t });
+        if (k.stop) {
+          t += k.stop === '全屋鸟瞰' ? 3.1 : 2.35;
+          out.push({ ...k, t, cut: false, stop: null });
+        }
+      });
+      tourKeys = out;
+      tourStops = [];
+      out.forEach((k, idx) => { if (k.stop) tourStops.push({ ...k, idx }); });
+      tourState.durationSec = Math.max(1, out[out.length - 1].t);
+    }
+
+    function tourSample(time) {
+      const keys = tourKeys;
+      const last = keys.length - 1;
+      let i = 0;
+      while (i < last && keys[i + 1].t <= time) i += 1;
+      const a = keys[i];
+      const b = keys[Math.min(last, i + 1)];
+      if (a === b || b.cut) {
+        const show = b.cut && time >= b.t ? b : a;
+        return { pose: show, cut: !!(b.cut && time < b.t && time > a.t) };
+      }
+      const u = Math.max(0, Math.min(1, (time - a.t) / Math.max(0.0001, b.t - a.t)));
+      return {
+        pose: {
+          x: a.x + (b.x - a.x) * u,
+          y: a.y + (b.y - a.y) * u,
+          z: a.z + (b.z - a.z) * u,
+          floors: u < 0.5 ? a.floors : b.floors,
+          ceil: u < 0.5 ? a.ceil : b.ceil,
+          walls: u < 0.5 ? a.walls : b.walls,
+          look: a.look || b.look || null,
+        },
+        cut: false,
+      };
+    }
+
+    function tourLook(time, pose) {
+      const ahead = tourSample(Math.min(tourState.durationSec, time + 0.75)).pose;
+      const dx = ahead.x - pose.x;
+      const dy = ahead.y - pose.y;
+      const dz = ahead.z - pose.z;
+      const moving = dx * dx + dy * dy + dz * dz;
+      if (moving < 0.035 && pose.look) return pose.look;
+      if (moving < 0.0004) return [pose.x + 0.2, pose.y - 0.05, pose.z + 1];
+      const len = Math.sqrt(moving);
+      return [pose.x + dx / len * 1.2, pose.y - 0.05, pose.z + dz / len * 1.2];
+    }
+
+    function applyTourScene(pose) {
+      const sig = pose.floors.join('|') + (pose.ceil ? 'c' : '') + (pose.walls ? 'w' : '');
+      if (tourState.sceneSig === sig) return;
+      tourState.sceneSig = sig;
+      setFloors(pose.floors);
+      hideCeilings = !!pose.ceil;
+      hideWalls = !!pose.walls;
+      const ceil = document.getElementById('hide-ceilings');
+      const walls = document.getElementById('hide-walls');
+      if (ceil) ceil.checked = hideCeilings;
+      if (walls) walls.checked = hideWalls;
+      applyCeilingVisibility();
+      applyWallVisibility();
+    }
 
     function updateTourHudUI() {
       const hud = document.getElementById('tour-hud');
@@ -3873,45 +3948,28 @@
       if (hud) hud.classList.toggle('open', tourState.active);
       if (btn) btn.setAttribute('aria-pressed', String(tourState.active));
       if (playBtn) playBtn.textContent = tourState.playing ? '暂停' : '继续';
-      if (scrub) scrub.value = String(Math.round(tourState.progress * 1000));
-      const st = TOUR_STOPS[tourState.stopIdx] || TOUR_STOPS[0];
-      if (badge) badge.textContent = `${tourState.stopIdx + 1} / ${TOUR_STOPS.length}`;
-      if (title) title.textContent = st.label;
+      if (scrub) scrub.value = String(Math.round(tourState.time / tourState.durationSec * 1000));
+      const st = tourStops[tourState.stopIdx] || tourStops[0];
+      if (badge) badge.textContent = `${Math.min(tourStops.length, tourState.stopIdx + 1)} / ${tourStops.length}`;
+      if (title && st) title.textContent = st.stop;
       document.querySelectorAll('.tour-chip').forEach((c, idx) => c.classList.toggle('active', idx === tourState.stopIdx));
     }
 
-    function applyTourPoseAt(normT) {
-      const clamped = Math.max(0, Math.min(1, normT));
-      tourState.progress = clamped;
-      const maxIdx = TOUR_STOPS.length - 1;
-      const exact = clamped * maxIdx;
-      const i0 = Math.min(maxIdx, Math.floor(exact));
-      const i1 = Math.min(maxIdx, i0 + 1);
-      const local = exact - i0;
-      const smooth = local * local * (3 - 2 * local);
-      const a = TOUR_STOPS[i0];
-      const b = TOUR_STOPS[i1];
-      const activeStop = local < 0.5 ? a : b;
-      if (tourState.stopIdx !== (local < 0.5 ? i0 : i1)) {
-        tourState.stopIdx = local < 0.5 ? i0 : i1;
-        setFloors(activeStop.floors);
-        hideCeilings = !!activeStop.hideCeilings;
-        hideWalls = !!activeStop.hideWalls;
-        document.getElementById('hide-ceilings').checked = hideCeilings;
-        document.getElementById('hide-walls').checked = hideWalls;
-        applyCeilingVisibility();
-        applyWallVisibility();
-      }
-      camera.position.set(
-        a.pos[0] + (b.pos[0] - a.pos[0]) * smooth,
-        a.pos[1] + (b.pos[1] - a.pos[1]) * smooth,
-        a.pos[2] + (b.pos[2] - a.pos[2]) * smooth
-      );
-      controls.target.set(
-        a.target[0] + (b.target[0] - a.target[0]) * smooth,
-        a.target[1] + (b.target[1] - a.target[1]) * smooth,
-        a.target[2] + (b.target[2] - a.target[2]) * smooth
-      );
+    function applyTourAtTime(time) {
+      if (!tourKeys.length) buildTourKeys();
+      const clamped = Math.max(0, Math.min(tourState.durationSec, time));
+      tourState.time = clamped;
+      const sample = tourSample(clamped);
+      const pose = sample.pose;
+      applyTourScene(pose);
+      const look = tourLook(clamped, pose);
+      camera.position.set(pose.x, pose.y, pose.z);
+      controls.target.set(look[0], look[1], look[2]);
+      let stopIdx = 0;
+      tourStops.forEach((st, idx) => { if (st.t <= clamped + 0.04) stopIdx = idx; });
+      tourState.stopIdx = stopIdx;
+      const veil = document.getElementById('tour-fade');
+      if (veil) veil.classList.toggle('show', sample.cut);
       updateTourHudUI();
       markDirty(4);
     }
@@ -3925,39 +3983,50 @@
     function startGuidedTour(startIdx = 0) {
       pauseAutoRotate();
       camAnim = null;
+      buildTourKeys();
       tourState.active = true;
       tourState.playing = true;
-      tourState.stopIdx = Math.max(0, Math.min(TOUR_STOPS.length - 1, startIdx));
-      const st = TOUR_STOPS[tourState.stopIdx];
-      setFloors(st.floors);
-      hideCeilings = !!st.hideCeilings;
-      hideWalls = !!st.hideWalls;
-      document.getElementById('hide-ceilings').checked = hideCeilings;
-      document.getElementById('hide-walls').checked = hideWalls;
-      applyCeilingVisibility();
-      applyWallVisibility();
-      applyTourPoseAt(tourState.stopIdx / Math.max(1, TOUR_STOPS.length - 1));
-      showToast('已开启过门洞全屋实景导览（拖拽画面可随时暂停接管视角）');
+      tourState.sceneSig = '';
+      const idx = Math.max(0, Math.min(tourStops.length - 1, startIdx));
+      applyTourAtTime(idx === 0 ? 0 : tourStops[idx].t);
+      showToast(prefersReducedMotion ? '已按房间切换全屋导览' : '已沿门洞和楼梯开始全屋走看');
     }
 
     function stopGuidedTour() {
       tourState.active = false;
       tourState.playing = false;
+      const veil = document.getElementById('tour-fade');
+      if (veil) veil.classList.remove('show');
       updateTourHudUI();
-      jumpToPresetById('overview');
+      const overview = PRESETS[0];
+      setFloors(overview.floors);
+      hideCeilings = !!overview.hideCeilings;
+      hideWalls = !!overview.hideWalls;
+      const ceil = document.getElementById('hide-ceilings');
+      const walls = document.getElementById('hide-walls');
+      if (ceil) ceil.checked = hideCeilings;
+      if (walls) walls.checked = hideWalls;
+      applyCeilingVisibility();
+      applyWallVisibility();
+      camera.position.set(...overview.cam);
+      controls.target.set(...overview.target);
+      tourState.sceneSig = '';
+      markDirty(4);
     }
 
+    buildTourKeys();
     const tourChipsEl = document.getElementById('tour-stop-chips');
     if (tourChipsEl) {
-      TOUR_STOPS.forEach((st, idx) => {
+      tourStops.forEach((st, idx) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'tour-chip' + (idx === 0 ? ' active' : '');
-        chip.textContent = `${idx + 1}. ${st.label}`;
+        chip.append(document.createTextNode(`${idx + 1}. `), document.createTextNode(st.stop));
         chip.addEventListener('click', () => {
           tourState.active = true;
           tourState.playing = false;
-          applyTourPoseAt(idx / Math.max(1, TOUR_STOPS.length - 1));
+          tourState.sceneSig = '';
+          applyTourAtTime(st.t);
         });
         tourChipsEl.appendChild(chip);
       });
@@ -3967,30 +4036,35 @@
       else startGuidedTour(0);
     });
     document.getElementById('tour-play-btn')?.addEventListener('click', () => {
+      if (!tourState.active) tourState.active = true;
       tourState.playing = !tourState.playing;
-      if (tourState.playing && tourState.progress >= 0.995) tourState.progress = 0;
+      if (tourState.playing && tourState.time >= tourState.durationSec - 0.05) tourState.time = 0;
       updateTourHudUI();
       markDirty(6);
     });
     document.getElementById('tour-prev-btn')?.addEventListener('click', () => {
       tourState.playing = false;
       const next = Math.max(0, tourState.stopIdx - 1);
-      applyTourPoseAt(next / Math.max(1, TOUR_STOPS.length - 1));
+      tourState.sceneSig = '';
+      applyTourAtTime(tourStops[next].t);
     });
     document.getElementById('tour-next-btn')?.addEventListener('click', () => {
       tourState.playing = false;
-      const next = Math.min(TOUR_STOPS.length - 1, tourState.stopIdx + 1);
-      applyTourPoseAt(next / Math.max(1, TOUR_STOPS.length - 1));
+      const next = Math.min(tourStops.length - 1, tourState.stopIdx + 1);
+      tourState.sceneSig = '';
+      applyTourAtTime(tourStops[next].t);
     });
     document.getElementById('tour-exit-btn')?.addEventListener('click', stopGuidedTour);
     document.getElementById('tour-scrubber')?.addEventListener('input', (e) => {
       tourState.playing = false;
-      applyTourPoseAt(Number(e.target.value) / 1000);
+      if (!tourState.active) tourState.active = true;
+      applyTourAtTime(Number(e.target.value) / 1000 * tourState.durationSec);
     });
     controls.addEventListener('start', () => {
       pauseAutoRotate();
       pauseGuidedTour();
     });
+
 
     // @Mention Autocomplete
     const chatInputEl = document.getElementById('chat-input');
@@ -5195,14 +5269,14 @@
         }
 
         if (tourState && tourState.playing && !camAnim) {
-          const nextT = tourState.progress + dt / Math.max(12, tourState.durationSec);
-          if (nextT >= 1) {
-            applyTourPoseAt(1);
+          const nextT = tourState.time + dt;
+          if (nextT >= tourState.durationSec) {
+            applyTourAtTime(tourState.durationSec);
             tourState.playing = false;
             updateTourHudUI();
-            showToast('全屋过门洞实景导览已完成，可继续自由拖拽查看细节');
+            showToast('全屋走看已完成，可继续自由拖拽查看细节');
           } else {
-            applyTourPoseAt(nextT);
+            applyTourAtTime(nextT);
           }
         }
 
