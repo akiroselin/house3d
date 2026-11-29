@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>筑境 4D · ArchiSpace 4D | 免费在线 3D 户型漫游与空间体检平台</title>
-  <meta name="description" content="免注册永久免费体验 4 层住宅 3D 全景漫游、过门洞导览、门扇扫掠防碰撞与空间体检；专业版支持多人实时协作、BOM 造价与全链路追踪。" />
-  <meta property="og:title" content="筑境 4D · ArchiSpace 4D | 在线 3D 家装漫游与空间协作平台" />
-  <meta property="og:description" content="打开即用，免注册体验 3D 户型浏览、过门洞导览、家具门扇扫掠防碰撞与 mm 量尺。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script src="./config.js"></script>
+  <title>ArchiSpace 4D | Online 3D Home Tour and Spatial Analysis</title>
+  <meta name="description" content="Explore a four-storey home in 3D, follow a guided room-to-room tour, check door-swing clearances and measure in millimetres. No sign-up required." />
+  <meta property="og:title" content="ArchiSpace 4D | Interactive Home Tour and Design Collaboration" />
+  <meta property="og:description" content="Open an interactive 3D home tour with room navigation, spatial checks, revision pins and precise measurements." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0F12'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23D4AF63' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script type="importmap">
   {
@@ -56,6 +57,10 @@
       background: var(--bg-canvas); color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
+      background:linear-gradient(90deg,rgba(4,5,8,.30),transparent 24%,transparent 72%,rgba(4,5,8,.34));
     }
 
     button { font-family: inherit; color: inherit; cursor: pointer; }
@@ -320,7 +325,7 @@
     /* Right Collaboration Panel */
     #collab-panel {
       position: fixed; top: 64px; right: 16px; bottom: 16px;
-      width: min(368px, calc(100vw - 32px));
+      width: min(408px, calc(100vw - 32px));
       display: flex; flex-direction: column;
       background: var(--surface-glass);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -330,17 +335,33 @@
       opacity: 0; pointer-events: none; visibility: hidden; transform: translateX(24px);
       transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out), visibility 0.24s;
     }
+    .workspace-heading {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 14px 12px; border-bottom:1px solid var(--border-hairline);
+      background:linear-gradient(135deg,rgba(212,175,99,.12),rgba(255,255,255,.02));
+    }
+    .workspace-heading-copy { min-width:0; display:grid; gap:3px; }
+    .workspace-eyebrow { color:var(--accent-gold-hover); font:700 9px/1.2 var(--font-mono); letter-spacing:.14em; }
+    .workspace-title { color:var(--text-primary); font-size:15px; line-height:1.25; }
+    .workspace-flow { color:var(--text-secondary); font-size:10.5px; overflow-wrap:anywhere; }
+    .workspace-live {
+      flex:0 0 auto; padding:4px 8px; border:1px solid rgba(52,211,153,.35);
+      border-radius:999px; color:#86efac; background:rgba(52,211,153,.10);
+      font:700 9px/1 var(--font-mono); letter-spacing:.08em;
+    }
     body.collab-open #collab-panel {
       opacity: 1; pointer-events: auto; visibility: visible; transform: translateX(0);
     }
 
     .tab-bar {
-      display: flex; border-bottom: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.025); overflow-x: auto; flex-wrap: wrap;
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+      border-bottom:1px solid var(--border-hairline);
+      background:rgba(255,255,255,.025);
     }
     .tab-btn {
-      flex: 1 0 auto; background: transparent; border: none; color: var(--text-secondary);
-      padding: 8px 8px; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+      min-width:0; background:transparent; border:none; color:var(--text-secondary);
+      padding:9px 4px; font-size:10.5px; font-weight:600; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
       border-bottom: 2px solid transparent; transition: all 0.16s;
     }
     .tab-btn:hover { color: var(--text-primary); }
@@ -390,6 +411,34 @@
       background: rgba(234, 179, 8, 0.18); color: #FDE047; white-space: nowrap;
     }
     .badge-resolved, .status-pill.resolved { background: rgba(52, 211, 153, 0.18); color: #6EE7B7; }
+    /* Batch-1: issue ledger + source badges */
+    .iss-st-open { background: rgba(234,179,8,.18); color:#FDE047; }
+    .iss-st-reopened { background: rgba(239,68,68,.18); color:#FCA5A5; }
+    .iss-st-fixed { background: rgba(45,212,191,.16); color:#5EEAD4; }
+    .iss-st-verified { background: rgba(52,211,153,.18); color:#6EE7B7; }
+    .iss-st-closed_without_evidence { background: rgba(249,115,22,.18); color:#FDBA74; }
+    .iss-chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .iss-chip { font-size:10px; padding:1px 6px; border-radius:999px; border:1px solid var(--border-hairline); color:var(--text-secondary); }
+    .iss-chip.sev-blocker { border-color:#EF4444; color:#FCA5A5; }
+    .iss-chip.sev-major { border-color:#EAB308; color:#FDE047; }
+    .iss-chip.sev-minor { border-color:#64748B; color:#CBD5E1; }
+    .iss-trail { font-size:10.5px; color:var(--text-secondary); line-height:1.5; }
+    .iss-fix-row { display:none; gap:6px; align-items:center; }
+    .iss-fix-row.open { display:flex; }
+    .iss-fix-row input { flex:1; min-width:0; background:rgba(255,255,255,.07); border:1px solid var(--border-hairline); color:var(--text-primary); border-radius:6px; padding:4px 7px; font-size:11px; }
+    .iss-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); margin-bottom:8px; }
+    .iss-summary b { color:var(--text-primary); }
+    .src-badge { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600; white-space:nowrap; }
+    .src-measured { background:rgba(52,211,153,.18); color:#6EE7B7; }
+    .src-user_provided { background:rgba(56,189,248,.16); color:#7DD3FC; }
+    .src-design_assumption { background:rgba(148,163,184,.18); color:#CBD5E1; }
+    .src-unknown { background:rgba(234,179,8,.18); color:#FDE047; }
+    .src-select { background:rgba(255,255,255,.07); border:1px solid var(--border-hairline); color:var(--text-primary); border-radius:6px; font-size:11px; padding:2px 4px; }
+    #pin-popover .pop-row { display:flex; gap:6px; align-items:center; margin-bottom:8px; font-size:11px; color:var(--text-secondary); }
+    #pin-popover .seg { display:flex; gap:4px; }
+    #pin-popover .seg button { font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--border-hairline); background:transparent; color:var(--text-secondary); cursor:pointer; }
+    #pin-popover .seg button[aria-pressed="true"] { border-color:var(--accent-gold); color:var(--accent-gold-hover); background:rgba(212,175,99,.12); }
+    #pin-popover select { background:rgba(255,255,255,.07); border:1px solid var(--border-hairline); color:var(--text-primary); border-radius:6px; font-size:11px; padding:3px 6px; }
     .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
     .mini-btn {
       background: var(--surface-subtle); border: 1px solid var(--border-hairline);
@@ -749,7 +798,7 @@
       #collab-topbar .top-btn { padding: 3px 8px; font-size: 11px; }
       #collab-panel {
         top: 146px; right: 12px; left: 12px; width: auto;
-        height: 42vh; max-height: calc(100vh - 224px); bottom: auto;
+        height: calc(100dvh - 230px); max-height: none; bottom: auto;
       }
       #bottom-dock { bottom: 12px; width: calc(100vw - 24px); }
     }
@@ -765,10 +814,44 @@
       body.collab-open .cta-gold-btn { background: rgba(26, 26, 30, 0.96) !important; }
       .qa-sugg-btn { background: rgba(24, 24, 29, 0.94); }
       #login-modal { background: rgba(10, 10, 12, 0.92); }
+      button, select, .mini-btn, .mode-btn, .tab-btn, .ctx-btn { min-height:44px; touch-action:manipulation; }
+      input, textarea, select { font-size:16px !important; }
+    }
+    #language-control {
+      display:flex; align-items:center; min-height:44px; padding:0 8px;
+      border:1px solid var(--border-gold); border-radius:999px;
+      background:rgba(18,18,22,0.92); box-shadow:var(--shadow-panel);
+    }
+    #language-select {
+      min-height:36px; max-width:132px; border:0; outline:0; cursor:pointer;
+      color:var(--text-primary); background:transparent; font:600 12px/1.2 var(--font-ui);
+    }
+    #language-select:focus-visible { outline:2px solid var(--accent-gold-hover); outline-offset:3px; border-radius:6px; }
+    #language-select option { color:#17171b; background:#fff; }
+    .sr-only {
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+    .skip-link {
+      position:fixed; top:8px; left:50%; z-index:1000; transform:translate(-50%,-160%);
+      padding:10px 14px; border-radius:8px; background:var(--accent-gold); color:var(--on-gold);
+      font-weight:700; text-decoration:none; transition:transform .16s var(--ease-out);
+    }
+    .skip-link:focus { transform:translate(-50%,0); }
+    @media (max-width: 720px) {
+      #minimal-actions {
+        left:12px; right:12px; width:auto; justify-content:flex-start;
+        overflow-x:auto; overflow-y:hidden; padding-bottom:4px; scrollbar-width:none;
+      }
+      #minimal-actions::-webkit-scrollbar { display:none; }
+      #language-control { order:-1; padding:0 5px; flex:0 0 auto; }
+      #language-select { max-width:104px; font-size:11px; }
+      #minimal-actions .hud-pill-btn { flex:0 0 auto; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#house-qa-input">Skip to smart home search</a>
   <div id="canvas-container"></div>
   <div id="overlay-layer"></div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
@@ -852,6 +935,10 @@
 
   <!-- Top-Right Minimal Action (Pricing + Virtual Tour + Garden toggle + Start Collaboration) -->
   <div id="minimal-actions">
+    <div id="language-control">
+      <label class="sr-only" for="language-select">Language</label>
+      <select id="language-select" aria-label="Language" title="Language"></select>
+    </div>
     <button type="button" class="hud-pill-btn" id="btn-pricing-modal" title="查看免费版与专业协作版功能对比">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
       <span>版本权益</span>
@@ -922,17 +1009,25 @@
 
   <!-- Right Collaborative Workspace Panel (Visible ONLY in Collab Mode) -->
   <aside id="collab-panel" aria-label="团队协作面板">
+    <div class="workspace-heading">
+      <div class="workspace-heading-copy">
+        <span class="workspace-eyebrow">4D DESIGN COORDINATION</span>
+        <strong class="workspace-title">Project workspace</strong>
+        <span class="workspace-flow">Brief → Design → Cost → Delivery</span>
+      </div>
+      <span class="workspace-live">LIVE</span>
+    </div>
     <div class="tab-bar">
-      <button type="button" class="tab-btn active" data-tab="home">需求</button>
-      <button type="button" class="tab-btn" data-tab="chat">群聊(<span id="cnt-chat">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="create">造物</button>
-      <button type="button" class="tab-btn" data-tab="versions">版本(<span id="cnt-ver">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="bom">造价</button>
-      <button type="button" class="tab-btn" data-tab="pins">标注(<span id="cnt-pins">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="measures">量尺(<span id="cnt-measures">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="analytics">体检</button>
-      <button type="button" class="tab-btn" data-tab="lifecycle">全链路(<span id="cnt-lc">12</span>)</button>
-      <button type="button" class="tab-btn" data-tab="studio">工作室</button>
+      <button type="button" class="tab-btn active" data-tab="home" title="Requirements">需求</button>
+      <button type="button" class="tab-btn" data-tab="chat" title="Chat">群聊(<span id="cnt-chat">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="create" title="Create">造物</button>
+      <button type="button" class="tab-btn" data-tab="versions" title="Versions">版本(<span id="cnt-ver">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="bom" title="Costs">造价</button>
+      <button type="button" class="tab-btn" data-tab="pins" title="Pins">标注(<span id="cnt-pins">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="measures" title="Measurements">量尺(<span id="cnt-measures">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="analytics" title="Analysis">体检</button>
+      <button type="button" class="tab-btn" data-tab="lifecycle" title="Lifecycle">全链路(<span id="cnt-lc">12</span>)</button>
+      <button type="button" class="tab-btn" data-tab="studio" title="Studio">工作室</button>
     </div>
 
     <div class="tab-body active" id="tab-home">
@@ -1218,6 +1313,13 @@
     <div class="pop-head">添加三维修改标注</div>
     <div class="pop-loc" id="pin-pop-loc">构件信息</div>
     <textarea id="pin-comment-input" placeholder="描述你想修改的内容（如：此处扶手换高度、柜门分缝调整...）"></textarea>
+    <div class="pop-row"><span>严重度</span><div class="seg" id="pin-sev-seg" role="group" aria-label="严重度">
+      <button type="button" data-sev="blocker" aria-pressed="false" title="不改就无法施工或使用">阻断</button>
+      <button type="button" data-sev="major" aria-pressed="true" title="影响使用或观感，需要修改">重要</button>
+      <button type="button" data-sev="minor" aria-pressed="false" title="建议优化">建议</button></div></div>
+    <div class="pop-row"><span>依据</span><select id="pin-basis-select" aria-label="依据类型">
+      <option value="photo">现场照片</option><option value="drawing">图纸/CAD</option><option value="verbal" selected>口头/个人意见</option>
+      <option value="standard">规范/标准</option><option value="unknown">不确定</option></select></div>
     <div class="pop-btns">
       <button type="button" class="mini-btn" id="pin-cancel-btn">取消</button>
       <button type="button" class="send-btn" id="pin-submit-btn">发布标注</button>
@@ -1296,6 +1398,7 @@
   </div>
 
   <!-- DEPLOY_CONFIG_HOOK -->
+  <script src="./i18n.js"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1394,7 +1497,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261128_opt62';
+    const VIEWER_BUILD = '20261128_ui26';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1863,7 +1966,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261128_opt62';
+    const ASSET_VERSION = '20261128_ui26';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 7007312, 'B1': 905056, 'B2': 2607684, '2F': 5157676 };
@@ -2175,6 +2278,62 @@
       '2F_WIC': 'CustomMillworkElement', '2F_Walls': 'StructuralWallElement', '2F_Win': 'FenestrationOpeningElement',
     };
 
+    // ===== Batch-1 (2026-11-29): issue ledger, source badges, live ontology kernel =====
+    const ISS_STATUS_LABEL = { open: '待修改', reopened: '重新打开', fixed: '已修改·待复查', verified: '已复查关闭', closed_without_evidence: '已改·无复查证据' };
+    const SEV_LABEL = { blocker: '阻断', major: '重要', minor: '建议', unknown: '严重度未填' };
+    const BASIS_LABEL = { photo: '现场照片', drawing: '图纸/CAD', verbal: '口头/意见', standard: '规范/标准', unknown: '依据未填' };
+    const SRC_LABEL = { measured: '现场实测', user_provided: '业主提供', design_assumption: '模型量得', unknown: '待核实' };
+    const PIN_FIX_ROLES = new Set(['项目总监', '设计师', '施工方', '全屋定制供应商', '灯光/软装供应商']);
+    const MEASURED_ROLES = new Set(['项目总监', '设计师', '施工方', '全屋定制供应商']);
+    let kernelInfo = { live: false, version: '' };
+    function issStatus(p) {
+      const st = p.status || 'open';
+      if (st === 'resolved') return 'closed_without_evidence';
+      return ISS_STATUS_LABEL[st] ? st : 'open';
+    }
+    function myRole() { return (currentUser && currentUser.role) || '客户/业主'; }
+    function myName() { return (currentUser && currentUser.name) || '免费体验访客'; }
+    function canFixPin(p) { return PIN_FIX_ROLES.has(myRole()) && ['open', 'reopened'].includes(issStatus(p)); }
+    function canVerifyPin(p) {
+      const isAuthor = p.authorName === myName() || (p.authorId && p.authorId === selfId);
+      return issStatus(p) === 'fixed' && (isAuthor || myRole() === '项目总监') && p.fixedBy !== myName();
+    }
+    function canReopenPin(p) {
+      const isAuthor = p.authorName === myName() || (p.authorId && p.authorId === selfId);
+      return !['open', 'reopened'].includes(issStatus(p)) && (isAuthor || myRole() === '项目总监' || p.verifiedBy === myName());
+    }
+    function issuesLedgerCsv() {
+      const rows = [['ISS编号', '标注#', '楼层', '构件', '本体类', '问题描述', '提出人', '身份', '严重度', '依据', '台账状态', '修改版本', '修改人', '复查人', '重开次数']];
+      [...pinsList].sort((a, b) => (a.num || 0) - (b.num || 0)).forEach((p, i) => {
+        const ont = (p.ontology && p.ontology.cls) || classifyMeshOntology(p.meshName).cls;
+        rows.push([`ISS-${String(i + 1).padStart(3, '0')}`, p.num, p.floor, p.meshName, ont, p.comment || p.note || '', p.authorName, p.authorRole,
+          SEV_LABEL[p.severity || 'unknown'], BASIS_LABEL[p.basisType || 'unknown'], ISS_STATUS_LABEL[issStatus(p)], p.fixedInVersion || '', p.fixedBy || '', p.verifiedBy || '', p.reopenCount || 0]);
+      });
+      return '\ufeff' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    }
+    function downloadIssuesLedger() {
+      const blob = new Blob([issuesLedgerCsv()], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'issues_ledger.csv';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+    async function loadOntologyKernel() {
+      try {
+        const r = await fetch(`${API_BASE}/api/ontology/rules`, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const k = await r.json();
+        if (!Array.isArray(k.granular) || !k.granular.length) throw new Error('empty');
+        ONTOLOGY_GRANULAR_RULES.length = 0;
+        k.granular.forEach((g) => ONTOLOGY_GRANULAR_RULES.push({ cls: g.cls, tokens: g.tokens || [] }));
+        Object.keys(ONTOLOGY_PREFIX_RULES).forEach((key) => delete ONTOLOGY_PREFIX_RULES[key]);
+        Object.assign(ONTOLOGY_PREFIX_RULES, k.prefix || {});
+        kernelInfo = { live: true, version: k.version || '' };
+      } catch (_) {
+        kernelInfo = { live: false, version: '' };
+      }
+      if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+    }
+
     function classifyMeshOntology(meshName) {
       const n = String(meshName || '');
       for (const r of ONTOLOGY_GRANULAR_RULES) {
@@ -2190,7 +2349,8 @@
           return { cls, label: ONTOLOGY_CLASS_LABELS[cls] || cls };
         }
       }
-      return { cls: 'CustomMillworkElement', label: ONTOLOGY_CLASS_LABELS.CustomMillworkElement };
+      if (kernelInfo.live) return { cls: 'Unmapped', label: '未映射（内核暂无规则）', unmapped: true };
+      return { cls: 'CustomMillworkElement', label: ONTOLOGY_CLASS_LABELS.CustomMillworkElement + '（推测）' };
     }
 
     function updateObjectContextBarUI() {
@@ -2210,7 +2370,10 @@
       const ont = classifyMeshOntology(name);
       document.getElementById('ctx-obj-floor').textContent = fk;
       const ontEl = document.getElementById('ctx-obj-ont');
-      if (ontEl) ontEl.textContent = ont.label;
+      if (ontEl) {
+        ontEl.textContent = `${ont.label} · ${kernelInfo.live ? '内核 ' + kernelInfo.version.split('_')[0] : '本地规则'}`;
+        ontEl.title = kernelInfo.live ? `由本体内核运行清单实时识别（${kernelInfo.version}）` : '协作服务器未连接，使用页面内置规则';
+      }
       document.getElementById('ctx-obj-name').textContent = name;
       document.getElementById('ctx-obj-dims').textContent = dims;
       if (texTarget) texTarget.textContent = `已选定贴图目标：${fk} · ${name} (${ont.cls})`;
@@ -2340,7 +2503,8 @@
       }
       for (const p of pinsList) {
         let entry = pinMeshes.get(p.id);
-        const colHex = p.status === 'resolved' ? '#10b981' : (p.authorColor || '#C9A24B');
+        const _st = issStatus(p);
+        const colHex = _st === 'verified' ? '#10b981' : _st === 'fixed' ? '#2DD4BF' : _st === 'closed_without_evidence' ? '#F97316' : (p.authorColor || '#C9A24B');
         if (!entry) {
           const g = new THREE.Group();
           const sphere = new THREE.Mesh(
@@ -2371,7 +2535,8 @@
         entry.sphere.material.color.set(colHex);
         entry.ring.material.color.set(colHex);
         entry.el.style.background = colHex;
-        entry.el.textContent = p.status === 'resolved' ? `已改 #${p.num}` : `#${p.num} ${p.comment.slice(0, 12)}${p.comment.length > 12 ? '…' : ''}`;
+        const _txt = String(p.comment || p.note || '');
+        entry.el.textContent = _st === 'verified' ? `已关闭 #${p.num}` : _st === 'fixed' ? `待复查 #${p.num}` : `#${p.num} ${_txt.slice(0, 12)}${_txt.length > 12 ? '…' : ''}`;
       }
     }
 
@@ -2379,28 +2544,67 @@
       syncPin3DMarkers();
       const box = document.getElementById('tab-pins');
       const empty = document.getElementById('pins-empty');
-      box.querySelectorAll('.list-card').forEach((n) => n.remove());
+      box.querySelectorAll('.list-card, .iss-summary').forEach((n) => n.remove());
       empty.style.display = pinsList.length ? 'none' : 'block';
-      document.getElementById('cnt-pins').textContent = String(pinsList.length);
-      for (const p of pinsList) {
+      document.getElementById('cnt-pins').textContent = String(pinsList.filter((p) => issStatus(p) !== 'verified').length);
+      if (pinsList.length) {
+        const c = { open: 0, reopened: 0, fixed: 0, verified: 0, closed_without_evidence: 0 };
+        pinsList.forEach((p) => { c[issStatus(p)]++; });
+        const sum = document.createElement('div');
+        sum.className = 'iss-summary';
+        sum.innerHTML = `问题台账：待修改 <b>${c.open + c.reopened}</b> · 待复查 <b>${c.fixed}</b> · 已关闭 <b>${c.verified}</b>${c.closed_without_evidence ? ` · <span style="color:#FDBA74">无复查证据 <b>${c.closed_without_evidence}</b></span>` : ''}
+          <button type="button" class="mini-btn" data-act="export" style="margin-left:auto;">导出 CSV</button>`;
+        sum.querySelector('[data-act="export"]').addEventListener('click', downloadIssuesLedger);
+        box.insertBefore(sum, empty);
+      }
+      const order = { blocker: 0, major: 1, minor: 2, unknown: 3 };
+      const stOrder = { reopened: 0, open: 1, closed_without_evidence: 2, fixed: 3, verified: 4 };
+      const sorted = [...pinsList].sort((x, y) => (stOrder[issStatus(x)] - stOrder[issStatus(y)]) || (order[x.severity || 'unknown'] - order[y.severity || 'unknown']) || ((x.num || 0) - (y.num || 0)));
+      for (const p of sorted) {
+        const st = issStatus(p);
+        const ont = (p.ontology && p.ontology.cls) ? { label: ONTOLOGY_CLASS_LABELS[p.ontology.cls] || p.ontology.cls } : classifyMeshOntology(p.meshName);
+        const trail = [];
+        if (p.fixedInVersion) trail.push(`修改：${escapeHtml(p.fixedBy || '')}（${escapeHtml(p.fixedByRole || '')}）于 <b>${escapeHtml(p.fixedInVersion)}</b>`);
+        if (p.verifiedBy) trail.push(`复查：${escapeHtml(p.verifiedBy)}（${escapeHtml(p.verifiedByRole || '')}）通过`);
+        if (p.reopenCount) trail.push(`已重新打开 ${p.reopenCount} 次`);
+        if (st === 'closed_without_evidence') trail.push('旧版"一键已改"：缺修改版本与复查人，请重新打开后按流程处理');
         const card = document.createElement('div');
         card.className = 'list-card';
-        const resolved = p.status === 'resolved';
         card.innerHTML = `
           <div class="list-card-top">
-            <strong style="color:${escapeHtml(p.authorColor)}">#${p.num} ${escapeHtml(p.authorName)}</strong>
-            <span class="badge-status ${resolved ? 'badge-resolved' : ''}">${resolved ? '已解决' : '待修改'}</span>
+            <strong style="color:${escapeHtml(p.authorColor)}">#${p.num} ${escapeHtml(p.authorName)}<span style="font-weight:400;color:var(--text-secondary);font-size:10.5px;"> · ${escapeHtml(p.authorRole || '')}</span></strong>
+            <span class="badge-status iss-st-${st}">${ISS_STATUS_LABEL[st]}</span>
+          </div>
+          <div class="iss-chips">
+            <span class="iss-chip sev-${escapeHtml(p.severity || 'unknown')}">${SEV_LABEL[p.severity || 'unknown']}</span>
+            <span class="iss-chip">${BASIS_LABEL[p.basisType || 'unknown']}</span>
+            <span class="iss-chip" title="BFO 本体类">${escapeHtml(ont.label)}</span>
           </div>
           <div style="color:var(--text-secondary);font-size:11px;">${escapeHtml(p.floor)} · ${escapeHtml(p.meshName)}</div>
-          <div style="color:var(--text-primary);">${escapeHtml(p.comment)}</div>
+          <div style="color:var(--text-primary);">${escapeHtml(p.comment || p.note || '')}</div>
+          ${trail.length ? `<div class="iss-trail">${trail.join('<br>')}</div>` : ''}
+          <div class="iss-fix-row" data-role="fixrow">
+            <input type="text" maxlength="32" value="Base v${baseVersion}" aria-label="修改所在版本" />
+            <button type="button" class="send-btn" data-act="fix-ok" style="padding:4px 10px;font-size:11px;">确认</button>
+          </div>
           <div class="card-actions">
             <button type="button" class="mini-btn" data-act="jump">定位查看</button>
-            <button type="button" class="mini-btn" data-act="toggle">${resolved ? '重新打开' : '标为已改'}</button>
-            <button type="button" class="mini-btn danger" data-act="del">删除</button>
+            ${canFixPin(p) ? '<button type="button" class="mini-btn" data-act="fix">标记已修改（附版本）</button>' : ''}
+            ${canVerifyPin(p) ? '<button type="button" class="mini-btn" data-act="verify" style="border-color:var(--accent-emerald);color:#6EE7B7;">复查通过</button>' : ''}
+            ${canReopenPin(p) ? '<button type="button" class="mini-btn" data-act="reopen">重新打开</button>' : ''}
+            ${(p.authorName === myName() || myRole() === '项目总监') ? '<button type="button" class="mini-btn danger" data-act="del">删除</button>' : ''}
           </div>`;
-        card.querySelector('[data-act="jump"]').addEventListener('click', () => focusPin(p));
-        card.querySelector('[data-act="toggle"]').addEventListener('click', () => sendCollabEvent({ type: 'pin_toggle', pinId: p.id }));
-        card.querySelector('[data-act="del"]').addEventListener('click', () => sendCollabEvent({ type: 'pin_delete', pinId: p.id }));
+        const q = (sel) => card.querySelector(sel);
+        q('[data-act="jump"]').addEventListener('click', () => focusPin(p));
+        if (q('[data-act="fix"]')) q('[data-act="fix"]').addEventListener('click', () => { q('[data-role="fixrow"]').classList.add('open'); q('[data-role="fixrow"] input').focus(); });
+        q('[data-act="fix-ok"]').addEventListener('click', () => {
+          const v = q('[data-role="fixrow"] input').value.trim();
+          if (!v) { showToast('请填写修改所在的版本号'); return; }
+          sendCollabEvent({ type: 'pin_fix', pinId: p.id, version: v, authorName: myName(), authorRole: myRole() });
+        });
+        if (q('[data-act="verify"]')) q('[data-act="verify"]').addEventListener('click', () => sendCollabEvent({ type: 'pin_verify', pinId: p.id, authorName: myName(), authorRole: myRole() }));
+        if (q('[data-act="reopen"]')) q('[data-act="reopen"]').addEventListener('click', () => sendCollabEvent({ type: 'pin_reopen', pinId: p.id, authorName: myName(), authorRole: myRole() }));
+        if (q('[data-act="del"]')) q('[data-act="del"]').addEventListener('click', () => sendCollabEvent({ type: 'pin_delete', pinId: p.id }));
         box.appendChild(card);
       }
       updateBriefSummary();
@@ -2416,6 +2620,10 @@
         }
       }
       for (const m of measuresList) {
+        const _ex = measureMeshes.get(m.id);
+        if (_ex && _ex.src !== (m.source || 'design_assumption')) {   // source changed -> rebuild tag
+          measuresGroup.remove(_ex.group); _ex.el.remove(); measureMeshes.delete(m.id);
+        }
         if (measureMeshes.has(m.id)) continue;
         const va = new THREE.Vector3(...m.a);
         const vb = new THREE.Vector3(...m.b);
@@ -2439,13 +2647,14 @@
         const el = document.createElement('div');
         el.className = 'measure-3d-tag';
         el.style.borderColor = col;
-        el.innerHTML = `<strong>${m.distMm} mm</strong> (${(m.distMm / 1000).toFixed(2)}m)<button type="button" class="measure-3d-del" aria-label="删除量尺">×</button><span class="sub">东西${m.dxMm} · 南北${m.dyMm} · 高${m.dzMm}</span>`;
+        const _src = m.source || 'design_assumption';
+        el.innerHTML = `<strong>${m.distMm} mm</strong> (${(m.distMm / 1000).toFixed(2)}m) <span class="src-badge src-${_src}">${SRC_LABEL[_src] || _src}</span><button type="button" class="measure-3d-del" aria-label="删除量尺">×</button><span class="sub">东西${m.dxMm} · 南北${m.dyMm} · 高${m.dzMm}</span>`;
         el.querySelector('.measure-3d-del').addEventListener('click', (e) => {
           e.stopPropagation();
           sendCollabEvent({ type: 'measure_delete', measureId: m.id });
         });
         overlayLayer.appendChild(el);
-        measureMeshes.set(m.id, { group: g, el, mid, measure: m });
+        measureMeshes.set(m.id, { group: g, el, mid, measure: m, src: m.source || 'design_assumption' });
       }
     }
 
@@ -2464,6 +2673,13 @@
             <strong style="color:var(--accent-teal);font-size:13px;">${fmtMm(m.distMm)}</strong>
             <span style="font-size:11px;color:var(--text-secondary);">${escapeHtml(m.authorName)}</span>
           </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="src-badge src-${escapeHtml(m.source || 'design_assumption')}">${SRC_LABEL[m.source || 'design_assumption']}</span>
+            ${m.label ? `<span style="font-size:11px;color:var(--text-primary);">${escapeHtml(m.label)}</span>` : ''}
+            <select class="src-select" data-act="src" aria-label="尺寸来源">
+              ${Object.keys(SRC_LABEL).map((k) => `<option value="${k}" ${k === (m.source || 'design_assumption') ? 'selected' : ''} ${k === 'measured' && !MEASURED_ROLES.has(myRole()) ? 'disabled' : ''}>${SRC_LABEL[k]}</option>`).join('')}
+            </select>
+          </div>
           <div style="color:var(--text-primary);font-family:var(--font-mono);font-size:11px;">东西 ΔX: ${m.dxMm}mm · 南北 ΔY: ${m.dyMm}mm · 高差 ΔZ: ${m.dzMm}mm</div>
           <div class="card-actions">
             <button type="button" class="mini-btn" data-act="focus">查看位置</button>
@@ -2477,6 +2693,7 @@
           }
         });
         card.querySelector('[data-act="del"]').addEventListener('click', () => sendCollabEvent({ type: 'measure_delete', measureId: m.id }));
+        card.querySelector('[data-act="src"]').addEventListener('change', (ev) => sendCollabEvent({ type: 'measure_update', measureId: m.id, source: ev.target.value, authorRole: myRole() }));
         list.appendChild(card);
       }
     }
@@ -2646,6 +2863,14 @@
       } else if (pkt.type === 'pin_delete') {
         pinsList = pinsList.filter((p) => p.id !== pkt.pinId);
         renderPinsTab();
+      } else if (pkt.type === 'notice') {
+        if (pkt.message) showToast(pkt.message);
+      } else if (pkt.type === 'measure_update') {
+        if (pkt.measure) {
+          const mi = measuresList.findIndex((m) => m.id === pkt.measure.id);
+          if (mi >= 0) measuresList[mi] = pkt.measure; else measuresList.push(pkt.measure);
+          renderMeasuresTab();
+        }
       } else if (pkt.type === 'measure_add') {
         if (pkt.measure && !measuresList.some((m) => m.id === pkt.measure.id)) {
           measuresList.push(pkt.measure);
@@ -2702,6 +2927,9 @@
           authorRole: currentUser?.role || '客户/业主',
           authorColor: currentUser?.color || '#34D399',
           status: 'open',
+          severity: payload.severity || 'unknown',
+          basisType: payload.basisType || 'unknown',
+          ontology: { cls: classifyMeshOntology(payload.meshName || '').cls, matchedBy: kernelInfo.live ? 'kernel' : 'local_rules' },
           x: payload.x || 0, y: payload.y || 0, z: payload.z || 0,
           nx: payload.nx || 0, ny: payload.ny || 1, nz: payload.nz || 0,
           camPos: payload.camPos || null, camTarget: payload.camTarget || null,
@@ -2710,11 +2938,36 @@
         pinsList.push(pinObj);
         renderPinsTab();
         saveGuestLocalState();
-      } else if (kind === 'pin_toggle') {
+      } else if (kind === 'pin_fix' || kind === 'pin_verify' || kind === 'pin_reopen' || kind === 'pin_toggle') {
         const p = pinsList.find((x) => x.id === payload.pinId);
         if (p) {
-          p.status = p.status === 'resolved' ? 'open' : 'resolved';
+          let act = kind;
+          if (act === 'pin_toggle') act = ['open', 'reopened'].includes(issStatus(p)) ? 'pin_fix' : 'pin_reopen';
+          let err = '';
+          if (act === 'pin_fix') {
+            if (!canFixPin(p)) err = PIN_FIX_ROLES.has(myRole()) ? '只有待修改的问题可以标记已修改' : `「${myRole()}」不能标记已修改`;
+            else if (!payload.version) err = '请填写修改所在的版本号';
+            else Object.assign(p, { status: 'fixed', fixedInVersion: payload.version, fixedBy: myName(), fixedByRole: myRole(), fixedAt: nowSec });
+          } else if (act === 'pin_verify') {
+            if (!canVerifyPin(p)) err = issStatus(p) !== 'fixed' ? '需要先标记已修改才能复查' : (p.fixedBy === myName() ? '复查人不能与修改人相同' : '只有提出人或项目总监可以复查关闭');
+            else Object.assign(p, { status: 'verified', verifiedBy: myName(), verifiedByRole: myRole(), verifiedAt: nowSec });
+          } else if (act === 'pin_reopen') {
+            if (!canReopenPin(p)) err = '只有提出人、复查人或项目总监可以重新打开';
+            else {
+              p.status = 'reopened'; p.reopenCount = (p.reopenCount || 0) + 1;
+              ['fixedInVersion', 'fixedBy', 'fixedByRole', 'fixedAt', 'verifiedBy', 'verifiedByRole', 'verifiedAt'].forEach((k) => delete p[k]);
+            }
+          }
+          if (err) showToast(err);
           renderPinsTab();
+          saveGuestLocalState();
+        }
+      } else if (kind === 'measure_update') {
+        const m = measuresList.find((x) => x.id === payload.measureId);
+        if (m) {
+          if (payload.source === 'measured' && !MEASURED_ROLES.has(myRole())) showToast('只有施工方/设计师/定制供应商/总监可以标为现场实测');
+          else m.source = payload.source;
+          renderMeasuresTab();
           saveGuestLocalState();
         }
       } else if (kind === 'pin_delete') {
@@ -2731,6 +2984,7 @@
         measuresList.push({
           id: 'gm_' + Math.random().toString(36).slice(2, 8),
           a, b, dxMm, dyMm, dzMm, distMm,
+          source: 'design_assumption',
           authorName: currentUser?.name || '免费体验访客',
           camPos: payload.camPos || null, camTarget: payload.camTarget || null,
           ts: nowSec,
@@ -2816,6 +3070,7 @@
                 else if (ev.type === 'measure_add') handleIncomingPacket({ type: 'measure_add', measure: ev.data, seq: ev.seq });
                 else if (ev.type === 'measure_delete') handleIncomingPacket({ type: 'measure_delete', ...ev.data, seq: ev.seq });
                 else if (ev.type === 'measure_clear') handleIncomingPacket({ type: 'measure_clear', seq: ev.seq });
+                else if (ev.type === 'measure_update') handleIncomingPacket({ type: 'measure_update', measure: ev.data, seq: ev.seq });
                 else if (ev.type === 'requirements') handleIncomingPacket({ type: 'requirements', requirements: ev.data, seq: ev.seq });
                 else if (ev.type === 'supplier_tasks') handleIncomingPacket({ type: 'supplier_tasks', supplierTasks: ev.data, seq: ev.seq });
                 else if (ev.type === 'version_added') handleIncomingPacket({ type: 'version_added', version: ev.data, seq: ev.seq });
@@ -2900,10 +3155,16 @@
     }
 
     document.getElementById('pin-cancel-btn').addEventListener('click', closePinPopover);
+    document.querySelectorAll('#pin-sev-seg button').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('#pin-sev-seg button').forEach((b2) => b2.setAttribute('aria-pressed', String(b2 === btn)));
+    }));
+    loadOntologyKernel();
     document.getElementById('pin-submit-btn').addEventListener('click', () => {
       const txt = document.getElementById('pin-comment-input').value.trim();
       if (!txt || !pendingPinData) return;
-      const payload = { type: 'pin_add', ...pendingPinData, comment: txt, authorName: currentUser?.name, authorRole: currentUser?.role, authorColor: currentUser?.color };
+      const sevBtn = document.querySelector('#pin-sev-seg [aria-pressed="true"]');
+      const payload = { type: 'pin_add', ...pendingPinData, comment: txt, authorName: currentUser?.name, authorRole: currentUser?.role, authorColor: currentUser?.color,
+        severity: sevBtn ? sevBtn.dataset.sev : 'unknown', basisType: document.getElementById('pin-basis-select').value };
       closePinPopover();
       sendCollabEvent(payload);
       setCollabOpen(true);
@@ -3143,6 +3404,7 @@
     });
 
     function renderLifecycleTab() {
+      try { localStorage.setItem('house3d_selections', JSON.stringify(lifecycleItemsList.map(function (x) { return { code: x.code, floor: x.floor, room: x.room, name: x.name, ontologyClass: x.ontologyClass, material: x.material, stage: x.stage }; }))); } catch (_) {}
       const filtersEl = document.getElementById('lc-stage-filters');
       const listEl = document.getElementById('lc-list');
       const cntEl = document.getElementById('cnt-lc');
@@ -4374,6 +4636,8 @@
             camTarget: [controls.target.x, controls.target.y, controls.target.z],
             authorName: currentUser?.name,
             authorColor: currentUser?.color,
+            authorRole: currentUser?.role,
+            source: 'design_assumption',
           };
           cancelMeasureDraft();
           sendCollabEvent(payload);
@@ -4618,6 +4882,7 @@
       closeLoginModal();
       updateBriefSummary();
       renderBomTab();
+      try { renderPinsTab(); renderMeasuresTab(); } catch (_) {}
       renderVersionsTab();
       connectCollab();
     }
@@ -4722,7 +4987,7 @@
       updateBriefSummary();
       renderBomTab();
       renderVersionsTab();
-      if (savedProfile && savedProfile.name && (API_BASE.includes('localhost') || API_BASE.includes('127.0.0.1'))) {
+      if (savedProfile && savedProfile.name && (API_BASE.includes('localhost') || API_BASE.includes('127.0.0.1') || window.COLLAB_API_BASE)) {
         connectCollab();
       }
     }
@@ -5037,5 +5302,21 @@
     }
     markDirty(14);
   </script>
+
+<!-- role guide entry + ?tab= deep link (added 2026-11-29) -->
+<a id="zj-guide-link" href="guide.html" title="按身份查看功能与用法" style="position:fixed;left:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#D4AF63;color:#111;font:600 13px/1 -apple-system,'PingFang SC',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>使用指南</a>
+<a id="zj-mood-link" href="materials.html" title="材料温度板：软装公司/设计师/业主一起感受房间材质" style="position:fixed;left:16px;bottom:62px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#2a2622;color:#D4AF63;border:1px solid #D4AF63;font:600 13px/1 -apple-system,'PingFang SC',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><circle cx="17" cy="7" r="4"/><rect x="3" y="14" width="18" height="7"/></svg>材料温度板</a>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), role = q.get('role'), tab = q.get('tab');
+  var a = document.getElementById('zj-guide-link'); if (a && role) a.href = 'guide.html?role=' + encodeURIComponent(role);
+  var mb = document.getElementById('zj-mood-link'); if (mb) { var mq = new URLSearchParams(); ['role','name','apiBase'].forEach(function(k){ if (q.get(k)) mq.set(k, q.get(k)); }); if (mq.toString()) mb.href = 'materials.html?' + mq.toString(); }
+  if (!tab) return; var n = 0;
+  (function tryTab(){ var b = document.querySelector('[data-tab="' + tab.replace(/[^a-z]/g, '') + '"]');
+    if (b) { b.click(); return; } if (n++ < 40) setTimeout(tryTab, 250); })();
+})();
+</script>
 </body>
 </html>

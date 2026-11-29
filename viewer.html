@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>筑境 4D · ArchiSpace 4D | 免费在线 3D 户型漫游与空间体检平台</title>
-  <meta name="description" content="免注册永久免费体验 4 层住宅 3D 全景漫游、过门洞导览、门扇扫掠防碰撞与空间体检；专业版支持多人实时协作、BOM 造价与全链路追踪。" />
-  <meta property="og:title" content="筑境 4D · ArchiSpace 4D | 在线 3D 家装漫游与空间协作平台" />
-  <meta property="og:description" content="打开即用，免注册体验 3D 户型浏览、过门洞导览、家具门扇扫掠防碰撞与 mm 量尺。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ArchiSpace 4D | Online 3D Home Tour and Spatial Analysis</title>
+  <meta name="description" content="Explore a four-storey home in 3D, follow a guided room-to-room tour, check door-swing clearances and measure in millimetres. No sign-up required." />
+  <meta property="og:title" content="ArchiSpace 4D | Interactive Home Tour and Design Collaboration" />
+  <meta property="og:description" content="Open an interactive 3D home tour with room navigation, spatial checks, revision pins and precise measurements." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0F12'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23D4AF63' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script type="importmap">
   {
@@ -56,6 +56,10 @@
       background: var(--bg-canvas); color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
+      background:linear-gradient(90deg,rgba(4,5,8,.30),transparent 24%,transparent 72%,rgba(4,5,8,.34));
     }
 
     button { font-family: inherit; color: inherit; cursor: pointer; }
@@ -320,7 +324,7 @@
     /* Right Collaboration Panel */
     #collab-panel {
       position: fixed; top: 64px; right: 16px; bottom: 16px;
-      width: min(368px, calc(100vw - 32px));
+      width: min(408px, calc(100vw - 32px));
       display: flex; flex-direction: column;
       background: var(--surface-glass);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -330,17 +334,25 @@
       opacity: 0; pointer-events: none; visibility: hidden; transform: translateX(24px);
       transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out), visibility 0.24s;
     }
+    .workspace-heading {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 14px 12px; border-bottom:1px solid var(--border-hairline);
+      background:linear-gradient(135deg,rgba(212,175,99,.12),rgba(255,255,255,.02));
+    }
+    .workspace-heading-copy { min-width:0; display:grid; gap:3px; }
+    .workspace-eyebrow { color:var(--accent-gold-hover); font:700 9px/1.2 var(--font-mono); letter-spacing:.14em; }
+    .workspace-title { color:var(--text-primary); font-size:15px; line-height:1.25; }
+    .workspace-flow { color:var(--text-secondary); font-size:10.5px; overflow-wrap:anywhere; }
+    .workspace-live { flex:0 0 auto; padding:4px 8px; border:1px solid rgba(52,211,153,.35); border-radius:999px; color:#86efac; background:rgba(52,211,153,.10); font:700 9px/1 var(--font-mono); letter-spacing:.08em; }
     body.collab-open #collab-panel {
       opacity: 1; pointer-events: auto; visibility: visible; transform: translateX(0);
     }
 
     .tab-bar {
-      display: flex; border-bottom: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.025); overflow-x: auto; flex-wrap: wrap;
+      display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-bottom:1px solid var(--border-hairline); background:rgba(255,255,255,.025);
     }
     .tab-btn {
-      flex: 1 0 auto; background: transparent; border: none; color: var(--text-secondary);
-      padding: 8px 8px; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+      min-width:0; background:transparent; border:none; color:var(--text-secondary); padding:9px 4px; font-size:10.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       border-bottom: 2px solid transparent; transition: all 0.16s;
     }
     .tab-btn:hover { color: var(--text-primary); }
@@ -749,7 +761,7 @@
       #collab-topbar .top-btn { padding: 3px 8px; font-size: 11px; }
       #collab-panel {
         top: 146px; right: 12px; left: 12px; width: auto;
-        height: 42vh; max-height: calc(100vh - 224px); bottom: auto;
+        height: calc(100dvh - 230px); max-height: none; bottom: auto;
       }
       #bottom-dock { bottom: 12px; width: calc(100vw - 24px); }
     }
@@ -765,10 +777,40 @@
       body.collab-open .cta-gold-btn { background: rgba(26, 26, 30, 0.96) !important; }
       .qa-sugg-btn { background: rgba(24, 24, 29, 0.94); }
       #login-modal { background: rgba(10, 10, 12, 0.92); }
+      button, select, .mini-btn, .mode-btn, .tab-btn, .ctx-btn { min-height:44px; touch-action:manipulation; }
+      input, textarea, select { font-size:16px !important; }
+    }
+    #language-control {
+      display:flex; align-items:center; min-height:44px; padding:0 8px;
+      border:1px solid var(--border-gold); border-radius:999px;
+      background:rgba(18,18,22,0.92); box-shadow:var(--shadow-panel);
+    }
+    #language-select {
+      min-height:36px; max-width:132px; border:0; outline:0; cursor:pointer;
+      color:var(--text-primary); background:transparent; font:600 12px/1.2 var(--font-ui);
+    }
+    #language-select:focus-visible { outline:2px solid var(--accent-gold-hover); outline-offset:3px; border-radius:6px; }
+    #language-select option { color:#17171b; background:#fff; }
+    .sr-only {
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+    .skip-link { position:fixed; top:8px; left:50%; z-index:1000; transform:translate(-50%,-160%); padding:10px 14px; border-radius:8px; background:var(--accent-gold); color:var(--on-gold); font-weight:700; text-decoration:none; transition:transform .16s var(--ease-out); }
+    .skip-link:focus { transform:translate(-50%,0); }
+    @media (max-width: 720px) {
+      #minimal-actions {
+        left:12px; right:12px; width:auto; justify-content:flex-start;
+        overflow-x:auto; overflow-y:hidden; padding-bottom:4px; scrollbar-width:none;
+      }
+      #minimal-actions::-webkit-scrollbar { display:none; }
+      #language-control { order:-1; padding:0 5px; flex:0 0 auto; }
+      #language-select { max-width:104px; font-size:11px; }
+      #minimal-actions .hud-pill-btn { flex:0 0 auto; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#house-qa-input">Skip to smart home search</a>
   <div id="canvas-container"></div>
   <div id="overlay-layer"></div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
@@ -852,6 +894,10 @@
 
   <!-- Top-Right Minimal Action (Pricing + Virtual Tour + Garden toggle + Start Collaboration) -->
   <div id="minimal-actions">
+    <div id="language-control">
+      <label class="sr-only" for="language-select">Language</label>
+      <select id="language-select" aria-label="Language" title="Language"></select>
+    </div>
     <button type="button" class="hud-pill-btn" id="btn-pricing-modal" title="查看免费版与专业协作版功能对比">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
       <span>版本权益</span>
@@ -922,17 +968,21 @@
 
   <!-- Right Collaborative Workspace Panel (Visible ONLY in Collab Mode) -->
   <aside id="collab-panel" aria-label="团队协作面板">
+    <div class="workspace-heading">
+      <div class="workspace-heading-copy"><span class="workspace-eyebrow">4D DESIGN COORDINATION</span><strong class="workspace-title">Project workspace</strong><span class="workspace-flow">Brief → Design → Cost → Delivery</span></div>
+      <span class="workspace-live">LIVE</span>
+    </div>
     <div class="tab-bar">
-      <button type="button" class="tab-btn active" data-tab="home">需求</button>
-      <button type="button" class="tab-btn" data-tab="chat">群聊(<span id="cnt-chat">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="create">造物</button>
-      <button type="button" class="tab-btn" data-tab="versions">版本(<span id="cnt-ver">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="bom">造价</button>
-      <button type="button" class="tab-btn" data-tab="pins">标注(<span id="cnt-pins">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="measures">量尺(<span id="cnt-measures">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="analytics">体检</button>
-      <button type="button" class="tab-btn" data-tab="lifecycle">全链路(<span id="cnt-lc">12</span>)</button>
-      <button type="button" class="tab-btn" data-tab="studio">工作室</button>
+      <button type="button" class="tab-btn active" data-tab="home" title="Requirements">需求</button>
+      <button type="button" class="tab-btn" data-tab="chat" title="Chat">群聊(<span id="cnt-chat">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="create" title="Create">造物</button>
+      <button type="button" class="tab-btn" data-tab="versions" title="Versions">版本(<span id="cnt-ver">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="bom" title="Costs">造价</button>
+      <button type="button" class="tab-btn" data-tab="pins" title="Pins">标注(<span id="cnt-pins">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="measures" title="Measurements">量尺(<span id="cnt-measures">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="analytics" title="Analysis">体检</button>
+      <button type="button" class="tab-btn" data-tab="lifecycle" title="Lifecycle">全链路(<span id="cnt-lc">12</span>)</button>
+      <button type="button" class="tab-btn" data-tab="studio" title="Studio">工作室</button>
     </div>
 
     <div class="tab-body active" id="tab-home">
@@ -1296,6 +1346,7 @@
   </div>
 
   <!-- DEPLOY_CONFIG_HOOK -->
+  <script src="./i18n.js"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1394,7 +1445,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261128_opt62';
+    const VIEWER_BUILD = '20261128_ui26';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1863,7 +1914,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261128_opt62';
+    const ASSET_VERSION = '20261128_ui26';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 7007312, 'B1': 905056, 'B2': 2607684, '2F': 5157676 };

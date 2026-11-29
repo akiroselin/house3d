@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>筑境 4D · 使用指南</title>
+<meta name="description" content="按身份了解筑境 4D 的功能：能做什么、怎么用、看不到什么。">
+<style>
+:root{
+  --bg:#0E0F12; --bg2:#15171C; --card:#1B1E24; --line:#2A2E36; --text:#F8F6F1; --muted:#A6A8B3;
+  --gold:#D4AF63; --gold2:#E5C57B; --ok:#34D399; --warn:#EAB308; --off:#6B7280; --danger:#EF4444;
+  --display:"Cinzel","Songti SC","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+:root[data-theme="light"]{ --bg:#FFFFFF; --bg2:#F6F5F2; --card:#FFFFFF; --line:#E5E5E5; --text:#171717; --muted:#475569; --gold:#A16207; --gold2:#854D0E; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#FFFFFF; --bg2:#F6F5F2; --card:#FFFFFF; --line:#E5E5E5; --text:#171717; --muted:#475569; --gold:#A16207; --gold2:#854D0E; } }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;letter-spacing:.04em}
+.brand svg{width:28px;height:28px}
+nav.toc{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav.toc a{padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13px;white-space:nowrap}
+nav.toc a:hover{color:var(--text);background:var(--bg2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 14px/1 var(--sans);cursor:pointer;text-decoration:none;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#111}
+.btn.primary:hover{background:var(--gold2)}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;display:grid;place-items:center}
+.hero{padding:72px 0 28px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,7vw,92px);line-height:1.02;letter-spacing:-.02em;margin:14px 0 18px}
+h2{font-family:var(--display);font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+.lead{font-size:18px;color:var(--muted);max-width:720px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.sub{color:var(--muted);margin:0 0 28px;max-width:760px}
+/* role picker */
+.roles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:30px}
+.role{position:relative;text-align:left;padding:16px 14px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:border-color .2s,transform .2s}
+.role:hover{border-color:var(--gold)}
+.role[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.role svg{width:26px;height:26px;color:var(--gold)}
+.role b{display:block;margin:10px 0 2px;font-size:15px}
+.role span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+/* role panel */
+.panel{margin-top:22px;border:1px solid var(--line);border-radius:22px;background:var(--bg2);padding:28px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;justify-content:space-between;margin-bottom:22px}
+.panel-head h2{margin:0}
+.tagline{color:var(--muted);margin:6px 0 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cap .where{display:inline-flex;gap:6px;align-items:center;font:600 11px/1 var(--mono);color:var(--gold);letter-spacing:.06em;margin-bottom:10px}
+.cap p{margin:0;color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h3{display:flex;align-items:center;gap:8px}
+ol.steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font:700 13px/26px var(--mono);text-align:center}
+ol.steps li b{display:block}
+ol.steps li span{color:var(--muted);font-size:14px}
+ul.plain{margin:10px 0 0;padding-left:18px;color:var(--muted)}
+ul.plain li{margin:4px 0}
+kbd{font:600 12px/1 var(--mono);padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:var(--bg2)}
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mode .k{float:right}
+.mode svg{width:24px;height:24px;color:var(--gold)}
+.mode p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+/* matrix */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th,td{padding:12px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:var(--bg2);font-size:12.5px;color:var(--muted);font-weight:600;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+td.f b{display:block}
+td.f span{color:var(--muted);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.c-full{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.c-read{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.c-none{color:var(--off)}
+th.me,td.me{background:color-mix(in srgb,var(--gold) 9%,transparent)}
+/* lifecycle */
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;position:relative}
+.stage .n{font:700 11px/1 var(--mono);color:var(--gold)}
+.stage b{display:block;margin:6px 0 4px}
+.stage p{margin:0;font-size:12.5px;color:var(--muted)}
+.stage .who{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+.stage .who i{font-style:normal;font-size:11px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--muted)}
+.stage.me{border-color:var(--gold)}
+.skills{margin-top:10px;font:12px/1.5 var(--mono);color:var(--muted)}
+/* status */
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.st ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+#live{font:600 12px/1 var(--mono)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:8px 0 0}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:1024px){ .roles{grid-template-columns:repeat(3,minmax(0,1fr))} .modes{grid-template-columns:repeat(3,minmax(0,1fr))} .flow{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:768px){ .grid3,.status{grid-template-columns:1fr} .cols{grid-template-columns:1fr} nav.toc{display:none} .flow{grid-template-columns:repeat(2,minmax(0,1fr))} .panel{padding:20px} }
+@media (max-width:420px){ .roles{grid-template-columns:repeat(2,minmax(0,1fr))} .modes{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4 4 5-6 5 6 4-4-2 11H5z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12l-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.4L14 3l-3 3 3.6 3.4"/><path d="M21 9l-3.5-3.5L13 10l3.5 3.5z"/></symbol>
+    <symbol id="i-cab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M10 11v2M14 11v2"/></symbol>
+    <symbol id="i-lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6l3 8H6z"/><path d="M12 10v8M8 22h8"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="4.5"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="i-peek" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9V5h4M19 9V5h-4M5 15v4h4M19 15v4h-4"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3h10v18"/><path d="M14 4l6 2v15l-6-1"/><path d="M11 12h.01"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="返回 3D 空间">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E0F12"/><path d="M16 44V26l16-11 16 11v18H36V32h-8v12H16z" fill="none" stroke="#D4AF63" stroke-width="4" stroke-linejoin="round"/></svg>
+      筑境 4D
+    </a>
+    <nav class="toc" aria-label="页面目录">
+      <a href="#who">选身份</a><a href="#tools">5 种操作</a><a href="#matrix">功能权限</a><a href="#flow">项目流程</a><a href="#status">运行状态</a><a href="#faq">常见问题</a>
+    </nav>
+    <button class="iconbtn" id="theme" aria-label="切换深浅色" title="切换深浅色"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="who">
+    <div class="eyebrow">使用指南 · 先选你是谁</div>
+    <h1>同一套房子，<br>六种看法。</h1>
+    <p class="lead">筑境 4D 把整套房子做成可走进去的 3D 空间。业主、总监、设计师、施工方和两类供应商在同一个模型里看、标、量、改。选一个身份，看它能做什么、第一次怎么用。</p>
+    <div class="roles" role="group" aria-label="选择身份" id="roles"></div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+
+  <section id="tools"><div class="wrap">
+    <div class="eyebrow">左侧工具条 · 数字键切换</div>
+    <h2>5 种操作模式</h2>
+    <p class="sub">进入 3D 空间后，工具条上的 5 个按钮决定鼠标"点下去"会发生什么。按数字键 <kbd>1</kbd>–<kbd>5</kbd> 也能切换。</p>
+    <div class="modes" id="modes"></div>
+  </div></section>
+
+  <section id="matrix"><div class="wrap">
+    <div class="eyebrow">右侧面板 · 10 个标签页</div>
+    <h2>谁能用哪个功能</h2>
+    <p class="sub">绿色 = 可以完整使用；黄色 = 只能查看或部分可用；灰色 = 该身份看不到。当前选中的身份会高亮一列。</p>
+    <div class="tablewrap"><table id="mtable"></table></div>
+  </div></section>
+
+  <section id="flow"><div class="wrap">
+    <div class="eyebrow">全链路标签页 · 7 个阶段</div>
+    <h2>一个柜子从设计到验收</h2>
+    <p class="sub">每件定制品都在"全链路"里按 7 个阶段推进。高亮的是你这个身份要动手的阶段；下方小字是背后对应的设计 Skill（interior-design-skills）。</p>
+    <div class="flow" id="stages"></div>
+  </div></section>
+
+  <section id="status"><div class="wrap">
+    <div class="eyebrow">诚实说明</div>
+    <h2>哪些功能现在能用</h2>
+    <p class="sub">网站本身是静态页面；协作、上传和体检要连到协作服务器；Blender、CADCraft 等工具只能在装了它们的那台电脑上用。<span id="live">正在检测协作服务器…</span></p>
+    <div class="status">
+      <div class="st"><h3><span class="dot" style="background:var(--ok)"></span>打开网页就能用</h3><ul><li>四层 3D 漫游、楼层与房间视角</li><li>拖动看内部、柜门抽屉开合</li><li>两点量尺（毫米）</li><li>材料、五金与工艺规格（不含单价）</li></ul></div>
+      <div class="st"><h3><span class="dot" id="srvdot" style="background:var(--warn)"></span>需要协作服务器</h3><ul><li>群聊、@提醒、实时指针与视角跟随</li><li>标注与量尺同步给所有人</li><li>版本提交与总监审批</li><li>造物生成、CAD/草图/视频上传</li><li>体检计算、房屋问答、全链路记录</li></ul></div>
+      <div class="st"><h3><span class="dot" style="background:var(--off)"></span>只在本机工作室可用</h3><ul><li>Blender MCP 建模渲染</li><li>CADCraft / Sawhorse 木作体块</li><li>Pascal 本地编辑器与 MCP</li><li>AutoCAD 图纸重绘技能、视频抽帧</li></ul></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <h2>常见问题</h2>
+    <details><summary>为什么我看不到价格？</summary><p>单价、人工费和电商链接只对"客户/业主"和"项目总监"开放。其他身份在造价页能看到材料、规格、五金和工艺，价格列自动隐藏。</p></details>
+    <details><summary>我改了东西，为什么别人还看不到？</summary><p>设计改动先存成你的"个人版本"，提交后由项目总监审批。批准后才会同步成所有人看到的"基础版本"。旧版本不会被删除，随时可以在版本页对比。</p></details>
+    <details><summary>标注和量尺怎么让对方看到？</summary><p>连上协作服务器时，你发的标注和量尺会实时出现在每个人的 3D 里；对方点"定位查看"就能飞到同一个位置。没连上时，这些只保存在你自己的浏览器里。</p></details>
+    <details><summary>手机能用吗？</summary><p>可以浏览和量尺；标注、上传等操作在电脑上更顺手。</p></details>
+    <details><summary>可以换身份吗？</summary><p>可以。在 3D 空间右上角点"切换身份"，或在本页选另一个身份后点"以该身份进入"。</p></details>
+  </div></section>
+</main>
+
+<footer><div class="wrap">筑境 4D · ArchiSpace 使用指南 · 功能与权限依据当前版本的 3D 空间页面整理。</div></footer>
+
+<script>
+(function(){
+  var ROLES = [
+    { id:'client', name:'客户/业主', icon:'i-home', short:'看方案、提需求、拍板',
+      tagline:'你是这套房子的主人：随时走进去看，提出想法，确认每一项细节，并看到完整造价。',
+      caps:[
+        {w:'需求', t:'写下你的目标', d:'在"需求"页记下想要的功能和喜好，并看到设计进度。'},
+        {w:'标注', t:'指着说"这里要改"', d:'切到标注模式，点模型上任何位置留言，设计师会收到。'},
+        {w:'造价', t:'看完整造价', d:'单价、人工费和购买链接对你开放，可以对比不同材料的花费。'}],
+      steps:[
+        {b:'先逛一圈', s:'用楼层按钮切到 1F、2F、B1、B2，按住左键拖动旋转。'},
+        {b:'按 2 拖开看看', s:'拖动柜子或墙，看里面的结构，松手自动复原。'},
+        {b:'按 4 留下意见', s:'在想改的地方点一下，写明原因，发布给团队。'},
+        {b:'看造价', s:'打开"造价"页，按区域查看材料和金额。'}],
+      cant:['不能直接改模型，修改由设计师提交、总监审批','版本批准由项目总监操作'],
+      tab:'home', price:true },
+    { id:'director', name:'项目总监', icon:'i-crown', short:'审批版本、管全局',
+      tagline:'你把控进度和质量：审批设计改动，掌握全部造价，跟踪每件定制品到交付。',
+      caps:[
+        {w:'版本', t:'审批改动', d:'设计师提交的个人版本在这里排队，可以对比后"认可并同步基础版"或"驳回"。'},
+        {w:'全链路', t:'跟踪生产到安装', d:'每件定制品 7 个阶段的状态一目了然，可导出 CSV。'},
+        {w:'造价', t:'全部价格与寻源', d:'单价、人工费、电商直达链接全部可见。'}],
+      steps:[
+        {b:'打开"版本"页', s:'看待审批列表，点开对比前后差异。'},
+        {b:'批准或驳回', s:'批准后自动成为新的基础版本，所有人同步；旧版本保留。'},
+        {b:'看"体检"', s:'检查动线净距、收纳容积和采光，发现问题直接标注。'},
+        {b:'更新"全链路"', s:'推进阶段、导出 CSV 给工厂或项目群。'}],
+      cant:['所有功能都对你开放'],
+      tab:'versions', price:true },
+    { id:'designer', name:'设计师', icon:'i-pen', short:'改方案、出新版本',
+      tagline:'你负责把想法变成模型：量尺寸、放新物件、处理标注，并提交新版本给总监。',
+      caps:[
+        {w:'造物', t:'用图片生成 3D', d:'上传一张参考图并写尺寸，生成可放进空间的物件或贴图。'},
+        {w:'标注', t:'处理意见', d:'逐条查看业主和施工方的标注，改完点"标为已改"。'},
+        {w:'版本', t:'提交新版本', d:'把你的修改保存为个人版本，填写原因后提交总监审批。'}],
+      steps:[
+        {b:'看"标注"列表', s:'点"定位查看"飞到问题位置。'},
+        {b:'按 5 量尺', s:'点两点得到毫米尺寸，核对图纸。'},
+        {b:'在"造物"里放物件', s:'上传参考图、填写尺寸，生成后放到选中的面上。'},
+        {b:'提交版本', s:'在"版本"页写明原因，点"保存个人版本并提交总监审批"。'}],
+      cant:['看不到单价和人工费','不能自己批准版本'],
+      tab:'pins', price:false },
+    { id:'builder', name:'施工方', icon:'i-hammer', short:'看尺寸、照图施工',
+      tagline:'你要按图把房子做出来：随时量尺寸、看构造，现场问题直接标在模型上。',
+      caps:[
+        {w:'量尺', t:'现场核尺寸', d:'两点量尺精确到毫米，可保存并分享给设计师。'},
+        {w:'拖开看内部', t:'看构造层次', d:'拖动柜体或墙面看里面的做法，松手复原。'},
+        {w:'标注', t:'反馈现场问题', d:'把现场冲突或疑问钉在模型上，附上原因。'}],
+      steps:[
+        {b:'切到要施工的楼层', s:'用楼层与房间视角按钮直接定位。'},
+        {b:'按 5 量关键尺寸', s:'净高、洞口、柜体外包尺寸都能量。'},
+        {b:'按 3 开合柜门', s:'检查开门方向和净空是否会碰墙或家电。'},
+        {b:'按 4 报问题', s:'在冲突处留标注，设计师会收到。'}],
+      cant:['看不到价格','不能修改模型或批准版本'],
+      tab:'measures', price:false },
+    { id:'joinery', name:'全屋定制供应商', icon:'i-cab', short:'确认柜体、排产',
+      tagline:'你负责柜体和木作：确认尺寸与细节，拆单生产，并更新发货与安装进度。',
+      caps:[
+        {w:'需求', t:'确认细节', d:'在"需求"页的供应商任务里提交待确认细节，确认后打勾。'},
+        {w:'造价', t:'查材料与五金规格', d:'板材、五金、工艺标准都能看，价格列隐藏。'},
+        {w:'全链路', t:'更新生产状态', d:'深化拆单、工厂生产、发货在途，一步步推进。'}],
+      steps:[
+        {b:'按 3 开合每个柜子', s:'核对开门方式、抽屉深度和五金。'},
+        {b:'按 5 复核尺寸', s:'量柜体外包和洞口尺寸，有出入就标注。'},
+        {b:'在"需求"里确认细节', s:'逐条点"确认细节"，有问题重开。'},
+        {b:'推进"全链路"', s:'排产后更新阶段，团队实时可见。'}],
+      cant:['看不到业主侧价格','不能改模型或批准版本'],
+      tab:'lifecycle', price:false },
+    { id:'lighting', name:'灯光/软装供应商', icon:'i-lamp', short:'选灯具、配软装',
+      tagline:'你负责灯光和软装：看空间与采光，确认灯位与软装清单，跟进到货和安装。',
+      caps:[
+        {w:'体检', t:'看采光与视线', d:'查看窗地比和太阳方位，判断哪里需要补光。'},
+        {w:'需求', t:'确认清单', d:'在供应商任务里提交灯具和软装的待确认细节。'},
+        {w:'全链路', t:'跟进到货安装', d:'更新发货与现场安装状态。'}],
+      steps:[
+        {b:'逛到要配灯的房间', s:'用房间视角直接切换。'},
+        {b:'打开"体检"', s:'看采光与视线分析结果。'},
+        {b:'按 4 标出灯位', s:'在天花或墙面点出建议位置并说明。'},
+        {b:'在"需求"里确认', s:'把灯具与软装细节提交确认。'}],
+      cant:['看不到业主侧价格','不能改模型或批准版本'],
+      tab:'home', price:false }
+  ];
+  var MODES = [
+    {k:'1', icon:'i-orbit', t:'漫游旋转', d:'按住左键拖动转视角，滚轮缩放，右键平移。'},
+    {k:'2', icon:'i-peek', t:'拖开看内部', d:'拖动任何物件看里面，松手自动弹回原位。'},
+    {k:'3', icon:'i-door', t:'开合柜门', d:'点柜门或抽屉，原地打开或关上。'},
+    {k:'4', icon:'i-pin', t:'修改标注', d:'点模型任意处，写下要改什么、为什么。'},
+    {k:'5', icon:'i-ruler', t:'两点量尺', d:'依次点两个点，得到毫米距离。'}];
+  // F = full, R = read/partial, N = none ; order: client, director, designer, builder, joinery, lighting
+  var FEAT = [
+    {t:'需求', d:'目标与进度、供应商确认任务', a:['F','F','R','R','F','F']},
+    {t:'群聊', d:'@提醒、实时指针与视角跟随', a:['F','F','F','F','F','F']},
+    {t:'标注', d:'在 3D 里钉问题、标为已改', a:['F','F','F','F','F','F']},
+    {t:'量尺', d:'两点毫米尺寸，保存与分享', a:['F','F','F','F','F','F']},
+    {t:'版本', d:'个人版本提交 / 总监审批', a:['R','F','F','R','R','R']},
+    {t:'造物', d:'图片 + 尺寸生成 3D 物件', a:['N','F','F','N','R','R']},
+    {t:'造价', d:'材料五金工艺；单价与链接', a:['F','F','R','R','R','R']},
+    {t:'体检', d:'动线、收纳、采光、造价、尺寸对账', a:['R','F','F','R','R','F']},
+    {t:'全链路', d:'7 阶段生产交付追踪，导出 CSV', a:['R','F','R','F','F','F']},
+    {t:'工作室', d:'CAD/草图/视频上传，本机工具', a:['N','F','F','R','R','N']}];
+  var STAGES = [
+    {t:'设计中', d:'方案、立面、材料', who:[0,2], sk:'brief · layout · concept · joinery'},
+    {t:'已定稿', d:'总监审批基础版本', who:[0,1], sk:'review · drawings'},
+    {t:'深化拆单', d:'柜体分格、板材、五金', who:[2,4], sk:'joinery · cost'},
+    {t:'工厂生产', d:'排产、加工', who:[4], sk:'—'},
+    {t:'发货在途', d:'物流与到货', who:[4,5], sk:'ffe · delivery'},
+    {t:'现场安装', d:'按图安装、复尺', who:[3,4,5], sk:'delivery · mep'},
+    {t:'验收交付', d:'对照模型验收', who:[0,1,3], sk:'review · delivery'}];
+  var CHIP = {F:'<span class="chip c-full">完整</span>', R:'<span class="chip c-read">查看/部分</span>', N:'<span class="chip c-none">—</span>'};
+  function el(id){return document.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var cur = 0;
+  try { var saved = localStorage.getItem('zj_guide_role'); if (saved != null && ROLES[+saved]) cur = +saved; } catch(e){}
+  var qp = new URLSearchParams(location.search).get('role');
+  if (qp) ROLES.forEach(function(r,i){ if (r.name === qp || r.id === qp) cur = i; });
+
+  el('roles').innerHTML = ROLES.map(function(r,i){
+    return '<button class="role" data-i="'+i+'" aria-pressed="'+(i===cur)+'"><svg><use href="#'+r.icon+'"/></svg><b>'+esc(r.name)+'</b><span>'+esc(r.short)+'</span></button>';
+  }).join('');
+  el('modes').innerHTML = MODES.map(function(m){
+    return '<div class="mode"><kbd class="k">'+m.k+'</kbd><svg><use href="#'+m.icon+'"/></svg><h3>'+m.t+'</h3><p>'+m.d+'</p></div>';
+  }).join('');
+
+  function enterHref(r){ return 'index.html?role='+encodeURIComponent(r.name)+'&tab='+r.tab; }
+  function renderPanel(){
+    var r = ROLES[cur];
+    el('panel').innerHTML =
+      '<div class="panel-head"><div><div class="eyebrow">你的身份</div><h2>'+esc(r.name)+'</h2><p class="tagline">'+esc(r.tagline)+'</p></div>'+
+      '<a class="btn primary" href="'+enterHref(r)+'">以「'+esc(r.name)+'」身份进入 3D 空间 <svg width="16" height="16"><use href="#i-arrow"/></svg></a></div>'+
+      '<div class="grid3">'+r.caps.map(function(c){return '<div class="cap"><div class="where">右侧面板 · '+esc(c.w)+'</div><h3>'+esc(c.t)+'</h3><p>'+esc(c.d)+'</p></div>'}).join('')+'</div>'+
+      '<div class="cols"><div class="box"><h3>第一次使用，跟着做 4 步</h3><ol class="steps">'+r.steps.map(function(s){return '<li><b>'+esc(s.b)+'</b><span>'+esc(s.s)+'</span></li>'}).join('')+'</ol></div>'+
+      '<div class="box"><h3><svg width="18" height="18" style="color:var(--gold)"><use href="#i-lock"/></svg>权限说明</h3><ul class="plain">'+
+      '<li>价格：'+(r.price?'单价、人工费和购买链接<b style="color:var(--ok)">可见</b>':'价格列<b style="color:var(--warn)">自动隐藏</b>，规格与工艺可查')+'</li>'+
+      r.cant.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>'+
+      '<h3 style="margin-top:18px">常用按键</h3><ul class="plain"><li><kbd>1</kbd>–<kbd>5</kbd> 切换操作模式</li><li>按住左键拖动：旋转；滚轮：缩放</li></ul></div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.role'), function(b){ b.setAttribute('aria-pressed', String(+b.dataset.i===cur)); });
+    renderMatrix(); renderStages();
+    try { localStorage.setItem('zj_guide_role', String(cur)); } catch(e){}
+  }
+  function renderMatrix(){
+    var h = '<thead><tr><th>功能</th>'+ROLES.map(function(r,i){return '<th class="'+(i===cur?'me':'')+'">'+esc(r.name)+'</th>'}).join('')+'</tr></thead><tbody>';
+    FEAT.forEach(function(f){
+      h += '<tr><td class="f"><b>'+esc(f.t)+'</b><span>'+esc(f.d)+'</span></td>'+f.a.map(function(v,i){return '<td class="'+(i===cur?'me':'')+'">'+CHIP[v]+'</td>'}).join('')+'</tr>';
+    });
+    el('mtable').innerHTML = h+'</tbody>';
+  }
+  function renderStages(){
+    el('stages').innerHTML = STAGES.map(function(s,i){
+      var mine = s.who.indexOf(cur) >= 0;
+      return '<div class="stage'+(mine?' me':'')+'"><div class="n">0'+(i+1)+'</div><b>'+s.t+'</b><p>'+s.d+'</p><div class="who">'+s.who.map(function(w){return '<i>'+esc(ROLES[w].name)+'</i>'}).join('')+'</div><div class="skills">'+s.sk+'</div></div>';
+    }).join('');
+  }
+  el('roles').addEventListener('click', function(e){ var b = e.target.closest('.role'); if (!b) return; cur = +b.dataset.i; renderPanel(); });
+  renderPanel();
+
+  // theme toggle
+  el('theme').addEventListener('click', function(){
+    var root = document.documentElement, dark = getComputedStyle(root).getPropertyValue('--bg').trim().toLowerCase() === '#0e0f12';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    try { localStorage.setItem('zj_guide_theme', dark ? 'light' : 'dark'); } catch(e){}
+  });
+  try { var th = localStorage.getItem('zj_guide_theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch(e){}
+
+  // live collab-server check
+  var api = (new URLSearchParams(location.search).get('apiBase') || window.COLLAB_API_BASE || location.origin).replace(/\/$/,'');
+  var ctl = new AbortController(); setTimeout(function(){ ctl.abort(); }, 3500);
+  fetch(api + '/health', {signal: ctl.signal}).then(function(r){ if (!r.ok) throw 0; return r.json().catch(function(){return {}}); }).then(function(){
+    el('live').textContent = ' 协作服务器：已连接。'; el('live').style.color = 'var(--ok)'; el('srvdot').style.background = 'var(--ok)';
+  }).catch(function(){
+    el('live').textContent = ' 协作服务器：未连接（当前只能单人浏览）。'; el('live').style.color = 'var(--warn)';
+  });
+})();
+</script>
+</body>
+</html>

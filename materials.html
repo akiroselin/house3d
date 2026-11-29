@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="./config.js"></script>
+<title>材料温度板 · 筑境 4D</title>
+<style>
+:root{--bg:#141414;--panel:#1d1d1d;--panel2:#252525;--line:#333;--ink:#eee;--mute:#9a9a9a;--gold:#D4AF63;--warm:#e2894a;--cool:#6fa8c9;--ok:#5fbf8a;--warn:#e0b341;--bad:#e06a5a;--cell:58px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#181818;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand small{color:var(--mute);font-weight:400}
+.rooms{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 11px;border-radius:999px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.sp{flex:1}
+.who{display:flex;gap:6px;align-items:center}
+.who select,.who input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:150px}
+.sync{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.sync.on{color:var(--ok);border-color:#2f6a4a}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 11px;font-size:13px}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 56px)}
+.stage{padding:14px 16px 30px;min-width:0}
+.lightbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.lightbar .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lightbar .seg button{border:0;background:var(--panel);padding:5px 10px;font-size:12.5px}
+.lightbar .seg button[aria-pressed=true]{background:#3a3220;color:var(--gold)}
+.lightbar input[type=range]{width:110px;accent-color:var(--gold)}
+.board{position:relative;border-radius:6px;padding:22px;min-height:420px;background-color:#8c8a86;background-size:cover;background-repeat:no-repeat;box-shadow:inset 0 0 80px rgba(0,0,0,.35);touch-action:none;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,var(--cell));grid-auto-rows:var(--cell);grid-auto-flow:dense;gap:24px 14px;justify-content:center}
+.sw{position:relative;border:0;padding:0;background:none;display:block;outline:none}
+.sw canvas{width:100%;height:100%;display:block;box-shadow:0 10px 18px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.3);border-radius:2px}
+.sw.circle canvas{border-radius:50%}
+.sw:focus-visible canvas{outline:2px solid var(--gold);outline-offset:3px}
+.sw .tag{position:absolute;left:0;bottom:-2px;transform:translateY(100%);font-size:11px;color:#1b1b1b;white-space:nowrap;background:rgba(240,236,228,.86);padding:0 5px;border-radius:2px;pointer-events:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+.board:hover .sw .tag,.board.tags .sw .tag{opacity:1}
+.sw .rx{position:absolute;top:5px;right:5px;display:flex;gap:3px}
+.sw .rx span{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;background:rgba(20,20,20,.78);color:#fff;border-radius:999px;padding:1px 6px}
+.sw .smp{position:absolute;top:6px;left:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(20,20,20,.6)}
+.s-s{grid-column:span 1;grid-row:span 1}.s-m{grid-column:span 2;grid-row:span 2}.s-l{grid-column:span 3;grid-row:span 3}.s-w{grid-column:span 4;grid-row:span 2}.s-t{grid-column:span 2;grid-row:span 3}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:999px;pointer-events:none}
+.auto{background:rgba(20,20,20,.78);color:#eee;border-radius:6px;padding:9px 12px;margin:-6px -6px 18px;font-size:12.5px;display:grid;gap:6px}
+.auto b{color:var(--gold)}.auto .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.auto .tk{border:1px dashed #666;border-radius:999px;padding:0 8px;color:#bbb}.auto .pend{border-left:3px solid var(--warn);padding-left:8px}
+.rooms .fl{font-size:11px;color:var(--mute);align-self:center;margin-left:4px}
+.empty{color:#2a2a2a;text-align:center;padding:80px 0}
+aside{border-left:1px solid var(--line);background:var(--panel);min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:56px;background:var(--panel);z-index:5}
+.tabs button{flex:1;border:0;background:none;padding:11px 4px;color:var(--mute);border-bottom:2px solid transparent;font-size:13.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.pane{padding:14px 16px 30px;display:none}
+.pane.on{display:block}
+h3{font-size:14px;margin:16px 0 8px;color:#ddd}
+h3:first-child{margin-top:2px}
+.muted{color:var(--mute);font-size:12.5px}
+.thermo{display:grid;grid-template-columns:70px 1fr 38px;gap:8px 10px;align-items:center;font-size:13px}
+.bar{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--cool),#d9d2c4 50%,var(--warm));position:relative}
+.bar i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000}
+.bar.neutral{background:linear-gradient(90deg,#3a3a3a,#bbb)}
+.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}
+.big b{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.words span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.tips{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tips li{background:var(--panel2);border-left:3px solid var(--warn);padding:8px 10px;border-radius:4px;font-size:13px}
+.tips li.ok{border-left-color:var(--ok)}
+.tips small{display:block;color:var(--mute);margin-top:2px}
+svg.radar{width:100%;max-width:320px;display:block;margin:0 auto}
+.room3d{height:300px;perspective:900px;perspective-origin:50% 38%;position:relative;overflow:hidden;border-radius:6px;background:#0d0d0d}
+.box{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(var(--ry,-28deg));transition:transform .2s}
+.face{position:absolute;background-size:cover;backface-visibility:hidden}
+.room3d .tint{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}
+.room3d .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 40% 30%,rgba(255,255,255,.18),transparent 70%)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin-top:10px}
+.legend span:nth-child(odd){color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.src{font-size:11px;padding:0 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.src.估算{color:var(--warn);border-color:#6a5420}.src.询价{color:var(--cool);border-color:#2e5166}.src.合同{color:var(--ok);border-color:#2f6a4a}
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lib button{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:6px;text-align:left;font-size:12px}
+.lib canvas{width:100%;aspect-ratio:1;display:block;border-radius:3px;margin-bottom:4px}
+.lib button.circle canvas{border-radius:50%}
+.note{font-size:12px;color:var(--mute);background:#191919;border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin-top:12px}
+dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:0;width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.dlg .vis{background:#8c8a86;padding:18px;display:flex;align-items:center;justify-content:center;touch-action:none;position:relative}
+.dlg .vis canvas{width:100%;max-width:400px;aspect-ratio:1;box-shadow:0 14px 26px rgba(0,0,0,.4)}
+.dlg .vis.circle canvas{border-radius:50%}
+.dlg .info{padding:16px 18px;overflow:auto;max-height:calc(100vh - 40px)}
+.dlg h2{margin:0 0 2px;font-size:19px}
+.prop{display:grid;grid-template-columns:72px 1fr 26px;gap:6px 8px;align-items:center;font-size:12.5px;margin:4px 0}
+.prop .pb{height:6px;background:#333;border-radius:999px;overflow:hidden}
+.prop .pb i{display:block;height:100%;background:var(--gold)}
+.prop .pb.t i{background:linear-gradient(90deg,var(--cool),var(--warm))}
+.form{display:grid;grid-template-columns:76px 1fr;gap:7px 10px;align-items:center;font-size:13px;margin-top:6px}
+.form input,.form select,.form textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.form input:disabled,.form select:disabled{opacity:.55}
+.rxbtns{display:flex;gap:6px;flex-wrap:wrap}
+.rxbtns button{display:inline-flex;align-items:center;gap:5px}
+.rxbtns button[aria-pressed=true]{background:#3a3220;border-color:var(--gold);color:var(--gold)}
+.rxlist{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;display:grid;gap:4px}
+.lock{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;margin:6px 0}
+.x{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);border:0;border-radius:50%;width:30px;height:30px;color:#fff;z-index:2}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2b2b;border:1px solid var(--line);padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+#toast.on{opacity:1}
+.svgi{width:14px;height:14px;vertical-align:-2px}
+@media (max-width:980px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}.tabs{top:0;position:static}:root{--cell:46px}.dlg{grid-template-columns:1fr}.who input{max-width:100px}}
+@media print{header,.lightbar,aside .tabs,.hint{display:none}main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF63" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><circle cx="17" cy="7" r="4"/><rect x="3" y="14" width="18" height="7"/></svg>材料温度板 <small>筑境 4D</small></div>
+  <div class="rooms" id="rooms" role="tablist" aria-label="房间"></div>
+  <button class="chip" id="addRoom" title="新建房间温度板">＋ 房间</button>
+  <div class="sp"></div>
+  <div class="who">
+    <select id="role" aria-label="身份">
+      <option value="客户/业主">业主</option>
+      <option value="设计师">设计师</option>
+      <option value="灯光/软装供应商">软装公司</option>
+      <option value="项目总监">项目总监</option>
+      <option value="施工方">施工方</option>
+      <option value="全屋定制供应商">全屋定制</option>
+    </select>
+    <input id="name" placeholder="你的名字" aria-label="名字">
+  </div>
+  <span class="sync" id="sync">本地模式</span>
+  <a class="btn" id="back3d" href="index.html">回到 3D</a>
+</header>
+<main>
+  <section class="stage">
+    <div class="lightbar">
+      <span>灯光</span>
+      <div class="seg" id="lightSeg">
+        <button data-k="5600" aria-pressed="false">晨光 5600K</button>
+        <button data-k="4000" aria-pressed="true">午后 4000K</button>
+        <button data-k="2700" aria-pressed="false">夜晚 2700K</button>
+      </div>
+      <label>光线高度 <input type="range" id="elev" min="8" max="90" value="28"></label>
+      <label><input type="checkbox" id="orbit" checked> 自动巡光</label>
+      <label><input type="checkbox" id="tagsOn"> 显示名称</label>
+      <span class="sp"></span>
+      <span id="boardMeta" class="muted"></span>
+    </div>
+    <div class="board" id="board">
+      <div id="autoBanner"></div>
+      <div class="grid" id="grid"></div>
+      <div class="hint" id="hint">移动鼠标或手指 = 移动一盏灯，看光线掠过材料表面</div>
+    </div>
+  </section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-p="feel" aria-selected="true">体感</button>
+      <button role="tab" data-p="room" aria-selected="false">房间预览</button>
+      <button role="tab" data-p="list" aria-selected="false">清单</button>
+      <button role="tab" data-p="lib" aria-selected="false">材料库</button>
+    </div>
+    <div class="pane on" id="p-feel"></div>
+    <div class="pane" id="p-room"></div>
+    <div class="pane" id="p-list"></div>
+    <div class="pane" id="p-lib"></div>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="upload" accept="image/*" hidden>
+<script>
+'use strict';
+/* ===================== noise ===================== */
+function hash(i,j,s){let h=(i*374761393+j*668265263+(s||0)*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
+function vnoise(x,y,s){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  const a=hash(i,j,s),b=hash(i+1,j,s),c=hash(i,j+1,s),d=hash(i+1,j+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s,o){let t=0,a=.5,f=1;for(let k=0;k<(o||4);k++){t+=a*vnoise(x*f,y*f,(s||0)+k*17);f*=2;a*=.5}return t}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, fr=x=>x-Math.floor(x), sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const mix=(c1,c2,t)=>[c1[0]+(c2[0]-c1[0])*t,c1[1]+(c2[1]-c1[1])*t,c1[2]+(c2[2]-c1[2])*t];
+const mul=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
+function voro(u,v,dens,s){const x=u*dens,y=v*dens,i=Math.floor(x),j=Math.floor(y);let d1=9,d2=9,id=0;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const px=i+a+hash(i+a,j+b,s),py=j+b+hash(i+a,j+b,s+5);const d=Math.hypot(x-px,y-py);
+    if(d<d1){d2=d1;d1=d;id=hash(i+a,j+b,s+9)}else if(d<d2)d2=d}return[d1,d2,id]}
+
+/* ===================== material painters: fn(u,v) -> [r,g,b,height] ===================== */
+function strawStrip(si,k,along,f){const base=[214,168,86];const sh=.82+.3*hash(si,k,3);const alt=k%2?1.07:.9;
+  const fiber=.92+.12*vnoise(along*220,si*1.3,5);return [mul(base,sh*alt*fiber),Math.pow(Math.sin(f*Math.PI),.55)]}
+const PAINT={
+  concrete(u,v){const n=fbm(u*4,v*4,1),f=vnoise(u*120,v*120,2),p=sst(.86,.92,vnoise(u*70,v*70,3));const c=124+n*36+f*12-p*22;return[c+2,c,c-2,n*.3+f*.2-p*.4]},
+  straw_sun(u,v){const dx=u-.5,dy=v-.62,a=Math.atan2(dy,dx),r=Math.hypot(dx,dy),S=18,k=Math.floor((a+Math.PI)/(2*Math.PI)*S),bis=(k+.5)/S*2*Math.PI-Math.PI;
+    const perp=r*Math.sin(a-bis),along=r*Math.cos(a-bis),st=perp*150,si=Math.floor(st);let [c,h]=strawStrip(si,k,along,fr(st));
+    const seam=(Math.PI/S-Math.abs(a-bis))*r;if(seam<.0035){c=mul(c,.45);h=0}if(r<.03){c=[120,82,36];h=.2}return[...c,h]},
+  straw_diamond(u,v){const p=(u+v)*3.2,q=(u-v)*3.2,ci=Math.floor(p),cj=Math.floor(q),fp=fr(p),fq=fr(q),par=(ci+cj)&1;
+    const along=par?fp:fq,st=(par?fq:fp)*26,si=Math.floor(st);let [c,h]=strawStrip(si+ci*31,par,along,fr(st));
+    const e=Math.min(fp,1-fp,fq,1-fq);if(e<.018){c=mul(c,.42);h=0}return[...c,h]},
+  suede(u,v){const n=fbm(u*5,v*5,7),nap=fbm(u*2.5,v*14,8,3),f=vnoise(u*160,v*160,9);const c=mix([150,106,30],[196,146,52],clamp(n*.6+nap*.7-.2,0,1));return[...mul(c,.93+f*.1),nap*.35+f*.06]},
+  shagreen(u,v){const tu=fr(u*2),tv=fr(v*2),g=Math.min(tu,1-tu,tv,1-tv);if(g<.012)return[150,150,144,-.4];
+    const [d1,d2,id]=voro(u,v,30,11),dome=1-sst(0,.62,d1),edge=sst(0,.12,d2-d1);
+    const c=mix([150,156,140],mix([212,210,196],[226,224,212],id),dome*edge);return[...c,dome*edge]},
+  seagrass(u,v){const n=8,x=u*n,y=v*n,i=Math.floor(x),j=Math.floor(y),fx=fr(x),fy=fr(y),hz=((i+j)&1)===0;
+    const across=hz?fy:fx,along=hz?x:y,t=fr(across*2),cord=Math.floor(across*2)+(hz?j:i)*2;
+    let h=Math.sqrt(Math.max(0,1-(2*t-1)**2));const tw=.82+.18*Math.sin((along*3+t*.6)*Math.PI*6+cord);h*=tw;
+    const c=mul(mix([150,140,92],[190,176,120],hash(cord,hz?1:2,4)),.62+.42*h);return[...c,h*.85+(hz?.15:0)]},
+  rattan(u,v){const f=11,W=.11;let h=-.6,c=[46,34,24];const layer=(co,lv)=>{const t=fr(co*f),d=Math.abs(t-.5);if(d<W){const pr=Math.sqrt(1-(d/W)**2)*.5+lv;if(pr>h){h=pr;c=mul([212,166,98],.75+.3*pr)}}};
+    layer(u,.1);layer(u+.045,.1);layer(v,.2);layer(v+.045,.2);layer((u+v)*.7071,.35);layer((u-v)*.7071,.45);return[...c,h]},
+  linen(u,v){const f=38,sx=vnoise(u*f,v*5,21),sy=vnoise(u*5,v*f,22),wx=Math.cos(u*f*Math.PI*2),wy=Math.cos(v*f*Math.PI*2);
+    const h=.5+.25*wx*(sy-.3)+.25*wy*(sx-.3),c=mix([186,174,152],[214,204,184],.4+h*.4+(sx-sy)*.2);return[...c,h]},
+  fluted_oak(u,v){const t=fr(u*9),pr=Math.sqrt(Math.max(0,1-(2*t-1)**2)),g=fbm(u*3,v*30,31),line=Math.abs(Math.sin((u*55+fbm(u*2,v*1.4,32)*3)*Math.PI));
+    let c=mix([168,124,80],[198,156,108],g);if(line>.93)c=mul(c,.86);c=mul(c,.78+.25*pr);if(t<.03||t>.97)c=mul(c,.5);return[...c,pr]},
+  brass(u,v){const dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy);if(r>.5)return[140,138,134,0];const n=vnoise(r*320,.5,41)*.6+vnoise(r*1100,2.5,42)*.4;
+    const bev=r>.465?(.5-r)/.035:1;return[...mul([198,160,86],.82+.22*n),bev*.6+n*.04]},
+  marble(u,v){const m=Math.abs(u-.5),w=fbm(m*3,v*3,51),v1=Math.abs(Math.sin((m*2.6+v*1.1+w*2.4)*Math.PI)),v2=Math.abs(Math.sin((m*7+v*3+w*4)*Math.PI));
+    let c=mix([238,236,231],[214,212,208],fbm(m*2,v*2,52)*.7);c=mix(c,[150,148,146],sst(.93,1,v1)*.85);c=mix(c,[178,176,172],sst(.975,1,v2)*.6);return[...c,0]},
+  walnut(u,v){const g=fbm(u*30,v*2.5,61),wv=fbm(u*1.5,v*1.5,62),line=Math.abs(Math.sin((v*38+wv*5+Math.abs(u-.5)*3)*Math.PI));
+    let c=mix([74,48,32],[112,76,50],g);if(line>.9)c=mul(c,.82);return[...c,g*.12]},
+  boucle(u,v){const [d1,,id]=voro(u,v,34,71),ring=Math.exp(-((d1-.3)**2)/.012),f=vnoise(u*200,v*200,72);
+    const c=mul(mix([214,204,186],[238,230,214],id),.72+.32*ring);return[...mul(c,.96+f*.06),ring]},
+  travertine(u,v){const b=fbm(u*1.6,v*9,81),p=vnoise(u*28,v*110,82),hole=p>.74?sst(.74,.84,p):0;
+    let c=mix([196,176,146],[224,208,180],b);c=mix(c,[150,128,98],hole);return[...c,-hole]},
+  lacquer_weave(u,v){const n=6,i=Math.floor(u*n),j=Math.floor(v*n),par=(i+j)&1,t=fr((par?u:v)*n*3),g=Math.exp(-((t-.5)**2)/.004);
+    const e=Math.min(fr(u*n),1-fr(u*n),fr(v*n),1-fr(v*n));let h=1-g*.8;if(e<.02)h=.1;const c=mul([238,236,231],.9+.1*h);return[...c,h]},
+  velvet(u,v){const cr=fbm(u*4,v*4,91),f=vnoise(u*180,v*180,92);const c=mix([70,92,76],[112,138,114],cr);return[...mul(c,.94+f*.08),cr*.25]},
+  champagne_tube(u,v){const t=fr(u*6),pr=Math.sqrt(Math.max(0,1-(2*t-1)**2)),br=vnoise(u*30,v*900,101);if(t<.06||t>.94)return[50,46,40,-.3];
+    return[...mul([206,182,140],.78+.2*br),pr]},
+  oak(u,v){const g=fbm(u*28,v*2.2,111),wv=fbm(u*1.4,v*1.4,112),line=Math.abs(Math.sin((v*30+wv*5)*Math.PI));let c=mix([190,156,112],[222,192,148],g);if(line>.92)c=mul(c,.88);return[...c,g*.1]},
+  sintered_stone(u,v){const n=fbm(u*3,v*3,121),sp=vnoise(u*220,v*220,122);const c=mix([186,184,180],[214,212,208],n);return[...mul(c,.95+sp*.08),0]},
+  water_ripple(u,v){const w=fbm(u*2,v*2,131),r=Math.sin((v*7+w*2.2+Math.sin(u*5+w)*.35)*Math.PI*2);const c=mix([180,182,182],[212,214,214],fbm(u*3,v*3,132)*.7+r*.12);return[...c,r*.5+.5]},
+  gold_leaf(u,v){const gx=u*5+(Math.floor(v*5)%2)*.37,i=Math.floor(gx),j=Math.floor(v*5),e=Math.min(fr(gx),1-fr(gx),fr(v*5),1-fr(v*5)),cr=vnoise(u*60,v*60,141);
+    let c=mul([206,164,72],.82+.28*hash(i,j,142));if(e<.012)c=mul(c,.7);if(cr>.86)c=mul(c,.6);return[...c,hash(i,j,143)*.3+(e<.012?-.2:0)]},
+  matte_white(u,v){const n=vnoise(u*140,v*140,151),f=fbm(u*3,v*3,152);return[...mul([234,232,227],.97+n*.04+f*.02),n*.05]},
+  gloss_cream(u,v){const f=fbm(u*3,v*3,161);return[...mul([241,233,214],.97+f*.04),0]},
+  glass(u,v){const st=Math.sin((u*1.2+v*.6)*Math.PI*3),f=fbm(u*2,v*2,171);const c=mix([132,150,152],[196,212,214],sst(.6,1,st)*.7+f*.25);return[...c,0]},
+  black_metal(u,v){const br=vnoise(u*900,v*20,181)*.6+vnoise(u*300,v*6,182)*.4;return[...mul([46,46,49],.85+.3*br),br*.03]},
+  ink_marble(u,v){const w=fbm(u*3,v*3,191),v1=Math.abs(Math.sin((u*2+v*1.6+w*2.6)*Math.PI)),v2=Math.abs(Math.sin((u*6+v*2+w*4)*Math.PI));
+    let c=mix([34,36,38],[58,60,62],fbm(u*2,v*2,192));c=mix(c,[222,222,218],sst(.975,1,v1)*.9);c=mix(c,[150,150,148],sst(.98,1,v2)*.6);return[...c,0]}
+};
+/* props: vis=视觉温度(色彩冷暖) touch=触感温度(导热/蓄热，越高越不凉手) soft=柔软 rough=肌理 gloss=光泽 natural=天然度 */
+const MATS=[
+ {key:'straw_sun',name:'麦秸秆镶嵌·放射',cat:'饰面',props:{vis:8,touch:7,soft:2,rough:3,gloss:6,natural:9},bump:.004,spec:[34,.35],
+  desc:'整根麦秸剖开压平后逐条拼贴，扇区方向不同，灯一动每片的亮度会互相交替。',touch_:'细密的纵向棱，指腹能摸到一条条细筋；不凉手。',care:'怕刮、怕长期潮湿；不适合手常扶的位置。',use:'背景墙局部、柜门、床头'},
+ {key:'straw_diamond',name:'麦秸秆镶嵌·菱格',cat:'饰面',props:{vis:8,touch:7,soft:2,rough:3,gloss:6,natural:9},bump:.004,spec:[34,.35],
+  desc:'菱格内纹理横竖交替，比放射款更安静，适合大面积。',touch_:'同放射款，细棱感。',care:'同上，表面建议哑光清漆保护。',use:'整墙护墙板、餐边柜门'},
+ {key:'suede',name:'芥末黄麂皮',cat:'织物/皮革',props:{vis:9,touch:8,soft:8,rough:2,gloss:1,natural:8},bump:.0015,spec:[4,.05],
+  desc:'吸光的绒面，颜色在不同光下变化明显，是整块板的“暖源”。',touch_:'短绒顺逆毛手感不同，温暖、干燥。',care:'怕油渍和水渍，需专用清洁。',use:'单椅、软包、抱枕'},
+ {key:'shagreen',name:'鲛皮纹釉面砖',cat:'瓷砖',props:{vis:4,touch:3,soft:1,rough:5,gloss:6,natural:3},bump:.006,spec:[60,.5],
+  desc:'仿鲨鱼皮颗粒的浮雕釉面，近看是一粒粒小圆珠，远看是柔和的灰白。',touch_:'颗粒凸起明显，偏凉。',care:'好打理，缝隙需防霉。',use:'吧台立面、卫浴背景'},
+ {key:'seagrass',name:'海草编织',cat:'编织',props:{vis:7,touch:7,soft:4,rough:8,gloss:2,natural:10},bump:.012,spec:[10,.12],
+  desc:'粗绳编成的篮纹，有深深的阴影，是最“粗犷”的一块。',touch_:'粗糙、有起伏，赤脚踩会有按摩感。',care:'怕水，不宜放在用水区。',use:'地毯、墙纸、收纳篮'},
+ {key:'rattan',name:'藤编网面',cat:'编织',props:{vis:7,touch:6,soft:3,rough:6,gloss:4,natural:10},bump:.01,spec:[40,.3],
+  desc:'六向藤皮编织，透空，光能穿过去，表皮有自然光泽。',touch_:'藤皮光滑、网眼有弹性。',care:'干燥环境会变脆，避免暖风直吹。',use:'柜门、椅背、屏风'},
+ {key:'linen',name:'燕麦色亚麻',cat:'织物',props:{vis:6,touch:7,soft:6,rough:5,gloss:1,natural:9},bump:.003,spec:[6,.06],
+  desc:'粗细不均的竹节纱，让大面积窗帘也有呼吸感。',touch_:'微硬、干爽，越洗越软。',care:'易皱、会缩水，窗帘建议加放。',use:'窗帘、床品、沙发套'},
+ {key:'fluted_oak',name:'凹凸橡木格栅',cat:'木作',props:{vis:7,touch:6,soft:2,rough:4,gloss:3,natural:9},bump:.02,spec:[20,.15],
+  desc:'半圆木条排列，侧光下形成规律的明暗节奏。',touch_:'圆润的起伏，木纹温和。',care:'缝隙积灰，需软刷清理。',use:'电视墙、岛台立面、柜门'},
+ {key:'brass',name:'拉丝黄铜圆片',cat:'金属',shape:'circle',props:{vis:6,touch:1,soft:0,rough:1,gloss:9,natural:3},bump:.002,spec:[80,1],metal:1,
+  desc:'看上去是暖色，摸上去却是全板最凉的材料。少量点缀即可。',touch_:'光滑、冰凉，留指纹。',care:'会氧化变暗，可做保护漆或接受自然包浆。',use:'拉手、灯具、收边'},
+ {key:'marble',name:'鱼肚白大理石·对纹',cat:'石材',props:{vis:3,touch:2,soft:0,rough:0,gloss:8,natural:7},bump:0,spec:[90,.6],
+  desc:'柔和灰色宽纹，左右对称对纹。光亮面会映出灯具。',touch_:'光滑、冰凉、沉重。',care:'怕酸（醋、柠檬汁），需定期防护。',use:'餐边柜壁龛、台面、背景'},
+ {key:'walnut',name:'北美黑胡桃',cat:'木作',props:{vis:7,touch:6,soft:1,rough:2,gloss:4,natural:9},bump:.0015,spec:[25,.2],
+  desc:'深色、沉稳，大面积使用会让空间变“矮”变“暗”。',touch_:'细腻、温润。',care:'怕暴晒褪色。',use:'地板、餐桌、门'},
+ {key:'boucle',name:'羊羔绒圈圈纱',cat:'织物',props:{vis:8,touch:10,soft:10,rough:7,gloss:0,natural:6},bump:.01,spec:[2,0],
+  desc:'一个个小线圈，触感最“暖”，在冷硬的空间里很能软化气氛。',touch_:'蓬松、包裹，像抱着毛毯。',care:'怕勾丝、宠物抓挠。',use:'沙发、床尾凳、单椅'},
+ {key:'travertine',name:'米黄洞石',cat:'石材',props:{vis:6,touch:3,soft:0,rough:4,gloss:2,natural:8},bump:.006,spec:[15,.12],
+  desc:'横向纹理带天然孔洞，是“暖色的石头”。',touch_:'微糙、偏凉。',care:'孔洞要补胶，否则藏污。',use:'地面、墙面、茶几'},
+ {key:'lacquer_weave',name:'白色篮纹雕刻漆',cat:'柜体',props:{vis:4,touch:5,soft:1,rough:3,gloss:3,natural:2},bump:.01,spec:[20,.18],
+  desc:'CNC 雕出篮纹的哑光白漆门板（餐边柜 V5 方案），侧光时纹理才浮现。',touch_:'平整中有细槽。',care:'槽内易积灰，用软布顺纹擦。',use:'柜门'},
+ {key:'velvet',name:'鼠尾草绿丝绒',cat:'织物',props:{vis:4,touch:8,soft:9,rough:1,gloss:4,natural:5},bump:.002,spec:[3,.25],
+  desc:'冷调但柔软，是暖色板里的“冷暖对比”。',touch_:'顺滑、细腻，有压痕。',care:'怕压痕，需蒸汽打理。',use:'抱枕、单椅、窗帘'},
+ {key:'champagne_tube',name:'香槟金拉丝铝管',cat:'金属',props:{vis:6,touch:2,soft:0,rough:2,gloss:7,natural:2},bump:.012,spec:[60,.8],metal:1,
+  desc:'品酒区酒架同款，排列的管材在灯下形成连续高光。',touch_:'光滑、凉。',care:'防刮，避免硬物碰撞。',use:'酒架、隔断'},
+ {key:'oak',name:'白橡木',cat:'木作',props:{vis:7,touch:6,soft:1,rough:2,gloss:3,natural:9},bump:.0015,spec:[20,.15],
+  desc:'浅色直纹，最“好相处”的木头，让空间显得明亮。',touch_:'细腻、温润，有轻微木纹。',care:'浅色怕污，建议木蜡油或清漆。',use:'柜体、门、地板、饰面'},
+ {key:'sintered_stone',name:'岩板',cat:'石材',props:{vis:3,touch:2,soft:0,rough:1,gloss:5,natural:3},bump:0,spec:[50,.35],
+  desc:'均匀细腻的人造石，颜色稳定、纹理克制。',touch_:'平整、坚硬、偏凉。',care:'耐磨耐污，边角怕磕碰。',use:'台面、背景墙、柜门'},
+ {key:'water_ripple',name:'水波纹岩板',cat:'石材',props:{vis:3,touch:2,soft:0,rough:4,gloss:6,natural:3},bump:.01,spec:[45,.45],
+  desc:'表面有起伏的水波浮雕，掠射光下最有戏剧性，配合洗墙灯效果明显。',touch_:'起伏光滑、偏凉。',care:'凹处易积灰。',use:'背景墙'},
+ {key:'gold_leaf',name:'手工金箔',cat:'金属',props:{vis:8,touch:2,soft:0,rough:2,gloss:8,natural:4},bump:.003,spec:[50,.9],metal:1,
+  desc:'一片片贴出的金箔，接缝和细小裂纹是手工的痕迹。',touch_:'极薄、微凉，不宜常触摸。',care:'怕摩擦，需罩面保护。',use:'壁画、天花、局部点缀'},
+ {key:'matte_white',name:'哑光白漆',cat:'柜体',props:{vis:4,touch:5,soft:1,rough:1,gloss:2,natural:2},bump:.001,spec:[10,.08],
+  desc:'安静的背景色，让其他材料“说话”。混油、烤漆、肤感膜都归在这里。',touch_:'平滑，肤感款有类似皮肤的细腻阻尼。',care:'浅色显脏，选可擦洗漆。',use:'柜门、墙面、格栅'},
+ {key:'gloss_cream',name:'高光奶白',cat:'柜体',props:{vis:5,touch:5,soft:1,rough:0,gloss:8,natural:2},bump:0,spec:[90,.55],
+  desc:'带一点暖意的高光白，会反射灯具和窗户。',touch_:'光滑如镜，留指纹。',care:'怕划痕，用软布清洁。',use:'柜门'},
+ {key:'glass',name:'玻璃',cat:'玻璃',props:{vis:2,touch:2,soft:0,rough:0,gloss:10,natural:1},bump:0,spec:[120,.8],
+  desc:'透光、反射环境，最“轻”的材料；夹胶/中空/清玻都归在这里。',touch_:'光滑、冰凉。',care:'防撞，注意安全玻璃规格。',use:'隔断、门窗、柜门'},
+ {key:'black_metal',name:'黑色金属',cat:'金属',props:{vis:2,touch:1,soft:0,rough:1,gloss:5,natural:2},bump:.001,spec:[40,.5],metal:1,
+  desc:'细黑框线条，给空间“描边”。黑铝、钢框、钢结构都归在这里。',touch_:'光滑、凉。',care:'表面涂层防刮。',use:'窗框、楼梯、隔断'},
+ {key:'ink_marble',name:'水墨大理石',cat:'石材',props:{vis:2,touch:2,soft:0,rough:0,gloss:8,natural:7},bump:0,spec:[90,.6],
+  desc:'深色底配白色水墨纹，存在感强，适合局部。',touch_:'光滑、冰凉、沉重。',care:'怕酸，需防护。',use:'踏步、台面、背景'},
+ {key:'concrete',name:'微水泥',cat:'墙地',props:{vis:2,touch:3,soft:1,rough:5,gloss:2,natural:4},bump:.004,spec:[12,.08],
+  desc:'温度板的底板。中性冷灰，衬托所有暖材。',touch_:'细砂感、偏凉。',care:'需封闭漆防污。',use:'墙地面'}
+];
+const MAT={};MATS.forEach(m=>MAT[m.key]=m);
+const SLOTS={floor:'地面',wall:'墙面',feature:'背景/饰面',sofa:'主家具',textile:'窗帘/布艺',rug:'地毯',cabinet:'柜体',accent:'点缀',metal:'金属件',other:'其他'};
+const SIZES={s:'小',m:'中',l:'大',w:'宽',t:'高'};
+
+/* ===================== render engine ===================== */
+const PREP=new Map();const TONE=new Uint8ClampedArray(1024);for(let x=0;x<1024;x++)TONE[x]=300*(1-Math.exp(-x/190));
+function prepare(m,N){const key=m.key+'@'+N;if(PREP.has(key))return PREP.get(key);
+  const alb=new Float32Array(N*N*3),h=new Float32Array(N*N);
+  if(m.pix){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(m.pix,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
+    for(let i=0;i<N*N;i++){alb[i*3]=d[i*4];alb[i*3+1]=d[i*4+1];alb[i*3+2]=d[i*4+2];h[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255}}
+  else{const fn=PAINT[m.key];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=fn((x+.5)/N,(y+.5)/N),i=y*N+x;alb[i*3]=o[0];alb[i*3+1]=o[1];alb[i*3+2]=o[2];h[i]=o[3]}}
+  const nx=new Float32Array(N*N),ny=new Float32Array(N*N),nz=new Float32Array(N*N),b=(m.bump||0)*N/2;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,l=h[y*N+Math.max(0,x-1)],r=h[y*N+Math.min(N-1,x+1)],t=h[Math.max(0,y-1)*N+x],d=h[Math.min(N-1,y+1)*N+x];
+    const gx=-(r-l)*b,gy=-(d-t)*b,len=Math.hypot(gx,gy,1);nx[i]=gx/len;ny[i]=gy/len;nz[i]=1/len}
+  const exp=(m.spec||[10,.1])[0],lut=new Float32Array(257);for(let k=0;k<=256;k++)lut[k]=Math.pow(k/256,exp);
+  const p={N,alb,nx,ny,nz,lut,ks:(m.spec||[10,.1])[1],metal:!!m.metal};PREP.set(key,p);return p}
+function shade(ctx,p,L,col,I){const N=p.N,img=ctx.__img||(ctx.__img=ctx.createImageData(N,N)),o=img.data,{alb,nx,ny,nz,lut,ks,metal}=p;
+  const P=L.pos;let Lx=L[0],Ly=L[1],Lz=L[2];if(P){const l=Math.hypot(P[0]-.5,P[1]-.5,P[2]);Lx=(P[0]-.5)/l;Ly=(P[1]-.5)/l;Lz=P[2]/l}
+  let Hx=Lx,Hy=Ly,Hz=Lz+1,hl=Math.hypot(Hx,Hy,Hz),hx=Hx/hl,hy=Hy/hl,hz=Hz/hl;const amb=.3,kd=metal?.55:1;
+  const cr=col[0]*I,cg=col[1]*I,cb=col[2]*I;
+  for(let i=0,j=0;i<N*N;i++,j+=4){if(P&&(i%N)%4===0){const u=((i%N)+.5)/N,v=(((i/N)|0)+.5)/N,dx=P[0]-u,dy=P[1]-v,l=Math.hypot(dx,dy,P[2]);Lx=dx/l;Ly=dy/l;Lz=P[2]/l;
+      Hx=Lx;Hy=Ly;Hz=Lz+1;hl=Math.hypot(Hx,Hy,Hz);hx=Hx/hl;hy=Hy/hl;hz=Hz/hl}
+    let d=nx[i]*Lx+ny[i]*Ly+nz[i]*Lz;if(d<0)d=0;let s=nx[i]*hx+ny[i]*hy+nz[i]*hz;s=s>0?lut[(s*256)|0]*ks*(d>0?1:0):0;
+    const a=metal?.32+d*kd:amb+d*kd,R=alb[i*3],G=alb[i*3+1],B=alb[i*3+2];
+    let r_,g_,b_;if(metal){r_=R*a*cr+s*R*1.3*cr;g_=G*a*cg+s*G*1.3*cg;b_=B*a*cb+s*B*1.3*cb}
+    else{r_=R*a*cr+s*255*cr;g_=G*a*cg+s*255*cg;b_=B*a*cb+s*255*cb}
+    o[j]=TONE[r_>1023?1023:r_|0];o[j+1]=TONE[g_>1023?1023:g_|0];o[j+2]=TONE[b_>1023?1023:b_|0];o[j+3]=255}
+  ctx.putImageData(img,0,0)}
+const KELVIN={5600:[1,.99,1.04],4000:[1.04,.98,.9],2700:[1.12,.92,.72]};
+const KELVIN_VIS={5600:-.8,4000:0,2700:1.2};
+
+/* ===================== state ===================== */
+const Q=new URLSearchParams(location.search);
+const API=(Q.get('apiBase')||window.COLLAB_API_BASE||location.origin).replace(/\/$/,'');
+const COMPOSE=new Set(['设计师','项目总监','灯光/软装供应商','软装公司']),SUPPLY=new Set(['灯光/软装供应商','软装公司','项目总监']);
+const ROLE_LABEL={'客户/业主':'业主','灯光/软装供应商':'软装公司'};
+const LS='house3d_moodboards';
+let profile={};try{profile=JSON.parse(localStorage.getItem('house3d_profile')||'{}')||{}}catch(_){}
+const me={name:Q.get('name')||profile.name||'',role:Q.get('role')||profile.role||'客户/业主'};
+if(!document.querySelector(`#role option[value="${CSS.escape(me.role)}"]`))me.role='客户/业主';
+let online=false,boards={},cur=null,kelvin=4000,dirty=null;
+const sw=(id,mat,slot,share,size,extra)=>Object.assign({id,mat,slot,share,size},extra||{});
+const DEFAULTS={
+ 'inspo-ref':{roomId:'inspo-ref',name:'灵感板·参考图',floor:'',kind:'living',swatches:[
+   sw('a1','straw_sun','feature',14,'l'),sw('a2','suede','sofa',18,'m'),sw('a3','shagreen','accent',6,'m'),sw('a4','seagrass','rug',22,'w'),
+   sw('a5','linen','textile',14,'t'),sw('a6','fluted_oak','cabinet',10,'m'),sw('a7','brass','metal',2,'s'),sw('a8','straw_diamond','wall',12,'m'),sw('a9','brass','metal',2,'s')]}
+};
+/* ===================== auto-generate boards from each room's material selections ===================== */
+// keyword -> material (first match wins inside one token; order matters: specific before generic)
+const MAT_RULES=[[/麦秸/,'straw_sun'],[/藤/,'rattan'],[/海草|草编/,'seagrass'],[/亚麻|棉麻/,'linen'],[/麂皮/,'suede'],[/圈圈|羊羔绒|boucl/i,'boucle'],[/丝绒/,'velvet'],
+ [/鲛皮|鲨鱼皮/,'shagreen'],[/篮纹/,'lacquer_weave'],[/混油|肤感|哑光白|烤漆|白漆/,'matte_white'],[/高光/,'gloss_cream'],[/格栅/,'fluted_oak'],[/胡桃/,'walnut'],
+ [/橡木|白影木|金丝楠|木饰面|实木|木/,'oak'],[/鱼肚白/,'marble'],[/水墨大理石|黑金/,'ink_marble'],[/大理石/,'marble'],[/洞石/,'travertine'],[/水波纹/,'water_ripple'],
+ [/岩板|石英石/,'sintered_stone'],[/水泥/,'concrete'],[/金箔/,'gold_leaf'],[/黄铜|铜/,'brass'],[/香槟金|铝管/,'champagne_tube'],[/玻|玻璃/,'glass'],[/黑铝|黑框|钢框|钢脊|钢|铁|铝/,'black_metal'],
+[/白/,'matte_white']];
+const METAL_KEYS=new Set(['brass','champagne_tube','black_metal','gold_leaf']);
+// a newer decision the platform record does not have yet (only applied while the platform still shows the old text)
+const SELECTION_OVERRIDES={'H4D-1F-001':{old:'白橡木雕花+金丝夹胶玻',material:'白色篮纹雕刻漆+鱼肚白大理石',note:'按 11/28 餐边柜 V5 定稿覆盖平台旧记录「白橡木雕花+金丝夹胶玻」，请在全链路里同步'}};
+// fallback copy of the platform's lifecycle list (used when neither the backend nor the 3D page has shared its data)
+const SELECTIONS_FALLBACK=[
+ {code:'H4D-B2-001',floor:'B2',room:'玄关',name:'玄关十字斜切悬浮鞋柜',ontologyClass:'CustomMillworkElement',material:'橡木混油+24V灯带'},
+ {code:'H4D-B2-002',floor:'B2',room:'地下室客厅',name:'水波纹背景墙及隐形铝槽',ontologyClass:'CustomMillworkElement',material:'水波纹岩板+3000K水光灯'},
+ {code:'H4D-B2-003',floor:'B2',room:'品酒区',name:'铝管搭建悬挑红酒架',ontologyClass:'CustomMillworkElement',material:'香槟金拉丝铝管'},
+ {code:'H4D-B1-001',floor:'B1',room:'夹层书房',name:'北墙5.11m整墙闭门白书柜',ontologyClass:'CustomMillworkElement',material:'哑光白烤漆+斜倾透光板'},
+ {code:'H4D-B1-002',floor:'B1',room:'楼梯井',name:'B1→B2 镂空大弧形钢楼梯',ontologyClass:'StaircaseElement',material:'Q345B钢脊+水墨大理石+清玻'},
+ {code:'H4D-1F-001',floor:'1F',room:'餐厅',name:'飞檐斗拱新中式餐边柜',ontologyClass:'CustomMillworkElement',material:'白橡木雕花+金丝夹胶玻'},
+ {code:'H4D-1F-002',floor:'1F',room:'厨房',name:'48cm减薄双头灶台与隐形烟机',ontologyClass:'CustomMillworkElement',material:'岩板台面+哑光白门板'},
+ {code:'H4D-1F-003',floor:'1F',room:'客厅',name:'雕塑壁炉与岭南金箔壁画',ontologyClass:'LightingArtElement',material:'微水泥+手工金箔'},
+ {code:'H4D-1F-004',floor:'1F',room:'通风井',name:'通风井钢框双面落地窗',ontologyClass:'FenestrationOpeningElement',material:'断桥黑铝+双层中空玻'},
+ {code:'H4D-2F-001',floor:'2F',room:'主卧',name:'内凹弧形白影木床尾柜(45/60)',ontologyClass:'CustomMillworkElement',material:'白影木饰面+金丝楠壁龛'},
+ {code:'H4D-2F-002',floor:'2F',room:'次卧',name:'40cm加厚床尾柜与10cm波浪格栅',ontologyClass:'CustomMillworkElement',material:'高光奶白+肤感格栅'},
+ {code:'H4D-2F-003',floor:'2F',room:'榻榻米房',name:'面向晾衣阳台全通透玻璃隔断墙',ontologyClass:'FenestrationOpeningElement',material:'极窄黑框+双层钢化玻'}];
+function roomKey(floor,room){return 'auto-'+String(floor||'x').toLowerCase().replace(/[^a-z0-9]/g,'')+'-'+Array.from(String(room)).map(c=>c.charCodeAt(0).toString(36)).join('').slice(0,36)}
+function matchMat(tok){for(const[re,k]of MAT_RULES)if(re.test(tok))return k;return null}
+function slotFor(it,tok,k){if(METAL_KEYS.has(k)&&k!=='gold_leaf')return'metal';if(k==='glass')return'other';const n=(it.name||'')+tok;
+  if(/地面|地板|地砖/.test(n))return'floor';if(/台面/.test(tok))return'other';if(/背景墙|壁画|壁炉|壁龛/.test(n))return'feature';
+  if(/窗帘|布艺|床品/.test(n))return'textile';if(/沙发|床|椅/.test(n)&&!/柜/.test(n))return'sofa';if(it.ontologyClass==='CustomMillworkElement'||/柜/.test(n))return'cabinet';return'other'}
+function kindOf(room){return /卧|榻榻米/.test(room)?'bedroom':/书房/.test(room)?'study':/餐|厨/.test(room)?'dining':/品酒|影音|茶/.test(room)?'lounge':/玄关|楼梯|通风|阳台/.test(room)?'circulation':'living'}
+function generateBoards(items){const byRoom=new Map();
+  (items||[]).forEach(raw=>{if(!raw||!raw.room||!raw.material)return;const it=Object.assign({},raw),ov=SELECTION_OVERRIDES[it.code];
+    if(ov&&it.material===ov.old){it.material=ov.material;it.override=ov.note}
+    const k=roomKey(it.floor,it.room);if(!byRoom.has(k))byRoom.set(k,{floor:it.floor||'',room:it.room,items:[]});byRoom.get(k).items.push(it)});
+  const out={};for(const[id,r]of byRoom){const acc=new Map(),unmatched=[],notes=[];
+    r.items.forEach(it=>{if(it.override)notes.push(it.override);const toks=String(it.material).split(/[+＋、，,;；]/).map(t=>t.trim()).filter(Boolean),hits=[];
+      toks.forEach(t=>{const k=matchMat(t);if(k)hits.push([t,k]);else unmatched.push({token:t,code:it.code||''})});
+      hits.forEach(([t,k])=>{const slot=slotFor(it,t,k),key=k+'|'+slot,e=acc.get(key)||{mat:k,slot,w:0,from:[]};e.w+=1/hits.length;e.from.push(`${it.code||''} ${it.name||''}：${t}`);acc.set(key,e)})});
+    const tot=[...acc.values()].reduce((a,e)=>a+e.w,0)||1,list=[...acc.values()].sort((a,b)=>b.w-a.w);
+    const swatches=list.map((e,i)=>{const share=Math.round(e.w/tot*100);const size=METAL_KEYS.has(e.mat)&&e.mat!=='gold_leaf'?(share>=30?'m':'s'):i===0?'l':share>=25?'m':share>=10?'m':'s';
+      return{id:('a-'+e.mat+'-'+e.slot).slice(0,48),mat:e.mat,slot:e.slot,share,size,note:'来自 '+e.from.join('；')}});
+    const sig=r.items.map(it=>(it.code||'')+':'+it.material).sort().join('|');
+    out[id]={roomId:id,name:r.room,floor:r.floor,kind:kindOf(r.room),auto:true,autoSig:sig,
+      sources:r.items.map(it=>({code:it.code||'',name:it.name||'',material:it.material,stage:it.stage||''})),unmatched,notes,swatches,rev:0}}
+  return out}
+let selectionSource='内置副本';
+async function loadSelections(){
+  if(online){try{const j=await api('/api/lifecycle');if(j&&Array.isArray(j.items)&&j.items.length){selectionSource='协作后端·全链路';return j.items}}catch(_){}}
+  try{const l=JSON.parse(localStorage.getItem('house3d_selections')||'null');if(Array.isArray(l)&&l.length){selectionSource='3D 页面·全链路（本浏览器）';return l}}catch(_){}
+  selectionSource='内置副本（未连接后端）';return SELECTIONS_FALLBACK}
+// merge generated boards: untouched auto boards are replaced silently; edited ones get an "update available" banner
+function mergeGenerated(gen){for(const[id,g]of Object.entries(gen)){const b=boards[id];
+  if(!b){boards[id]=g;continue}
+  if(b.auto&&!b.rev){boards[id]=Object.assign(g,{reactions:b.reactions});continue}
+  if(b.autoSig!==g.autoSig)b._pending=g;else delete b._pending}}
+function applyPending(b){const g=b._pending;if(!g)return;const old=new Map((b.swatches||[]).map(s=>[s.mat+'|'+s.slot,s]));
+  b.swatches=g.swatches.map(s=>{const o=old.get(s.mat+'|'+s.slot);if(!o)return s;const keep={};['sku','supplier','priceEst','priceUnit','priceSource','sampleStatus','leadDays'].forEach(k=>{if(o[k]!=null)keep[k]=o[k]});return Object.assign({},s,keep,{id:o.id,size:o.size})});
+  Object.assign(b,{autoSig:g.autoSig,sources:g.sources,unmatched:g.unmatched,notes:g.notes,auto:true});delete b._pending;commit();renderAll();toast('已按项目最新材料选择更新；供货信息和业主反馈保留')}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(_){return{}}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(boards))}catch(_){}}
+function canCompose(){return COMPOSE.has(me.role)}
+function canSupply(){return SUPPLY.has(me.role)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function matOf(key){return MAT[key]||MAT.concrete}
+
+/* custom (uploaded) materials live on the board */
+function registerCustoms(b){(b.customs||[]).forEach(c=>{if(MAT[c.key]&&MAT[c.key].pix)return;const img=new Image();
+  const m={key:c.key,name:c.name,cat:'自定义样品',props:c.props,desc:c.desc||'由上传照片生成。凹凸按照片明暗估算，仅供感受，以实物样品为准。',touch_:'以实物样品为准',care:'—',use:'—',bump:.006,spec:[14,.12],custom:true};
+  MAT[m.key]=m;img.onload=()=>{m.pix=img;[...PREP.keys()].filter(k=>k.startsWith(m.key+'@')).forEach(k=>PREP.delete(k));renderAll()};img.src=c.img})}
+
+/* ===================== sync ===================== */
+async function api(path,opt){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3500);
+  try{const r=await fetch(API+path,Object.assign({signal:ctl.signal,headers:{'Content-Type':'application/json'}},opt||{}));const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.detail||r.status),{status:r.status});return j}finally{clearTimeout(t)}}
+async function init(){
+  boards=Object.assign(clone(DEFAULTS),loadLocal());
+  try{const j=await api('/api/moodboards');if(j&&j.ok){online=true;Object.assign(boards,j.boards||{})}}catch(_){online=false}
+  mergeGenerated(generateBoards(await loadSelections()));
+  const s=document.getElementById('sync');s.textContent=online?'已连接协作后端':'本地模式（仅本浏览器）';s.classList.toggle('on',online);
+  Object.values(boards).forEach(registerCustoms);
+  cur=Q.get('room')&&boards[Q.get('room')]?Q.get('room'):(Object.keys(boards).find(k=>boards[k].floor==='1F'&&boards[k].name==='餐厅')||Object.keys(boards)[0]);
+  document.getElementById('role').value=me.role;document.getElementById('name').value=me.name;
+  renderAll();if(online)setInterval(poll,6000)}
+async function poll(){if(dirty||document.hidden||document.querySelector('dialog[open]'))return;try{const j=await api('/api/moodboards');if(!j.ok)return;
+  let ch=false;for(const[k,b]of Object.entries(j.boards||{})){if(!boards[k]||(boards[k].rev||0)!==(b.rev||0)||JSON.stringify(boards[k].reactions||{})!==JSON.stringify(b.reactions||{})){boards[k]=b;registerCustoms(b);ch=true}}
+  const before=JSON.stringify(Object.keys(boards))+Object.values(boards).map(b=>b.autoSig||'').join();mergeGenerated(generateBoards(await loadSelections()));
+  if(ch||before!==JSON.stringify(Object.keys(boards))+Object.values(boards).map(b=>b.autoSig||'').join())renderAll()}catch(_){}}
+function commit(){const b=boards[cur];b.updatedBy=me.name||'协作者';b.updatedRole=me.role;b.updatedAt=Date.now()/1e3;
+  if(!online){b.rev=(b.rev||0)+1;saveLocal();renderMeta();return}
+  clearTimeout(dirty);dirty=setTimeout(async()=>{dirty=null;try{const j=await api('/api/moodboards/save',{method:'POST',body:JSON.stringify({authorName:me.name||'协作者',authorRole:me.role,board:b})});
+    boards[cur]=j.board;registerCustoms(j.board);renderAll()}catch(e){toast('保存失败：'+e.message)}},700)}
+async function react(swId,kind,note){const b=boards[cur];const who=me.name||'访客';
+  let local=!online;
+  if(online){try{const j=await api('/api/moodboards/react',{method:'POST',body:JSON.stringify({roomId:cur,swatchId:swId,reaction:kind,note,authorName:who,authorRole:me.role})});b.reactions=j.reactions}
+    catch(e){if(e.status===404){local=true;toast('该房间还没有被设计师保存到后端，反馈暂存在本浏览器')}else{toast('反馈失败：'+e.message);return}}}
+  b.reactions=b.reactions||{};
+  if(local){const l=(b.reactions[swId]||[]).filter(r=>r.by!==who);if(kind!=='clear')l.push({by:who,role:me.role,kind,note,ts:Date.now()/1e3});b.reactions[swId]=l;saveLocal()}
+  renderAll()}
+
+/* ===================== metrics ===================== */
+function metrics(b){const list=b.swatches||[];const tot=list.reduce((a,s)=>a+(+s.share||0),0);const w=s=>tot>0?(+s.share||0)/tot:1/Math.max(1,list.length);
+  const keys=['vis','touch','soft','rough','gloss','natural'],m={};keys.forEach(k=>m[k]=list.reduce((a,s)=>a+w(s)*matOf(s.mat).props[k],0));
+  m.visLit=clamp(m.vis+KELVIN_VIS[kelvin],0,10);m.warm=(m.visLit+m.touch)/2;
+  m.softShare=list.reduce((a,s)=>a+(matOf(s.mat).props.soft>=6?w(s):0),0)*100;
+  m.coldTouchShare=list.reduce((a,s)=>a+(matOf(s.mat).props.touch<=3?w(s):0),0)*100;
+  const vs=list.map(s=>matOf(s.mat).props.vis);m.spread=vs.length?Math.max(...vs)-Math.min(...vs):0;m.total=tot;m.n=list.length;return m}
+function words(m){const w=[];if(m.visLit>=6.5)w.push('暖色调');else if(m.visLit<=4)w.push('冷静克制');else w.push('中性');
+  if(m.touch>=6.5)w.push('亲肤不凉手');else if(m.touch<=3.5)w.push('清凉');if(m.soft>=5.5)w.push('柔软包裹');
+  if(m.rough>=5.5)w.push('粗犷肌理');else if(m.rough<=2.5)w.push('细腻平滑');if(m.gloss>=5.5)w.push('光泽感');else if(m.gloss<=2.5)w.push('哑光');
+  if(m.natural>=7)w.push('自然材质为主');return w}
+function tips(b,m){const t=[],kind=b.kind||'living',list=b.swatches||[];
+  if(Math.abs(m.total-100)>.5&&m.n)t.push(['占比合计 '+m.total.toFixed(0)+'%，体感按比例归一计算','建议把各材料的面积占比调到合计 100%，结果更接近真实房间。']);
+  const handCold=list.filter(s=>['sofa','other','cabinet'].includes(s.slot)&&matOf(s.mat).props.touch<=2);
+  if(m.visLit>=6&&m.coldTouchShare>=25)t.push(['看起来暖、摸起来凉',`冷手感材料约占 ${m.coldTouchShare.toFixed(0)}%。人手常接触的位置（扶手、台面边、拉手）可以换成木、皮或织物。`]);
+  if(handCold.length)t.push(['手常接触的位置用了凉手材料',handCold.map(s=>matOf(s.mat).name).join('、')+' 在「'+handCold.map(s=>SLOTS[s.slot]).join('/')+'」位置，冬天会明显凉手。']);
+  if(m.gloss>=5.5)t.push(['反光材料较多','夜晚 2700K 点光源下容易出现眩光和灯具倒影，可以把灯光切到“夜晚”看看。']);
+  if(['living','study','bedroom','lounge'].includes(kind)&&m.softShare<15)t.push(['软质表面偏少',`柔软材料约占 ${m.softShare.toFixed(0)}%。硬质面多时说话会有回声感，可增加窗帘、地毯或软包。`]);
+  if(m.n>=3&&m.spread<3)t.push(['缺少冷暖对比','所有材料温度接近，空间会显得平。可加入一个反差点缀（如暖板里放一点鼠尾草绿或冷灰）。']);
+  if(m.rough<=2.5)t.push(['肌理层次少','侧光下没有明暗变化，空间可能显得“塑料”。可加入编织、格栅或绒面。']);
+  if(!t.length)t.push(['当前组合没有触发规则提示','这只表示没有命中下面这些经验规则，不代表方案已通过审美或工艺评审。',true]);
+  return t}
+
+/* ===================== render ===================== */
+const tiles=[];let light={x:.3,y:.2},orbitOn=true,orbitT=0,raf=0;
+function renderAll(){renderRooms();renderBoard();renderSide();renderMeta()}
+function renderMeta(){const b=boards[cur];const e=document.getElementById('boardMeta');
+  e.textContent=b?`${b.floor||''} ${b.name} · 第 ${b.rev||0} 版${b.updatedBy?' · '+b.updatedBy+'（'+(ROLE_LABEL[b.updatedRole]||b.updatedRole||'')+'）':''}`:''}
+const FLOOR_ORDER=['','B2','B1','1F','2F','3F','RF'];
+function renderRooms(){const r=document.getElementById('rooms');r.innerHTML='';let lastF=null;
+  Object.values(boards).sort((a,b)=>(FLOOR_ORDER.indexOf(a.floor||'')-FLOOR_ORDER.indexOf(b.floor||''))||String(a.name).localeCompare(b.name,'zh')).forEach(b=>{
+    if((b.floor||'')!==lastF){lastF=b.floor||'';if(lastF){const s=document.createElement('span');s.className='fl';s.textContent=lastF;r.appendChild(s)}}const c=document.createElement('button');c.className='chip';c.role='tab';
+  c.setAttribute('aria-pressed',b.roomId===cur);c.textContent=b.name;c.onclick=()=>{cur=b.roomId;history.replaceState(null,'','?'+new URLSearchParams(Object.assign(Object.fromEntries(Q),{room:cur})));renderAll()};r.appendChild(c)});
+  document.getElementById('addRoom').style.display=canCompose()?'':'none'}
+function cellPx(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell'))||58}
+function renderBanner(b){const el=document.getElementById('autoBanner');if(!b||!b.auto){el.innerHTML='';return}
+  el.innerHTML=`<div class="auto"><div>自动生成：根据这个房间的 <b>${(b.sources||[]).length}</b> 个构件材料选择（来源：${esc(selectionSource)}）。占比按构件平均估算，<b>不是实测面积</b>，设计师可调整。</div>
+  <div class="row">${(b.sources||[]).map(x=>`<span class="tk" title="${esc(x.name)}">${esc(x.code)} ${esc(x.material)}</span>`).join('')}</div>
+  ${(b.unmatched||[]).length?`<div class="row">未识别为饰面材料：${b.unmatched.map(u=>`<span class="tk">${esc(u.token)}</span>`).join('')}<span class="muted">（灯光、配件等不参与体感计算；如果是材料，请到材料库添加）</span></div>`:''}
+  ${(b.notes||[]).map(n=>`<div class="pend">${esc(n)}</div>`).join('')}
+  ${b._pending?`<div class="row pend">项目里这个房间的材料选择有变化。${canCompose()?'<button class="btn gold" id="applyPend">按最新选择更新</button>':'等设计师确认后更新。'}</div>`:''}</div>`;
+  const ap=el.querySelector('#applyPend');if(ap)ap.onclick=()=>applyPending(b)}
+function renderBoard(){const g=document.getElementById('grid');g.innerHTML='';tiles.length=0;const b=boards[cur];renderBanner(b);
+  if(!b||!(b.swatches||[]).length){g.innerHTML='<div class="empty" style="grid-column:1/-1">还没有材料。'+(canCompose()?'到右侧「材料库」添加。':'等设计师或软装公司添加材料。')+'</div>';return}
+  const cp=cellPx(),span={s:[1,1],m:[2,2],l:[3,3],w:[4,2],t:[2,3]};
+  b.swatches.forEach(s=>{const m=matOf(s.mat),[cw,ch]=span[s.size]||span.m,px=Math.max(cw,ch)*cp,N=Math.min(220,Math.round(px*.9/8)*8);
+    const el=document.createElement('button');el.className='sw s-'+(s.size||'m')+(m.shape==='circle'?' circle':'');el.title=m.name;el.setAttribute('aria-label',m.name+'，'+SLOTS[s.slot]);
+    const cv=document.createElement('canvas');const W=Math.round(N*cw/Math.max(cw,ch)),H=Math.round(N*ch/Math.max(cw,ch));cv.width=W;cv.height=H;el.appendChild(cv);
+    const rx=(b.reactions||{})[s.id]||[];const cnt=k=>rx.filter(r=>r.kind===k).length;
+    let rxh='';if(cnt('like'))rxh+=`<span>${ICON.like}${cnt('like')}</span>`;if(cnt('dislike'))rxh+=`<span>${ICON.dislike}${cnt('dislike')}</span>`;if(cnt('question'))rxh+=`<span>${ICON.q}${cnt('question')}</span>`;
+    el.insertAdjacentHTML('beforeend',`<span class="tag">${esc(m.name)} · ${SLOTS[s.slot]} ${(+s.share||0).toFixed(0)}%</span><span class="rx">${rxh}</span>`+(s.sampleStatus&&s.sampleStatus!=='none'?`<span class="smp" title="样品：${SAMPLE[s.sampleStatus]}" style="background:${SAMPLE_C[s.sampleStatus]}"></span>`:''));
+    el.onclick=()=>openDetail(s.id);
+    el.onpointerdown=()=>{try{navigator.vibrate&&navigator.vibrate(Math.round(4+m.props.rough*5))}catch(_){}};
+    g.appendChild(el);
+    // prepare full N square then crop by drawing: simpler -> prepare W x H via square N and draw subset
+    const p=prepare(m,Math.max(W,H));tiles.push({el,cv,ctx:cv.getContext('2d'),p,W,H})});
+  frame()}
+function lightVecFor(rect,brect){const lx=brect.left+light.x*brect.width,ly=brect.top+light.y*brect.height,cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  const z=brect.width*Math.tan((+document.getElementById('elev').value)*Math.PI/180)*.35+20;const dx=lx-cx,dy=ly-cy,M=Math.max(rect.width,rect.height);
+  const dist=Math.hypot(dx,dy)/brect.width;const L=[0,0,1];L.pos=[.5+dx/M,.5+dy/M,z/M];return[L,1.2/(1+dist*dist*1.1)]}
+function frame(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const br=document.getElementById('board').getBoundingClientRect();const col=KELVIN[kelvin];
+  tiles.forEach(t=>{const[L,I]=lightVecFor(t.el.getBoundingClientRect(),br);if(t.W===t.H)shade(t.ctx,t.p,L,col,I);else{
+      if(!t.tmp){t.tmp=document.createElement('canvas');t.tmp.width=t.tmp.height=t.p.N;t.tctx=t.tmp.getContext('2d')}shade(t.tctx,t.p,L,col,I);
+      t.ctx.drawImage(t.tmp,(t.p.N-t.W)/2,(t.p.N-t.H)/2,t.W,t.H,0,0,t.W,t.H)}});
+  const bd=document.getElementById('board');const lx=light.x*100,ly=light.y*100;
+  bd.style.backgroundImage=`radial-gradient(70% 70% at ${lx}% ${ly}%,rgba(255,250,240,.20),rgba(0,0,0,.25) 80%),url(${concreteURL()})`;
+  if(detail)shadeDetail()})}
+let _cURL=null;function concreteURL(){if(_cURL)return _cURL;const N=640,c=document.createElement('canvas');c.width=c.height=N;shade(c.getContext('2d'),prepare(MAT.concrete,N),[-.4,-.5,.77],[1,1,1],1.1);return _cURL=c.toDataURL('image/jpeg',.8)}
+const board=document.getElementById('board');
+board.addEventListener('pointermove',e=>{const r=board.getBoundingClientRect();light={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+  if(orbitOn){orbitOn=false;document.getElementById('orbit').checked=false}document.getElementById('hint').style.opacity=.0;frame()});
+function orbit(ts){if(orbitOn&&!document.hidden){orbitT=ts/1000;light={x:.5+.42*Math.cos(orbitT*.45),y:.45+.38*Math.sin(orbitT*.45)};frame()}requestAnimationFrame(orbit)}
+requestAnimationFrame(orbit);
+
+/* ===================== side panels ===================== */
+const ICON={like:'<svg class="svgi" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-9C1.2 8.6 3.4 5 7 5c2 0 3.3 1 5 3 1.7-2 3-3 5-3 3.6 0 5.8 3.6 4.3 7-2.3 4.6-9.3 9-9.3 9z"/></svg>',
+ dislike:'<svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ q:'<svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></svg>'};
+const SAMPLE={none:'未申请',requested:'已申请',arrived:'样品已到',approved:'业主已确认'},SAMPLE_C={none:'#666',requested:'#e0b341',arrived:'#6fa8c9',approved:'#5fbf8a'};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));renderSide()});
+function renderSide(){const b=boards[cur];if(!b)return;const on=document.querySelector('.tabs [aria-selected=true]').dataset.p;
+  ({feel:renderFeel,room:renderRoom,list:renderList,lib:renderLib})[on](b)}
+function thermoRow(label,v,cls,hint){return`<span>${label}</span><div class="bar ${cls||''}" title="${esc(hint||'')}"><i style="left:${v*10}%"></i></div><b>${v.toFixed(1)}</b>`}
+function radar(m){const ax=[['视觉温度',m.visLit],['触感温度',m.touch],['柔软',m.soft],['肌理',m.rough],['光泽',m.gloss],['天然',m.natural]];const C=150,R=105;
+  const pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI*2/ax.length;return[C+Math.cos(a)*R*v/10,C+Math.sin(a)*R*v/10]};
+  let s=`<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="体感雷达">`;[2.5,5,7.5,10].forEach(r=>{s+=`<polygon points="${ax.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="none" stroke="#3a3a3a"/>`});
+  ax.forEach((a,i)=>{const[x,y]=pt(i,10),[tx,ty]=pt(i,12.4);s+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="#333"/><text x="${tx}" y="${ty}" fill="#aaa" font-size="12" text-anchor="middle" dominant-baseline="middle">${a[0]}</text>`});
+  s+=`<polygon points="${ax.map((a,i)=>pt(i,a[1]).join(',')).join(' ')}" fill="rgba(212,175,99,.28)" stroke="#D4AF63" stroke-width="2"/></svg>`;return s}
+function renderFeel(b){const m=metrics(b),el=document.getElementById('p-feel');if(!m.n){el.innerHTML='<p class="muted">还没有材料。</p>';return}
+  const w=m.warm,lbl=w>=7?'温暖':w>=5.5?'微暖':w>=4?'中性':'清冷';
+  el.innerHTML=`<h3>${esc(b.name)}的体感温度 <span class="muted">（${kelvin}K 灯光下）</span></h3>
+  <div class="big"><b style="color:${w>=5.5?'var(--warm)':w<4?'var(--cool)':'#ddd'}">${w.toFixed(1)}</b><span>${lbl} · 满分 10</span></div>
+  <div class="thermo">${thermoRow('视觉温度',m.visLit,'','色彩冷暖，随灯光色温变化')}${thermoRow('触感温度',m.touch,'','手摸上去凉不凉：按材料导热/蓄热特性的相对排序')}
+  ${thermoRow('柔软',m.soft,'neutral')}${thermoRow('肌理',m.rough,'neutral')}${thermoRow('光泽',m.gloss,'neutral')}</div>
+  <div class="words">${words(m).map(x=>`<span>${x}</span>`).join('')}</div>
+  ${radar(m)}
+  <h3>规则提示</h3><ul class="tips">${tips(b,m).map(t=>`<li class="${t[2]?'ok':''}">${esc(t[0])}<small>${esc(t[1])}</small></li>`).join('')}</ul>
+  <div class="note">怎么算的：每块材料有 6 项 0–10 的感受分，按面积占比加权。“触感温度”依据材料导热和蓄热特性做相对排序（金属、石材最凉，毛织物最暖），不是实测数值；视觉温度会随所选灯光色温调整。规则提示是经验规则，不代替设计评审和实物样品。</div>`}
+function texURL(key){const m=matOf(key),N=192,c=document.createElement('canvas');c.width=c.height=N;shade(c.getContext('2d'),prepare(m,N),[-.35,-.55,.76],[1,1,1],1.15);return c.toDataURL('image/jpeg',.85)}
+const TEX={};function tex(key){return TEX[key]||(TEX[key]=texURL(key))}
+let ry=-28;
+function renderRoom(b){const el=document.getElementById('p-room');const top={};(b.swatches||[]).forEach(s=>{if(!top[s.slot]||(+s.share||0)>(+top[s.slot].share||0))top[s.slot]=s});
+  const pick=(...sl)=>{for(const k of sl)if(top[k])return top[k].mat;return'concrete'};
+  const M={floor:pick('floor'),wall:pick('wall','feature'),feature:pick('feature','wall'),side:pick('wall','feature'),sofa:pick('sofa','textile'),rug:pick('rug','floor'),cab:pick('cabinet','feature'),curtain:pick('textile','sofa'),accent:pick('accent','textile'),metal:pick('metal')};
+  const W=300,H=170,D=260;const f=(w,h,tf,k,sz,ex)=>`<div class="face" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:${tf};background-image:url(${tex(k)});background-size:${sz||'cover'};${ex||''}"></div>`;
+  const tint={5600:'rgb(236,242,255)',4000:'rgb(255,246,232)',2700:'rgb(255,214,160)'}[kelvin];
+  let h=`<div class="room3d" id="r3"><div class="box" style="--ry:${ry}deg">`;
+  h+=f(W,D,`rotateX(90deg) translateZ(${-H/2}px)`,M.floor,'120px');
+  h+=f(W,H,`translateZ(${-D/2}px)`,M.wall,'110px');
+  h+=f(D,H,`rotateY(90deg) translateZ(${-W/2}px)`,M.side,'110px');
+  h+=f(110,H*.62,`translateZ(${-D/2+1}px) translateY(${-H*.12}px)`,M.feature,'cover');
+  h+=f(70,H*.86,`rotateY(90deg) translateZ(${-W/2+1}px) translateX(${D*.28}px)`,M.curtain,'60px');
+  h+=f(170,110,`translate3d(-10px,${H/2-1}px,${-D/2+130}px) rotateX(90deg)`,M.rug,'70px');
+  // sofa: seat block (front + top) and back
+  const sx=-10,sz=-D/2+60;h+=f(150,26,`translate3d(${sx}px,${H/2-13}px,${sz+40}px)`,M.sofa,'60px');h+=f(150,40,`translate3d(${sx}px,${H/2-26}px,${sz+20}px) rotateX(90deg)`,M.sofa,'60px');
+  h+=f(150,44,`translate3d(${sx}px,${H/2-48}px,${sz}px)`,M.sofa,'60px');
+  h+=f(22,18,`translate3d(${sx-40}px,${H/2-36}px,${sz+6}px)`,M.accent,'cover')+f(22,18,`translate3d(${sx+40}px,${H/2-36}px,${sz+6}px)`,M.accent,'cover');
+  // cabinet on side wall
+  h+=f(90,70,`translate3d(${-W/2+1}px,${H/2-35}px,${-D*.15}px) rotateY(90deg)`,M.cab,'70px');
+  h+=f(16,16,`translate3d(${70}px,${-H*.2}px,${-D/2+2}px)`,M.metal,'cover','border-radius:50%');
+  h+=`</div><div class="tint" style="background:${tint}"></div><div class="glow"></div></div>
+  <label class="muted" style="display:block;margin-top:8px">转动视角 <input type="range" id="ry" min="-60" max="10" value="${ry}" style="width:60%;accent-color:#D4AF63"></label>
+  <div class="legend">${[['地面',M.floor],['主墙',M.wall],['背景/饰面',M.feature],['主家具',M.sofa],['地毯',M.rug],['窗帘',M.curtain],['柜体',M.cab],['点缀',M.accent]].map(([a,k])=>`<span>${a}</span><span>${esc(matOf(k).name)}</span>`).join('')}</div>
+  <div class="note">示意盒子房间，用来感受材料放在一起的整体气氛，比例与真实房间无关。灯光色温跟随左侧切换。要在真实模型里看，回到 3D 页面。</div>`;
+  el.innerHTML=h;el.querySelector('#ry').oninput=e=>{ry=+e.target.value;el.querySelector('.box').style.setProperty('--ry',ry+'deg')}}
+function renderList(b){const el=document.getElementById('p-list'),list=b.swatches||[];let sum=0,priced=0;
+  const rows=list.map(s=>{const m=matOf(s.mat),rx=(b.reactions||{})[s.id]||[];const p=parseFloat(s.priceEst);if(!isNaN(p)){sum+=p;priced++}
+    return`<tr><td>${esc(m.name)}<div class="muted">${SLOTS[s.slot]} · ${(+s.share||0).toFixed(0)}%</div></td><td>${esc(s.supplier||'—')}<div class="muted">${esc(s.sku||'')}</div></td>
+    <td>${isNaN(p)?'<span class="muted">缺价</span>':'¥'+p.toLocaleString()+(s.priceUnit?'/'+esc(s.priceUnit):'')}${s.priceSource?` <span class="src ${esc(s.priceSource)}">${esc(s.priceSource)}</span>`:''}</td>
+    <td><span style="color:${SAMPLE_C[s.sampleStatus||'none']}">●</span> ${SAMPLE[s.sampleStatus||'none']}<div class="muted">${rx.map(r=>({like:'喜欢',dislike:'不喜欢',question:'有疑问'})[r.kind]).join('、')}</div></td></tr>`}).join('');
+  el.innerHTML=`<h3>材料清单 · ${esc(b.name)}</h3><table><thead><tr><th>材料/位置</th><th>供应商</th><th>单价</th><th>样品/反馈</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="muted">${priced}/${list.length} 项有单价。单价默认为“估算”，询价或签合同后由软装公司改状态；没有价格的显示“缺价”，不按 0 计。</p>
+  <button class="btn gold" id="csv">导出清单 CSV</button> <button class="btn" id="json">导出温度板 JSON</button> <button class="btn" onclick="print()">打印</button>`;
+  el.querySelector('#csv').onclick=()=>exportCSV(b);el.querySelector('#json').onclick=()=>download(`${b.name}_温度板.json`,JSON.stringify(b,null,2),'application/json')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportCSV(b){const m=metrics(b),H=['房间','楼层','位置','材料','面积占比%','视觉温度','触感温度','柔软','肌理','光泽','SKU','供应商','单价','单位','价格来源','样品状态','业主反馈','备注'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=(b.swatches||[]).map(s=>{const x=matOf(s.mat),p=x.props,rx=((b.reactions||{})[s.id]||[]).map(r=>`${r.by}:${({like:'喜欢',dislike:'不喜欢',question:'有疑问'})[r.kind]}${r.note?'('+r.note+')':''}`).join('; ');
+    return[b.name,b.floor,SLOTS[s.slot],x.name,s.share,p.vis,p.touch,p.soft,p.rough,p.gloss,s.sku,s.supplier,s.priceEst||'缺价',s.priceUnit,s.priceSource||(s.priceEst?'估算':''),SAMPLE[s.sampleStatus||'none'],rx,s.note].map(q).join(',')});
+  rows.push(['合计','','','',m.total.toFixed(0),'','','','','','','','','','','','',`体感温度 ${m.warm.toFixed(1)}（${kelvin}K）`].map(q).join(','));
+  download(`${b.name}_材料清单.csv`,'﻿'+[H.map(q).join(','),...rows].join('\n'),'text/csv')}
+function renderLib(b){const el=document.getElementById('p-lib');const can=canCompose();
+  el.innerHTML=`<h3>材料库</h3><p class="muted">${can?'点一块材料加入当前房间。':'只有设计师、软装公司和项目总监可以往温度板里加材料。点开看详情。'}</p><div class="lib" id="libg"></div>
+  ${can?`<h3>上传真实样品照片</h3><p class="muted">软装公司可以拍下样品正面（光线均匀、不要反光），生成一块可“照光”的样品。凹凸按照片明暗估算，只用于感受，以实物为准。</p><button class="btn" id="up">上传样品照片</button>`:''}`;
+  const g=el.querySelector('#libg');const all=[...MATS,...(b.customs||[]).map(c=>MAT[c.key]).filter(Boolean)];
+  all.forEach(m=>{const bt=document.createElement('button');if(m.shape==='circle')bt.className='circle';const c=document.createElement('canvas');c.width=c.height=96;bt.appendChild(c);
+    bt.insertAdjacentHTML('beforeend',`${esc(m.name)}<div class="muted">${esc(m.cat)}</div>`);shade(c.getContext('2d'),prepare(m,96),[-.4,-.5,.77],KELVIN[kelvin],1.15);
+    bt.onclick=()=>{if(!can){openDetail(null,m.key);return}const id='sw'+Math.random().toString(36).slice(2,8);
+      b.swatches.push({id,mat:m.key,slot:guessSlot(m),share:5,size:m.shape==='circle'?'s':'m'});commit();renderAll();toast('已加入：'+m.name+'（占比默认 5%，点开可改）')};g.appendChild(bt)});
+  const up=el.querySelector('#up');if(up)up.onclick=()=>document.getElementById('upload').click()}
+function guessSlot(m){return({'金属':'metal','织物':'textile','织物/皮革':'sofa','编织':'rug','石材':'floor','柜体':'cabinet','木作':'feature','瓷砖':'accent','饰面':'feature','墙地':'wall','玻璃':'other'})[m.cat]||'other'}
+document.getElementById('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),s=Math.min(img.width,img.height);
+  x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let r=0,g=0,bb=0,l2=0,l1=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bb+=d[i+2];const L=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;l1+=L;l2+=L*L}
+  const n=N*N;r/=n;g/=n;bb/=n;const sd=Math.sqrt(l2/n-(l1/n)**2);const name=prompt('样品名称','样品 '+f.name.replace(/\.[^.]+$/,''))||'自定义样品';
+  const c2={key:'custom'+Math.random().toString(36).slice(2,8),name:name.slice(0,40),img:c.toDataURL('image/jpeg',.82),props:{vis:clamp(5+(r-bb)/18,0,10),touch:5,soft:5,rough:clamp(sd*40,0,10),gloss:3,natural:5},desc:''};
+  const b=boards[cur];b.customs=b.customs||[];b.customs.push(c2);registerCustoms(b);b.swatches.push({id:'sw'+Math.random().toString(36).slice(2,8),mat:c2.key,slot:'other',share:5,size:'m'});commit();renderAll();
+  toast('已生成样品。视觉温度和肌理按照片估算，触感/柔软等请在详情里按实物调整');};img.src=URL.createObjectURL(f);e.target.value=''};
+
+/* ===================== detail dialog ===================== */
+let detail=null;const dlg=document.getElementById('dlg');
+function openDetail(swId,matKey){const b=boards[cur];const s=swId?b.swatches.find(x=>x.id===swId):null;const m=matOf(s?s.mat:matKey);
+  const cc=canCompose()&&s,cs=canSupply()&&s,mine=s?(((b.reactions||{})[s.id]||[]).find(r=>r.by===(me.name||'访客'))||{}):{};
+  const P=m.props,bar=(l,v,t)=>`<div class="prop"><span>${l}</span><div class="pb ${t||''}"><i style="width:${v*10}%"></i></div><span>${(+v).toFixed(0)}</span></div>`;
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+  dlg.innerHTML=`<button class="x" aria-label="关闭" onclick="dlg.close()">✕</button><div class="dlg"><div class="vis ${m.shape==='circle'?'circle':''}" id="dvis"><canvas id="dcv" width="360" height="360"></canvas></div>
+  <div class="info"><h2>${esc(m.name)}</h2><div class="muted">${esc(m.cat)}${s?' · 用在「'+SLOTS[s.slot]+'」':''}</div>
+  <p>${esc(m.desc)}</p>
+  <p><b>摸上去：</b>${esc(m.touch_)}<br><b>适合：</b>${esc(m.use)}<br><b>注意：</b>${esc(m.care)}</p>
+  ${bar('视觉温度',P.vis,'t')}${bar('触感温度',P.touch,'t')}${bar('柔软',P.soft)}${bar('肌理',P.rough)}${bar('光泽',P.gloss)}${bar('天然',P.natural)}
+  ${m.custom&&cc?`<p class="muted">自定义样品：可按实物调整感受分</p><div class="form">${['vis','touch','soft','rough','gloss','natural'].map(k=>`<span>${({vis:'视觉温度',touch:'触感温度',soft:'柔软',rough:'肌理',gloss:'光泽',natural:'天然'})[k]}</span><input type="range" min="0" max="10" step="1" value="${P[k]}" data-cp="${k}">`).join('')}</div>`:''}
+  ${s?`<h3>在本房间</h3>${cc?'':'<div class="lock">只有设计师、软装公司、项目总监可以改位置和占比</div>'}
+  <div class="form"><span>位置</span><select data-f="slot" ${cc?'':'disabled'}>${opt(SLOTS,s.slot)}</select>
+  <span>面积占比</span><input type="number" min="0" max="100" data-f="share" value="${+s.share||0}" ${cc?'':'disabled'}>
+  <span>板上大小</span><select data-f="size" ${cc?'':'disabled'}>${opt(SIZES,s.size)}</select>
+  <span>备注</span><input data-f="note" value="${esc(s.note||'')}" ${cc?'':'disabled'} placeholder="如：只用于床头软包"></div>
+  <h3>供货信息</h3>${cs?'':'<div class="lock">由软装公司或项目总监填写</div>'}
+  <div class="form"><span>供应商</span><input data-f="supplier" value="${esc(s.supplier||'')}" ${cs?'':'disabled'}>
+  <span>型号/SKU</span><input data-f="sku" value="${esc(s.sku||'')}" ${cs?'':'disabled'}>
+  <span>单价</span><div style="display:flex;gap:6px"><input data-f="priceEst" value="${esc(s.priceEst||'')}" ${cs?'':'disabled'} placeholder="数字" style="flex:1"><input data-f="priceUnit" value="${esc(s.priceUnit||'')}" ${cs?'':'disabled'} placeholder="㎡/米/件" style="width:84px"></div>
+  <span>价格来源</span><select data-f="priceSource" ${cs?'':'disabled'}>${opt({估算:'估算',询价:'询价',合同:'合同'},s.priceSource||'估算')}</select>
+  <span>样品</span><select data-f="sampleStatus" ${cs?'':'disabled'}>${opt(SAMPLE,s.sampleStatus||'none')}</select>
+  <span>货期(天)</span><input data-f="leadDays" value="${esc(s.leadDays||'')}" ${cs?'':'disabled'}></div>
+  <h3>${me.role==='客户/业主'?'你的感受':'反馈'}</h3>
+  <div class="rxbtns">${[['like','喜欢'],['dislike','不喜欢'],['question','有疑问']].map(([k,l])=>`<button class="btn" data-rx="${k}" aria-pressed="${mine.kind===k}">${ICON[k==='question'?'q':k]}${l}</button>`).join('')}</div>
+  <div class="form" style="grid-template-columns:1fr"><input id="rxnote" placeholder="想说的话（可选），如：担心会不会起球" value="${esc(mine.note||'')}"></div>
+  <ul class="rxlist">${((b.reactions||{})[s.id]||[]).map(r=>`<li>${esc(r.by)}（${esc(ROLE_LABEL[r.role]||r.role)}）：${({like:'喜欢',dislike:'不喜欢',question:'有疑问'})[r.kind]}${r.note?' — '+esc(r.note):''}</li>`).join('')}</ul>
+  ${cc?'<p style="margin-top:14px"><button class="btn" id="rm">从温度板移除</button></p>':''}`:''}
+  <p class="muted" style="margin-top:12px">在左侧图上移动鼠标/手指看光线掠过表面；手机上按住材料会按肌理强弱震动。</p></div></div>`;
+  detail={m,p:prepare(m,360),ctx:dlg.querySelector('#dcv').getContext('2d'),lx:.25,ly:.2};
+  const vis=dlg.querySelector('#dvis');vis.onpointermove=e=>{const r=vis.getBoundingClientRect();detail.lx=(e.clientX-r.left)/r.width;detail.ly=(e.clientY-r.top)/r.height;shadeDetail()};
+  vis.onpointerdown=()=>{try{navigator.vibrate&&navigator.vibrate([10+m.props.rough*6,30,10+m.props.rough*6])}catch(_){}};
+  dlg.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{let v=inp.value;if(inp.dataset.f==='share')v=clamp(+v||0,0,100);s[inp.dataset.f]=v;commit();renderBoard();renderSide()});
+  dlg.querySelectorAll('[data-cp]').forEach(inp=>inp.onchange=()=>{const c=(b.customs||[]).find(x=>x.key===m.key);m.props[inp.dataset.cp]=+inp.value;if(c)c.props=Object.assign({},m.props);commit();renderSide()});
+  dlg.querySelectorAll('[data-rx]').forEach(bt=>bt.onclick=()=>{const k=bt.getAttribute('aria-pressed')==='true'?'clear':bt.dataset.rx;react(s.id,k,dlg.querySelector('#rxnote').value.trim()).then(()=>openDetail(s.id))});
+  const rm=dlg.querySelector('#rm');if(rm)rm.onclick=()=>{b.swatches=b.swatches.filter(x=>x.id!==s.id);commit();dlg.close();renderAll()};
+  shadeDetail();if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>{detail=null});
+function shadeDetail(){if(!detail)return;const z=Math.tan((+document.getElementById('elev').value)*Math.PI/180)*.6+.25,L=[0,0,1];L.pos=[detail.lx,detail.ly,z];
+  shade(detail.ctx,detail.p,L,KELVIN[kelvin],1.2)}
+
+/* ===================== controls ===================== */
+document.querySelectorAll('#lightSeg button').forEach(b=>b.onclick=()=>{kelvin=+b.dataset.k;document.querySelectorAll('#lightSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const k in TEX)delete TEX[k];frame();renderSide()});
+document.getElementById('elev').oninput=()=>frame();
+document.getElementById('orbit').onchange=e=>{orbitOn=e.target.checked};
+document.getElementById('tagsOn').onchange=e=>board.classList.toggle('tags',e.target.checked);
+document.getElementById('role').onchange=e=>{me.role=e.target.value;persistMe();renderAll()};
+document.getElementById('name').onchange=e=>{me.name=e.target.value.trim();persistMe()};
+function persistMe(){try{const p=JSON.parse(localStorage.getItem('house3d_profile')||'{}')||{};p.name=me.name||p.name;p.role=me.role;localStorage.setItem('house3d_profile',JSON.stringify(p))}catch(_){}
+  document.getElementById('back3d').href='index.html'+(me.name?`?name=${encodeURIComponent(me.name)}&role=${encodeURIComponent(me.role)}`:'')}
+document.getElementById('addRoom').onclick=()=>{const n=prompt('房间名称（如：主卧）');if(!n)return;const fl=prompt('楼层（B2/B1/1F/2F…）','2F')||'';const id=(fl+'-'+Date.now().toString(36)).toLowerCase().replace(/[^a-z0-9-]/g,'');
+  boards[id]={roomId:id,name:n.slice(0,40),floor:fl.slice(0,8),kind:/卧/.test(n)?'bedroom':/厨|卫|餐/.test(n)?'dining':'living',swatches:[],rev:0};cur=id;commit();renderAll();
+  document.querySelector('.tabs [data-p=lib]').click()};
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(renderBoard,200)});
+persistMe();init();
+</script>
+</body>
+</html>
