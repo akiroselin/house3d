@@ -1,3 +1,3 @@
-// 协作后端地址（标注、温度板多人共享用）。留空 = 与网页同一个域名。
-// 发布到 Cloudflare 时，「1_发布网站到Cloudflare.command」会自动改写这一行，例如 'https://api.example.com'
-window.COLLAB_API_BASE = window.COLLAB_API_BASE || '';
+// 协作后端地址（标注、温度板多人共享用）。
+// GitHub Pages 指向上海云开发上的 house3d。容器自己打开时也指向同一地址。
+window.COLLAB_API_BASE = window.COLLAB_API_BASE || 'https://house3d-348255-13-1396089953.sh.run.tcloudbase.com';
