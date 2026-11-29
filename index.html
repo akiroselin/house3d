@@ -4819,6 +4819,8 @@
     let lastCamSig = '';
     function maybeBroadcastCamera() {
       if (!currentUser || followingUserId) return;
+      const socketLive = ws && wsConnected && ws.readyState === WebSocket.OPEN;
+      if (!socketLive && !httpPollTimer) return;
       const now = performance.now();
       if (now - lastCamSent < 120) return;
       const pos = [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(3));
