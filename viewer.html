@@ -879,12 +879,68 @@
       #language-select { max-width:104px; font-size:11px; }
       #minimal-actions .hud-pill-btn { flex:0 0 auto; }
     }
+    /* DesignToolbox: Compare Curtain Overlay + Direct Dimension Panel */
+    #compare-overlay {
+      position: fixed; inset: 0; z-index: 16; display: none; pointer-events: none;
+    }
+    #compare-overlay.open { display: block; }
+    #compare-img-wrap {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; overflow: hidden;
+    }
+    #compare-plan-img {
+      max-width: 72vw; max-height: 74vh; object-fit: contain;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.55));
+      transform-origin: center center; transition: opacity 0.12s;
+    }
+    #compare-divider {
+      position: fixed; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: linear-gradient(180deg, transparent, #38BDF8 12%, #D4AF63 88%, transparent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7); pointer-events: none;
+    }
+    #compare-divider-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      padding: 5px 10px; border-radius: 999px; background: rgba(14, 15, 20, 0.94);
+      border: 1.5px solid #38BDF8; color: #E0F2FE; font-size: 11px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); pointer-events: auto; cursor: ew-resize;
+    }
+    #compare-toolbar {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 36;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(18, 19, 24, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: var(--radius-pill);
+      padding: 6px 12px; pointer-events: auto; font-size: 11px; color: var(--text-primary);
+      box-shadow: var(--shadow-glass);
+    }
+    #ctx-dim-panel {
+      display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-hairline);
+      flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary);
+    }
+    #ctx-dim-panel.open { display: flex; }
+    #ctx-dim-panel input {
+      width: 72px; padding: 4px 6px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-hairline);
+      color: var(--text-primary); font-family: var(--font-mono); font-size: 11px;
+    }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#house-qa-input">Skip to smart home search</a>
   <div id="canvas-container"></div>
   <div id="overlay-layer"></div>
+  <div id="compare-overlay" role="region" aria-label="草图与 3D 顶视卷帘对比">
+    <div id="compare-img-wrap">
+      <img id="compare-plan-img" alt="量房草图 / CAD 叠图" />
+    </div>
+    <div id="compare-divider"><span id="compare-divider-knob">⇄ 拖动分隔核对墙线</span></div>
+    <div id="compare-toolbar">
+      <span style="color:#7DD3FC;font-weight:700;">Compare 叠图核对</span>
+      <label>位置 <input type="range" id="compare-split-range" min="0" max="100" value="52" style="width:90px;accent-color:#38BDF8;" /></label>
+      <label>透明 <input type="range" id="compare-alpha-range" min="25" max="100" value="85" style="width:65px;accent-color:#D4AF63;" /></label>
+      <button type="button" class="mini-btn" id="compare-rot-btn">旋转90°</button>
+      <button type="button" class="mini-btn danger" id="compare-close-btn">关闭对比</button>
+    </div>
+  </div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
 
   <!-- Left HUD Stack: Residence Brief Card -> Floor & View Card directly beneath -->
@@ -956,6 +1012,7 @@
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-autorotate" checked /> 自动慢速旋转</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-shadows" /> 桌面静态阴影</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-sh-overlay" /> 显示 3D 智能传感胶囊</label>
+          <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-evening" /> 傍晚开灯氛围对比</label>
         </div>
       </div>
       <div class="section">
@@ -982,6 +1039,10 @@
     <button type="button" class="hud-pill-btn" id="btn-toggle-garden" aria-pressed="true" title="显示或隐藏前院/后院/下沉花园">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22v-8"/><path d="M12 14c-4.5 0-7-3-7-7 4 0 7 2.5 7 7Z"/><path d="M12 14c4.5 0 7-3 7-7-4 0-7 2.5-7 7Z"/></svg>
       <span id="btn-toggle-garden-txt">隐藏花园</span>
+    </button>
+    <button type="button" class="hud-pill-btn" id="btn-toggle-ambience" aria-pressed="false" title="留住同一机位，一键对比白天日光与傍晚亮灯氛围">
+      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+      <span id="btn-toggle-ambience-txt">日景</span>
     </button>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1218,6 +1279,33 @@
       <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">专业设计引擎 &amp; iPhone 现场扫描工作室</div>
       <div id="studio-tool-status" class="list-card" style="gap:5px;"></div>
 
+      <div class="list-card" style="gap:6px;border-color:rgba(56,189,248,0.42);">
+        <div class="list-card-top">
+          <strong style="color:#7DD3FC;">量房草图校核 · 卷帘叠图 · DXF/GLB 导出</strong>
+          <span class="studio-badge ok" id="sv-status-badge">红线待核验</span>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">对齐 DesignToolbox 闭环：① 锁死 4 项竖向/洞口毫米数防止 `2800→280` 漏零；② 上传量房草图开启顶视分隔线 Compare；③ 导出当前修改后的 DXF / GLB。</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <label style="font-size:10px;color:var(--text-secondary);">总层高 (mm)<input type="number" id="sv-total-h" class="clean-input" value="2800" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
+          <label style="font-size:10px;color:var(--text-secondary);">标准门宽 (mm)<input type="number" id="sv-door-w" class="clean-input" value="850" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
+          <label style="font-size:10px;color:var(--text-secondary);">窗洞净高 (mm)<input type="number" id="sv-win-h" class="clean-input" value="1500" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
+          <label style="font-size:10px;color:var(--text-secondary);">窗台离地 (mm)<input type="number" id="sv-sill-h" class="clean-input" value="900" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
+        </div>
+        <div id="sv-report-msg" style="font-size:10.5px;color:var(--text-secondary);"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="mini-btn" id="sv-validate-btn">核验量房红线</button>
+          <input type="file" id="compare-file-input" accept="image/*" style="font-size:10.5px;max-width:165px;color:var(--text-secondary);" />
+          <button type="button" class="mini-btn" id="compare-open-btn">顶视卷帘 Compare</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-hairline);padding-top:6px;">
+          <select id="exp-floor-sel" class="clean-input" style="padding:4px 6px;font-size:11px;">
+            <option value="1F">1F 一层</option><option value="2F">2F 二层</option><option value="B1">B1 夹层</option><option value="B2">B2 地下室</option>
+          </select>
+          <button type="button" class="mini-btn" id="exp-dxf-btn">导出楼层 DXF</button>
+          <button type="button" class="mini-btn" id="exp-glb-btn">下载楼层 GLB</button>
+        </div>
+      </div>
+
       <div class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.45);">
         <div class="list-card-top">
           <strong style="color:var(--accent-gold-hover);">Blender 4.3 参数化精模引擎 (.glb)</strong>
@@ -1365,10 +1453,21 @@
           <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 3-6 6"/><path d="m14 3-11 11"/></svg>
           <span>换平铺贴图</span>
         </button>
+        <button type="button" class="ctx-btn" id="ctx-btn-dim" aria-pressed="false">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 6H3"/><path d="M21 18H3"/><path d="M7 6v4"/><path d="M12 6v6"/><path d="M17 6v4"/></svg>
+          <span>改尺寸(mm)</span>
+        </button>
         <button type="button" class="ctx-btn" id="ctx-btn-ask">
           <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>问AI此构件</span>
         </button>
+      </div>
+      <div id="ctx-dim-panel">
+        <label>宽 W <input type="number" id="ctx-dim-w" min="50" max="15000" step="10" /></label>
+        <label>深 D <input type="number" id="ctx-dim-d" min="20" max="15000" step="10" /></label>
+        <button type="button" class="mini-btn" id="ctx-dim-apply">应用并重算净距</button>
+        <button type="button" class="mini-btn" id="ctx-dim-reset">还原</button>
+        <span id="ctx-dim-clearance" style="color:#6EE7B7;"></span>
       </div>
     </div>
 
@@ -1597,7 +1696,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt69';
+    const VIEWER_BUILD = '20261201_opt70';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2081,7 +2180,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt69';
+    const ASSET_VERSION = '20261201_opt70';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3877568 };
@@ -2475,6 +2574,10 @@
       const texTarget = document.getElementById('apply-tex-target');
       if (!selectedMesh) {
         bar.classList.remove('open');
+        const dp = document.getElementById('ctx-dim-panel');
+        if (dp) dp.classList.remove('open');
+        const db = document.getElementById('ctx-btn-dim');
+        if (db) db.setAttribute('aria-pressed', 'false');
         if (texTarget) texTarget.textContent = '未选中构件（点击模型任意处即可选定贴图表面）';
         return;
       }
@@ -5503,6 +5606,324 @@
       const q = `请介绍 ${fk ? fk + ' ' : ''}${selectedMesh.name || '此构件'} 的尺寸、材料工艺及注意事项`;
       document.getElementById('house-qa-input').value = q;
       submitHouseQuestion(q, selectedMesh.name || '', fk);
+    });
+
+    // =======================================================================
+    // DESIGNTOOLBOX WORKFLOW SUITE (Day/Evening, Compare Curtain, Guardrail, Edit-Dims, DXF/GLB)
+    // =======================================================================
+    // 1. Same-Camera Day / Evening Ambience Toggle
+    let eveningMode = false;
+    function setAmbienceMode(isEvening) {
+      eveningMode = !!isEvening;
+      const btn = document.getElementById('btn-toggle-ambience');
+      const txt = document.getElementById('btn-toggle-ambience-txt');
+      const chk = document.getElementById('toggle-evening');
+      if (btn) btn.setAttribute('aria-pressed', String(eveningMode));
+      if (txt) txt.textContent = eveningMode ? '傍晚' : '日景';
+      if (chk) chk.checked = eveningMode;
+
+      if (eveningMode) {
+        scene.background = new THREE.Color(0x090d16);
+        hemiLight.color.setHex(0x3a4a72);
+        hemiLight.groundColor.setHex(0x1e1710);
+        hemiLight.intensity = 0.42;
+        sunLight.color.setHex(0xffb46b);
+        sunLight.intensity = 0.48;
+        sunLight.position.set(16, 7, 10);
+        fillLight.color.setHex(0x4b6a9b);
+        fillLight.intensity = 0.34;
+        scene.environmentIntensity = 0.24;
+      } else {
+        scene.background = null;
+        hemiLight.color.setHex(0xf6f8ff);
+        hemiLight.groundColor.setHex(0x3b362f);
+        hemiLight.intensity = 0.95;
+        sunLight.color.setHex(0xfff4e0);
+        sunLight.intensity = 1.85;
+        sunLight.position.set(12, 22, 14);
+        fillLight.color.setHex(0xdbeafe);
+        fillLight.intensity = 0.65;
+        scene.environmentIntensity = IS_MOBILE ? 0.55 : 0.65;
+      }
+
+      for (const fg of Object.values(floorGroups)) {
+        fg.traverse((obj) => {
+          if (!obj.isMesh || !obj.material) return;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          const nm = (obj.name || '').toLowerCase();
+          for (const m of mats) {
+            const mn = (m?.name || '').toLowerCase();
+            if (/(led|glow|sconce|flow|backlit)/.test(nm) || /(led|glow|sconce|flow|backlit)/.test(mn)) {
+              if ('emissiveIntensity' in m) {
+                m.emissiveIntensity = eveningMode ? 2.4 : 1.15;
+                m.needsUpdate = true;
+              }
+            }
+          }
+        });
+      }
+      if (typeof shPointLights !== 'undefined') {
+        for (const [eid, pt] of shPointLights.entries()) {
+          const dev = (smarthomeState?.devices || []).find((d) => d.entityId === eid);
+          if (eveningMode) pt.intensity = dev && dev.state === 'off' ? 1.4 : 3.8;
+          else pt.intensity = dev && dev.state === 'on' ? 2.4 : 0.0;
+        }
+      }
+      document.body.dataset.ambience = eveningMode ? 'evening' : 'day';
+      markDirty(8);
+    }
+    document.getElementById('btn-toggle-ambience')?.addEventListener('click', () => {
+      setAmbienceMode(!eveningMode);
+      showToast(eveningMode ? '已切至傍晚灯带氛围（同一机位直接对比光影）' : '已切回白天自然日光照明');
+    });
+    document.getElementById('toggle-evening')?.addEventListener('change', (e) => setAmbienceMode(e.target.checked));
+
+    // 2. Compare Curtain Overlay (Sketch / CAD Plan <-> 3D Top View)
+    let compareImgRot = 0;
+    const compareOverlayEl = document.getElementById('compare-overlay');
+    const comparePlanImgEl = document.getElementById('compare-plan-img');
+    const compareDividerEl = document.getElementById('compare-divider');
+    const compareSplitRange = document.getElementById('compare-split-range');
+    const compareAlphaRange = document.getElementById('compare-alpha-range');
+
+    function buildSampleSurveySvgUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+        <rect width="960" height="540" fill="#0f172a" fill-opacity="0.88"/>
+        <rect x="70" y="70" width="820" height="400" fill="none" stroke="#38bdf8" stroke-width="5"/>
+        <line x1="330" y1="70" x2="330" y2="470" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 6"/>
+        <line x1="640" y1="70" x2="640" y2="470" stroke="#38bdf8" stroke-width="3"/>
+        <rect x="650" y="130" width="210" height="270" fill="none" stroke="#34d399" stroke-width="2.5"/>
+        <rect x="115" y="120" width="175" height="210" fill="none" stroke="#facc15" stroke-width="2.5"/>
+        <rect x="370" y="190" width="220" height="160" fill="none" stroke="#facc15" stroke-width="2.5"/>
+        <text x="90" y="54" fill="#7dd3fc" font-size="20" font-family="monospace">1F 量房草图基准线 · 总房高 2800 mm · 门宽 850 mm</text>
+        <text x="150" y="230" fill="#fde047" font-size="18" font-family="sans-serif">餐厅 &amp; 中厨</text>
+        <text x="435" y="275" fill="#fde047" font-size="18" font-family="sans-serif">客厅区 (茶几/壁炉)</text>
+        <text x="690" y="265" fill="#6ee7b7" font-size="18" font-family="sans-serif">东庭院 &amp; 玻璃花房</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function updateCompareVisuals() {
+      const pct = Number(compareSplitRange?.value || 52);
+      const alpha = Number(compareAlphaRange?.value || 85) / 100;
+      if (comparePlanImgEl) {
+        comparePlanImgEl.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
+        comparePlanImgEl.style.opacity = String(alpha);
+        comparePlanImgEl.style.transform = `rotate(${compareImgRot}deg)`;
+      }
+      if (compareDividerEl) compareDividerEl.style.left = `${pct}%`;
+    }
+
+    function openCompareOverlay(srcUrl = null) {
+      if (comparePlanImgEl) comparePlanImgEl.src = srcUrl || comparePlanImgEl.dataset.userSrc || buildSampleSurveySvgUrl();
+      if (compareOverlayEl) compareOverlayEl.classList.add('open');
+      setAutoRotate(false);
+      hideCeilings = true;
+      const hc = document.getElementById('hide-ceilings');
+      if (hc) hc.checked = true;
+      applyCeilingVisibility();
+      flyCamera([0.0, 23.0, 0.05], [0.0, 0.0, 0.0], '', false);
+      updateCompareVisuals();
+      showToast('已开启顶视卷帘叠图对比：拖动分隔滑块核对墙线与门洞');
+    }
+
+    function closeCompareOverlay() {
+      if (compareOverlayEl) compareOverlayEl.classList.remove('open');
+    }
+
+    document.getElementById('compare-file-input')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f || !comparePlanImgEl) return;
+      const rdr = new FileReader();
+      rdr.onload = () => {
+        comparePlanImgEl.dataset.userSrc = String(rdr.result || '');
+        openCompareOverlay(comparePlanImgEl.dataset.userSrc);
+      };
+      rdr.readAsDataURL(f);
+    });
+    document.getElementById('compare-open-btn')?.addEventListener('click', () => openCompareOverlay());
+    document.getElementById('compare-close-btn')?.addEventListener('click', closeCompareOverlay);
+    document.getElementById('compare-rot-btn')?.addEventListener('click', () => {
+      compareImgRot = (compareImgRot + 90) % 360;
+      updateCompareVisuals();
+    });
+    compareSplitRange?.addEventListener('input', updateCompareVisuals);
+    compareAlphaRange?.addEventListener('input', updateCompareVisuals);
+    (function wireCompareDrag() {
+      const knob = document.getElementById('compare-divider-knob');
+      if (!knob) return;
+      let dragging = false;
+      knob.addEventListener('pointerdown', (e) => { dragging = true; e.preventDefault(); });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging || !compareSplitRange) return;
+        const pct = Math.min(100, Math.max(0, Math.round((e.clientX / Math.max(1, window.innerWidth)) * 100)));
+        compareSplitRange.value = String(pct);
+        updateCompareVisuals();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    })();
+
+    // 3. Survey Vertical & Opening Guardrail (2800 vs 280 dropped-zero protection)
+    function validateSurveyMetricsLocal(vals) {
+      const rules = [
+        ['totalHeightMm', '总房高/层高', 2100, 5800],
+        ['doorWidthMm', '门洞宽', 580, 2400],
+        ['windowHeightMm', '窗洞净高', 450, 3200],
+        ['sillHeightMm', '窗台离地', 0, 1800],
+      ];
+      const warns = [];
+      for (const [k, lbl, lo, hi] of rules) {
+        const v = Number(vals[k]);
+        if (!Number.isFinite(v) || vals[k] === '') { warns.push(`${lbl}缺失`); continue; }
+        if (v < lo || v > hi) {
+          const hint = (v * 10 >= lo && v * 10 <= hi) ? `（疑似漏写末尾 0，是否应为 ${v * 10}mm？）` : `（常规范围 ${lo}..${hi}mm）`;
+          warns.push(`${lbl} ${v}mm 异常${hint}`);
+        }
+      }
+      return { ok: warns.length === 0, warnings: warns };
+    }
+
+    async function runSurveyMetricsValidation() {
+      const payload = {
+        totalHeightMm: document.getElementById('sv-total-h')?.value ?? '',
+        doorWidthMm: document.getElementById('sv-door-w')?.value ?? '',
+        windowHeightMm: document.getElementById('sv-win-h')?.value ?? '',
+        sillHeightMm: document.getElementById('sv-sill-h')?.value ?? '',
+      };
+      let resData = null;
+      try {
+        const r = await fetch(`${API_BASE}/api/sketch/validate_metrics`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        if (r.ok) resData = await r.json();
+      } catch (_) {}
+      if (!resData) resData = validateSurveyMetricsLocal(payload);
+      const badge = document.getElementById('sv-status-badge');
+      const msgEl = document.getElementById('sv-report-msg');
+      if (resData.ok) {
+        if (badge) { badge.className = 'studio-badge ok'; badge.textContent = '红线通过 4/4 (known)'; }
+        if (msgEl) { msgEl.style.color = '#6EE7B7'; msgEl.textContent = '4 项关键竖向/洞口毫米数核验无误，可安全转入 CAD/3D 生成。'; }
+      } else {
+        if (badge) { badge.className = 'studio-badge warn'; badge.textContent = `复核拦截 (${resData.warnings.length}项)`; }
+        if (msgEl) { msgEl.style.color = '#FCA5A5'; msgEl.textContent = resData.warnings.join('；'); }
+      }
+    }
+    document.getElementById('sv-validate-btn')?.addEventListener('click', runSurveyMetricsValidation);
+
+    // 4. Direct Selected Object Dimension Editor (Edit plan 750 -> 600mm + live clearance)
+    function refreshCtxDimInputs() {
+      const wInp = document.getElementById('ctx-dim-w');
+      const dInp = document.getElementById('ctx-dim-d');
+      const clrEl = document.getElementById('ctx-dim-clearance');
+      if (!selectedMesh || !wInp || !dInp) return;
+      const box = new THREE.Box3().setFromObject(selectedMesh);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      wInp.value = String(Math.max(10, Math.round(sz.x * 1000)));
+      dInp.value = String(Math.max(10, Math.round(sz.z * 1000)));
+      if (!selectedMesh.userData._origBoxSize) {
+        selectedMesh.userData._origBoxSize = [sz.x, sz.y, sz.z];
+        selectedMesh.userData._origScale = selectedMesh.scale.clone();
+      }
+      if (clrEl) clrEl.textContent = '';
+    }
+
+    document.getElementById('ctx-btn-dim')?.addEventListener('click', () => {
+      const panel = document.getElementById('ctx-dim-panel');
+      const btn = document.getElementById('ctx-btn-dim');
+      if (!panel || !selectedMesh) return;
+      const open = !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      if (btn) btn.setAttribute('aria-pressed', String(open));
+      if (open) refreshCtxDimInputs();
+    });
+
+    document.getElementById('ctx-dim-apply')?.addEventListener('click', () => {
+      if (!selectedMesh) return;
+      const newW = Number(document.getElementById('ctx-dim-w')?.value || 0);
+      const newD = Number(document.getElementById('ctx-dim-d')?.value || 0);
+      if (newW < 20 || newD < 10) { showToast('请输入有效的毫米尺寸'); return; }
+      const prevBox = new THREE.Box3().setFromObject(selectedMesh);
+      const prevSz = new THREE.Vector3();
+      prevBox.getSize(prevSz);
+      const origBox = selectedMesh.userData._origBoxSize || [prevSz.x, prevSz.y, prevSz.z];
+      const origScale = selectedMesh.userData._origScale || selectedMesh.scale.clone();
+      selectedMesh.scale.set(
+        origScale.x * ((newW / 1000) / Math.max(0.01, origBox[0])),
+        origScale.y,
+        origScale.z * ((newD / 1000) / Math.max(0.01, origBox[2]))
+      );
+      selectedMesh.updateMatrixWorld(true);
+      updateObjectContextBarUI();
+      const deltaW = Math.round(prevSz.x * 1000 - newW);
+      const clrMsg = deltaW >= 0 ? `已调为 ${newW}×${newD}mm · 净距释放 +${deltaW}mm` : `已调为 ${newW}×${newD}mm · 占宽增加 ${-deltaW}mm`;
+      const clrEl = document.getElementById('ctx-dim-clearance');
+      if (clrEl) clrEl.textContent = clrMsg;
+      showToast(clrMsg);
+      markDirty(6);
+    });
+
+    document.getElementById('ctx-dim-reset')?.addEventListener('click', () => {
+      if (!selectedMesh || !selectedMesh.userData._origScale) return;
+      selectedMesh.scale.copy(selectedMesh.userData._origScale);
+      selectedMesh.updateMatrixWorld(true);
+      refreshCtxDimInputs();
+      updateObjectContextBarUI();
+      showToast('已还原构件原始实测尺寸');
+      markDirty(6);
+    });
+
+    // 5. Real Floor ASCII R12 DXF Exporter & GLB Downloader
+    function exportFloorDxf(floorKey) {
+      const grp = floorGroups[floorKey];
+      if (!grp) { showToast('该楼层模型尚未加载完成'); return; }
+      const lines = ['0', 'SECTION', '2', 'ENTITIES'];
+      const box = new THREE.Box3();
+      let count = 0;
+      grp.traverse((child) => {
+        if (!child.isMesh || !child.visible) return;
+        const nm = child.name || '';
+        if (nm.includes('Ceiling') || nm.includes('LED') || nm.includes('Glow')) return;
+        box.setFromObject(child);
+        if (box.isEmpty()) return;
+        const x0 = Math.round(box.min.x * 1000);
+        const x1 = Math.round(box.max.x * 1000);
+        const y0 = Math.round(-box.max.z * 1000);
+        const y1 = Math.round(-box.min.z * 1000);
+        if (Math.abs(x1 - x0) < 20 || Math.abs(y1 - y0) < 20) return;
+        const layer = /wall|manifold/i.test(nm) ? 'WALLS' : (/door|win|gate/i.test(nm) ? 'DOORS' : (/cab|wardrobe|vanity|shelf/i.test(nm) ? 'MILLWORK' : 'FURNITURE'));
+        const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+        for (let i = 0; i < 4; i++) {
+          const a = pts[i], b = pts[(i + 1) % 4];
+          lines.push('0', 'LINE', '8', layer, '10', String(a[0]), '20', String(a[1]), '30', '0', '11', String(b[0]), '21', String(b[1]), '31', '0');
+        }
+        count += 1;
+      });
+      lines.push('0', 'ENDSEC', '0', 'EOF');
+      const blob = new Blob([lines.join('\n') + '\n'], { type: 'application/dxf' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `house4d_${floorKey}.dxf`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`已导出 ${floorKey} DXF 图纸 (${count} 构件轮廓，可直连 AutoCAD/CADCraft)`);
+    }
+
+    function downloadFloorGlb(floorKey) {
+      const entry = floorFiles.find(([fk]) => fk === floorKey);
+      if (!entry) return;
+      const a = document.createElement('a');
+      a.href = `${entry[1]}?v=${ASSET_VERSION}`;
+      a.download = `house4d_${floorKey}_${ASSET_VERSION}.glb`;
+      a.click();
+      showToast(`正在下载 ${floorKey}.glb（可直接导入 SketchUp / Blender）`);
+    }
+
+    document.getElementById('exp-dxf-btn')?.addEventListener('click', () => {
+      exportFloorDxf(document.getElementById('exp-floor-sel')?.value || '1F');
+    });
+    document.getElementById('exp-glb-btn')?.addEventListener('click', () => {
+      downloadFloorGlb(document.getElementById('exp-floor-sel')?.value || '1F');
     });
 
     // =======================================================================
