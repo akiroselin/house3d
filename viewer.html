@@ -1596,7 +1596,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt65';
+    const VIEWER_BUILD = '20261201_opt66';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2080,7 +2080,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt65';
+    const ASSET_VERSION = '20261201_opt66';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3503572 };
@@ -3917,11 +3917,11 @@
       renderSmartHomeTab();
     }
 
-    function shMatchRoomLocal(text) {
+    function shMatchRoomsLocal(text) {
       const t = (text || '').toLowerCase();
       const map = [
-        ['b1_sunken', ['下沉', '回字', '太湖石', '下沉花园']],
         ['1f_conservatory', ['花房', '玻璃房', '阳光房', '热带植物']],
+        ['b1_sunken', ['下沉', '回字', '太湖石', '下沉花园']],
         ['b1_study', ['书房', '书柜', 'b1夹层', '夹层']],
         ['b2_lounge', ['b2', '地下室', '茶室', '麻将', '健身', '单车']],
         ['1f_dining', ['餐厅', '餐边柜', '厨房', '灶台']],
@@ -3929,10 +3929,20 @@
         ['2f_mbr', ['主卧', '衣帽间', '梳妆台', '床尾柜']],
         ['2f_north', ['次卧', '北卧', '格栅']],
       ];
+      const out = [];
+      const seen = new Set();
       for (const [rid, kws] of map) {
-        if (kws.some((kw) => t.includes(kw))) return smarthomeState.rooms.find((r) => r.id === rid) || null;
+        if (!seen.has(rid) && kws.some((kw) => t.includes(kw))) {
+          const r = smarthomeState.rooms.find((x) => x.id === rid);
+          if (r) { out.push(r); seen.add(rid); }
+        }
       }
-      return null;
+      return out;
+    }
+
+    function shMatchRoomLocal(text) {
+      const hits = shMatchRoomsLocal(text);
+      return hits[0] || null;
     }
 
     function shCompileRuleLocal(intentText) {
@@ -5533,16 +5543,22 @@
       const blocks = [];
       const hl = [];
 
-      if (/(智能|传感器|温度|湿度|光照|亮不亮|开了吗|灯带|空调|除湿|花房|窗帘|联动|规则|ha)/.test(ql)) {
+      const isSmartQ = /(智能|传感器|温度|湿度|光照|亮不亮|开了吗|灯带|空调|除湿|花房|窗帘|联动|规则|ha)/i.test(ql);
+      if (isSmartQ) {
         const rooms = smarthomeState?.rooms || [];
-        const matchedR = (typeof shMatchRoomLocal === 'function' ? shMatchRoomLocal(ql) : null) || rooms[0];
-        if (matchedR) {
-          presetId = matchedR.presetId || 'overview';
-          presetName = matchedR.name;
-          const rDevs = (smarthomeState.devices || []).filter((d) => d.roomId === matchedR.id);
-          const devStr = rDevs.map((d) => `${d.name}:${d.state}(${d.value})`).join('；') || '暂无绑定设备';
-          blocks.push(`【全屋智能感知（只读事实源）】${matchedR.name} 当前 ${matchedR.occupancy === 'occupied' ? '有人' : '无人'} · ${matchedR.tempC}°C · 湿度 ${matchedR.humidity}% · ${matchedR.lux} lx；点位预留：${matchedR.prewire}；设备实态：${devStr}。`);
-          hl.push({ label: matchedR.name, value: `${matchedR.tempC}°C · ${matchedR.lux} lx` });
+        const matchedRs = typeof shMatchRoomsLocal === 'function' ? shMatchRoomsLocal(ql) : [];
+        const targets = matchedRs.length ? matchedRs : rooms.slice(0, 3);
+        if (targets.length) {
+          presetId = targets[0].presetId || 'overview';
+          presetName = targets[0].name;
+          const lines = ['【全屋智能感知与设备实态（只读事实源）】'];
+          for (const mr of targets) {
+            const rDevs = (smarthomeState.devices || []).filter((d) => d.roomId === mr.id);
+            const devStr = rDevs.map((d) => `${d.name.replace(mr.floor + ' ', '')}:${d.state}(${d.value})`).join('；') || '暂无绑定设备';
+            lines.push(`· ${mr.name}：${mr.occupancy === 'occupied' ? '有人' : '无人'} · ${mr.tempC}°C · 湿度 ${mr.humidity}% · ${mr.lux} lx｜设备：${devStr}`);
+          }
+          blocks.push(lines.join('\n'));
+          hl.push({ label: targets[0].name, value: `${targets[0].tempC}°C · ${targets[0].lux} lx` });
         }
       }
       if (/(b1|夹层|负一|净高|板厚|15cm|1\.9|书柜|鱼池|灯带|竖板|斜倾|斜板|弹压)/.test(ql)) {
@@ -5618,6 +5634,11 @@
       const role = currentUser?.role || '客户/业主';
       const selName = meshOverride || selectedMesh?.name || '';
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
+      const isSmartQuery = /(智能|传感器|温度|湿度|光照|亮不亮|开了吗|灯带|空调|除湿|花房|窗帘|联动|规则|ha)/i.test(q);
+      if (isSmartQuery && !shApiReachable) {
+        renderQaResult(q, localHouseAnswer(q, selName, fk));
+        return;
+      }
       try {
         const res = await fetch(`${API_BASE}/api/ask`, {
           method: 'POST',
@@ -5626,6 +5647,10 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (isSmartQuery && data && !/°C|lx|智能感知/.test(data.answer || '')) {
+          renderQaResult(q, localHouseAnswer(q, selName, fk));
+          return;
+        }
         renderQaResult(q, data);
       } catch (_) {
         renderQaResult(q, localHouseAnswer(q, selName, fk));
