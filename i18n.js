@@ -75,7 +75,7 @@
     '版本权益':'Plans','实景导览':'Guided tour','开始协作':'Start collaboration','收起协作':'Close collaboration',
     '实景导览控制':'Guided tour controls','全屋鸟瞰':'Whole-home overview','上一段':'Previous','暂停':'Pause','继续':'Continue','下一段':'Next','退出':'Exit',
     '协作工具栏':'Collaboration toolbar','未连接':'Offline','漫游':'Orbit','拖动透视':'Peek inside','开关柜门':'Open cabinets','标注':'Pins','量尺':'Measure','切换身份':'Switch role',
-    '团队协作面板':'Team workspace','需求':'Requirements','群聊':'Chat','造物':'Create','版本':'Versions','造价':'Costs','体检':'Analysis','全链路':'Lifecycle','工作室':'Studio','智控':'Smart Twin','日景':'Daylight','傍晚':'Evening','改尺寸(mm)':'Resize (mm)',
+    '团队协作面板':'Team workspace','需求':'Requirements','群聊':'Chat','造物':'Create','版本':'Versions','造价':'Costs','体检':'Analysis','全链路':'Lifecycle','工作室':'Studio','智控':'Smart Twin','日景':'Daylight','傍晚':'Evening','改尺寸(mm)':'Resize (mm)','实景':'PBR View','白陶':'White Clay','消偏 745:670':'Deskew 745:670','▶ 拼装':'▶ Assemble','轻量植物/雕花 LOD':'Lightweight Foliage/Relief LOD','白陶净形模式 (Clay Study)':'White Clay Study Mode',
     '客户最新需求清单':'Latest client requirements','新增客户需求...':'Add a client requirement…','添加':'Add',
     '供应商细节待办与确认事项':'Supplier details to confirm','供应商提交待确认细节...':'Add a supplier item for confirmation…','提交':'Submit',
     '登录后可群聊（输入 @ 可提醒群里成员），或点选任意构件添加修改标注。':'Sign in to chat with the team, mention members with @, or select any element to add a revision pin.',

@@ -881,7 +881,7 @@
     }
     /* DesignToolbox: Compare Curtain Overlay + Direct Dimension Panel */
     #compare-overlay {
-      position: fixed; inset: 0; z-index: 16; display: none; pointer-events: none;
+      position: fixed; inset: 0; z-index: 46; display: none; pointer-events: none;
     }
     #compare-overlay.open { display: block; }
     #compare-img-wrap {
@@ -894,22 +894,28 @@
       transform-origin: center center; transition: opacity 0.12s;
     }
     #compare-divider {
-      position: fixed; top: 0; bottom: 0; left: 50%; width: 2px;
+      position: fixed; top: 0; bottom: 0; left: 50%; width: 28px; margin-left: -14px;
+      pointer-events: auto; cursor: ew-resize; touch-action: none; user-select: none; z-index: 47;
+    }
+    #compare-divider::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 2px;
       background: linear-gradient(180deg, transparent, #38BDF8 12%, #D4AF63 88%, transparent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7); pointer-events: none;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); pointer-events: none;
     }
     #compare-divider-knob {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      padding: 5px 10px; border-radius: 999px; background: rgba(14, 15, 20, 0.94);
+      padding: 6px 12px; border-radius: 999px; background: rgba(14, 15, 20, 0.96);
       border: 1.5px solid #38BDF8; color: #E0F2FE; font-size: 11px; font-weight: 700; white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); pointer-events: auto; cursor: ew-resize;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.68); pointer-events: auto; cursor: ew-resize;
+      touch-action: none; user-select: none;
     }
     #compare-toolbar {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 36;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      background: rgba(18, 19, 24, 0.92); backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: var(--radius-pill);
-      padding: 6px 12px; pointer-events: auto; font-size: 11px; color: var(--text-primary);
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 49;
+      max-width: min(820px, calc(100vw - 24px));
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      background: rgba(18, 19, 24, 0.95); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: var(--radius-pill);
+      padding: 7px 14px; pointer-events: auto; font-size: 11px; color: var(--text-primary);
       box-shadow: var(--shadow-glass);
     }
     #ctx-dim-panel {
@@ -935,8 +941,12 @@
     <div id="compare-divider"><span id="compare-divider-knob">⇄ 拖动分隔核对墙线</span></div>
     <div id="compare-toolbar">
       <span style="color:#7DD3FC;font-weight:700;">Compare 叠图核对</span>
-      <label>位置 <input type="range" id="compare-split-range" min="0" max="100" value="52" style="width:90px;accent-color:#38BDF8;" /></label>
-      <label>透明 <input type="range" id="compare-alpha-range" min="25" max="100" value="85" style="width:65px;accent-color:#D4AF63;" /></label>
+      <label>位置 <input type="range" id="compare-split-range" min="0" max="100" value="52" style="width:76px;accent-color:#38BDF8;" /></label>
+      <label>透明 <input type="range" id="compare-alpha-range" min="25" max="100" value="85" style="width:58px;accent-color:#D4AF63;" /></label>
+      <label>X <input type="range" id="compare-sx-range" min="65" max="145" value="100" style="width:54px;accent-color:#38BDF8;" /></label>
+      <label>Y <input type="range" id="compare-sy-range" min="65" max="145" value="100" style="width:54px;accent-color:#38BDF8;" /></label>
+      <span id="compare-scale-readout" style="font-family:var(--font-mono);color:#7DD3FC;font-size:10.5px;">1.00×1.00</span>
+      <button type="button" class="mini-btn" id="compare-skew-btn" title="信数不信像素：按 745:670 等畸变草图做 X/Y 独立消偏">消偏 745:670</button>
       <button type="button" class="mini-btn" id="compare-rot-btn">旋转90°</button>
       <button type="button" class="mini-btn danger" id="compare-close-btn">关闭对比</button>
     </div>
@@ -1013,6 +1023,15 @@
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-shadows" /> 桌面静态阴影</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-sh-overlay" /> 显示 3D 智能传感胶囊</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-evening" /> 傍晚开灯氛围对比</label>
+          <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-clay" /> 白陶净形模式 (Clay Study)</label>
+          <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-lod-lite" /> 轻量植物/雕花 LOD</label>
+          <div class="check-item check-full" id="stage-slider-row" style="border-top:1px solid var(--border-hairline);margin-top:4px;padding-top:7px;flex-direction:column;align-items:stretch;gap:5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">施工拼装进度 <span id="build-stage-label" style="color:var(--text-primary);">6/6 全阶段</span></span>
+              <button type="button" class="mini-btn" id="btn-play-assembly">▶ 拼装</button>
+            </div>
+            <input type="range" id="build-stage-range" min="1" max="6" step="1" value="6" style="width:100%;accent-color:#C9A24B;" />
+          </div>
         </div>
       </div>
       <div class="section">
@@ -1043,6 +1062,10 @@
     <button type="button" class="hud-pill-btn" id="btn-toggle-ambience" aria-pressed="false" title="留住同一机位，一键对比白天日光与傍晚亮灯氛围">
       <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
       <span id="btn-toggle-ambience-txt">日景</span>
+    </button>
+    <button type="button" class="hud-pill-btn" id="btn-toggle-clay" aria-pressed="false" title="白陶/白模净形审阅 vs 实景 PBR 材质一键对比">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12 4 7.5"/></svg>
+      <span id="btn-toggle-clay-txt">实景</span>
     </button>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1303,6 +1326,25 @@
           </select>
           <button type="button" class="mini-btn" id="exp-dxf-btn">导出楼层 DXF</button>
           <button type="button" class="mini-btn" id="exp-glb-btn">下载楼层 GLB</button>
+        </div>
+      </div>
+
+      <div class="list-card" style="gap:6px;border-color:rgba(167,139,250,0.42);">
+        <div class="list-card-top">
+          <strong style="color:#DDD6FE;">木匠 5 轴零差异清单 · 穿模/盲墙自检</strong>
+          <span class="studio-badge ok" id="zd-score-badge">0/5 待核对</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:var(--text-primary);">
+          <label><input type="checkbox" class="zd-chk" id="zd-prop" /> 比例坐标</label>
+          <label><input type="checkbox" class="zd-chk" id="zd-mat" /> 锁定材质</label>
+          <label><input type="checkbox" class="zd-chk" id="zd-light" /> 日/暮光影</label>
+          <label><input type="checkbox" class="zd-chk" id="zd-extra" /> 无多余立柱</label>
+          <label><input type="checkbox" class="zd-chk" id="zd-clash" /> 零穿模盲墙</label>
+        </div>
+        <div id="zd-audit-msg" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">点击自检可实时扫描 3D 包围盒交叉穿模与当前镜头防盲墙距离。</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="mini-btn" id="zd-audit-btn">一键 3D 穿模/盲墙自检</button>
+          <button type="button" class="mini-btn" id="zd-clay-quick-btn">白陶↔实景对比</button>
         </div>
       </div>
 
@@ -1696,7 +1738,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt70';
+    const VIEWER_BUILD = '20261201_opt71';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1923,6 +1965,44 @@
     const GARDEN_PREFIXES = ['1F_FrontGarden_', '1F_BackGarden_', 'B1_Garden_', 'B2_FishPond_'];
     const gardenNodes = [];
     let showGarden = true;
+    const allStageNodes = [];
+    let currentBuildStage = 6;
+    let clayMode = false;
+    let lodLiteMode = false;
+    const BUILD_STAGE_ORDER = {
+      '1_structure': 1,
+      '2_walls': 2,
+      '3_openings': 3,
+      '4_ceilings_mep': 4,
+      '5_millwork': 5,
+      '6_furniture_garden': 6,
+    };
+    const BUILD_STAGE_NAMES = {
+      1: '1/6 结构与楼梯',
+      2: '2/6 +墙体隔断',
+      3: '3/6 +门窗幕墙',
+      4: '4/6 +吊顶灯带',
+      5: '5/6 +定制木作',
+      6: '6/6 全阶段 (含家具/花园)',
+    };
+    function inferBuildStageClient(name) {
+      const nl = (name || '').toLowerCase();
+      if (/(garden|plant|leaf|bamboo|flower|rock|fish|bed|sofa|couch|chair|table|desk|bench|rug|carpet|piano|pillow|cushion|stool|fitness|lion)/.test(nl)) return '6_furniture_garden';
+      if (/(ceiling|soffit|bulkhead|cove|caisson|led|light|lamp|sconce|chandelier|pendant|sensor)/.test(nl)) return '4_ceilings_mep';
+      if (/(door|win_|window|glazing|glass|skylight|transom|louver|shoji|screen|railing|balustrade)/.test(nl)) return '3_openings';
+      if (/(_walls_manifold|_wall_|wall_|curvedwall|partition|parapet|backwall|hallwall|panelwall)/.test(nl)) return '2_walls';
+      if (/(slab|floor|fascia|beam|column|pillar|stair|step|tread|riser|mezz|terrace|plinth|ground|courtyard_pave)/.test(nl)) return '1_structure';
+      return '5_millwork';
+    }
+    function shouldMeshBeVisible(child) {
+      const sIdx = child.userData.buildStageIdx || 6;
+      if (sIdx > currentBuildStage) return false;
+      if (lodLiteMode && child.userData.lodLiteHidden) return false;
+      if (child.userData.isCeiling && hideCeilings) return false;
+      if (child.userData.isWall && hideWalls) return false;
+      if (child.userData.isGarden && !showGarden) return false;
+      return true;
+    }
 
     function syncBodyState() {
       document.body.dataset.viewerBuild = VIEWER_BUILD;
@@ -1983,19 +2063,19 @@
     }
 
     function applyCeilingVisibility() {
-      for (const o of ceilingNodes) o.visible = !hideCeilings;
+      for (const o of ceilingNodes) o.visible = shouldMeshBeVisible(o);
       syncBodyState();
       refreshShadows();
       markDirty(4);
     }
     function applyWallVisibility() {
-      for (const o of wallNodes) o.visible = !hideWalls;
+      for (const o of wallNodes) o.visible = shouldMeshBeVisible(o);
       syncBodyState();
       refreshShadows();
       markDirty(4);
     }
     function applyGardenVisibility() {
-      for (const o of gardenNodes) o.visible = showGarden;
+      for (const o of gardenNodes) o.visible = shouldMeshBeVisible(o);
       const cb = document.getElementById('toggle-garden');
       if (cb) cb.checked = showGarden;
       const btn = document.getElementById('btn-toggle-garden');
@@ -2005,6 +2085,12 @@
       syncBodyState();
       refreshShadows();
       markDirty(4);
+    }
+    function applyStageAndLodVisibility() {
+      for (const o of allStageNodes) o.visible = shouldMeshBeVisible(o);
+      syncBodyState();
+      refreshShadows();
+      markDirty(6);
     }
     function applyFloorCheckboxes() {
       document.querySelectorAll('input[data-floor]').forEach((cb) => {
@@ -2180,7 +2266,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt70';
+    const ASSET_VERSION = '20261201_opt71';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3877568 };
@@ -2284,18 +2370,21 @@
                 const smallDetail = /(pull|knob|handle|roller|led|glass|baffle|slant)/.test(nmLow);
                 child.castShadow = !hasTransparent && !smallDetail && child.name !== '1F_Living_Fireplace_MoonGateWall';
                 child.receiveShadow = child.name !== '1F_Living_Fireplace_MoonGateWall' && child.name !== '1F_Living_Fireplace_LingnanWallpaper';
-                if (CEILING_PREFIXES.some((pfx) => child.name.startsWith(pfx))) {
-                  ceilingNodes.push(child);
-                  child.visible = !hideCeilings;
-                }
-                if (isPerimeterWall(child)) {
-                  wallNodes.push(child);
-                  child.visible = !hideWalls;
-                }
-                if (GARDEN_PREFIXES.some((pfx) => child.name.startsWith(pfx))) {
-                  gardenNodes.push(child);
-                  child.visible = showGarden;
-                }
+                const isCeil = CEILING_PREFIXES.some((pfx) => child.name.startsWith(pfx));
+                const isWall = isPerimeterWall(child);
+                const isGarden = GARDEN_PREFIXES.some((pfx) => child.name.startsWith(pfx));
+                const stKey = (child.userData && child.userData.buildStage) || inferBuildStageClient(child.name);
+                child.userData.buildStage = stKey;
+                child.userData.buildStageIdx = BUILD_STAGE_ORDER[stKey] || 6;
+                child.userData.isCeiling = isCeil;
+                child.userData.isWall = isWall;
+                child.userData.isGarden = isGarden;
+                child.userData.lodLiteHidden = /(bambooleaf|bamboodetail|flowerpetal|shrub|moss|fern|twig)/i.test(nmLow) || (child.userData.lodTier === 'foliage_hi');
+                allStageNodes.push(child);
+                if (isCeil) ceilingNodes.push(child);
+                if (isWall) wallNodes.push(child);
+                if (isGarden) gardenNodes.push(child);
+                child.visible = shouldMeshBeVisible(child);
               }
             });
             floorGroups[floorKey].add(root);
@@ -5678,13 +5767,16 @@
     });
     document.getElementById('toggle-evening')?.addEventListener('change', (e) => setAmbienceMode(e.target.checked));
 
-    // 2. Compare Curtain Overlay (Sketch / CAD Plan <-> 3D Top View)
+    // 2. Compare Curtain Overlay (Sketch / CAD Plan <-> 3D Top View, w/ Dual-Axis X/Y Calibration)
     let compareImgRot = 0;
+    let compareDeskewActive = false;
     const compareOverlayEl = document.getElementById('compare-overlay');
     const comparePlanImgEl = document.getElementById('compare-plan-img');
     const compareDividerEl = document.getElementById('compare-divider');
     const compareSplitRange = document.getElementById('compare-split-range');
     const compareAlphaRange = document.getElementById('compare-alpha-range');
+    const compareSxRange = document.getElementById('compare-sx-range');
+    const compareSyRange = document.getElementById('compare-sy-range');
 
     function buildSampleSurveySvgUrl() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
@@ -5706,12 +5798,16 @@
     function updateCompareVisuals() {
       const pct = Number(compareSplitRange?.value || 52);
       const alpha = Number(compareAlphaRange?.value || 85) / 100;
+      const sx = Number(compareSxRange?.value || 100) / 100;
+      const sy = Number(compareSyRange?.value || 100) / 100;
       if (comparePlanImgEl) {
         comparePlanImgEl.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
         comparePlanImgEl.style.opacity = String(alpha);
-        comparePlanImgEl.style.transform = `rotate(${compareImgRot}deg)`;
+        comparePlanImgEl.style.transform = `rotate(${compareImgRot}deg) scale(${sx}, ${sy})`;
       }
       if (compareDividerEl) compareDividerEl.style.left = `${pct}%`;
+      const rd = document.getElementById('compare-scale-readout');
+      if (rd) rd.textContent = `${sx.toFixed(2)}×${sy.toFixed(2)}`;
     }
 
     function openCompareOverlay(srcUrl = null) {
@@ -5724,11 +5820,12 @@
       applyCeilingVisibility();
       flyCamera([0.0, 23.0, 0.05], [0.0, 0.0, 0.0], '', false);
       updateCompareVisuals();
-      showToast('已开启顶视卷帘叠图对比：拖动分隔滑块核对墙线与门洞');
+      showToast('已开启顶视卷帘对比（拖动分隔线或按 Esc 退出）');
     }
 
     function closeCompareOverlay() {
       if (compareOverlayEl) compareOverlayEl.classList.remove('open');
+      showToast('已收起 Compare 叠图对比');
     }
 
     document.getElementById('compare-file-input')?.addEventListener('change', (e) => {
@@ -5741,26 +5838,67 @@
       };
       rdr.readAsDataURL(f);
     });
-    document.getElementById('compare-open-btn')?.addEventListener('click', () => openCompareOverlay());
+    document.getElementById('compare-open-btn')?.addEventListener('click', () => {
+      if (compareOverlayEl?.classList.contains('open')) closeCompareOverlay();
+      else openCompareOverlay();
+    });
     document.getElementById('compare-close-btn')?.addEventListener('click', closeCompareOverlay);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && compareOverlayEl?.classList.contains('open')) closeCompareOverlay();
+    });
     document.getElementById('compare-rot-btn')?.addEventListener('click', () => {
       compareImgRot = (compareImgRot + 90) % 360;
       updateCompareVisuals();
     });
+    document.getElementById('compare-skew-btn')?.addEventListener('click', () => {
+      compareDeskewActive = !compareDeskewActive;
+      if (compareSxRange) compareSxRange.value = '100';
+      if (compareSyRange) compareSyRange.value = compareDeskewActive ? '111' : '100';
+      updateCompareVisuals();
+      showToast(compareDeskewActive ? '已按标注实数对纵轴做 +11% 消偏 (745:670)' : '已恢复 X/Y 1.00×1.00 等比缩放');
+    });
     compareSplitRange?.addEventListener('input', updateCompareVisuals);
     compareAlphaRange?.addEventListener('input', updateCompareVisuals);
+    compareSxRange?.addEventListener('input', updateCompareVisuals);
+    compareSyRange?.addEventListener('input', updateCompareVisuals);
     (function wireCompareDrag() {
+      const divider = document.getElementById('compare-divider');
       const knob = document.getElementById('compare-divider-knob');
-      if (!knob) return;
+      if (!divider) return;
       let dragging = false;
-      knob.addEventListener('pointerdown', (e) => { dragging = true; e.preventDefault(); });
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging || !compareSplitRange) return;
-        const pct = Math.min(100, Math.max(0, Math.round((e.clientX / Math.max(1, window.innerWidth)) * 100)));
+      let activePid = null;
+      const applyX = (clientX) => {
+        if (!compareSplitRange) return;
+        const pct = Math.min(96, Math.max(4, Math.round((clientX / Math.max(1, window.innerWidth)) * 100)));
         compareSplitRange.value = String(pct);
         updateCompareVisuals();
+      };
+      const startDrag = (e) => {
+        dragging = true;
+        activePid = e.pointerId ?? null;
+        e.preventDefault();
+        e.stopPropagation();
+        try { if (activePid != null && e.currentTarget?.setPointerCapture) e.currentTarget.setPointerCapture(activePid); } catch (_) {}
+        applyX(e.clientX);
+      };
+      const moveDrag = (e) => {
+        if (!dragging) return;
+        applyX(e.clientX);
+      };
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { if (activePid != null && e.currentTarget?.releasePointerCapture) e.currentTarget.releasePointerCapture(activePid); } catch (_) {}
+        activePid = null;
+      };
+      [divider, knob].filter(Boolean).forEach((el) => {
+        el.addEventListener('pointerdown', startDrag);
+        el.addEventListener('pointermove', moveDrag);
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
       });
-      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', moveDrag);
+      window.addEventListener('pointerup', endDrag);
     })();
 
     // 3. Survey Vertical & Opening Guardrail (2800 vs 280 dropped-zero protection)
@@ -5918,6 +6056,136 @@
       a.click();
       showToast(`正在下载 ${floorKey}.glb（可直接导入 SketchUp / Blender）`);
     }
+
+    // 6. Carpenter Method: White-Clay vs PBR, 6-Stage 3D Assembly Scrubbing, Dual-LOD Toggle & Live Clash/Camera Audit
+    const clayOpaqueMat = new THREE.MeshStandardMaterial({ color: 0xf1ece3, roughness: 0.78, metalness: 0.04 });
+    const clayGlassMat = new THREE.MeshStandardMaterial({ color: 0xdfe7ee, roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.28 });
+    const clayEmissiveMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd28a, emissiveIntensity: 0.65, roughness: 0.45 });
+
+    function setClayMode(enabled) {
+      clayMode = Boolean(enabled);
+      const btn = document.getElementById('btn-toggle-clay');
+      const txt = document.getElementById('btn-toggle-clay-txt');
+      const cb = document.getElementById('toggle-clay');
+      if (btn) btn.setAttribute('aria-pressed', String(clayMode));
+      if (txt) txt.textContent = clayMode ? '白陶' : '实景';
+      if (cb) cb.checked = clayMode;
+      Object.values(floorGroups).forEach((grp) => {
+        grp.traverse((child) => {
+          if (!child.isMesh) return;
+          if (clayMode) {
+            if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
+            const mats = Array.isArray(child.userData.origMaterial) ? child.userData.origMaterial : [child.userData.origMaterial];
+            const firstM = mats[0];
+            if (firstM && firstM.transparent && (firstM.opacity ?? 1) < 0.85) child.material = clayGlassMat;
+            else if (firstM && firstM.emissive && firstM.emissive.getHex() > 0 && /led|glow|lamp|sconce/i.test(child.name || '')) child.material = clayEmissiveMat;
+            else child.material = clayOpaqueMat;
+          } else if (child.userData.origMaterial) {
+            child.material = child.userData.origMaterial;
+          }
+        });
+      });
+      markDirty(8);
+    }
+
+    function setBuildStage(stageIdx) {
+      currentBuildStage = Math.max(1, Math.min(6, Number(stageIdx) || 6));
+      const rng = document.getElementById('build-stage-range');
+      const lbl = document.getElementById('build-stage-label');
+      if (rng) rng.value = String(currentBuildStage);
+      if (lbl) lbl.textContent = BUILD_STAGE_NAMES[currentBuildStage] || `${currentBuildStage}/6`;
+      applyStageAndLodVisibility();
+    }
+
+    let assemblyTimer = null;
+    document.getElementById('btn-play-assembly')?.addEventListener('click', () => {
+      if (assemblyTimer) {
+        clearInterval(assemblyTimer);
+        assemblyTimer = null;
+        showToast('已暂停 3D 施工拼装演示');
+        return;
+      }
+      setBuildStage(1);
+      let s = 1;
+      showToast('正在按「木匠施工顺序」逐层组装 3D 模型...');
+      assemblyTimer = setInterval(() => {
+        s += 1;
+        setBuildStage(s);
+        if (s >= 6) {
+          clearInterval(assemblyTimer);
+          assemblyTimer = null;
+          showToast('已完成全 6 阶段施工组装 (结构 → 墙体 → 门窗 → 吊顶 → 木作 → 软装)');
+        }
+      }, 650);
+    });
+
+    function setLodLiteMode(enabled) {
+      lodLiteMode = Boolean(enabled);
+      const cb = document.getElementById('toggle-lod-lite');
+      if (cb) cb.checked = lodLiteMode;
+      applyStageAndLodVisibility();
+      showToast(lodLiteMode ? '已启用轻量植物/雕花 LOD（漫游更流畅）' : '已恢复全精度植物与雕花细节');
+    }
+
+    document.getElementById('btn-toggle-clay')?.addEventListener('click', () => {
+      setClayMode(!clayMode);
+      showToast(clayMode ? '已切至白陶净形模式（专注体块与比例）' : '已切回全实景 PBR 材质');
+    });
+    document.getElementById('toggle-clay')?.addEventListener('change', (e) => setClayMode(e.target.checked));
+    document.getElementById('zd-clay-quick-btn')?.addEventListener('click', () => setClayMode(!clayMode));
+    document.getElementById('build-stage-range')?.addEventListener('input', (e) => setBuildStage(e.target.value));
+    document.getElementById('toggle-lod-lite')?.addEventListener('change', (e) => setLodLiteMode(e.target.checked));
+
+    function updateZeroDiffBadge() {
+      const chks = Array.from(document.querySelectorAll('.zd-chk'));
+      const done = chks.filter((c) => c.checked).length;
+      const b = document.getElementById('zd-score-badge');
+      if (b) {
+        b.textContent = done === 5 ? '5/5 零差异' : `${done}/5 待核对`;
+        b.className = `studio-badge ${done === 5 ? 'ok' : 'warn'}`;
+      }
+    }
+    document.querySelectorAll('.zd-chk').forEach((c) => c.addEventListener('change', updateZeroDiffBadge));
+
+    function runLiveCarpenterAudit() {
+      const msgEl = document.getElementById('zd-audit-msg');
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      const rc = new THREE.Raycaster(camera.position.clone(), fwd, 0.05, 8.0);
+      const targets = allStageNodes.filter((n) => n.visible && !n.userData.isCeiling);
+      const hits = rc.intersectObjects(targets, false);
+      const frontDist = hits.length ? hits[0].distance : 99.0;
+      const blankWallBlocked = frontDist < 0.45 && hits[0]?.object?.userData?.isWall;
+
+      const boxA = new THREE.Box3(), boxB = new THREE.Box3();
+      const sofaMeshes = [], fireMeshes = [];
+      allStageNodes.forEach((m) => {
+        if (!m.visible) return;
+        const n = m.name || '';
+        if (n.startsWith('1F_Living_Sofa')) sofaMeshes.push(m);
+        if (n.startsWith('1F_Living_Fireplace')) fireMeshes.push(m);
+      });
+      let clashCount = 0;
+      for (const s of sofaMeshes) {
+        boxA.setFromObject(s);
+        for (const f of fireMeshes) {
+          boxB.setFromObject(f);
+          if (boxA.intersectsBox(boxB)) clashCount += 1;
+        }
+      }
+      const ok = !blankWallBlocked && clashCount === 0;
+      const clashChk = document.getElementById('zd-clash');
+      if (clashChk) clashChk.checked = ok;
+      updateZeroDiffBadge();
+      const camStr = frontDist > 50 ? '>8m 开阔' : `${frontDist.toFixed(2)}m (${hits[0]?.object?.name?.slice(0, 18) || '无遮挡'})`;
+      const summary = `${ok ? 'PASS' : 'WARN'} · 正前方可视净距 ${camStr} · 客厅家具/壁炉穿模 ${clashCount} 处 · 已挂载施工标签 ${allStageNodes.length} 件`;
+      if (msgEl) {
+        msgEl.style.color = ok ? '#6EE7B7' : '#FCA5A5';
+        msgEl.textContent = summary;
+      }
+      showToast(ok ? '3D 穿模与防盲墙自检通过' : `发现注意项：${summary}`);
+    }
+    document.getElementById('zd-audit-btn')?.addEventListener('click', runLiveCarpenterAudit);
 
     document.getElementById('exp-dxf-btn')?.addEventListener('click', () => {
       exportFloorDxf(document.getElementById('exp-floor-sel')?.value || '1F');
