@@ -316,10 +316,10 @@ def init_materials():
     make_mat("Gym_Bike_Red",              (0.76, 0.045, 0.055, 1.0), metallic=0.35, roughness=0.22)
     make_mat("East_Win_Sunlight_Sky",     (1.00, 0.95, 0.84, 1.0), roughness=0.20, emission=(1.0, 0.94, 0.80, 1.0), emission_strength=2.2)
     make_mat("Gold_Brass",                (0.78, 0.62, 0.35, 1.0), metallic=0.88, roughness=0.22)
-    make_mat("MBR_FlowWave_Pearl",        (0.90, 0.88, 0.84, 1.0), metallic=0.06, roughness=0.28)
-    make_mat("MBR_FlowWave_AquaMist",     (0.62, 0.80, 0.82, 0.90), metallic=0.14, roughness=0.18, alpha=0.90)
-    make_mat("MBR_FlowWave_BackGlow",     (1.00, 0.90, 0.74, 1.0), metallic=0.0, roughness=0.20, emission=(1.0, 0.86, 0.62, 1.0), emission_strength=1.45)
-    make_mat("MBR_FlowWave_AquaGlow",     (0.72, 0.92, 0.94, 1.0), metallic=0.0, roughness=0.20, emission=(0.58, 0.86, 0.90, 1.0), emission_strength=0.95)
+    make_mat("MBR_FlowWave_Pearl",        (0.87, 0.84, 0.79, 1.0), metallic=0.06, roughness=0.26)
+    make_mat("MBR_FlowWave_AquaMist",     (0.56, 0.78, 0.80, 0.92), metallic=0.14, roughness=0.18, alpha=0.92)
+    make_mat("MBR_FlowWave_BackGlow",     (1.00, 0.86, 0.56, 1.0), metallic=0.0, roughness=0.18, emission=(1.0, 0.82, 0.44, 1.0), emission_strength=2.6)
+    make_mat("MBR_FlowWave_AquaGlow",     (0.62, 0.90, 0.92, 1.0), metallic=0.0, roughness=0.18, emission=(0.45, 0.84, 0.88, 1.0), emission_strength=1.8)
     make_mat("Mirror_Silver",             (0.95, 0.95, 0.95, 1.0), metallic=1.0,  roughness=0.02)
     make_mat("Glass_Balustrade_Clear",    (0.88, 0.93, 0.94, 0.32), metallic=0.05, roughness=0.03, transmission=0.86, alpha=0.32)
     make_mat("B2_Backlit_Cream", (0.98, 0.93, 0.84, 1.0), metallic=0.0, roughness=0.35, emission=(1.0, 0.92, 0.78, 1.0), emission_strength=1.3)
@@ -9215,25 +9215,24 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         _y_wall = -5.260
 
         # Perimeter Recessed Cove Frame & Warm/Aqua Backlit Grazing LED Strips (inside brass frame)
-        add_box_mm("2F_MBR_HeadWall_FlowLED_L", _x0 * 1000.0, (_x0 + 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
-        add_box_mm("2F_MBR_HeadWall_FlowLED_R", (_x1 - 0.016) * 1000.0, _x1 * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
-        add_box_mm("2F_MBR_HeadWall_FlowLED_T", (_x0 + 0.016) * 1000.0, (_x1 - 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z1 - 0.016, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
-        add_box_mm("2F_MBR_HeadWall_FlowLED_B", (_x0 + 0.016) * 1000.0, (_x1 - 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z0 + 0.014, MATS["MBR_FlowWave_AquaGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_L", _x0 * 1000.0, (_x0 + 0.026) * 1000.0, -5258.0, -5232.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_R", (_x1 - 0.026) * 1000.0, _x1 * 1000.0, -5258.0, -5232.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_T", (_x0 + 0.026) * 1000.0, (_x1 - 0.026) * 1000.0, -5258.0, -5232.0, z_2f + _z1 - 0.024, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_B", (_x0 + 0.026) * 1000.0, (_x1 - 0.026) * 1000.0, -5258.0, -5232.0, z_2f + _z0, z_2f + _z0 + 0.020, MATS["MBR_FlowWave_AquaGlow"], col_2f)
 
-        # Continuous Sculptural Flowing-Water Relief Surface (44 x 28 grid with diagonal silk-current harmonics)
-        _nx, _nz = 44, 28
+        # Continuous Sculptural Flowing-Water Relief Surface (56 x 34 grid with deeper diagonal silk-current harmonics)
+        _nx, _nz = 56, 34
         _bm_fw = bmesh.new()
         _grid_f = []
         _grid_b = []
 
         def _flow_disp(u, v):
-            # Diagonal sweeping current waves reminiscent of silk ripples on calm water
-            _phase1 = 3.2 * math.pi * (u * 0.92 + v * 0.65)
-            _phase2 = 6.5 * math.pi * (u * 0.70 - v * 0.52 + 0.14 * math.sin(2.4 * math.pi * u))
-            _phase3 = 11.0 * math.pi * (u * 0.45 + v * 0.85)
-            _env = 0.25 + 0.75 * math.sin(math.pi * min(1.0, max(0.0, u))) * math.sin(math.pi * min(1.0, max(0.0, v)))
-            _raw = 0.55 * math.sin(_phase1) + 0.30 * math.sin(_phase2) + 0.15 * math.cos(_phase3)
-            return 0.010 + 0.024 * _env * (0.5 * _raw + 0.5)
+            _phase1 = 3.6 * math.pi * (u * 0.90 + v * 0.65)
+            _phase2 = 7.4 * math.pi * (u * 0.68 - v * 0.50 + 0.14 * math.sin(2.4 * math.pi * u))
+            _phase3 = 13.5 * math.pi * (u * 0.42 + v * 0.92)
+            _env = 0.28 + 0.72 * math.sin(math.pi * min(1.0, max(0.0, u))) * math.sin(math.pi * min(1.0, max(0.0, v)))
+            _raw = 0.52 * math.sin(_phase1) + 0.33 * math.sin(_phase2) + 0.15 * math.cos(_phase3)
+            return 0.005 + 0.044 * _env * (0.5 * _raw + 0.5)
 
         for _iz in range(_nz + 1):
             _v = _iz / float(_nz)
@@ -9241,10 +9240,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _row_f, _row_b = [], []
             for _ix in range(_nx + 1):
                 _u = _ix / float(_nx)
-                _px = _x0 + (_x1 - _x0) * _u
+                _px = _x0 + 0.022 + (_x1 - _x0 - 0.044) * _u
                 _dy = _flow_disp(_u, _v)
                 _row_f.append(_bm_fw.verts.new((_px, _y_wall + _dy, _pz)))
-                _row_b.append(_bm_fw.verts.new((_px, _y_wall + 0.002, _pz)))
+                _row_b.append(_bm_fw.verts.new((_px, _y_wall + 0.001, _pz)))
             _grid_f.append(_row_f)
             _grid_b.append(_row_b)
 
@@ -9267,26 +9266,28 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         _ob_fw.data.materials.append(MATS["MBR_FlowWave_Pearl"])
         link_obj(_ob_fw, col_2f)
 
-        # Sweeping 3D Champagne-Brass & Mist-Aqua Floating Wave Ribbons + Concealed Valley Glow Strips
+        # Unclamped Sweeping 3D Sculpted Silk-Water Ribs, Mist-Aqua Veins & Backlit Current Filaments
         _ribbon_specs = [
-            ("FlowRibbon_Brass_1", 0.24, 0.28, 0.011, 0.007, MATS["Gold_Brass"]),
-            ("FlowRibbon_Aqua_2",  0.48, 0.19, 0.015, 0.009, MATS["MBR_FlowWave_AquaMist"]),
-            ("FlowRibbon_Brass_3", 0.72, 0.22, 0.011, 0.007, MATS["Gold_Brass"]),
-            ("FlowGlow_Stream_1",  0.35, 0.21, 0.006, 0.005, MATS["MBR_FlowWave_AquaGlow"]),
-            ("FlowGlow_Stream_2",  0.60, 0.24, 0.006, 0.005, MATS["MBR_FlowWave_BackGlow"]),
+            ("FlowRibbon_Brass_1",  0.17, 0.085, 0.014, 0.012, MATS["Gold_Brass"]),
+            ("FlowRibbon_Pearl_1",  0.26, 0.095, 0.022, 0.016, MATS["MBR_FlowWave_Pearl"]),
+            ("FlowGlow_Stream_1",   0.35, 0.105, 0.008, 0.008, MATS["MBR_FlowWave_AquaGlow"]),
+            ("FlowRibbon_Aqua_2",   0.44, 0.115, 0.018, 0.014, MATS["MBR_FlowWave_AquaMist"]),
+            ("FlowRibbon_Pearl_2",  0.54, 0.120, 0.024, 0.018, MATS["MBR_FlowWave_Pearl"]),
+            ("FlowGlow_Stream_2",   0.63, 0.110, 0.008, 0.008, MATS["MBR_FlowWave_BackGlow"]),
+            ("FlowRibbon_Aqua_3",   0.72, 0.100, 0.016, 0.013, MATS["MBR_FlowWave_AquaMist"]),
+            ("FlowRibbon_Brass_3",  0.82, 0.085, 0.014, 0.012, MATS["Gold_Brass"]),
         ]
         for _rname, _v_base, _v_amp, _r_thick, _r_proj, _rmat in _ribbon_specs:
             _bm_rb = bmesh.new()
-            _n_seg = 36
+            _n_seg = 42
             _rb_b, _rb_t, _rf_b, _rf_t = [], [], [], []
             for _si in range(_n_seg + 1):
                 _u = _si / float(_n_seg)
-                _px = _x0 + 0.03 + (_x1 - _x0 - 0.06) * _u
-                _vc = _v_base + _v_amp * math.sin(1.8 * math.pi * _u - 0.45) * 0.65 + 0.06 * math.cos(3.4 * math.pi * _u)
-                _vc = min(0.92, max(0.08, _vc))
+                _px = _x0 + 0.032 + (_x1 - _x0 - 0.064) * _u
+                _vc = _v_base + _v_amp * (0.72 * math.sin(1.9 * math.pi * _u - 0.55) + 0.28 * math.cos(3.6 * math.pi * _u))
                 _pz = z_2f + _z0 + (_z1 - _z0) * _vc
                 _dy = _flow_disp(_u, _vc)
-                _yb = _y_wall + _dy - 0.002
+                _yb = _y_wall + _dy - 0.003
                 _yf = _y_wall + _dy + _r_proj
                 _ht = 0.5 * _r_thick
                 _rb_b.append(_bm_rb.verts.new((_px, _yb, _pz - _ht)))
