@@ -316,6 +316,10 @@ def init_materials():
     make_mat("Gym_Bike_Red",              (0.76, 0.045, 0.055, 1.0), metallic=0.35, roughness=0.22)
     make_mat("East_Win_Sunlight_Sky",     (1.00, 0.95, 0.84, 1.0), roughness=0.20, emission=(1.0, 0.94, 0.80, 1.0), emission_strength=2.2)
     make_mat("Gold_Brass",                (0.78, 0.62, 0.35, 1.0), metallic=0.88, roughness=0.22)
+    make_mat("MBR_FlowWave_Pearl",        (0.90, 0.88, 0.84, 1.0), metallic=0.06, roughness=0.28)
+    make_mat("MBR_FlowWave_AquaMist",     (0.62, 0.80, 0.82, 0.90), metallic=0.14, roughness=0.18, alpha=0.90)
+    make_mat("MBR_FlowWave_BackGlow",     (1.00, 0.90, 0.74, 1.0), metallic=0.0, roughness=0.20, emission=(1.0, 0.86, 0.62, 1.0), emission_strength=1.45)
+    make_mat("MBR_FlowWave_AquaGlow",     (0.72, 0.92, 0.94, 1.0), metallic=0.0, roughness=0.20, emission=(0.58, 0.86, 0.90, 1.0), emission_strength=0.95)
     make_mat("Mirror_Silver",             (0.95, 0.95, 0.95, 1.0), metallic=1.0,  roughness=0.02)
     make_mat("Glass_Balustrade_Clear",    (0.88, 0.93, 0.94, 0.32), metallic=0.05, roughness=0.03, transmission=0.86, alpha=0.32)
     make_mat("B2_Backlit_Cream", (0.98, 0.93, 0.84, 1.0), metallic=0.0, roughness=0.35, emission=(1.0, 0.92, 0.78, 1.0), emission_strength=1.3)
@@ -9198,6 +9202,113 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
                 if _v.co.x > 2.45:
                     _v.co.x = 2.438
             _ob.data.update()
+
+    # ---------------------------------------------------------------------
+    # 2F Master Bedroom "新时尚流水氛围" (Modern Chic Flowing-Water) Headboard Feature
+    # Center Bay between calibrated Brass Strips: X=2462..4438mm, above Bed Cushion Z>=1.175..2.485m
+    # Combines: 1) backlit mist-aqua + amber cove halo; 2) multi-harmonic sinuous 3D flowing-wave relief;
+    # 3) sweeping sculptural champagne-brass & mist-aqua water-current fins. Zero collision with Bed/Sconces.
+    # ---------------------------------------------------------------------
+    def build_2f_mbr_flowing_headboard():
+        _x0, _x1 = 2.464, 4.436
+        _z0, _z1 = 1.175, 2.485
+        _y_wall = -5.260
+
+        # Perimeter Recessed Cove Frame & Warm/Aqua Backlit Grazing LED Strips (inside brass frame)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_L", _x0 * 1000.0, (_x0 + 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_R", (_x1 - 0.016) * 1000.0, _x1 * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_T", (_x0 + 0.016) * 1000.0, (_x1 - 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z1 - 0.016, z_2f + _z1, MATS["MBR_FlowWave_BackGlow"], col_2f)
+        add_box_mm("2F_MBR_HeadWall_FlowLED_B", (_x0 + 0.016) * 1000.0, (_x1 - 0.016) * 1000.0, -5258.0, -5242.0, z_2f + _z0, z_2f + _z0 + 0.014, MATS["MBR_FlowWave_AquaGlow"], col_2f)
+
+        # Continuous Sculptural Flowing-Water Relief Surface (44 x 28 grid with diagonal silk-current harmonics)
+        _nx, _nz = 44, 28
+        _bm_fw = bmesh.new()
+        _grid_f = []
+        _grid_b = []
+
+        def _flow_disp(u, v):
+            # Diagonal sweeping current waves reminiscent of silk ripples on calm water
+            _phase1 = 3.2 * math.pi * (u * 0.92 + v * 0.65)
+            _phase2 = 6.5 * math.pi * (u * 0.70 - v * 0.52 + 0.14 * math.sin(2.4 * math.pi * u))
+            _phase3 = 11.0 * math.pi * (u * 0.45 + v * 0.85)
+            _env = 0.25 + 0.75 * math.sin(math.pi * min(1.0, max(0.0, u))) * math.sin(math.pi * min(1.0, max(0.0, v)))
+            _raw = 0.55 * math.sin(_phase1) + 0.30 * math.sin(_phase2) + 0.15 * math.cos(_phase3)
+            return 0.010 + 0.024 * _env * (0.5 * _raw + 0.5)
+
+        for _iz in range(_nz + 1):
+            _v = _iz / float(_nz)
+            _pz = z_2f + _z0 + (_z1 - _z0) * _v
+            _row_f, _row_b = [], []
+            for _ix in range(_nx + 1):
+                _u = _ix / float(_nx)
+                _px = _x0 + (_x1 - _x0) * _u
+                _dy = _flow_disp(_u, _v)
+                _row_f.append(_bm_fw.verts.new((_px, _y_wall + _dy, _pz)))
+                _row_b.append(_bm_fw.verts.new((_px, _y_wall + 0.002, _pz)))
+            _grid_f.append(_row_f)
+            _grid_b.append(_row_b)
+
+        for _iz in range(_nz):
+            for _ix in range(_nx):
+                _f1 = _bm_fw.faces.new([_grid_f[_iz][_ix], _grid_f[_iz][_ix + 1], _grid_f[_iz + 1][_ix + 1], _grid_f[_iz + 1][_ix]])
+                _f1.smooth = True
+        for _ix in range(_nx):
+            _bm_fw.faces.new([_grid_b[0][_ix], _grid_b[0][_ix + 1], _grid_f[0][_ix + 1], _grid_f[0][_ix]])
+            _bm_fw.faces.new([_grid_f[_nz][_ix], _grid_f[_nz][_ix + 1], _grid_b[_nz][_ix + 1], _grid_b[_nz][_ix]])
+        for _iz in range(_nz):
+            _bm_fw.faces.new([_grid_b[_iz][0], _grid_f[_iz][0], _grid_f[_iz + 1][0], _grid_b[_iz + 1][0]])
+            _bm_fw.faces.new([_grid_f[_iz][_nx], _grid_b[_iz][_nx], _grid_b[_iz + 1][_nx], _grid_f[_iz + 1][_nx]])
+
+        bmesh.ops.recalc_face_normals(_bm_fw, faces=_bm_fw.faces[:])
+        _me_fw = bpy.data.meshes.new("2F_MBR_HeadWall_FlowRelief")
+        _bm_fw.to_mesh(_me_fw)
+        _bm_fw.free()
+        _ob_fw = bpy.data.objects.new("2F_MBR_HeadWall_FlowRelief", _me_fw)
+        _ob_fw.data.materials.append(MATS["MBR_FlowWave_Pearl"])
+        link_obj(_ob_fw, col_2f)
+
+        # Sweeping 3D Champagne-Brass & Mist-Aqua Floating Wave Ribbons + Concealed Valley Glow Strips
+        _ribbon_specs = [
+            ("FlowRibbon_Brass_1", 0.24, 0.28, 0.011, 0.007, MATS["Gold_Brass"]),
+            ("FlowRibbon_Aqua_2",  0.48, 0.19, 0.015, 0.009, MATS["MBR_FlowWave_AquaMist"]),
+            ("FlowRibbon_Brass_3", 0.72, 0.22, 0.011, 0.007, MATS["Gold_Brass"]),
+            ("FlowGlow_Stream_1",  0.35, 0.21, 0.006, 0.005, MATS["MBR_FlowWave_AquaGlow"]),
+            ("FlowGlow_Stream_2",  0.60, 0.24, 0.006, 0.005, MATS["MBR_FlowWave_BackGlow"]),
+        ]
+        for _rname, _v_base, _v_amp, _r_thick, _r_proj, _rmat in _ribbon_specs:
+            _bm_rb = bmesh.new()
+            _n_seg = 36
+            _rb_b, _rb_t, _rf_b, _rf_t = [], [], [], []
+            for _si in range(_n_seg + 1):
+                _u = _si / float(_n_seg)
+                _px = _x0 + 0.03 + (_x1 - _x0 - 0.06) * _u
+                _vc = _v_base + _v_amp * math.sin(1.8 * math.pi * _u - 0.45) * 0.65 + 0.06 * math.cos(3.4 * math.pi * _u)
+                _vc = min(0.92, max(0.08, _vc))
+                _pz = z_2f + _z0 + (_z1 - _z0) * _vc
+                _dy = _flow_disp(_u, _vc)
+                _yb = _y_wall + _dy - 0.002
+                _yf = _y_wall + _dy + _r_proj
+                _ht = 0.5 * _r_thick
+                _rb_b.append(_bm_rb.verts.new((_px, _yb, _pz - _ht)))
+                _rb_t.append(_bm_rb.verts.new((_px, _yb, _pz + _ht)))
+                _rf_b.append(_bm_rb.verts.new((_px, _yf, _pz - _ht)))
+                _rf_t.append(_bm_rb.verts.new((_px, _yf, _pz + _ht)))
+            for _si in range(_n_seg):
+                _ff = _bm_rb.faces.new([_rf_b[_si], _rf_b[_si + 1], _rf_t[_si + 1], _rf_t[_si]])
+                _ff.smooth = True
+                _bm_rb.faces.new([_rf_t[_si], _rf_t[_si + 1], _rb_t[_si + 1], _rb_t[_si]])
+                _bm_rb.faces.new([_rb_b[_si], _rb_b[_si + 1], _rf_b[_si + 1], _rf_b[_si]])
+            _bm_rb.faces.new([_rb_b[0], _rf_b[0], _rf_t[0], _rb_t[0]])
+            _bm_rb.faces.new([_rf_b[-1], _rb_b[-1], _rb_t[-1], _rf_t[-1]])
+            bmesh.ops.recalc_face_normals(_bm_rb, faces=_bm_rb.faces[:])
+            _me_rb = bpy.data.meshes.new(f"2F_MBR_HeadWall_{_rname}")
+            _bm_rb.to_mesh(_me_rb)
+            _bm_rb.free()
+            _ob_rb = bpy.data.objects.new(f"2F_MBR_HeadWall_{_rname}", _me_rb)
+            _ob_rb.data.materials.append(_rmat)
+            link_obj(_ob_rb, col_2f)
+
+    build_2f_mbr_flowing_headboard()
 
     def build_2f_mbr_opp_wardrobe():
         # 2F Master Bedroom Foot-of-Bed Cabinet (unified 3790x2500mm, flush to calibrated East window wall x=6500, concave curved bays + Golden Silk Nanmu center alcove)

@@ -1570,6 +1570,7 @@
       { id: 'b2_wine_tall', name: 'B2 酒柜/铝管酒架/镜柜/高柜', cam: [2.40, -3.15, 3.30], target: [5.10, -3.20, 0.05], floors: ['B1', 'B2'], hideCeilings: false, hideWalls: false },
       { id: '2f_bird', name: '2F 俯瞰', cam: [-1.0, 18.5, 10.8], target: [-1.0, 4.0, 1.9], floors: ['2F'], hideCeilings: true, hideWalls: true },
       { id: '2f_north_grille', name: '2F 次卧床头 (圆弧格栅)', cam: [4.86, 4.45, 1.32], target: [4.86, 4.45, -1.35], floors: ['2F'], hideCeilings: false, hideWalls: false },
+      { id: '2f_mbr_headwall', name: '2F 主卧新时尚流水床头背景', cam: [3.45, 4.62, 2.65], target: [3.45, 4.52, 5.23], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_mbr_vanity', name: '2F 主卧梳妆台 (光学木影)', cam: [5.75, 4.42, 2.60], target: [5.79, 4.42, 5.05], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_mbr_wardrobe', name: '2F 主卧床尾柜 (白影木)', cam: [4.605, 4.48, 4.65], target: [4.605, 4.48, 2.35], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_wic_mirror', name: '2F 主卧衣帽间 (三门镜面南柜)', cam: [1.85, 4.48, 3.58], target: [0.46, 4.42, 4.68], floors: ['2F'], hideCeilings: false, hideWalls: false },
@@ -1596,7 +1597,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt66';
+    const VIEWER_BUILD = '20261201_opt67';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2080,10 +2081,10 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt66';
+    const ASSET_VERSION = '20261201_opt67';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
-    const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3503572 };
+    const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3617912 };
     const floorBytesLoaded = { '1F': 0, 'B1': 0, 'B2': 0, '2F': 0 };
     function loadPercent() {
       const tot = Object.values(FLOOR_BYTES_EST).reduce((a, b) => a + b, 0);
@@ -3779,6 +3780,7 @@
           { entityId: 'humidifier.b2_dehumidifier', name: 'B2/B1 新风除湿系统', domain: 'humidifier', roomId: 'b2_lounge', floor: 'B2', state: 'on', value: '目标湿度 55%', powerW: 180, provenance: 'name-inference', anchor: [2.20, -2.10, 0.25] },
           { entityId: 'light.b2_water_ripple', name: 'B2 电视墙水光影灯', domain: 'light', roomId: 'b2_lounge', floor: 'B2', state: 'on', value: '柔和氛围 50%', powerW: 18, provenance: 'user-binding', anchor: [4.95, -2.50, 0.85] },
           { entityId: 'light.2f_mbr_bedend', name: '2F 主卧床尾白影木灯带', domain: 'light', roomId: '2f_mbr', floor: '2F', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [4.60, 4.35, 3.00] },
+          { entityId: 'light.2f_mbr_head_flow', name: '2F 主卧流水氛围床头灯带', domain: 'light', roomId: '2f_mbr', floor: '2F', state: 'on', value: '琥珀薄雾流光 65%', powerW: 28, provenance: 'user-binding', anchor: [3.45, 4.75, 5.15] },
           { entityId: 'cover.2f_mbr_curtain', name: '2F 主卧双轨电动窗帘', domain: 'cover', roomId: '2f_mbr', floor: '2F', state: 'open', value: '已开启 100%', powerW: 0, provenance: 'ha-area', anchor: [6.45, 4.90, 3.60] },
           { entityId: 'light.2f_north_grille', name: '2F 次卧圆弧格栅氛围灯', domain: 'light', roomId: '2f_north', floor: '2F', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [4.86, 4.45, -1.20] },
         ],
