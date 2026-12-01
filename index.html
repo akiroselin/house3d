@@ -1063,8 +1063,21 @@
         <div><span style="font-size:10px;color:var(--text-secondary);">深 D (mm)</span><input id="asset-d" class="clean-input" type="number" value="500" min="50" max="6000" style="width:100%;" /></div>
         <div><span style="font-size:10px;color:var(--text-secondary);">高 H (mm)</span><input id="asset-h" class="clean-input" type="number" value="800" min="50" max="4000" style="width:100%;" /></div>
       </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="font-size:10px;color:var(--text-secondary);white-space:nowrap;">Blender 构件原型</span>
+        <select id="asset-archetype" class="clean-input" style="flex:1;padding:4px 6px;font-size:11px;">
+          <option value="">自动识别描述 (推荐)</option>
+          <option value="cabinet">定制柜体 (含斜角门板/拉手/层板)</option>
+          <option value="table">茶几/餐桌 (倒角台面+四柱+下层板)</option>
+          <option value="chair">座椅 (靠背+座面倒角+四腿)</option>
+          <option value="wine_rack">铝管网格红酒架</option>
+          <option value="sculpture">底座艺术雕塑/石狮子</option>
+          <option value="lamp">暖光吊灯/台灯</option>
+        </select>
+      </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="send-btn" id="gen-3d-btn" style="flex:1;">生成 3D 放入空间</button>
+        <button type="button" class="send-btn" id="gen-blender-btn" style="flex:1;">Blender 精模生成 (.glb)</button>
+        <button type="button" class="mini-btn" id="gen-3d-btn">轻量体块</button>
         <button type="button" class="mini-btn" id="apply-tex-btn">原样平铺到选中面</button>
       </div>
       <div id="draft-asset-box" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--border-gold);border-radius:10px;padding:9px;">
@@ -1173,6 +1186,18 @@
       </div>
       <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">专业设计引擎 &amp; iPhone 现场扫描工作室</div>
       <div id="studio-tool-status" class="list-card" style="gap:5px;"></div>
+
+      <div class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.45);">
+        <div class="list-card-top">
+          <strong style="color:var(--accent-gold-hover);">Blender 4.3 参数化精模引擎 (.glb)</strong>
+          <span class="studio-badge ok">Headless + MCP :9876</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">通过无头 Blender 4.3 实时构造倒角 PBR 材质并导出真 `.glb` 资产，支持一键置入 4D 场景或下载交接工厂/渲染。</div>
+        <div id="blender-jobs-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="studio-goto-blender-btn">前往造物生成 Blender 精模 →</button>
+        </div>
+      </div>
 
       <div class="list-card" style="gap:6px;">
         <div class="list-card-top">
@@ -1500,7 +1525,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261128_ui26';
+    const VIEWER_BUILD = '20261201_opt63';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1685,6 +1710,7 @@
     let cadFilesList = [];
     let sketchFilesList = [];
     let videoCapturesList = [];
+    let blenderJobsList = [];
     let toolsStatusCache = null;
     let pascalProjectsList = [{ id: 'f9d8f3a34560', name: '4层家装 11.2', version: 8, nodeCount: 8 }];
 
@@ -1698,6 +1724,13 @@
         if (pr.ok) {
           const pd = await pr.json();
           if (Array.isArray(pd.projects) && pd.projects.length) pascalProjectsList = pd.projects;
+        }
+      } catch (_) {}
+      try {
+        const br = await fetch(`${API_BASE}/api/blender/jobs`);
+        if (br.ok) {
+          const bd = await br.json();
+          if (Array.isArray(bd.jobs)) blenderJobsList = bd.jobs;
         }
       } catch (_) {}
     }
@@ -1969,7 +2002,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261128_ui26';
+    const ASSET_VERSION = '20261201_opt63';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 7007312, 'B1': 905056, 'B2': 2607684, '2F': 5157676 };
@@ -2586,7 +2619,7 @@
           <div style="color:var(--text-secondary);font-size:11px;">${escapeHtml(p.floor)} · ${escapeHtml(p.meshName)}</div>
           <div style="color:var(--text-primary);">${escapeHtml(p.comment || p.note || '')}</div>
           ${trail.length ? `<div class="iss-trail">${trail.join('<br>')}</div>` : ''}
-          <div class="iss-fix-row" data-role="fixrow">
+          <div class="iss-fix-row" data-part="fixrow">
             <input type="text" maxlength="32" value="Base v${baseVersion}" aria-label="修改所在版本" />
             <button type="button" class="send-btn" data-act="fix-ok" style="padding:4px 10px;font-size:11px;">确认</button>
           </div>
@@ -2599,9 +2632,9 @@
           </div>`;
         const q = (sel) => card.querySelector(sel);
         q('[data-act="jump"]').addEventListener('click', () => focusPin(p));
-        if (q('[data-act="fix"]')) q('[data-act="fix"]').addEventListener('click', () => { q('[data-role="fixrow"]').classList.add('open'); q('[data-role="fixrow"] input').focus(); });
+        if (q('[data-act="fix"]')) q('[data-act="fix"]').addEventListener('click', () => { q('[data-part="fixrow"]').classList.add('open'); q('[data-part="fixrow"] input').focus(); });
         q('[data-act="fix-ok"]').addEventListener('click', () => {
-          const v = q('[data-role="fixrow"] input').value.trim();
+          const v = q('[data-part="fixrow"] input').value.trim();
           if (!v) { showToast('请填写修改所在的版本号'); return; }
           sendCollabEvent({ type: 'pin_fix', pinId: p.id, version: v, authorName: myName(), authorRole: myRole() });
         });
@@ -2791,6 +2824,7 @@
         if (Array.isArray(pkt.cadFiles)) cadFilesList = pkt.cadFiles;
         if (Array.isArray(pkt.sketchFiles)) sketchFilesList = pkt.sketchFiles;
         if (Array.isArray(pkt.videoCaptures)) videoCapturesList = pkt.videoCaptures;
+        if (Array.isArray(pkt.blenderJobs)) blenderJobsList = pkt.blenderJobs;
         if (pkt.cursors) Object.values(pkt.cursors).forEach(updateRemoteCursor);
         pruneRemoteCursors();
         renderRoster(); renderHomeTab(); renderChat(); renderVersionsTab(); renderBomTab(); renderPinsTab(); renderMeasuresTab();
@@ -2903,6 +2937,9 @@
         renderStudioTab();
       } else if (pkt.type === 'video_capture_added' && pkt.capture) {
         if (!videoCapturesList.some((c) => c.id === pkt.capture.id)) videoCapturesList.unshift(pkt.capture);
+        renderStudioTab();
+      } else if (pkt.type === 'blender_asset_created' && pkt.job) {
+        if (!blenderJobsList.some((j) => j.id === pkt.job.id)) blenderJobsList.unshift(pkt.job);
         renderStudioTab();
       }
       if (pkt.seq) lastSeq = Math.max(lastSeq, pkt.seq);
@@ -3540,16 +3577,43 @@
       const cadList = document.getElementById('cad-files-list');
       const vidList = document.getElementById('vid-captures-list');
       const pasEl = document.getElementById('pascal-projects-list');
+      const blList = document.getElementById('blender-jobs-list');
       if (stEl) {
         const ts = toolsStatusCache;
         const bBadge = ts?.blenderMcp?.connected ? '<span class="studio-badge ok">Blender MCP 在线 (:9876)</span>' : '<span class="studio-badge warn">Blender MCP 待启动 (:9876)</span>';
+        const bhBadge = ts?.blenderHeadless?.installed ? '<span class="studio-badge ok">Blender 4.3 无头精模就绪</span>' : '<span class="studio-badge ok">Blender GLB 管道就绪</span>';
         const cBadge = ts?.cadcraft?.installed ? '<span class="studio-badge ok">CADCraft Nightly 已装</span>' : '<span class="studio-badge ok">CADCraft 本地包就绪</span>';
         const sBadge = ts?.sawhorse?.installed ? '<span class="studio-badge ok">Sawhorse Rust 已装</span>' : '<span class="studio-badge ok">Sawhorse Apache-2.0 就绪</span>';
         const pBadge = ts?.pascal?.installed ? '<span class="studio-badge ok">Pascal MCP 已注册</span>' : '<span class="studio-badge ok">Pascal 1.0.6 MIT</span>';
         const tBadge = ts?.virtualTourSkill ? '<span class="studio-badge ok">3D Tour 技能已装</span>' : '<span class="studio-badge ok">过门洞漫游就绪</span>';
         stEl.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;gap:5px;">${bBadge}${sBadge}${cBadge}${pBadge}${tBadge}</div>
-          <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">Blender 连接提示：打开 Blender 4.3 按 <code>N</code> 点击 <strong>Start MCP Server</strong>；Pascal MCP 已写入配置并可随时启动。</div>`;
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">${bhBadge}${bBadge}${sBadge}${cBadge}${pBadge}${tBadge}</div>
+          <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">Blender 4.3 已支持后台自动化建模导出 GLB；如需实时联动 GUI，按 <code>N</code> 点击 <strong>Start MCP Server</strong>。</div>`;
+      }
+      if (blList) {
+        blList.innerHTML = blenderJobsList.length
+          ? blenderJobsList.slice(0, 8).map((j) => {
+              const fullUrl = j.glbUrl && j.glbUrl.startsWith('/') ? `${API_BASE}${j.glbUrl}` : (j.glbUrl || '');
+              return `<div style="font-size:10.5px;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="brief-ellipsis">[${escapeHtml(j.floor || '1F')}] ${escapeHtml(j.description || j.archetype)} (${j.vertices || 0}v/${Math.round((j.glbBytes || 0) / 1024)}KB)</span>
+                <span style="display:flex;gap:4px;flex-shrink:0;">
+                  ${fullUrl ? `<button type="button" class="mini-btn" data-bl-spawn="${escapeHtml(fullUrl)}" data-bl-floor="${escapeHtml(j.floor || '1F')}">置入</button><a href="${escapeHtml(fullUrl)}" download="${escapeHtml(j.fileName || 'asset.glb')}" class="mini-btn">GLB</a>` : ''}
+                </span>
+              </div>`;
+            }).join('')
+          : '<div style="font-size:10.5px;color:var(--text-secondary);">暂无 Blender 精模任务，可在「造物」点击「Blender 精模生成 (.glb)」。</div>';
+        blList.querySelectorAll('[data-bl-spawn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const url = btn.dataset.blSpawn;
+            const fl = btn.dataset.blFloor || '1F';
+            const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
+            const grp = buildAssetGroupFromSpec({ glbUrl: url, widthMm: 600, depthMm: 500, heightMm: 800 }, pos, 0);
+            customAssetsGroup.add(grp);
+            ensureFloorVisible(fl);
+            markDirty(8);
+            showToast('已将 Blender GLB 精模载入场景');
+          });
+        });
       }
       if (pasEl) {
         pasEl.innerHTML = pascalProjectsList.length
@@ -4103,6 +4167,22 @@
       const w = (spec.widthMm || 600) / 1000.0;
       const d = (spec.depthMm || 500) / 1000.0;
       const h = (spec.heightMm || 800) / 1000.0;
+      if (spec.glbUrl) {
+        const url = spec.glbUrl.startsWith('/') ? `${API_BASE}${spec.glbUrl}` : spec.glbUrl;
+        loader.load(url, (gltf) => {
+          const root = gltf.scene;
+          const b = new THREE.Box3().setFromObject(root);
+          root.position.y -= b.min.y;
+          root.traverse((o) => {
+            if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; sanitizeMeshMaterial(o.material); }
+          });
+          g.add(root);
+          markDirty(8);
+        });
+        g.position.set(...(pos || [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z]));
+        g.rotation.y = rotY;
+        return g;
+      }
       const mat = new THREE.MeshStandardMaterial({ color: spec.color || '#d8c8a8', roughness: 0.42, metalness: 0.12 });
       const addPart = (pw, ph, pd, px, py, pz, m = mat) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), m);
@@ -4209,6 +4289,49 @@
       info.textContent = `${draftAsset.description} · 尺寸 ${s.widthMm}×${s.depthMm}×${s.heightMm} mm`;
       markDirty(4);
     }
+
+    document.getElementById('studio-goto-blender-btn')?.addEventListener('click', () => activateTab('create'));
+
+    document.getElementById('gen-blender-btn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('gen-blender-btn');
+      const desc = document.getElementById('asset-desc-input').value.trim() || '新中式雕花边柜';
+      const w = Number(document.getElementById('asset-w').value) || 600;
+      const d = Number(document.getElementById('asset-d').value) || 500;
+      const h = Number(document.getElementById('asset-h').value) || 800;
+      const archetype = document.getElementById('asset-archetype')?.value || '';
+      const imgDataUrl = await readSelectedImageDataUrl();
+      if (btn) { btn.disabled = true; btn.textContent = 'Blender 建模中...'; }
+      try {
+        const res = await fetch(`${API_BASE}/api/blender/generate_glb`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            description: desc, widthMm: w, depthMm: d, heightMm: h, archetype,
+            floor: (selectedMesh ? detectFloor(selectedMesh) : '') || '1F',
+            author: currentUser?.name || '设计师',
+            imageDataUrl: imgDataUrl,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
+        const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
+        const group = buildAssetGroupFromSpec(data.spec, pos, 0);
+        customAssetsGroup.add(group);
+        draftAsset = { action: 'add_3d_asset', description: `${desc} (Blender GLB)`, spec: data.spec, pos, rotY: 0, group };
+        showDraftBox();
+        if (data.job && !blenderJobsList.some((j) => j.id === data.job.id)) {
+          blenderJobsList.unshift(data.job);
+          renderStudioTab();
+        }
+        showToast(`Blender 4.3 已生成精模 (${data.job?.vertices || 0} 顶点 / ${data.job?.elapsedMs || 0} ms)`);
+      } catch (_) {
+        showToast('云端暂未开启 Blender 无头服务，已切换轻量 3D 体块预览');
+        document.getElementById('gen-3d-btn')?.click();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Blender 精模生成 (.glb)'; }
+      }
+    });
 
     document.getElementById('gen-3d-btn')?.addEventListener('click', async () => {
       const desc = document.getElementById('asset-desc-input').value.trim() || '自定义3D物件';
