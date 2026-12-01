@@ -390,7 +390,7 @@ def init_materials():
     except Exception:
         pass
     make_mat("Toshiba_Obsidian_Trim",       (0.05, 0.052, 0.058, 1.0), metallic=0.82, roughness=0.22)
-    make_mat("VentShaft_Clear_White_Glass", (1.00, 1.00, 1.00, 0.22),  metallic=0.0,  roughness=0.05, transmission=0.0, alpha=0.22)
+    make_mat("VentShaft_Clear_White_Glass", (1.00, 1.00, 1.00, 0.34),  metallic=0.0,  roughness=0.05, transmission=0.0, alpha=0.34)
     make_mat("Kaspar_Pure_White",           (0.97, 0.97, 0.965, 1.0),  metallic=0.0,  roughness=0.36)
     _wm_mat = make_img_mat("Dining_WireMesh_Glass", os.path.join(OUT_DIR, "textures", "tex_wiremesh_glass_color.png"), (0.74, 0.70, 0.63, 1.0), metallic=0.48, roughness=0.22, repeat=True)
     try:
@@ -2193,21 +2193,25 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     plaster_mat = MATS["Basement_Warm_Plaster"]
     add_box_mm("B2_Wall_West_Full",  -1520, -1375, -5690,  1620, z_b2, 0.00, plaster_mat, col_b2)
     add_box_mm("B2_Wall_North_Full", -1520,  6450,  1410,  1620, z_b2, 0.00, plaster_mat, col_b2)
-    # Pierced East wall (x: 6340..6600, 260mm deep reveal) + enclosed outer backing (6600..6640, recessed behind fish-pond tank!)
-    # Opening 1 (Left / North Mezzanine Horizontal Window): y=-1150..+900 (W=2050mm), z=-1.16..-0.58m (H=580mm)
-    # Opening 2 (Right / South Side Fish-Pond Window): SAME width 2050mm (y=-4375..-2325), +20cm taller H=780mm (z=-1.26..-0.48m)
-    add_box_mm("B2_Wall_East_Lower",       6340, 6600, -5690,  1620, z_b2,  -1.26, plaster_mat, col_b2)
+    # Pierced East wall (x: 6340..6600, 260mm deep reveal) + enclosed outer backing (6600..6640, recessed around BOTH windows!)
+    # Opening 1 (Left / North Sunken Garden Window): y=-1150..+900 (W=2050mm), z=-1.16..-0.30m (H=860mm, UNBLOCKED!)
+    # Opening 2 (Right / South Side Fish-Pond Window): 7/8 of 377cm restored pond length (y=-5265..-1965 = 3300mm, raised H=1240mm z=-1.36..-0.12m)
+    add_box_mm("B2_Wall_East_Lower",       6340, 6600, -5690, -1590, z_b2,  -1.36, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Lower_N",     6340, 6600, -1590,  1620, z_b2,  -1.26, plaster_mat, col_b2)
     add_box_mm("B2_Wall_East_Sill_North",  6340, 6600, -1590,  1620, -1.26, -1.16, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Upper_North", 6340, 6600, -1590,  1620, -0.58,  0.00, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Upper_South", 6340, 6600, -5690, -1590, -0.48,  0.00, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Pier_North",  6340, 6600,   900,  1620, -1.16, -0.58, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Pier_Mid_N",  6340, 6600, -1590, -1150, -1.16, -0.58, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Pier_Mid_S",  6340, 6600, -2325, -1590, -1.26, -0.48, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_Pier_South",  6340, 6600, -5690, -4375, -1.26, -0.48, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_OuterBack_N", 6600, 6640, -2325,  1620, z_b2,   0.00, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_OuterBack_S", 6600, 6640, -5690, -4375, z_b2,   0.00, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_OuterBack_B", 6600, 6640, -4375, -2325, z_b2,  -1.26, plaster_mat, col_b2)
-    add_box_mm("B2_Wall_East_OuterBack_T", 6600, 6640, -4375, -2325, -0.48,  0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Upper_North", 6340, 6600, -1590,  1620, -0.30,  0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Upper_South", 6340, 6600, -5690, -1590, -0.12,  0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Pier_North",  6340, 6600,   900,  1620, -1.16, -0.30, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Pier_Mid_N",  6340, 6600, -1590, -1150, -1.16, -0.30, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Pier_Mid_S",  6340, 6600, -1965, -1590, -1.36, -0.12, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_Pier_South",  6340, 6600, -5690, -5265, -1.36, -0.12, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_NS",6600, 6640, -1965, -1150, z_b2,   0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_NN",6600, 6640,   900,  1620, z_b2,   0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_NB",6600, 6640, -1150,   900, z_b2,  -1.16, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_NT",6600, 6640, -1150,   900, -0.30,  0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_S", 6600, 6640, -5690, -5265, z_b2,   0.00, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_B", 6600, 6640, -5265, -1965, z_b2,  -1.36, plaster_mat, col_b2)
+    add_box_mm("B2_Wall_East_OuterBack_T", 6600, 6640, -5265, -1965, -0.12,  0.00, plaster_mat, col_b2)
 
     def _add_hcyl_mm(hname, cx, y1, y2, cz, r, mat, segs=20):
         pts = [(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
@@ -2897,10 +2901,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         (3720.0, -1810.0),  # Approaching column South front
         (4200.0, -1940.0),  # Sweeping cleanly south of column
         (4680.0, -1972.0),  # Exact 312mm concentric wrap around round column (4680, -1420, r=240)
-        (5240.0, -1910.0),  # Bending gently back North-East
-        (5720.0, -1770.0),  # Smooth return covering East Wine Wall
-        (6060.0, -1695.0),  # Tangential approach to East wall pier
-        (6340.0, -1680.0),  # Meets East wall aligned with trimmed B2 East Wine Wall (Y=-1680)
+        (5240.0, -1730.0),  # Bending gently back North-East (calibrated 2850mm East depth per WechatIMG9)
+        (5720.0, -1550.0),  # Smooth return covering East Wine Wall
+        (6060.0, -1460.0),  # Tangential approach to East wall pier
+        (6340.0, -1440.0),  # Meets East wall at Y=-1440 (1410 - (-1440) = 2850mm per WechatIMG9)
     ]
     pts_b1_front_edge = _catmull_rom_chain(b1_knots, n_per=32)
     n_pts_edge = len(pts_b1_front_edge)
@@ -2933,11 +2937,58 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     # Seamless 15cm NW Arrival Slab with 90.0 deg edge (x=20mm, y=-620..1410mm) strictly perpendicular to North wall cabinet;
     # South edge (y=-620mm) connects cleanly into 1.0m-wide B1->B2 Grand Stair starting step (x=20..1020mm), 1100mm South of 1F->B1 Tread_1 (y=480mm).
     add_box_mm("B1_Mezz_NW_Arrival", 20.0, 1020.0, -620.0, 1410.0, -2.20, -2.05, plaster_mat, col_b1)
-    add_box_mm("B1_Landing_West_GapGlass", 20.0, 36.0, -612.0, 472.0, -2.05, -1.13, MATS["Glass_Balustrade_Clear"], col_b1)
+    # Continuous C1-swept brushed champagne-gold metal balustrade connector (no glass!) linking 1F->B1 spiral inner steel plate to B1->B2 grand stair right gold plate
+    def _build_b1_landing_gold_plate():
+        pts_c = []
+        cx_a, cy_a, r_a = 20.0, 442.75, 16.0
+        for k in range(13):
+            th = math.radians(90.0 - 90.0 * (k / 12.0))
+            pts_c.append((cx_a + r_a * math.cos(th), cy_a + r_a * math.sin(th)))
+        for k in range(1, 25):
+            s = k / 24.0
+            sx = 36.0 + (-3.25 - 36.0) * (3.0 * s * s - 2.0 * s * s * s)
+            sy = 442.75 + (-620.0 - 442.75) * s
+            pts_c.append((sx, sy))
+        bm_gp = bmesh.new()
+        rings_gp = []
+        n_gp = len(pts_c)
+        for i, (px, py) in enumerate(pts_c):
+            ip, inx = max(0, i - 1), min(n_gp - 1, i + 1)
+            tx, ty = pts_c[inx][0] - pts_c[ip][0], pts_c[inx][1] - pts_c[ip][1]
+            tl = math.hypot(tx, ty) or 1.0
+            tx, ty = tx / tl, ty / tl
+            nx, ny = -ty, tx
+            f = i / float(n_gp - 1)
+            hw = 6.75 + (8.75 - 6.75) * f
+            zb = -2.230 + (-2.275 - (-2.230)) * f
+            zt = -1.100
+            pa = (px - hw * nx, py - hw * ny)
+            pb = (px + hw * nx, py + hw * ny)
+            rings_gp.append((
+                bm_gp.verts.new((pa[0] * MM, pa[1] * MM, zb)),
+                bm_gp.verts.new((pb[0] * MM, pb[1] * MM, zb)),
+                bm_gp.verts.new((pb[0] * MM, pb[1] * MM, zt)),
+                bm_gp.verts.new((pa[0] * MM, pa[1] * MM, zt)),
+            ))
+        for i in range(n_gp - 1):
+            r0, r1 = rings_gp[i], rings_gp[i + 1]
+            for s in range(4):
+                bm_gp.faces.new([r0[s], r0[(s + 1) % 4], r1[(s + 1) % 4], r1[s]])
+        bm_gp.faces.new(list(rings_gp[0])[::-1])
+        bm_gp.faces.new(list(rings_gp[-1]))
+        bmesh.ops.recalc_face_normals(bm_gp, faces=bm_gp.faces[:])
+        me_gp = bpy.data.meshes.new("B1_Landing_West_GoldPlate")
+        bm_gp.to_mesh(me_gp); bm_gp.free()
+        for p in me_gp.polygons:
+            p.use_smooth = (abs(p.normal.z) < 0.7)
+        ob_gp = bpy.data.objects.new("B1_Landing_West_GoldPlate", me_gp)
+        ob_gp.data.materials.append(MATS["Gold_Brass"])
+        link_obj(ob_gp, col_b1)
+    _build_b1_landing_gold_plate()
 
     # Flush under-mezzanine soffit closing gap above B2 North/East wine & mirror cabinets (-2.55..-2.20m)
     add_box_mm("B2_UnderMezz_Soffit_North", 2140.0, 6340.0,   976.0, 1410.0, -2.55, -2.20, plaster_mat, col_b2)
-    add_box_mm("B2_UnderMezz_Soffit_East",  6000.0, 6340.0, -1680.0,  976.0, -2.55, -2.20, plaster_mat, col_b2)
+    add_box_mm("B2_UnderMezz_Soffit_East",  6000.0, 6340.0, -1440.0,  976.0, -2.55, -2.20, plaster_mat, col_b2)
 
     def add_b1_edge_ribbon_pts(rname, pts_list, n_off_in_mm, n_off_out_mm, z0, z1, mat, smooth_sides=True):
         if len(pts_list) < 2:
@@ -3064,20 +3115,20 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     # East Wall Two Genuine Recessed Viewing Windows (North Horizontal Garden Window above B1_East_LowCab + South Underwater Fish-Pond Window)
     # 1. North Mezzanine Horizontal Garden Window (y: -1150..+900, z: -1.16..-0.58m, NO unnatural flat sticker — real 3D courtyard garden outside!)
     add_box_mm("B1_East_Win_Lower_Reveal_Bot",   6340, 6600, -1150,  900, -1.16,  -1.135, plaster_mat, col_b1)
-    add_box_mm("B1_East_Win_Lower_Reveal_Top",   6340, 6600, -1150,  900, -0.605, -0.58,  plaster_mat, col_b1)
-    add_box_mm("B1_East_Win_Lower_Reveal_South", 6340, 6600, -1150, -1125, -1.16, -0.58,  plaster_mat, col_b1)
-    add_box_mm("B1_East_Win_Lower_Reveal_North", 6340, 6600,   875,   900, -1.16, -0.58,  plaster_mat, col_b1)
+    add_box_mm("B1_East_Win_Lower_Reveal_Top",   6340, 6600, -1150,  900, -0.325, -0.30,  plaster_mat, col_b1)
+    add_box_mm("B1_East_Win_Lower_Reveal_South", 6340, 6600, -1150, -1125, -1.16, -0.30,  plaster_mat, col_b1)
+    add_box_mm("B1_East_Win_Lower_Reveal_North", 6340, 6600,   875,   900, -1.16, -0.30,  plaster_mat, col_b1)
     add_box_mm("B1_East_Win_Lower_Frame_Bot",    6520, 6560, -1125,  875, -1.135, -1.107, MATS["OLO_ToeKick_Black"], col_b1)
-    add_box_mm("B1_East_Win_Lower_Frame_Top",    6520, 6560, -1125,  875, -0.633, -0.605, MATS["OLO_ToeKick_Black"], col_b1)
-    add_box_mm("B1_East_Win_Lower_Frame_South",  6520, 6560, -1125, -1097, -1.135, -0.605, MATS["OLO_ToeKick_Black"], col_b1)
-    add_box_mm("B1_East_Win_Lower_Frame_North",  6520, 6560,   847,   875, -1.135, -0.605, MATS["OLO_ToeKick_Black"], col_b1)
-    add_box_mm("B1_East_Win_Lower_Glass",        6535, 6545, -1122,  872, -1.132, -0.608, MATS["VentShaft_Clear_White_Glass"], col_b1)
+    add_box_mm("B1_East_Win_Lower_Frame_Top",    6520, 6560, -1125,  875, -0.353, -0.325, MATS["OLO_ToeKick_Black"], col_b1)
+    add_box_mm("B1_East_Win_Lower_Frame_South",  6520, 6560, -1125, -1097, -1.135, -0.325, MATS["OLO_ToeKick_Black"], col_b1)
+    add_box_mm("B1_East_Win_Lower_Frame_North",  6520, 6560,   847,   875, -1.135, -0.325, MATS["OLO_ToeKick_Black"], col_b1)
+    add_box_mm("B1_East_Win_Lower_Glass",        6535, 6545, -1122,  872, -1.132, -0.328, MATS["Window_Glass"], col_b1)
 
     # 3D Sunken Courtyard Garden outside B1 Mezzanine Window (x: 6565..8050, y: -1360..+1120, z: -1.32..+0.25m)
     mat_g_soil   = make_mat("Garden_Rich_Soil",   (0.18, 0.14, 0.10, 1.0), metallic=0.0, roughness=0.92)
     mat_g_moss   = make_mat("Garden_Lush_Moss",   (0.22, 0.40, 0.16, 1.0), metallic=0.0, roughness=0.82)
     mat_g_gravel = make_mat("Garden_River_Stone", (0.58, 0.56, 0.52, 1.0), metallic=0.0, roughness=0.78)
-    mat_g_rock   = make_mat("Garden_Taihu_Rock",  (0.34, 0.35, 0.33, 1.0), metallic=0.0, roughness=0.80)
+    mat_g_rock   = make_mat("Garden_Taihu_Rock",  (0.25, 0.26, 0.24, 1.0), metallic=0.0, roughness=0.80)
     mat_g_wall   = make_mat("Garden_Limestone",   (0.76, 0.73, 0.67, 1.0), metallic=0.0, roughness=0.72)
     mat_g_cedar  = make_mat("Garden_Cedar_Slat",  (0.46, 0.30, 0.18, 1.0), metallic=0.0, roughness=0.65)
     mat_g_bamboo = make_mat("Garden_Bamboo_Culm", (0.30, 0.52, 0.20, 1.0), metallic=0.0, roughness=0.38)
@@ -3088,27 +3139,92 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     mat_g_flower = make_mat("Garden_Blossom_Soft",(0.94, 0.88, 0.86, 1.0), metallic=0.0, roughness=0.42)
     mat_g_sky    = make_mat("Garden_Daylight_Sky",(0.84, 0.91, 0.96, 1.0), metallic=0.0, roughness=0.90, emission=(0.82, 0.90, 0.96, 1.0), emission_strength=0.42)
 
-    # Unified Excavated Sunken Flower/Bamboo Garden outside B1 Mezzanine Window (CAD-calibrated Front Yard: X=6565..9500, flush North to Wall_N Y=+1585)
+    # Sunken Courtyard Garden outside B1 Mezzanine Window: soil raised ABOVE 1.2m depth (soil top Z=-0.96m, walkway Z=-1.00m)
+    # 4-step translucent glass stairs on both ends (4 treads), with dense flower beds planted underneath BOTH staircases!
     mat_g_flw_pk  = make_mat("Garden_Blossom_Pink",   (0.95, 0.52, 0.62, 1.0), metallic=0.0, roughness=0.40)
     mat_g_flw_cor = make_mat("Garden_Blossom_Coral",  (0.96, 0.42, 0.28, 1.0), metallic=0.0, roughness=0.42)
     mat_g_flw_gld = make_mat("Garden_Blossom_Gold",   (0.98, 0.78, 0.20, 1.0), metallic=0.0, roughness=0.38)
     mat_g_flw_lav = make_mat("Garden_Blossom_Lav",    (0.70, 0.50, 0.88, 1.0), metallic=0.0, roughness=0.42)
+    mat_stair_glass = make_mat("Garden_Stair_Glass",  (0.26, 0.78, 0.88, 0.56), metallic=0.05, roughness=0.08, transmission=0.0, alpha=0.56)
+    mat_stair_steel = MATS["Stair_Bronze_Iron"]
 
-    add_box_mm("B1_Garden_SoilBed",    6565, 9380, -1680, 1460, -1.32, -1.155, mat_g_soil, col_b1)
-    add_box_mm("B1_Garden_GravelStrip",6565, 7060, -1620, 1400, -1.160, -1.135, mat_g_gravel, col_b1)
-    add_box_mm("B1_Garden_BackWallLow",9380, 9500, -1700, 1500, -1.32, -0.02,  mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_SideWallS",  6565, 8650, -1730, -1670, -1.32, -0.32, mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_SideWallS_Ext",8650,9500,-1730, -1670, -1.32, -0.02, mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_SideWallN",  6565, 9500,  1440,  1585, -1.32, -0.02, mat_g_wall, col_b1)
-    # Cascading limestone garden steps descending from 1F East Garden (-0.15m) down to Sunken Garden (-1.15m)
-    for _sti in range(5):
-        _sx0 = 9380.0 - (_sti + 1) * 260.0
-        _sz1 = -0.18 - _sti * 0.22
-        add_box_mm(f"B1_Garden_StoneStep_{_sti+1}", _sx0, _sx0 + 270.0, 920, 1420, -1.30, _sz1, mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_SoilBed",      6565, 8880, -1680,  1460, -1.26, -0.960, mat_g_soil, col_b1)
+    add_box_mm("B1_Garden_GravelOuterW", 6565, 6755, -1660,  1440, -0.960, -0.940, mat_g_gravel, col_b1)
+    add_box_mm("B1_Garden_BackWallLowS", 8880, 9000, -1700,  -755, -1.26, -0.02,  mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_BackWallLowN", 8880, 9000,   175,  1500, -1.26, -0.02,  mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_SideWallS",    6565, 9000, -1730, -1670, -1.26, -0.02,  mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_SideWallN",    6565, 9000,  1440,  1585, -1.26, -0.02,  mat_g_wall, col_b1)
 
-    # Natural slate stepping stones & mossy Taihu garden rocks (visible right outside sill)
-    add_box_mm("B1_Garden_StepStone_1", 6660, 6940, -520, -240, -1.140, -1.105, mat_g_rock, col_b1, r_corner=45.0)
-    add_box_mm("B1_Garden_StepStone_2", 6680, 6960,  380,  660, -1.140, -1.105, mat_g_rock, col_b1, r_corner=45.0)
+    def _terrace_soil_z(gx_mm, gy_mm):
+        return -0.960
+
+    # Concentric "回" (Hui) 4-Side Recessed Glass Step Rings (X=6742..8880, Y=-1670..+1440 -> Inner Court X=7382..8240, Y=-1030..+800)
+    # Four continuous concentric tiers step inward & downward cleanly on N/S/E/W sides without intersecting walls or blocking B1 window
+    add_box_mm("B1_Garden_CenterPath_Base", 7370, 8250, -1040,  810, -0.960, -0.940, mat_g_gravel, col_b1)
+    add_box_mm("B1_Garden_CenterPath_Inner",7540, 8080,  -870,  640, -0.942, -0.922, mat_g_wall, col_b1, r_corner=16.0)
+    add_box_mm("B1_Garden_PathCurb_S", 7365, 8255, -1055, -1025, -0.960, -0.895, mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_PathCurb_N", 7365, 8255,   795,   825, -0.960, -0.895, mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_PathCurb_W", 7365, 7395, -1025,   795, -0.960, -0.895, mat_g_wall, col_b1)
+    add_box_mm("B1_Garden_PathCurb_E", 8225, 8255, -1025,   795, -0.960, -0.895, mat_g_wall, col_b1)
+
+    def _add_inclined_stringer(sname, x0_mm, z0, x1_mm, z1, y0_mm, y1_mm, h_m=0.065):
+        bm_s = bmesh.new()
+        x0, x1, y0, y1 = x0_mm * MM, x1_mm * MM, y0_mm * MM, y1_mm * MM
+        pts = [
+            (x0, y0, z0 - h_m), (x1, y0, z1 - h_m), (x1, y0, z1), (x0, y0, z0),
+            (x0, y1, z0 - h_m), (x1, y1, z1 - h_m), (x1, y1, z1), (x0, y1, z0),
+        ]
+        vs = [bm_s.verts.new(p) for p in pts]
+        bm_s.faces.new([vs[0], vs[1], vs[2], vs[3]])
+        bm_s.faces.new([vs[7], vs[6], vs[5], vs[4]])
+        for k in range(4):
+            kn = (k + 1) % 4
+            bm_s.faces.new([vs[k], vs[4 + k], vs[4 + kn], vs[kn]])
+        bmesh.ops.recalc_face_normals(bm_s, faces=bm_s.faces[:])
+        me_s = bpy.data.meshes.new(sname)
+        bm_s.to_mesh(me_s); bm_s.free()
+        ob_s = bpy.data.objects.new(sname, me_s)
+        ob_s.data.materials.append(mat_stair_steel)
+        link_obj(ob_s, col_b1)
+
+    # Diagonal bronze-steel stringer supports under the 4 outer->inner corner runs
+    _add_inclined_stringer("B1_Garden_WestStringer_S", 6742, -0.14, 7382, -0.82, -1650, -1610)
+    _add_inclined_stringer("B1_Garden_WestStringer_N", 6742, -0.14, 7382, -0.82, +1400, +1440)
+    _add_inclined_stringer("B1_Garden_EastStringer_S", 8880, -0.14, 8240, -0.82, -1650, -1610)
+    _add_inclined_stringer("B1_Garden_EastStringer_N", 8880, -0.14, 8240, -0.82, +1400, +1440)
+
+    # Concentric 4-ring Translucent Glass Steps (4 tiers x 4 sides = 回字型内凹台阶)
+    _ring_step_mm = 160.0
+    _ring_overlap_mm = 16.0
+    for _ri in range(4):
+        _ox0 = 6742.0 + _ri * _ring_step_mm - (_ring_overlap_mm if _ri > 0 else 0.0)
+        _ox1 = 8880.0 - _ri * _ring_step_mm + (_ring_overlap_mm if _ri > 0 else 0.0)
+        _oy0 = -1670.0 + _ri * _ring_step_mm - (_ring_overlap_mm if _ri > 0 else 0.0)
+        _oy1 = 1440.0 - _ri * _ring_step_mm + (_ring_overlap_mm if _ri > 0 else 0.0)
+        _ix0 = 6742.0 + (_ri + 1) * _ring_step_mm
+        _ix1 = 8880.0 - (_ri + 1) * _ring_step_mm
+        _iy0 = -1670.0 + (_ri + 1) * _ring_step_mm
+        _iy1 = 1440.0 - (_ri + 1) * _ring_step_mm
+        _rz1 = -0.19 - _ri * 0.19
+        _rz0 = _rz1 - 0.036
+        _t_idx = _ri + 1
+
+        # South & North full-span concentric glass treads; West & East treads butt cleanly between inner N/S lines
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_S", _ox0, _ox1, _oy0, _iy0, _rz0, _rz1, mat_stair_glass, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_N", _ox0, _ox1, _iy1, _oy1, _rz0, _rz1, mat_stair_glass, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_W", _ox0, _ix0, _iy0, _iy1, _rz0, _rz1, mat_stair_glass, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_E", _ix1, _ox1, _iy0, _iy1, _rz0, _rz1, mat_stair_glass, col_b1)
+
+        # Crisp 14mm bronze steel nosing trim + warm LED under-step strip along the inner 回 perimeter
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_S", _ix0 - 14.0, _ix1 + 14.0, _iy0 - 14.0, _iy0, _rz0, _rz1, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_N", _ix0 - 14.0, _ix1 + 14.0, _iy1, _iy1 + 14.0, _rz0, _rz1, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_W", _ix0 - 14.0, _ix0, _iy0, _iy1, _rz0, _rz1, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_E", _ix1, _ix1 + 14.0, _iy0, _iy1, _rz0, _rz1, mat_stair_steel, col_b1)
+
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_S", _ix0, _ix1, _iy0 + 4.0, _iy0 + 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_N", _ix0, _ix1, _iy1 - 18.0, _iy1 - 4.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_W", _ix0 + 4.0, _ix0 + 18.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_E", _ix1 - 18.0, _ix1 - 4.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
 
     def _add_garden_mound(gname, gx, gy, gz, rx_mm, ry_mm, rz_m, mat, segs=12):
         me = bpy.data.meshes.new(gname)
@@ -3130,85 +3246,103 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         link_obj(ob, col_b1)
         return ob
 
-    # Sculpted garden rocks & lush moss cushions along the foreground & East sunken terrace
-    for _ri, (_rx, _ry, _rrx, _rry, _rrz) in enumerate([
-        (6920, -1120, 150, 190, 0.14),
-        (7180,  -260, 155, 185, 0.15),
-        (6960,   880, 140, 175, 0.13),
-        (8380, -1260, 195, 225, 0.20),
-        (8960,  -560, 175, 200, 0.17),
-    ], 1):
-        _add_garden_mound(f"B1_Garden_Rock_{_ri}", _rx, _ry, -1.07, _rrx, _rry, _rrz, mat_g_rock)
-        _add_garden_mound(f"B1_Garden_Moss_{_ri}", _rx - 55, _ry + 40, -1.12, _rrx * 1.15, _rry * 1.05, 0.06, mat_g_moss)
+    def _add_chinese_scholar_rock(tag, cx, cy, base_z, scale_xy=1.0, height_m=0.58, phase=0.0):
+        """Build a multi-peak Chinese Taihu scholar rock (中国太湖假山石) with carved crags & moss collar."""
+        _add_garden_mound(f"B1_Garden_CornerRock_{tag}_Moss", cx, cy, base_z + 0.025, 195 * scale_xy, 195 * scale_xy, 0.055, mat_g_moss)
+        _add_garden_mound(f"B1_Garden_CornerRock_{tag}_Base", cx, cy, base_z + 0.09, 155 * scale_xy, 145 * scale_xy, 0.12, mat_g_rock)
 
-    # Ornamental courtyard bamboo culms + delicate 3D leaf clusters (kept clear & low under bridge, open sky zones grow tall)
+        me = bpy.data.meshes.new(f"B1_Garden_CornerRock_{tag}_Main")
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+        for v in bm.verts:
+            nx, ny, nz = v.co.x, v.co.y, v.co.z
+            waist = 0.78 + 0.34 * max(0.0, nz + 0.2) - 0.18 * math.exp(-((nz + 0.15) * 3.2) ** 2)
+            crag = 1.0 + 0.26 * math.sin(nx * 5.3 + ny * 3.1 + phase) * math.cos(nz * 4.7 - phase)
+            pore = -0.14 * max(0.0, math.sin(nx * 7.0 + phase) * math.sin(nz * 6.5))
+            r_scale = max(0.45, waist * (crag + pore))
+            v.co.x = cx * MM + nx * (0.115 * scale_xy) * r_scale
+            v.co.y = cy * MM + ny * (0.110 * scale_xy) * r_scale
+            v.co.z = base_z + (nz + 1.0) * 0.5 * height_m
+        for f in bm.faces:
+            f.smooth = True
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new(f"B1_Garden_CornerRock_{tag}_Main", me)
+        ob.data.materials.append(mat_g_rock)
+        link_obj(ob, col_b1)
+
+        ox = 85.0 * (1.0 if cx < 7800.0 else -1.0)
+        oy = 75.0 * (1.0 if cy < -100.0 else -1.0)
+        _add_garden_mound(f"B1_Garden_CornerRock_{tag}_Peak", cx + ox, cy + oy, base_z + height_m * 0.34, 88 * scale_xy, 82 * scale_xy, height_m * 0.32, mat_g_rock)
+
+    # 4 Chinese Taihu Scholar Rocks tucked neatly into ALL 4 corners of the sunken 回-shaped courtyard (leaving middle floor clear!)
+    for _tag, _rx, _ry, _sc, _hm, _ph in (
+        ("SW", 7520.0, -885.0, 1.05, 0.58, 0.4),
+        ("NW", 7520.0, +655.0, 1.00, 0.55, 1.7),
+        ("SE", 8100.0, -885.0, 1.08, 0.62, 2.9),
+        ("NE", 8100.0, +655.0, 1.02, 0.56, 4.1),
+    ):
+        _add_chinese_scholar_rock(_tag, _rx, _ry, -0.960, scale_xy=_sc, height_m=_hm, phase=_ph)
+
+    # Ornamental courtyard bamboo culms rooted ONLY in non-walkway outer S/N corners (X/Y clear of center path & E-W stair treads)
     _bamboo_specs = [
-        (7520, -1240, 16.0, -0.22), (7620, -1040, 14.0, -0.18), (7480,  -860, 15.0, -0.26),
-        (7660,  -580, 15.0, -0.24), (7560,  -280, 16.0, -0.22), (7640,    80, 15.0, -0.24),
-        (7540,   440, 16.0, -0.18), (7650,   760, 14.0, -0.20), (7580,  1120, 16.0, -0.16),
-        (8250, -1380, 18.0,  0.18), (8680, -1080, 17.0,  0.22), (9060, -1320, 18.0,  0.20),
-        (9120,   480, 15.0,  0.16), (8780,  1180, 16.0,  0.14),
+        (6860, -1500, 15.0, -0.05), (8740, -1500, 15.0, -0.05),
+        (6860, +1280, 15.0, -0.05), (8740, +1280, 15.0, -0.05),
     ]
     for _bi, (_bx, _by, _br, _btop) in enumerate(_bamboo_specs, 1):
-        add_cyl_mm(f"B1_Garden_Bamboo_{_bi}", _bx, _by, _br, -1.17, _btop, mat_g_bamboo, col_b1, segs=10)
-        # Bamboo node rings & airy sunlit foliage clusters at window height (-0.98..-0.54m)
-        for _ni, _nz in enumerate([-0.96, -0.78, -0.60], 1):
+        add_cyl_mm(f"B1_Garden_Bamboo_{_bi}", _bx, _by, _br, -0.98, _btop, mat_g_bamboo, col_b1, segs=10)
+        for _ni, _nz in enumerate([-0.74, -0.54, -0.34], 1):
             add_cyl_mm(f"B1_Garden_BambooNode_{_bi}_{_ni}", _bx, _by, _br + 2.5, _nz, _nz + 0.012, mat_g_leaf1, col_b1, segs=10)
-        _leaf_z = (_btop - 0.22) if _btop > 0.0 else (-0.74 - 0.04 * (_bi % 3))
-        _add_garden_mound(f"B1_Garden_BambooLeafA_{_bi}", _bx - 90, _by + (55 if _bi % 2 else -55), _leaf_z, 140, 180, 0.075, mat_g_leaf2 if _bi % 2 else mat_g_leaf1)
-        _add_garden_mound(f"B1_Garden_BambooLeafB_{_bi}", _bx - 40, _by - (45 if _bi % 2 else -45), _leaf_z + 0.16, 125, 165, 0.065, mat_g_leaf1 if _bi % 2 else mat_g_leaf2)
+        _leaf_z = _btop - 0.16
+        _add_garden_mound(f"B1_Garden_BambooLeafA_{_bi}", _bx - 45, _by + (40 if _bi % 2 else -40), _leaf_z, 115, 135, 0.065, mat_g_leaf2 if _bi % 2 else mat_g_leaf1)
 
-    # Dense Flower Carpet & Flowering Shrubs packed all underneath the Glass Bridge (X=6.74..9.30m, Y=-0.92..+0.36m) and across Sunken Pit
-    _shrub_specs = [
-        (7260, -1180, -0.98, 220, 260, 0.18, mat_g_leaf1),
-        (7180,  -660, -1.00, 220, 240, 0.16, mat_g_leaf2),
-        (7360,  -280, -0.95, 240, 260, 0.18, mat_g_leaf1),
-        (7150,   120, -1.00, 210, 250, 0.16, mat_g_leaf2),
-        (7340,   580, -0.93, 240, 270, 0.20, mat_g_leaf3),
-        (7200,  1120, -0.98, 220, 240, 0.17, mat_g_leaf1),
-        (8020,  -680, -0.96, 260, 280, 0.19, mat_g_leaf2),
-        (8120,  -260, -0.94, 270, 270, 0.19, mat_g_leaf1),
-        (8060,   160, -0.95, 250, 270, 0.18, mat_g_leaf2),
-        (8680,  -620, -0.90, 280, 290, 0.22, mat_g_leaf1),
-        (8720,  -180, -0.92, 270, 280, 0.21, mat_g_leaf3),
-        (8640,   240, -0.93, 260, 280, 0.20, mat_g_leaf2),
-        (8280, -1380, -0.88, 260, 300, 0.22, mat_g_leaf2),
-        (8860, -1320, -0.85, 270, 300, 0.24, mat_g_leaf3),
-        (9080,  -720, -0.88, 250, 280, 0.22, mat_g_leaf1),
-        (9060,  -240, -0.90, 240, 260, 0.20, mat_g_leaf2),
-        (9040,   220, -0.92, 230, 260, 0.19, mat_g_leaf3),
-    ]
-    for _si, (_sx, _sy, _sz, _srx, _sry, _srz, _smat) in enumerate(_shrub_specs, 1):
-        add_cyl_mm(f"B1_Garden_ShrubStem_{_si}", _sx, _sy, 14.0, -1.17, _sz, mat_g_bark, col_b1, segs=8)
-        _add_garden_mound(f"B1_Garden_Shrub_{_si}", _sx, _sy, _sz, _srx, _sry, _srz, _smat)
-
-    # Rich multi-tone Flower Carpet blanketing the entire under-bridge zone (Y=-880..+360) & pit edges (safely below -0.35m under glass bridge)
+    # Flowers & Shrubs placed strictly on the LEFT (South) & RIGHT (North) side glass steps and non-walkway flank zones
+    # Central open court (X=7382..8240, Y=-820..+580) & East-West stair corridor (Y=-755..+175) stay 100% open & walkable!
     _flw_palette = (mat_g_flw_pk, mat_g_flower, mat_g_flw_cor, mat_g_flw_gld, mat_g_flw_lav)
-    _flw_idx = 0
-    for _row_i, _fx in enumerate(range(6840, 9280, 340)):
-        for _col_i, _fy in enumerate((-780, -500, -240, 40, 300)):
-            _flw_idx += 1
-            _fmat = _flw_palette[(_row_i + _col_i) % len(_flw_palette)]
-            _jx = _fx + ((_col_i % 2) * 90 - 45)
-            _jy = _fy + ((_row_i % 2) * 70 - 35)
-            _fz = -0.86 + 0.08 * ((_row_i + _col_i) % 3)
-            _add_garden_mound(f"B1_Garden_BridgeBush_{_flw_idx}",  _jx, _jy, _fz - 0.11, 175, 165, 0.11, mat_g_leaf2 if _flw_idx % 2 else mat_g_leaf1)
-            _add_garden_mound(f"B1_Garden_BridgeFlower_{_flw_idx}",_jx, _jy, _fz + 0.01, 130, 125, 0.075, _fmat)
-            _add_garden_mound(f"B1_Garden_BridgeBloomB_{_flw_idx}",_jx + 95, _jy - 85, _fz - 0.02, 85, 85, 0.055, _flw_palette[(_row_i + _col_i + 2) % len(_flw_palette)])
-    for _fi, (_fx, _fy, _fz) in enumerate([
-        (7060, -1120, -0.88), (7540, -1240, -0.84), (8240, -1340, -0.70), (8820, -1260, -0.64),
-        (7140,   780, -0.88), (7840,   960, -0.82), (8360,  1140, -0.76), (8920,  1120, -0.74),
-    ], 1):
-        _add_garden_mound(f"B1_Garden_Blossom_{_fi}", _fx, _fy, _fz, 120, 115, 0.065, _flw_palette[_fi % len(_flw_palette)])
+    _step_flw_idx = 0
+    for _ri in range(4):
+        _step_z = -0.19 - _ri * 0.19
+        _sy_south = -1670.0 + (_ri + 0.5) * 160.0
+        _sy_north = +1440.0 - (_ri + 0.5) * 160.0
+        _x_min = 7080.0 + _ri * 140.0
+        _x_max = 8540.0 - _ri * 140.0
+        _x_spots = (
+            _x_min + 80.0,
+            (_x_min + _x_max) * 0.5 - 160.0,
+            (_x_min + _x_max) * 0.5 + 160.0,
+            _x_max - 80.0,
+        )
+        for _side_tag, _sy in (("S", _sy_south), ("N", _sy_north)):
+            # Slim low cedar-toned planter tray seated directly on the left/right side glass tread
+            add_box_mm(f"B1_Garden_Planter_{_side_tag}_R{_ri+1}", _x_min, _x_max, _sy - 55.0, _sy + 55.0, _step_z, _step_z + 0.042, mat_g_cedar, col_b1, r_corner=6.0)
+            add_box_mm(f"B1_Garden_PlanterSoil_{_side_tag}_R{_ri+1}", _x_min + 12.0, _x_max - 12.0, _sy - 44.0, _sy + 44.0, _step_z + 0.030, _step_z + 0.048, mat_g_soil, col_b1)
+            for _xi, _fx in enumerate(_x_spots):
+                _step_flw_idx += 1
+                _fmat = _flw_palette[(_step_flw_idx + _ri) % len(_flw_palette)]
+                _lmat = mat_g_leaf2 if (_step_flw_idx + _xi) % 2 else mat_g_leaf1
+                _add_garden_mound(f"B1_Garden_SideStepBush_{_side_tag}_R{_ri+1}_{_xi+1}", _fx, _sy, _step_z + 0.075, 86, 54, 0.055, _lmat)
+                _add_garden_mound(f"B1_Garden_SideStepFlw_{_side_tag}_R{_ri+1}_{_xi+1}",  _fx + (18 if _xi % 2 else -18), _sy, _step_z + 0.115, 64, 46, 0.042, _fmat)
 
-    # 2. South Side Underwater Fish-Pond Window (侧面鱼池窗: SAME width 2050mm as left window y=-4375..-2325, +20cm taller H=780mm z=-1.26..-0.48m)
-    add_box_mm("B2_East_Win_Upper_Reveal_Bot",   6340, 6600, -4375, -2325, -1.26,  -1.224, MATS["OLO_ToeKick_Black"], col_b2)
-    add_box_mm("B2_East_Win_Upper_Reveal_Top",   6340, 6600, -4375, -2325, -0.516, -0.48,  MATS["OLO_ToeKick_Black"], col_b2)
-    add_box_mm("B2_East_Win_Upper_Reveal_South", 6340, 6600, -4375, -4338, -1.26,  -0.48,  MATS["OLO_ToeKick_Black"], col_b2)
-    add_box_mm("B2_East_Win_Upper_Reveal_North", 6340, 6600, -2362, -2325, -1.26,  -0.48,  MATS["OLO_ToeKick_Black"], col_b2)
-    add_box_mm("B2_East_Win_Upper_Glass",        6515, 6530, -4338, -2362, -1.224, -0.516, MATS["VentShaft_Clear_White_Glass"], col_b2)
+    # Non-walkway under-step & outer flank shrubs/blooms strictly outside main E-W path (Y <= -960 South or Y >= +740 North)
+    _us_idx = 0
+    for _side_tag, _pts in (
+        ("S_Bed", [(6680, -1380), (6680, -1040), (7100, -1480), (7810, -1480), (8520, -1480)]),
+        ("N_Bed", [(6680, +1160), (6680,  +820), (7100, +1240), (7810, +1240), (8520, +1240)]),
+    ):
+        for _pi, (_fx, _fy) in enumerate(_pts, 1):
+            _us_idx += 1
+            _fmat = _flw_palette[(_us_idx + _pi) % len(_flw_palette)]
+            _add_garden_mound(f"B1_Garden_UnderStairBush_{_side_tag}_{_pi}", _fx, _fy, -0.86, 130, 120, 0.088, mat_g_leaf1 if _pi % 2 else mat_g_leaf3)
+            _add_garden_mound(f"B1_Garden_UnderStairFlw_{_side_tag}_{_pi}",  _fx, _fy, -0.78, 102,  95, 0.058, _fmat)
 
-    # Illuminated 3D Underwater Fish Pond Tank outside South Window (x: 6535..7350) with Golden & Silver Arowanas (金龙鱼 & 银龙鱼)
+    # 2. South Side Underwater Fish-Pond Window (侧面鱼池窗: 7/8 of 377cm restored pond length y=-5265..-1965 = 3300mm, raised H=1240mm z=-1.36..-0.12m)
+    add_box_mm("B2_East_Win_Upper_Reveal_Bot",   6340, 6600, -5265, -1965, -1.36,  -1.324, MATS["OLO_ToeKick_Black"], col_b2)
+    add_box_mm("B2_East_Win_Upper_Reveal_Top",   6340, 6600, -5265, -1965, -0.156, -0.12,  MATS["OLO_ToeKick_Black"], col_b2)
+    add_box_mm("B2_East_Win_Upper_Reveal_South", 6340, 6600, -5265, -5228, -1.36,  -0.12,  MATS["OLO_ToeKick_Black"], col_b2)
+    add_box_mm("B2_East_Win_Upper_Reveal_North", 6340, 6600, -2002, -1965, -1.36,  -0.12,  MATS["OLO_ToeKick_Black"], col_b2)
+    add_box_mm("B2_East_Win_Upper_Glass",        6515, 6530, -5228, -2002, -1.324, -0.156, MATS["Window_Glass"], col_b2)
+
+    # Illuminated 3D Underwater Fish Pond Tank outside South Window (95cm width x 377cm restored length + 40cm filtration trough, flush to Wall_S -5580 & Sunken Pit -1730)
     mat_pond_water = make_mat("FishPond_Aqua_Glow", (0.12, 0.56, 0.68, 1.0), metallic=0.0, roughness=0.18, emission=(0.18, 0.68, 0.80, 1.0), emission_strength=0.95)
     mat_pond_sky   = make_mat("FishPond_Water_Top", (0.28, 0.82, 0.94, 0.34), metallic=0.0, roughness=0.08, transmission=0.0, alpha=0.34, emission=(0.30, 0.78, 0.92, 1.0), emission_strength=0.45)
     mat_pond_bed   = make_mat("FishPond_Gravel_Bed",(0.24, 0.34, 0.36, 1.0), metallic=0.0, roughness=0.72)
@@ -3217,28 +3351,28 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     mat_arowana_s  = make_mat("Arowana_Silver_Body",(0.86, 0.91, 0.96, 1.0), metallic=0.92, roughness=0.14, emission=(0.76, 0.86, 0.96, 1.0), emission_strength=0.40)
     mat_arowana_sf = make_mat("Arowana_Silver_Fin", (0.72, 0.86, 0.94, 1.0), metallic=0.40, roughness=0.24, emission=(0.62, 0.80, 0.92, 1.0), emission_strength=0.30)
 
-    # Excavated Open-to-Sky Sunken Fish Pond extending all the way South to Perimeter Wall base (Y=-5580..-1700, no planter in between)
-    add_box_mm("B2_FishPond_Tank_Back",        8530, 8650, -5580, -1700, -1.32,  -0.02,  mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Tank_SideS",       6535, 8650, -5580, -5500, -1.32,  -0.02,  mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Tank_AquaSideS",   6535, 8070, -5500, -5465, -1.26,  -0.34,  mat_pond_water, col_b2)
-    add_box_mm("B2_FishPond_Tank_SideN",       6535, 8070, -1765, -1730, -1.26,  -0.34,  mat_pond_water, col_b2)
-    add_box_mm("B2_FishPond_Tank_Floor",       6535, 8070, -5500, -1730, -1.30,  -1.224, mat_pond_bed, col_b2)
-    add_box_mm("B2_FishPond_Tank_Surface",     6535, 8070, -5500, -1730, -0.37,  -0.34,  mat_pond_sky, col_b2)
-    _add_garden_mound("B2_FishPond_Rock_1", 7540, -4920, -1.10, 230, 270, 0.20, mat_g_rock)
-    _add_garden_mound("B2_FishPond_Rock_2", 7680, -2380, -1.12, 190, 220, 0.16, mat_g_rock)
+    # Full-Length 95cm x 377cm Sunken Fish Pond (X=6535..7485, Y=-5580..-1730 flush to South Wall_S & Sunken Pit Wall)
+    add_box_mm("B2_FishPond_Tank_Back",        7945, 8065, -5580, -1730, -1.32,  -0.02,  mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Tank_SideS",       6535, 8065, -5580, -5500, -1.32,  -0.02,  mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Tank_WallN",       6535, 8065, -1810, -1730, -1.32,  -0.02,  mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Tank_AquaSideS",   6535, 7485, -5500, -5465, -1.26,  -0.34,  mat_pond_water, col_b2)
+    add_box_mm("B2_FishPond_Tank_SideN",       6535, 7485, -1845, -1810, -1.26,  -0.34,  mat_pond_water, col_b2)
+    add_box_mm("B2_FishPond_Tank_Floor",       6535, 7485, -5500, -1810, -1.30,  -1.224, mat_pond_bed, col_b2)
+    add_box_mm("B2_FishPond_Tank_Surface",     6535, 7485, -5500, -1810, -0.37,  -0.34,  mat_pond_sky, col_b2)
+    _add_garden_mound("B2_FishPond_Rock_1", 7080, -4920, -1.10, 185, 230, 0.18, mat_g_rock)
+    _add_garden_mound("B2_FishPond_Rock_2", 7160, -2380, -1.12, 175, 200, 0.16, mat_g_rock)
 
-    # 40cm (400mm) Yard-Side Circulating Filtration Trough running full length to South wall (X=8130..8530, Y=-5500..-1730)
-    add_box_mm("B2_FishPond_Filter_WeirWall",     8070, 8130, -5500, -1730, -1.30, -0.37, mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Filter_Overflow",     8065, 8155, -5460, -1770, -0.37, -0.345, mat_pond_sky, col_b2)
-    add_box_mm("B2_FishPond_Filter_TroughFloor",  8130, 8530, -5500, -1730, -1.30, -1.18, mat_pond_bed, col_b2)
-    add_box_mm("B2_FishPond_Filter_BioBed",       8130, 8530, -5500, -1730, -1.18, -0.68, mat_g_gravel, col_b2)
-    add_box_mm("B2_FishPond_Filter_Baffle_1",     8130, 8530, -4560, -4500, -1.18, -0.40, mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Filter_Baffle_2",     8130, 8530, -3620, -3560, -1.18, -0.40, mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Filter_Baffle_3",     8130, 8530, -2680, -2620, -1.18, -0.40, mat_g_wall, col_b2)
-    add_box_mm("B2_FishPond_Filter_Water",        8130, 8530, -5500, -1730, -0.45, -0.41, mat_pond_sky, col_b2)
-    add_box_mm("B2_FishPond_Filter_ReturnPipe",   8145, 8185, -2420, -1960, -0.34, -0.295, MATS["Stair_Bronze_Iron"], col_b2)
-    for _fgi, _fgy in enumerate(range(-5400, -1780, 145), 1):
-        add_box_mm(f"B2_FishPond_Filter_Grate_{_fgi}", 8135, 8525, _fgy, _fgy + 32, -0.32, -0.295, MATS["Stair_Bronze_Iron"], col_b2)
+    # 40cm (400mm) Yard-Side Circulating Filtration Trough (X=7545..7945, Y=-5500..-1810)
+    add_box_mm("B2_FishPond_Filter_WeirWall",     7485, 7545, -5500, -1810, -1.30, -0.37, mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Filter_Overflow",     7480, 7570, -5460, -1850, -0.37, -0.345, mat_pond_sky, col_b2)
+    add_box_mm("B2_FishPond_Filter_TroughFloor",  7545, 7945, -5500, -1810, -1.30, -1.18, mat_pond_bed, col_b2)
+    add_box_mm("B2_FishPond_Filter_BioBed",       7545, 7945, -5500, -1810, -1.18, -0.68, mat_g_gravel, col_b2)
+    add_box_mm("B2_FishPond_Filter_Baffle_1",     7545, 7945, -4280, -4220, -1.18, -0.40, mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Filter_Baffle_2",     7545, 7945, -3040, -2980, -1.18, -0.40, mat_g_wall, col_b2)
+    add_box_mm("B2_FishPond_Filter_Water",        7545, 7945, -5500, -1810, -0.45, -0.41, mat_pond_sky, col_b2)
+    add_box_mm("B2_FishPond_Filter_ReturnPipe",   7560, 7600, -2420, -1960, -0.34, -0.295, MATS["Stair_Bronze_Iron"], col_b2)
+    for _fgi, _fgy in enumerate(range(-5400, -1840, 145), 1):
+        add_box_mm(f"B2_FishPond_Filter_Grate_{_fgi}", 7550, 7940, _fgy, _fgy + 32, -0.32, -0.295, MATS["Stair_Bronze_Iron"], col_b2)
 
     def _add_arowana_fish(fname, fx_mm, fy_mm, fz_m, length_mm, dir_y, is_gold=True):
         """Sculpted elongated 3D Arowana (金龙鱼/银龙鱼) swimming along Y outside the East fish-pond window."""
@@ -3320,15 +3454,13 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         o_fin.data.materials.append(f_mat)
         link_obj(o_fin, col_b2)
 
-    # 2 Golden Arowanas (金龙鱼) & 2 Silver Arowanas (银龙鱼) near basement glass + 2 extra Arowanas near East open garden
-    _add_arowana_fish("B2_FishPond_GoldArowana_1",   6710.0, -2920.0, -0.76, 520.0, +1.0, is_gold=True)
-    _add_arowana_fish("B2_FishPond_SilverArowana_1", 6860.0, -3720.0, -0.94, 490.0, -1.0, is_gold=False)
-    _add_arowana_fish("B2_FishPond_GoldArowana_2",   6960.0, -3280.0, -1.06, 440.0, -1.0, is_gold=True)
-    _add_arowana_fish("B2_FishPond_SilverArowana_2", 6740.0, -3960.0, -0.68, 460.0, +1.0, is_gold=False)
-    _add_arowana_fish("B2_FishPond_GoldArowana_3",   7580.0, -2680.0, -0.56, 540.0, -1.0, is_gold=True)
-    _add_arowana_fish("B2_FishPond_SilverArowana_3", 7780.0, -3650.0, -0.62, 510.0, +1.0, is_gold=False)
-    _add_arowana_fish("B2_FishPond_GoldArowana_4",   7320.0, -4820.0, -0.54, 530.0, +1.0, is_gold=True)
-    _add_arowana_fish("B2_FishPond_SilverArowana_4", 7760.0, -5140.0, -0.60, 490.0, -1.0, is_gold=False)
+    # 6 Arowanas swimming along the full 95cm x 377cm tank (X=6535..7485, Y=-5500..-1810)
+    _add_arowana_fish("B2_FishPond_GoldArowana_1",   6710.0, -3320.0, -0.76, 520.0, +1.0, is_gold=True)
+    _add_arowana_fish("B2_FishPond_SilverArowana_1", 6880.0, -4180.0, -0.94, 500.0, -1.0, is_gold=False)
+    _add_arowana_fish("B2_FishPond_GoldArowana_2",   7040.0, -2580.0, -1.06, 460.0, -1.0, is_gold=True)
+    _add_arowana_fish("B2_FishPond_SilverArowana_2", 6740.0, -4760.0, -0.68, 480.0, +1.0, is_gold=False)
+    _add_arowana_fish("B2_FishPond_GoldArowana_3",   7220.0, -2960.0, -0.56, 510.0, -1.0, is_gold=True)
+    _add_arowana_fish("B2_FishPond_SilverArowana_3", 7260.0, -4380.0, -0.62, 480.0, +1.0, is_gold=False)
 
     # B1 ceiling: Enlarged Recessed Elliptical Cove Ceiling + Genuine OPEN HOLLOW Skylight Well above B2 Mahjong Table (x: 4695..6340, y: -5520..-2170)!
     # Split MainSlab_Cap (-0.02..0.00) and MainSlab (-0.08..-0.02) cleanly around the open skylight well!
@@ -3903,7 +4035,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     # Completely open/unobstructed void from 1F straight down to the basement (全透无遮挡),
     # with only a simple frameless plain clear glass barrier (无扶手平白玻璃) along its West edge.
     # -------------------------------------------------------------------------
-    # 1F vent shaft east side: one seamless floor-to-slab pure white transparent glass pane with crisp white tracks/posts
+    # 1F vent shaft east side: seamless pure white glass pane with white perimeter tracks/posts (NO steel mullions inside)
     add_box_mm("1F_VentShaft_Glass_Balustrade", 4685.0, 4705.0, -5520.0, -2170.0, zf_1f, z_1f + 1.0800, MATS["VentShaft_Clear_White_Glass"], col_1f)
     add_box_mm("1F_VentShaft_EastGlass", 6616.0, 6628.0, -5520.0, -2170.0, z_1f + 0.0020, z_1f + 3.1520, MATS["VentShaft_Clear_White_Glass"], col_1f)
     add_box_mm("1F_VentShaft_EastGlass_BottomTrack", 6602.0, 6642.0, -5520.0, -2170.0, z_1f + 0.0020, z_1f + 0.0520, MATS["Wall_Panel_White"], col_1f)
@@ -3915,36 +4047,36 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     build_window("1F_Win_Kitchen_S", -6650, -5750, -5070, -4870, z_1f + 0.002, h_1f, 1.10, 1.85, col_1f)
     build_window("1F_Win_Toilet",    -1728, -1488, -5350, -4750, z_1f + 0.002, h_1f, 0.97, 1.76, col_1f)
 
-    # True 1F Front Entry on East (+X) Ocean TV Cabinet side: TWO VERY LARGE Horizontal Sliding Glass Doors (左右横推玻璃门) spanning the full opening (Y=-1367..+1195)
-    # Slid apart symmetrically so the Glass Bridge (Y=-755..+175) passes straight through the exact center between the two large sliding doors.
+    # True 1F Front Entry outside East (+X) Ocean TV Cabinet side: TWO Alternating Bypass Sliding Glass Doors (两扇门在双轨道上交替左右移动打开)
+    # Strictly inside the structural opening (Y=-1367..+1195), NO exterior beam projecting past the walls.
     def _build_1f_east_front_entry():
         f_mat = MATS["Stair_Bronze_Iron"]
         g_mat = MATS["VentShaft_Clear_White_Glass"]
         b_mat = MATS["Gold_Brass"]
         add_box_mm("1F_Front_Entry_Door_Lintel",    +6502, +6742, -1367, +1195, z_1f + 2.690, z_1f + h_1f, MATS["Wall_New"], col_1f)
-        add_box_mm("1F_Front_Entry_Door_Threshold", +6502, +6795, -1367, +1195, z_1f + 0.002, z_1f + 0.018, MATS["Travertine_Stone"], col_1f)
-        # Perimeter opening frame + continuous exterior sliding track beam/sill guide (-2060..+1500)
-        add_box_mm("1F_Front_Entry_Door_FrameS",    +6560, +6680, -1367, -1329, z_1f + 0.018, z_1f + 2.690, f_mat, col_1f)
-        add_box_mm("1F_Front_Entry_Door_FrameN",    +6560, +6680, +1157, +1195, z_1f + 0.018, z_1f + 2.690, f_mat, col_1f)
-        add_box_mm("1F_Front_Entry_Door_SlideHeader",+6680,+6800, -2060, +1500, z_1f + 2.635, z_1f + 2.690, f_mat, col_1f)
-        add_box_mm("1F_Front_Entry_Door_SlideTrackB",+6742,+6795, -2060,  -755, z_1f + 0.002, z_1f + 0.022, f_mat, col_1f)
-        add_box_mm("1F_Front_Entry_Door_SlideTrackBN",+6742,+6795, +175, +1500, z_1f + 0.002, z_1f + 0.022, f_mat, col_1f)
+        add_box_mm("1F_Front_Entry_Door_Threshold", +6502, +6742, -1367, +1195, z_1f + 0.002, z_1f + 0.018, MATS["Travertine_Stone"], col_1f)
+        # Perimeter opening frame + double-track header & floor guide rails strictly within Y=-1367..+1195
+        add_box_mm("1F_Front_Entry_Door_FrameS",    +6560, +6700, -1367, -1329, z_1f + 0.018, z_1f + 2.690, f_mat, col_1f)
+        add_box_mm("1F_Front_Entry_Door_FrameN",    +6560, +6700, +1157, +1195, z_1f + 0.018, z_1f + 2.690, f_mat, col_1f)
+        add_box_mm("1F_Front_Entry_Door_SlideHeader",+6560,+6700, -1367, +1195, z_1f + 2.635, z_1f + 2.690, f_mat, col_1f)
+        add_box_mm("1F_Front_Entry_Door_SlideTrackIn", +6594, +6608, -1329, +1157, z_1f + 0.018, z_1f + 0.024, f_mat, col_1f)
+        add_box_mm("1F_Front_Entry_Door_SlideTrackOut",+6648, +6662, -1329, +1157, z_1f + 0.018, z_1f + 0.024, f_mat, col_1f)
 
-        def _add_large_slider(lname, lx0, lx1, ly0, ly1, handle_near_south=True):
-            add_box_mm(f"{lname}_StileS", lx0, lx1, ly0,        ly0 + 42.0, z_1f + 0.022, z_1f + 2.632, f_mat, col_1f)
-            add_box_mm(f"{lname}_StileN", lx0, lx1, ly1 - 42.0, ly1,        z_1f + 0.022, z_1f + 2.632, f_mat, col_1f)
-            add_box_mm(f"{lname}_RailB",  lx0, lx1, ly0 + 42.0, ly1 - 42.0, z_1f + 0.022, z_1f + 0.068, f_mat, col_1f)
+        def _add_bypass_slider(lname, lx0, lx1, ly0, ly1, handle_near_south=True):
+            add_box_mm(f"{lname}_StileS", lx0, lx1, ly0,        ly0 + 42.0, z_1f + 0.024, z_1f + 2.632, f_mat, col_1f)
+            add_box_mm(f"{lname}_StileN", lx0, lx1, ly1 - 42.0, ly1,        z_1f + 0.024, z_1f + 2.632, f_mat, col_1f)
+            add_box_mm(f"{lname}_RailB",  lx0, lx1, ly0 + 42.0, ly1 - 42.0, z_1f + 0.024, z_1f + 0.068, f_mat, col_1f)
             add_box_mm(f"{lname}_RailT",  lx0, lx1, ly0 + 42.0, ly1 - 42.0, z_1f + 2.586, z_1f + 2.632, f_mat, col_1f)
             xm = 0.5 * (lx0 + lx1)
             add_box_mm(f"{lname}_Glass",  xm - 7.0, xm + 7.0, ly0 + 42.0, ly1 - 42.0, z_1f + 0.068, z_1f + 2.586, g_mat, col_1f)
             hy = (ly0 + 78.0) if handle_near_south else (ly1 - 78.0)
-            add_box_mm(f"{lname}_Handle_Out", lx1,        lx1 + 42.0, hy - 14.0, hy + 14.0, z_1f + 0.850, z_1f + 1.650, b_mat, col_1f)
-            add_box_mm(f"{lname}_Handle_In",  lx0 - 42.0, lx0,        hy - 14.0, hy + 14.0, z_1f + 0.850, z_1f + 1.650, b_mat, col_1f)
+            add_box_mm(f"{lname}_Handle_Out", lx1,        lx1 + 32.0, hy - 14.0, hy + 14.0, z_1f + 0.850, z_1f + 1.650, b_mat, col_1f)
+            add_box_mm(f"{lname}_Handle_In",  lx0 - 32.0, lx0,        hy - 14.0, hy + 14.0, z_1f + 0.850, z_1f + 1.650, b_mat, col_1f)
 
-        # Two oversized 1300mm wide horizontal sliding glass leaves (covering full 2562mm opening when slid shut)
-        # Currently slid open symmetrically so center passage Y=-720..+160 aligns cleanly onto Glass Bridge (Y=-755..+175)
-        _add_large_slider("1F_Front_Entry_Door_LeafS", +6746, +6788, -2020.0,  -720.0, handle_near_south=False)
-        _add_large_slider("1F_Front_Entry_Door_LeafN", +6746, +6788,  +160.0, +1460.0, handle_near_south=True)
+        # Two 1264mm wide bypass sliding glass leaves on inner & outer tracks (overlapping at center when shut, sliding past each other left/right)
+        # Shown staggered open (LeafS on inner track slid past midpoint over LeafN on outer track), leaving Y=-1329..-380 (949mm) open to the entry porch!
+        _add_bypass_slider("1F_Front_Entry_Door_LeafS", +6582, +6620, -380.0,  +884.0, handle_near_south=True)
+        _add_bypass_slider("1F_Front_Entry_Door_LeafN", +6636, +6674, -107.0, +1157.0, handle_near_south=True)
     _build_1f_east_front_entry()
 
     build_door("1F_Main_Entry_Door", -7155, -6915, -2820, -1390, z_1f + 0.002, h_1f, 2.35, col_1f)
@@ -4640,7 +4772,16 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _rot_prism(f"{cname}_UnderRailW", -202.0, -184.0, -180.0, 184.0, z0 + 0.382, z0 + 0.398, song_wood_mat)
             _rot_prism(f"{cname}_UnderRailE",  184.0,  202.0, -180.0, 184.0, z0 + 0.382, z0 + 0.398, song_wood_mat)
 
-            # 4 slender tapered round walnut legs + brass tips + 2 rear backrest stiles + 2 angled side supports
+            # Continuous sweeping horseshoe curved walnut backrest & armrest hoop rail (shared curve for zero-gap joints)
+            def _hoop_pt(ang_deg):
+                ah = math.radians(ang_deg)
+                rx, ry = math.cos(ah), math.sin(ah)
+                lx = 228.0 * rx
+                ly = 30.0 + 245.0 * ry
+                lz = z0 + 0.640 + 0.100 * max(0.0, -ry)
+                return lx, ly, lz, rx, ry
+
+            # 4 slender tapered round walnut legs + brass tips + 2 rear backrest stiles + 2 front arm posts (all seated directly into hoop)
             for ci_l, (lxt, lyt, lxb, lyb, has_rear_post) in enumerate((
                 (-202.0, 192.0, -214.0, 204.0, False),
                 ( 202.0, 192.0,  214.0, 204.0, False),
@@ -4650,23 +4791,21 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
                 _add_taper_rod_pt(f"{cname}_Leg_{ci_l}", _rot(lxb, lyb), z0 + 0.032, _rot(lxt, lyt), z0 + 0.415, 11.0, 15.0, song_wood_mat, segs=14)
                 _add_taper_rod_pt(f"{cname}_Foot_{ci_l}", _rot(lxb, lyb), z0, _rot(lxb * 0.99, lyb * 0.99), z0 + 0.032, 11.0, 11.5, gold_trim_mat, segs=14)
                 if has_rear_post:
-                    _add_taper_rod_pt(f"{cname}_BackStile_{ci_l}", _rot(lxt, lyt), z0 + 0.415, _rot(lxt * 0.96, -218.0), z0 + 0.728, 13.5, 11.5, song_wood_mat, segs=14)
+                    _ang_b = -122.0 if lxt < 0 else -58.0
+                    _hx, _hy, _hz, _, _ = _hoop_pt(_ang_b)
+                    _add_taper_rod_pt(f"{cname}_BackStile_{ci_l}", _rot(lxt, lyt), z0 + 0.410, _rot(_hx, _hy), _hz, 13.5, 11.5, song_wood_mat, segs=14)
                 else:
                     sx_m = -1.0 if lxt < 0 else 1.0
-                    _add_taper_rod_pt(f"{cname}_SidePost_{ci_l}", _rot(sx_m * 204.0, -20.0), z0 + 0.415, _rot(sx_m * 226.0, 75.0), z0 + 0.665, 11.5, 10.5, song_wood_mat, segs=14)
+                    _ang_s = -172.0 if lxt < 0 else -8.0
+                    _hx, _hy, _hz, _, _ = _hoop_pt(_ang_s)
+                    _add_taper_rod_pt(f"{cname}_SidePost_{ci_l}", _rot(sx_m * 204.0, -10.0), z0 + 0.410, _rot(_hx, _hy), _hz, 11.5, 10.5, song_wood_mat, segs=14)
 
-            # Continuous sweeping horseshoe curved walnut backrest & armrest hoop rail
             mesh_hp = bpy.data.meshes.new(f"{cname}_WalnutHoop")
             bm_hp = bmesh.new()
             hp_rings = []
             n_hp = 24
             for k in range(n_hp + 1):
-                ang_h = math.radians(-165.0 + 150.0 * (k / float(n_hp)))  # U-hoop around back & sides, open in front (+Y)
-                rx, ry = math.cos(ang_h), math.sin(ang_h)
-                lx = 228.0 * rx
-                ly = 40.0 + 265.0 * ry
-                # Smoothly rises from 0.65m front arm tips to 0.745m rear crest
-                lz = z0 + 0.650 + 0.095 * max(0.0, -ry)
+                lx, ly, lz, rx, ry = _hoop_pt(-175.0 + 170.0 * (k / float(n_hp)))
                 in_x, in_y = lx - 14.0 * rx, ly - 14.0 * ry
                 out_x, out_y = lx + 14.0 * rx, ly + 14.0 * ry
                 p_in = _rot(in_x, in_y)
@@ -4691,21 +4830,20 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             o_hp.data.materials.append(song_wood_mat)
             link_obj(o_hp, col)
 
-            # Floating curved cream boucle upholstered lumbar backrest pad nested cleanly inside hoop
+            # Curved cream boucle upholstered lumbar backrest pad anchored cleanly against rear stiles & hoop
             mesh_lb = bpy.data.meshes.new(f"{cname}_LumbarPad")
             bm_lb = bmesh.new()
             lb_rings = []
             n_lb = 14
             for k in range(n_lb + 1):
                 u = k / float(n_lb)
-                ang_l = math.radians(-135.0 + 90.0 * u)
-                rx, ry = math.cos(ang_l), math.sin(ang_l)
-                lx = 198.0 * rx
-                ly = 45.0 + 235.0 * ry
+                _hx, _hy, _hz, rx, ry = _hoop_pt(-126.0 + 72.0 * u)
+                lx = _hx - 14.0 * rx
+                ly = _hy - 14.0 * ry
                 us = abs(2.0 * u - 1.0)
-                t_thick = 18.0 * (1.0 - 0.35 * us * us)
-                z_lo = z0 + 0.555
-                z_hi = z0 + 0.720 - 0.025 * us * us
+                t_thick = 18.0 * (1.0 - 0.30 * us * us)
+                z_lo = z0 + 0.545
+                z_hi = _hz - 0.008 - 0.015 * us * us
                 p_in = _rot(lx - t_thick * rx, ly - t_thick * ry)
                 p_out = _rot(lx + t_thick * rx, ly + t_thick * ry)
                 lb_rings.append((
@@ -6092,34 +6230,37 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     #   * Two nested C-shaped stepped relief borders on each wing
     #   * Central Square Book-Matched Pandora/Green-Black Luxury Stone Plaque (x: 5210..5987, z: 1.18..2.04m)
     k_mat = MATS["Kaspar_Pure_White"]
-    # 1) Outer Inverted-U Portal Frame
+    # 1) Level 0 — Outer Inverted-U Portal Frame (Y = -2170 .. -1750, depth 420 mm, flush outermost)
     add_box_mm("1F_Kaspar_Frame_LegE",   6290, 6502, -2170, -1750, zf_1f, z_1f + 2.94, k_mat, col_1f)
     add_box_mm("1F_Kaspar_Frame_LegW",   4695, 4907, -2170, -1750, zf_1f, z_1f + 2.94, k_mat, col_1f)
     add_box_mm("1F_Kaspar_Frame_Header", 4695, 6502, -2170, -1750, z_1f + 2.68, z_1f + 2.94, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Frame_SubTop", 4907, 6290, -2130, -1790, z_1f + 2.56, z_1f + 2.68, k_mat, col_1f)
-    # 2) Two Floating Stepped Vertical Wings (suspended at z: 0.52..2.62m; center gap x: 5435..5762 is open!)
-    add_box_mm("1F_Kaspar_Wing_E", 5762, 6295, -2135, -1785, z_1f + 0.52, z_1f + 2.62, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Wing_W", 4902, 5435, -2135, -1785, z_1f + 0.52, z_1f + 2.62, k_mat, col_1f)
-    # 3) Nested C-shaped Stepped Relief Borders on East Wing (x: 5762..6155) & West Wing (x: 5042..5435)
-    #    Outer relief step (z: 0.98..2.24m)
-    add_box_mm("1F_Kaspar_Relief1_E_Top", 5762, 6160, -2152, -1768, z_1f + 2.13, z_1f + 2.24, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief1_E_Bot", 5762, 6160, -2152, -1768, z_1f + 0.98, z_1f + 1.09, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief1_E_V",   6055, 6160, -2152, -1768, z_1f + 1.09, z_1f + 2.13, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief1_W_Top", 5037, 5435, -2152, -1768, z_1f + 2.13, z_1f + 2.24, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief1_W_Bot", 5037, 5435, -2152, -1768, z_1f + 0.98, z_1f + 1.09, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief1_W_V",   5037, 5142, -2152, -1768, z_1f + 1.09, z_1f + 2.13, k_mat, col_1f)
-    #    Inner relief step (z: 1.09..2.13m)
-    add_box_mm("1F_Kaspar_Relief2_E_Top", 5762, 6055, -2165, -1755, z_1f + 2.04, z_1f + 2.13, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief2_E_Bot", 5762, 6055, -2165, -1755, z_1f + 1.09, z_1f + 1.18, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief2_E_V",   5987, 6055, -2165, -1755, z_1f + 1.18, z_1f + 2.04, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief2_W_Top", 5142, 5435, -2165, -1755, z_1f + 2.04, z_1f + 2.13, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief2_W_Bot", 5142, 5435, -2165, -1755, z_1f + 1.09, z_1f + 1.18, k_mat, col_1f)
-    add_box_mm("1F_Kaspar_Relief2_W_V",   5142, 5210, -2165, -1755, z_1f + 1.18, z_1f + 2.04, k_mat, col_1f)
-    # 4) Central Square Book-Matched Luxury Stone Plaque (x: 5210..5987, z: 1.18..2.04m)
-    add_box_mm("1F_Kaspar_Stone_Frame", 5204, 5993, -2176, -1744, z_1f + 1.174, z_1f + 2.046, MATS["Stair_Bronze_Iron"], col_1f)
+    add_box_mm("1F_Kaspar_Frame_SubTop", 4907, 6290, -2140, -1780, z_1f + 2.56, z_1f + 2.68, k_mat, col_1f)
+    # 2) Level 1 — Outer Floating C-Wings (Y = -2140 .. -1780, depth 360 mm, recessed -30 mm inward; open cutout Z=0.98..2.24 & center slot OPEN!)
+    add_box_mm("1F_Kaspar_Wing_E_Top",    5762, 6290, -2140, -1780, z_1f + 2.24, z_1f + 2.56, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Wing_E_Bot",    5762, 6290, -2140, -1780, z_1f + 0.52, z_1f + 0.98, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Wing_E_OuterV", 6160, 6290, -2140, -1780, z_1f + 0.98, z_1f + 2.24, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Wing_W_Top",    4907, 5435, -2140, -1780, z_1f + 2.24, z_1f + 2.56, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Wing_W_Bot",    4907, 5435, -2140, -1780, z_1f + 0.52, z_1f + 0.98, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Wing_W_OuterV", 4907, 5037, -2140, -1780, z_1f + 0.98, z_1f + 2.24, k_mat, col_1f)
+    # 3) Level 2 — First Recessed Nested C-Border (Y = -2105 .. -1815, depth 290 mm, recessed -65 mm inward)
+    add_box_mm("1F_Kaspar_Relief1_E_Top", 5762, 6160, -2105, -1815, z_1f + 2.13, z_1f + 2.24, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief1_E_Bot", 5762, 6160, -2105, -1815, z_1f + 0.98, z_1f + 1.09, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief1_E_V",   6055, 6160, -2105, -1815, z_1f + 1.09, z_1f + 2.13, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief1_W_Top", 5037, 5435, -2105, -1815, z_1f + 2.13, z_1f + 2.24, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief1_W_Bot", 5037, 5435, -2105, -1815, z_1f + 0.98, z_1f + 1.09, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief1_W_V",   5037, 5142, -2105, -1815, z_1f + 1.09, z_1f + 2.13, k_mat, col_1f)
+    # 4) Level 3 — Second Recessed Nested C-Border (Y = -2070 .. -1850, depth 220 mm, recessed -100 mm inward)
+    add_box_mm("1F_Kaspar_Relief2_E_Top", 5762, 6055, -2070, -1850, z_1f + 2.04, z_1f + 2.13, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief2_E_Bot", 5762, 6055, -2070, -1850, z_1f + 1.09, z_1f + 1.18, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief2_E_V",   5987, 6055, -2070, -1850, z_1f + 1.18, z_1f + 2.04, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief2_W_Top", 5142, 5435, -2070, -1850, z_1f + 2.04, z_1f + 2.13, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief2_W_Bot", 5142, 5435, -2070, -1850, z_1f + 1.09, z_1f + 1.18, k_mat, col_1f)
+    add_box_mm("1F_Kaspar_Relief2_W_V",   5142, 5210, -2070, -1850, z_1f + 1.18, z_1f + 2.04, k_mat, col_1f)
+    # 5) Level 4 — Deepest Recessed Central Luxury Stone Plaque & Bronze Frame (stone protrudes 4mm proud of frame on both N/S faces)
+    add_box_mm("1F_Kaspar_Stone_Frame", 5204, 5993, -2034, -1886, z_1f + 1.174, z_1f + 2.046, MATS["Stair_Bronze_Iron"], col_1f)
     add_uv_front_box_mm(
         "1F_Kaspar_Center_Stone",
-        5210, 5987, -2182, -1738, z_1f + 1.18, z_1f + 2.04,
+        5210, 5987, -2038, -1882, z_1f + 1.18, z_1f + 2.04,
         0.0, 1.0, 0.0, 1.0,
         MATS["Kaspar_Center_Stone"], col_1f
     )
@@ -6811,81 +6952,627 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _add_yard_mound(f"{tname}_CanopyC", tx + 150, ty - 130, z_1f + top_z - 0.50, 290.0, 320.0, 0.26, leaf_l)
 
         # ---------------------------------------------------------------------
-        # A. West Back Garden outside 1F_Main_Entry_Door (2.25m real depth: X=-9405..-7155, Y=-5070..-980)
+        # A. West Back Garden outside 1F_Main_Entry_Door (4.50m user-specified depth: X=-11655..-7155, Y=-5070..-980)
         #    - Kitchen-side Wall (-7850..-7155, Y=-4820..-3120): Big Stone Laundry Trough (Deep Water Basin + Sloped Washboard)
-        #    - Outer West Bed (-9165..-8520): Eco-Farm growing Tomatoes (North) & Trellis Peas (South) with 70cm work aisle
+        #    - Outer West Yard (-11280..-9020): Eco-Farm (Tomatoes North + Trellis Peas Mid) & Cute Cozy Doghouse in SW corner
         # ---------------------------------------------------------------------
-        add_box_mm("1F_BackGarden_Porch",        -8480.0, -7155.0, -3050.0, -1350.0, z_1f - 0.15, z_1f - 0.012, cmat, col_1f)
-        add_box_mm("1F_BackGarden_PassageWalk",  -8680.0, -7720.0, -1350.0,  -960.0, z_1f - 0.15, z_1f - 0.012, cmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryApron", -8480.0, -7155.0, -4890.0, -3050.0, z_1f - 0.15, z_1f - 0.015, smat, col_1f)
-        add_box_mm("1F_BackGarden_EcoFarm_Walk", -9225.0, -8480.0, -4890.0, -1350.0, z_1f - 0.15, z_1f - 0.025, smat, col_1f)
-        add_box_mm("1F_BackGarden_Lawn_NE",      -7720.0, -7155.0, -1350.0, -1160.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
-        add_box_mm("1F_BackGarden_Lawn_NW",      -9225.0, -8680.0, -1350.0, -1160.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        add_box_mm("1F_BackGarden_Porch",        -8850.0, -7155.0, -3050.0, -1350.0, z_1f - 0.15, z_1f - 0.012, cmat, col_1f)
+        add_box_mm("1F_BackGarden_PassageWalk",  -8950.0, -7750.0, -1350.0,  -960.0, z_1f - 0.15, z_1f - 0.012, cmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryApron", -8850.0, -7155.0, -4890.0, -3050.0, z_1f - 0.15, z_1f - 0.015, smat, col_1f)
+        add_box_mm("1F_BackGarden_EcoFarm_Walk",-11475.0, -8850.0, -4890.0, -1350.0, z_1f - 0.15, z_1f - 0.025, smat, col_1f)
+        add_box_mm("1F_BackGarden_Lawn_NE",      -7750.0, -7155.0, -1350.0, -1160.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        add_box_mm("1F_BackGarden_Lawn_NW",     -11475.0, -8950.0, -1350.0, -1160.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
 
-        # Big Stone Utility Laundry Trough along Kitchen West Wall (-7850..-7155, Y=-4820..-3120; sill is 1.102m)
-        add_box_mm("1F_BackGarden_LaundryToe",    -7780.0, -7155.0, -4780.0, -3160.0, z_1f - 0.015, z_1f + 0.055, fmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryBase",   -7820.0, -7155.0, -4800.0, -3140.0, z_1f + 0.055, z_1f + 0.785, smat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryRimE",   -7245.0, -7155.0, -4820.0, -3120.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryRimW",   -7850.0, -7760.0, -4820.0, -3120.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryRimS",   -7760.0, -7245.0, -4820.0, -4730.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryRimMid", -7760.0, -7245.0, -4015.0, -3945.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
-        add_box_mm("1F_BackGarden_LaundryRimN",   -7760.0, -7245.0, -3210.0, -3120.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
-        # Water Basin (水池, South bay -4730..-4015) + Chrome Goose-neck Faucet
-        add_box_mm("1F_BackGarden_WashBasinFloor",-7760.0, -7245.0, -4730.0, -4015.0, z_1f + 0.580, z_1f + 0.620, smat, col_1f)
-        add_box_mm("1F_BackGarden_WashBasinWater",-7760.0, -7245.0, -4730.0, -4015.0, z_1f + 0.745, z_1f + 0.780, water_mat, col_1f)
-        add_cyl_mm("1F_BackGarden_WashFaucetPost",-7200.0, -4370.0, 16.0, z_1f + 0.845, z_1f + 1.120, MATS["B2_Chrome_Silver"], col_1f, segs=12)
-        add_box_mm("1F_BackGarden_WashFaucetArm", -7420.0, -7190.0, -4385.0, -4355.0, z_1f + 1.095, z_1f + 1.125, MATS["B2_Chrome_Silver"], col_1f)
-        # Sloped Ribbed Washboard (搓衣服的斜纹搓衣板, North bay -3945..-3210)
-        add_box_mm("1F_BackGarden_WashBoardBed",  -7760.0, -7245.0, -3945.0, -3210.0, z_1f + 0.620, z_1f + 0.665, smat, col_1f)
+        # Big Stone Utility Laundry Trough rotated 90° flush against South Side Perimeter Wall (Wall_S Y=-4890..-4190, X=-8950..-7250)
+        add_box_mm("1F_BackGarden_LaundryToe",    -8910.0, -7290.0, -4890.0, -4265.0, z_1f - 0.015, z_1f + 0.055, fmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryBase",   -8930.0, -7270.0, -4890.0, -4225.0, z_1f + 0.055, z_1f + 0.785, smat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryRimS",   -8950.0, -7250.0, -4890.0, -4800.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryRimN",   -8950.0, -7250.0, -4285.0, -4195.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryRimE",   -7340.0, -7250.0, -4800.0, -4285.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryRimMid", -8135.0, -8065.0, -4800.0, -4285.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
+        add_box_mm("1F_BackGarden_LaundryRimW",   -8950.0, -8860.0, -4800.0, -4285.0, z_1f + 0.785, z_1f + 0.845, cmat, col_1f)
+        # Water Basin (水池, East bay -8065..-7340) + Chrome Goose-neck Faucet mounted on South Wall Rim
+        add_box_mm("1F_BackGarden_WashBasinFloor",-8065.0, -7340.0, -4800.0, -4285.0, z_1f + 0.580, z_1f + 0.620, smat, col_1f)
+        add_box_mm("1F_BackGarden_WashBasinWater",-8065.0, -7340.0, -4800.0, -4285.0, z_1f + 0.745, z_1f + 0.780, water_mat, col_1f)
+        add_cyl_mm("1F_BackGarden_WashFaucetPost",-7700.0, -4845.0, 16.0, z_1f + 0.845, z_1f + 1.120, MATS["B2_Chrome_Silver"], col_1f, segs=12)
+        add_box_mm("1F_BackGarden_WashFaucetArm", -7715.0, -7685.0, -4855.0, -4625.0, z_1f + 1.095, z_1f + 1.125, MATS["B2_Chrome_Silver"], col_1f)
+        # Sloped Ribbed Washboard (搓衣服的斜纹搓衣板, West bay -8860..-8135)
+        add_box_mm("1F_BackGarden_WashBoardBed",  -8860.0, -8135.0, -4800.0, -4285.0, z_1f + 0.620, z_1f + 0.665, smat, col_1f)
         for _wri in range(9):
-            _wx0 = -7735.0 + _wri * 52.0
+            _wy0 = -4310.0 - _wri * 52.0 - 36.0
             _wz1 = z_1f + 0.680 + _wri * 0.019
-            add_box_mm(f"1F_BackGarden_WashRib_{_wri+1}", _wx0, _wx0 + 36.0, -3925.0, -3230.0, z_1f + 0.660, _wz1, cmat, col_1f, r_corner=4.0)
-        add_cyl_mm("1F_BackGarden_LaundryBasket", -8140.0, -3380.0, 185.0, z_1f - 0.015, z_1f + 0.380, dmat, col_1f, segs=16)
+            add_box_mm(f"1F_BackGarden_WashRib_{_wri+1}", -8840.0, -8155.0, _wy0, _wy0 + 36.0, z_1f + 0.660, _wz1, cmat, col_1f, r_corner=4.0)
+        add_cyl_mm("1F_BackGarden_LaundryBasket", -9160.0, -4480.0, 185.0, z_1f - 0.015, z_1f + 0.380, dmat, col_1f, segs=16)
 
-        # Compact Raised-Bed Eco-Farm along West Wall (-9165..-8520): Tomato Bed North (-2760..-1580) & Pea Trellis Bed Mid (-4060..-2880)
-        for _fid, _fy0, _fy1 in (("TomatoBed", -2760.0, -1580.0), ("PeaBed", -4060.0, -2880.0)):
-            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_Box",  -9165.0, -8520.0, _fy0,        _fy1,        z_1f - 0.025, z_1f + 0.33, dmat, col_1f)
-            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_Soil", -9120.0, -8565.0, _fy0 + 45.0, _fy1 - 45.0, z_1f + 0.320, z_1f + 0.36, soil_mat, col_1f)
-        # Tomato Stakes, Bushy Foliage & Ripening Red Tomatoes (番茄)
-        add_box_mm("1F_BackGarden_EcoFarm_TomatoTieBar", -8852.0, -8832.0, -2640.0, -1700.0, z_1f + 1.22, z_1f + 1.245, gmat, col_1f)
-        for _ti, _ty in enumerate((-2540.0, -2170.0, -1800.0), 1):
-            add_cyl_mm(f"1F_BackGarden_EcoFarm_TomatoStake_{_ti}", -8842.0, _ty, 14.0, z_1f + 0.36, z_1f + 1.46, gmat, col_1f, segs=8)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_TomatoVineLo_{_ti}", -8842.0, _ty, z_1f + 0.68, 185.0, 180.0, 0.23, leaf_d if _ti % 2 else leaf_l)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_TomatoVineHi_{_ti}", -8820.0, _ty + 25.0, z_1f + 1.04, 155.0, 160.0, 0.20, leaf_l if _ti % 2 else leaf_d)
-            for _fi, (_dx, _dy, _dz) in enumerate(((120, -70, 0.74), (130, +80, 0.96), (-110, 0, 0.84)), 1):
-                _add_yard_mound(f"1F_BackGarden_EcoFarm_Tomato_{_ti}_{_fi}", -8842.0 + _dx, _ty + _dy, z_1f + _dz, 38.0, 38.0, 0.036, tomato_red)
-        # Pea Climbing Trellis Frame, Vines, White Blossoms & Lime-Green Pea Pods (豌豆)
-        for _pi, _py in enumerate((-3940.0, -3470.0, -3000.0), 1):
-            add_box_mm(f"1F_BackGarden_EcoFarm_PeaPost_{_pi}", -8858.0, -8826.0, _py - 18.0, _py + 18.0, z_1f + 0.36, z_1f + 1.56, dmat, col_1f)
-        for _ri, _rz in enumerate((0.68, 1.08, 1.48), 1):
-            add_box_mm(f"1F_BackGarden_EcoFarm_PeaRail_{_ri}", -8852.0, -8832.0, -3940.0, -3000.0, z_1f + _rz, z_1f + _rz + 0.022, gmat, col_1f)
-        for _pi, _py in enumerate((-3800.0, -3560.0, -3320.0, -3080.0), 1):
-            add_cyl_mm(f"1F_BackGarden_EcoFarm_PeaCane_{_pi}", -8842.0, _py, 10.0, z_1f + 0.36, z_1f + 1.54, gmat, col_1f, segs=8)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_PeaVine_{_pi}", -8842.0, _py, z_1f + 0.92, 165.0, 175.0, 0.36, leaf_l if _pi % 2 else leaf_d)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_PeaPodA_{_pi}", -8705.0, _py - 40.0, z_1f + 0.84 + 0.12 * (_pi % 3), 24.0, 18.0, 0.055, pea_green)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_PeaPodB_{_pi}", -8975.0, _py + 40.0, z_1f + 0.96 - 0.10 * (_pi % 2), 24.0, 18.0, 0.055, pea_green)
-            _add_yard_mound(f"1F_BackGarden_EcoFarm_PeaFlower_{_pi}", -8710.0, _py + 15.0, z_1f + 1.24, 34.0, 34.0, 0.028, flw_wh)
+        # Spacious Raised-Bed Kitchen Edible Garden in outer 4.50m backyard (-11280..-9020)
+        # 2 cedar-rimmed beds divided into 8 distinct culinary crop plots:
+        #   Bed 1 (North Y=-2760..-1580): NW=Tomatoes, NE=Mini Cucumbers (A-Frame), SW=Scallions, SE=Red/Green Chilies
+        #   Bed 2 (South Y=-4020..-2900): NW=Rosemary, NE=Mint, SW=Sweet Basil, SE=Bean Sprouts (Twin Trays)
+        for _fid, _fy0, _fy1 in (("NorthBed", -2760.0, -1580.0), ("SouthBed", -4020.0, -2900.0)):
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_Box",  -11280.0, -9020.0, _fy0,        _fy1,        z_1f - 0.025, z_1f + 0.345, dmat, col_1f)
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_Soil", -11235.0, -9065.0, _fy0 + 45.0, _fy1 - 45.0, z_1f + 0.320, z_1f + 0.360, soil_mat, col_1f)
+            # Mitered top cedar trim rim
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_RimS", -11285.0, -9015.0, _fy0 - 5.0,  _fy0 + 50.0, z_1f + 0.345, z_1f + 0.370, dmat, col_1f)
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_RimN", -11285.0, -9015.0, _fy1 - 50.0, _fy1 + 5.0,  z_1f + 0.345, z_1f + 0.370, dmat, col_1f)
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_RimW", -11285.0, -11230.0,_fy0 + 50.0, _fy1 - 50.0, z_1f + 0.345, z_1f + 0.370, dmat, col_1f)
+            add_box_mm(f"1F_BackGarden_EcoFarm_{_fid}_RimE", -9070.0,  -9015.0, _fy0 + 50.0, _fy1 - 50.0, z_1f + 0.345, z_1f + 0.370, dmat, col_1f)
+        # Interior cedar plot dividers (24 mm thick)
+        add_box_mm("1F_BackGarden_Edible_Div_B1_EW", -11235.0, -9065.0, -2282.0, -2258.0, z_1f + 0.350, z_1f + 0.405, dmat, col_1f)
+        add_box_mm("1F_BackGarden_Edible_Div_B1_NS", -10162.0, -10138.0,-2715.0, -1625.0, z_1f + 0.350, z_1f + 0.405, dmat, col_1f)
+        add_box_mm("1F_BackGarden_Edible_Div_B2_EW", -11235.0, -9065.0, -3472.0, -3448.0, z_1f + 0.350, z_1f + 0.405, dmat, col_1f)
+        add_box_mm("1F_BackGarden_Edible_Div_B2_NS", -10162.0, -10138.0,-3975.0, -2945.0, z_1f + 0.350, z_1f + 0.405, dmat, col_1f)
 
-        # Cute Cozy Doghouse (可爱狗窝) in SW sheltered corner (-9180..-8540, Y=-4840..-4180, facing East toward Laundry Trough)
+        # Dedicated Botanical PBR Materials (doubleSided on all leaves/petals/needles, NO transmission)
+        def _make_eco_mat(mname, rgba, rough=0.45, doublesided=False):
+            m = make_mat(mname, rgba, roughness=rough)
+            if doublesided:
+                m.use_backface_culling = False
+            return m
+
+        _eco_compost  = _make_eco_mat("Eco_Tilled_Compost",   (0.14, 0.10, 0.07, 1.0), 0.94)
+        _eco_bamboo   = _make_eco_mat("Eco_Bamboo_Stake",     (0.62, 0.56, 0.34, 1.0), 0.58)
+        _eco_stem_olv = _make_eco_mat("Eco_Stem_Olive",       (0.22, 0.40, 0.16, 1.0), 0.55)
+        _eco_woody    = _make_eco_mat("Eco_Woody_Herb",       (0.40, 0.30, 0.21, 1.0), 0.78)
+        _eco_tom_leaf = _make_eco_mat("Eco_Tomato_Leaf",      (0.16, 0.38, 0.13, 1.0), 0.52, True)
+        _eco_tom_red  = _make_eco_mat("Eco_Tomato_Red",       (0.84, 0.10, 0.07, 1.0), 0.20)
+        _eco_tom_org  = _make_eco_mat("Eco_Tomato_Orange",    (0.90, 0.34, 0.08, 1.0), 0.22)
+        _eco_tom_calx = _make_eco_mat("Eco_Tomato_Calyx",     (0.14, 0.36, 0.12, 1.0), 0.50, True)
+        _eco_cuc_leaf = _make_eco_mat("Eco_Cucumber_Leaf",    (0.21, 0.48, 0.16, 1.0), 0.46, True)
+        _eco_cuc_skin = _make_eco_mat("Eco_Cucumber_Skin",    (0.10, 0.34, 0.12, 1.0), 0.24)
+        _eco_blos_yel = _make_eco_mat("Eco_Blossom_Yellow",   (0.96, 0.80, 0.14, 1.0), 0.38, True)
+        _eco_sca_wht  = _make_eco_mat("Eco_Scallion_White",   (0.94, 0.94, 0.88, 1.0), 0.35)
+        _eco_sca_grn  = _make_eco_mat("Eco_Scallion_Green",   (0.13, 0.44, 0.16, 1.0), 0.32)
+        _eco_chi_leaf = _make_eco_mat("Eco_Chili_Leaf",       (0.13, 0.34, 0.12, 1.0), 0.36, True)
+        _eco_chi_red  = _make_eco_mat("Eco_Chili_Red",        (0.86, 0.07, 0.05, 1.0), 0.18)
+        _eco_chi_grn  = _make_eco_mat("Eco_Chili_Green",      (0.18, 0.48, 0.12, 1.0), 0.20)
+        _eco_ros_ndl  = _make_eco_mat("Eco_Rosemary_Needle",  (0.24, 0.39, 0.32, 1.0), 0.54, True)
+        _eco_ros_blm  = _make_eco_mat("Eco_Rosemary_Bloom",   (0.60, 0.62, 0.92, 1.0), 0.42, True)
+        _eco_mnt_stm  = _make_eco_mat("Eco_Mint_Stem",        (0.28, 0.24, 0.22, 1.0), 0.56)
+        _eco_mnt_leaf = _make_eco_mat("Eco_Mint_Leaf",        (0.16, 0.56, 0.27, 1.0), 0.40, True)
+        _eco_mnt_tip  = _make_eco_mat("Eco_Mint_Tip",         (0.30, 0.70, 0.34, 1.0), 0.38, True)
+        _eco_bas_leaf = _make_eco_mat("Eco_Basil_Leaf",       (0.14, 0.47, 0.13, 1.0), 0.22, True)
+        _eco_spr_tray = _make_eco_mat("Eco_Sprout_Tray",      (0.82, 0.78, 0.71, 1.0), 0.48)
+        _eco_spr_stm  = _make_eco_mat("Eco_Sprout_Stem",      (0.95, 0.94, 0.87, 1.0), 0.26)
+        _eco_spr_head = _make_eco_mat("Eco_Sprout_Head",      (0.92, 0.82, 0.28, 1.0), 0.34)
+        _eco_spr_leaf = _make_eco_mat("Eco_Sprout_Leaf",      (0.48, 0.78, 0.22, 1.0), 0.38, True)
+        _eco_tag_oak  = _make_eco_mat("Eco_Tag_Oak",          (0.76, 0.60, 0.40, 1.0), 0.52)
+
+        _rng_ed = random.Random(45)
+
+        def _ed_finalize(name, bm, mat, smooth=True):
+            if len(bm.faces) == 0:
+                bm.free(); return
+            if smooth:
+                for f in bm.faces:
+                    f.smooth = True
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me); bm.free()
+            ob = bpy.data.objects.new(name, me)
+            ob.data.materials.append(mat); link_obj(ob, col_1f)
+
+        def _ed_tube(bm, pts_m, radii_m, segs=6, cap_start=True, cap_end=True):
+            rings = []
+            npts = len(pts_m)
+            for idx, (pt, rad) in enumerate(zip(pts_m, radii_m)):
+                if idx == 0:
+                    tang = (pts_m[1] - pts_m[0]).normalized()
+                elif idx == npts - 1:
+                    tang = (pts_m[-1] - pts_m[-2]).normalized()
+                else:
+                    tang = (pts_m[idx + 1] - pts_m[idx - 1]).normalized()
+                if tang.length < 1e-5:
+                    tang = mathutils.Vector((0.0, 0.0, 1.0))
+                q = tang.to_track_quat('Z', 'X')
+                ring = [bm.verts.new(pt + q @ mathutils.Vector((rad * math.cos(2*math.pi*k/segs), rad * math.sin(2*math.pi*k/segs), 0.0))) for k in range(segs)]
+                rings.append(ring)
+            for i in range(npts - 1):
+                r0, r1 = rings[i], rings[i + 1]
+                for k in range(segs):
+                    kn = (k + 1) % segs
+                    bm.faces.new([r0[k], r0[kn], r1[kn], r1[k]])
+            if cap_start and len(rings[0]) >= 3:
+                bm.faces.new(rings[0][::-1])
+            if cap_end and len(rings[-1]) >= 3:
+                bm.faces.new(rings[-1])
+
+        def _ed_cyl_seg(bm, p0_mm, p1_mm, r0_mm, r1_mm, segs=6):
+            v0 = mathutils.Vector((p0_mm[0]*MM, p0_mm[1]*MM, z_1f + p0_mm[2]))
+            v1 = mathutils.Vector((p1_mm[0]*MM, p1_mm[1]*MM, z_1f + p1_mm[2]))
+            if (v1 - v0).length < 1e-4:
+                return
+            _ed_tube(bm, [v0, v1], [r0_mm*MM, r1_mm*MM], segs=segs)
+
+        def _ed_basis(fwd_v, up_hint=mathutils.Vector((0.0, 0.0, 1.0))):
+            f = fwd_v.normalized()
+            s = up_hint.cross(f)
+            if s.length < 1e-4:
+                s = mathutils.Vector((1.0, 0.0, 0.0)).cross(f)
+            s = s.normalized()
+            u = f.cross(s).normalized()
+            return f, s, u
+
+        def _ed_lance_leaf(bm, base_v, fwd_v, length_m, half_w_m, droop_m=0.012, v_fold=0.005):
+            f, s, u = _ed_basis(fwd_v)
+            b = bm.verts.new(base_v)
+            m_c = bm.verts.new(base_v + f * (0.48 * length_m) + u * (0.003 - v_fold * 0.4))
+            l1 = bm.verts.new(base_v + f * (0.34 * length_m) - s * half_w_m + u * v_fold)
+            r1 = bm.verts.new(base_v + f * (0.34 * length_m) + s * half_w_m + u * v_fold)
+            l2 = bm.verts.new(base_v + f * (0.72 * length_m) - s * (0.58 * half_w_m) - u * (droop_m * 0.4 - v_fold * 0.5))
+            r2 = bm.verts.new(base_v + f * (0.72 * length_m) + s * (0.58 * half_w_m) - u * (droop_m * 0.4 - v_fold * 0.5))
+            tip = bm.verts.new(base_v + f * length_m - u * droop_m)
+            bm.faces.new([b, l1, m_c]); bm.faces.new([b, m_c, r1])
+            bm.faces.new([l1, l2, m_c]); bm.faces.new([m_c, r2, r1])
+            bm.faces.new([l2, tip, m_c]); bm.faces.new([m_c, tip, r2])
+
+        def _ed_star_flower(bm, center_v, normal_v, radius_m, cup_m=0.006, petals=5):
+            n = normal_v.normalized()
+            q = n.to_track_quat('Z', 'X')
+            phi0 = _rng_ed.uniform(0.0, 2.0 * math.pi)
+            vc = bm.verts.new(center_v)
+            for pk in range(petals):
+                a_mid = phi0 + 2.0 * math.pi * pk / petals
+                a_l, a_r = a_mid - 0.34, a_mid + 0.34
+                pl = bm.verts.new(center_v + q @ mathutils.Vector((0.60*radius_m*math.cos(a_l), 0.60*radius_m*math.sin(a_l), cup_m*0.6)))
+                pt = bm.verts.new(center_v + q @ mathutils.Vector((radius_m*math.cos(a_mid), radius_m*math.sin(a_mid), cup_m)))
+                pr = bm.verts.new(center_v + q @ mathutils.Vector((0.60*radius_m*math.cos(a_r), 0.60*radius_m*math.sin(a_r), cup_m*0.6)))
+                bm.faces.new([vc, pl, pt, pr])
+
+        def _ed_soil_mound(bm, cx_mm, cy_mm, cz_m, rx_mm, ry_mm, rz_m):
+            ret = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+            for v in ret["verts"]:
+                if v.co.z < -0.15:
+                    v.co.z = -0.15
+                wob = 1.0 + 0.14 * math.sin(v.co.x * 4.1 + cx_mm * 0.01) * math.cos(v.co.y * 3.7)
+                v.co.x = cx_mm * MM + v.co.x * (rx_mm * MM) * wob
+                v.co.y = cy_mm * MM + v.co.y * (ry_mm * MM) * wob
+                v.co.z = cz_m + max(-0.005, v.co.z * rz_m * wob)
+
+        # Tilled dark compost soil furrows/mounds & 8 angled oak marker stakes
+        _bm_soil, _bm_tags = bmesh.new(), bmesh.new()
+        _mound_specs = [
+            (-11030, -1950, 240, 240, 0.036), (-10690, -1900, 240, 240, 0.036), (-10350, -1960, 240, 240, 0.036),
+            (-9880,  -2140, 220, 120, 0.030), (-9340,  -2140, 220, 120, 0.030), (-9880,  -1740, 220, 120, 0.030), (-9340, -1740, 220, 120, 0.030),
+            (-10700, -2580, 460, 100, 0.028), (-10700, -2400, 460, 100, 0.028),
+            (-9960,  -2495, 160, 160, 0.032), (-9600,  -2495, 160, 160, 0.032), (-9240,  -2495, 160, 160, 0.032),
+            (-11000, -3200, 210, 200, 0.034), (-10420, -3200, 210, 200, 0.034),
+            (-9850,  -3200, 240, 200, 0.032), (-9350,  -3200, 240, 200, 0.032),
+            (-10960, -3720, 240, 200, 0.034), (-10420, -3720, 240, 200, 0.034),
+        ]
+        for _mx, _my, _mrx, _mry, _mrz in _mound_specs:
+            _ed_soil_mound(_bm_soil, _mx, _my, z_1f + 0.358, _mrx, _mry, _mrz)
+        _tag_pts = [
+            (-10240, -1680), (-9140, -1680), (-10240, -2640), (-9140, -2640),
+            (-10240, -3010), (-9140, -3010), (-10240, -3910), (-9140, -3910),
+        ]
+        for _tx, _ty in _tag_pts:
+            # Tilted wooden plant label stake facing East walkway
+            _tb = mathutils.Vector((_tx * MM, _ty * MM, z_1f + 0.355))
+            _tt = mathutils.Vector(((_tx - 24.0) * MM, _ty * MM, z_1f + 0.455))
+            _n = mathutils.Vector((0.0, 1.0, 0.0))
+            _k = mathutils.Vector((0.007, 0.0, 0.0))
+            _v00 = _bm_tags.verts.new(_tb - _n*0.024 - _k); _v01 = _bm_tags.verts.new(_tb + _n*0.024 - _k)
+            _v02 = _bm_tags.verts.new(_tb + _n*0.024 + _k); _v03 = _bm_tags.verts.new(_tb - _n*0.024 + _k)
+            _v10 = _bm_tags.verts.new(_tt - _n*0.026 - _k); _v11 = _bm_tags.verts.new(_tt + _n*0.026 - _k)
+            _v12 = _bm_tags.verts.new(_tt + _n*0.026 + _k); _v13 = _bm_tags.verts.new(_tt - _n*0.026 + _k)
+            _bm_tags.faces.new([_v10, _v11, _v12, _v13])
+            _bm_tags.faces.new([_v00, _v01, _v11, _v10]); _bm_tags.faces.new([_v01, _v02, _v12, _v11])
+            _bm_tags.faces.new([_v02, _v03, _v13, _v12]); _bm_tags.faces.new([_v03, _v00, _v10, _v13])
+        _ed_finalize("1F_BackGarden_Edible_SoilMounds", _bm_soil, _eco_compost)
+        _ed_finalize("1F_BackGarden_Edible_Markers",    _bm_tags, _eco_tag_oak, smooth=False)
+
+        # ---- CROP 1: Bed 1 NW (X=-11215..-10175, Y=-2245..-1645) — 番茄 (Staked Vine & Cherry Tomatoes) ----
+        _bm_tom_stems, _bm_tom_leaves, _bm_tom_red, _bm_tom_org, _bm_tom_calx, _bm_tom_flw = (bmesh.new() for _ in range(6))
+        _bm_tom_stakes = bmesh.new()
+        _ed_cyl_seg(_bm_tom_stakes, (-11120, -1940, 0.95), (-10260, -1940, 0.95), 9.0, 9.0, segs=6)
+        _ed_cyl_seg(_bm_tom_stakes, (-11120, -1940, 1.38), (-10260, -1940, 1.38), 9.0, 9.0, segs=6)
+        def _add_ribbed_tomato(bm_dst, bm_calyx, center_v, radius_m, flatten=0.84, ribbed=True):
+            ret = bmesh.ops.create_uvsphere(bm_dst, u_segments=12, v_segments=7, radius=radius_m)
+            for v in ret["verts"]:
+                phi = math.atan2(v.co.y, v.co.x)
+                rib = (1.0 - 0.085 * math.cos(6.0 * phi)) if ribbed else 1.0
+                v.co.x = center_v.x + v.co.x * rib
+                v.co.y = center_v.y + v.co.y * rib
+                v.co.z = center_v.z + v.co.z * flatten
+            # 5-pointed star green calyx on top
+            top_v = center_v + mathutils.Vector((0.0, 0.0, radius_m * flatten * 0.92))
+            _ed_star_flower(bm_calyx, top_v, mathutils.Vector((0.0, 0.0, 1.0)), radius_m * 0.56, cup_m=0.004, petals=5)
+            _ed_tube(bm_calyx, [top_v, top_v + mathutils.Vector((0.0, 0.0, 0.020))], [0.0022, 0.0016], segs=4)
+
+        _tom_plants = [(-11030, -1960, 1.46), (-10690, -1890, 1.50), (-10350, -1970, 1.42)]
+        for _px, _py, _ptop in _tom_plants:
+            _ed_cyl_seg(_bm_tom_stakes, (_px, _py, 0.35), (_px, _py, _ptop + 0.06), 12.0, 10.0, segs=7)
+            _main_pts = [
+                mathutils.Vector((_px*MM, _py*MM, z_1f + 0.36)),
+                mathutils.Vector(((_px + _rng_ed.uniform(-25, 25))*MM, (_py + _rng_ed.uniform(-25, 25))*MM, z_1f + 0.72)),
+                mathutils.Vector(((_px + _rng_ed.uniform(-30, 30))*MM, (_py + _rng_ed.uniform(-30, 30))*MM, z_1f + 1.10)),
+                mathutils.Vector(((_px + _rng_ed.uniform(-25, 25))*MM, (_py + _rng_ed.uniform(-25, 25))*MM, z_1f + _ptop)),
+            ]
+            _ed_tube(_bm_tom_stems, _main_pts, [0.011, 0.009, 0.007, 0.004], segs=6)
+            for _bi in range(11):
+                _zfrac = 0.22 + 0.74 * (_bi / 10.0)
+                _bz = z_1f + 0.36 + (_ptop - 0.36) * _zfrac
+                _ang = _bi * 2.25 + _rng_ed.uniform(-0.25, 0.25)
+                _blen = _rng_ed.uniform(0.15, 0.24) * (1.05 - 0.28 * _zfrac)
+                _dir2 = mathutils.Vector((math.cos(_ang), math.sin(_ang), _rng_ed.uniform(0.08, 0.32))).normalized()
+                _p0 = mathutils.Vector((_px*MM, _py*MM, _bz))
+                _p1 = _p0 + _dir2 * (_blen * 0.52)
+                _p2 = _p1 + mathutils.Vector((_dir2.x, _dir2.y, -0.18)).normalized() * (_blen * 0.52)
+                _ed_tube(_bm_tom_stems, [_p0, _p1, _p2], [0.005, 0.0035, 0.002], segs=5)
+                # 5-7 pinnate lanceolate serrated leaflets along petiole branch
+                _tang_b = (_p2 - _p0).normalized()
+                _side_b = mathutils.Vector((0.0, 0.0, 1.0)).cross(_tang_b).normalized()
+                for _lf in range(3):
+                    _u = 0.28 + 0.26 * _lf
+                    _lp = _p0.lerp(_p2, _u)
+                    for _sgn in (-1.0, 1.0):
+                        _ldir = (_tang_b * 0.45 + _side_b * _sgn * 0.88 + mathutils.Vector((0.0, 0.0, -0.20))).normalized()
+                        _ed_lance_leaf(_bm_tom_leaves, _lp, _ldir, _rng_ed.uniform(0.056, 0.082), _rng_ed.uniform(0.013, 0.018), droop_m=0.016)
+                _ed_lance_leaf(_bm_tom_leaves, _p2, (_tang_b + mathutils.Vector((0.0, 0.0, -0.25))).normalized(), _rng_ed.uniform(0.064, 0.086), 0.017, droop_m=0.018)
+                # Ripening tomatoes hanging from mid/lower nodes & yellow star blossoms upper
+                if _bi in (1, 2, 4, 5, 7, 8):
+                    _fpos = _p0.lerp(_p1, 0.65) + mathutils.Vector((0.0, 0.0, -0.042))
+                    if _bi <= 5:
+                        _add_ribbed_tomato(_bm_tom_red, _bm_tom_calx, _fpos, _rng_ed.uniform(0.026, 0.034), flatten=0.84, ribbed=True)
+                    else:
+                        # Cherry / orange ripening pair
+                        _add_ribbed_tomato(_bm_tom_org, _bm_tom_calx, _fpos, _rng_ed.uniform(0.015, 0.019), flatten=0.92, ribbed=False)
+                        _add_ribbed_tomato(_bm_tom_red, _bm_tom_calx, _fpos + mathutils.Vector((0.022, -0.018, -0.024)), 0.016, flatten=0.92, ribbed=False)
+                if _bi >= 5:
+                    _fl_p = _p1 + mathutils.Vector((0.0, 0.0, 0.022))
+                    _ed_star_flower(_bm_tom_flw, _fl_p, mathutils.Vector((math.cos(_ang), math.sin(_ang), 0.65)), 0.016, cup_m=0.004, petals=5)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Stakes",  _bm_tom_stakes, _eco_bamboo)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Stems",   _bm_tom_stems,  _eco_stem_olv)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Leaves",  _bm_tom_leaves, _eco_tom_leaf)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Red",     _bm_tom_red,    _eco_tom_red)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Orange",  _bm_tom_org,    _eco_tom_org)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Calyx",   _bm_tom_calx,   _eco_tom_calx)
+        _ed_finalize("1F_BackGarden_Edible_Tomato_Flowers", _bm_tom_flw,    _eco_blos_yel)
+
+        # ---- CROP 2: Bed 1 NE (X=-10125..-9085, Y=-2245..-1645) — 小黄瓜 (Mini Cucumbers on Bamboo A-Frame) ----
+        _bm_cuc_trl, _bm_cuc_vine, _bm_cuc_leaf, _bm_cuc_frt, _bm_cuc_flw = (bmesh.new() for _ in range(5))
+        _cuc_yS, _cuc_yC, _cuc_yN, _cuc_zR = -2190.0, -1945.0, -1700.0, 1.54
+        for _ax in (-10040.0, -9605.0, -9170.0):
+            _ed_cyl_seg(_bm_cuc_trl, (_ax, _cuc_yS, 0.35), (_ax, _cuc_yC, _cuc_zR + 0.03), 12.0, 10.0, segs=7)
+            _ed_cyl_seg(_bm_cuc_trl, (_ax, _cuc_yN, 0.35), (_ax, _cuc_yC, _cuc_zR + 0.03), 12.0, 10.0, segs=7)
+        _ed_cyl_seg(_bm_cuc_trl, (-10075.0, _cuc_yC, _cuc_zR), (-9135.0, _cuc_yC, _cuc_zR), 12.0, 12.0, segs=7)
+        for _cf in (0.28, 0.56, 0.80):
+            _cz = 0.35 + (_cuc_zR - 0.35) * _cf
+            _cy_s = _cuc_yS + (_cuc_yC - _cuc_yS) * _cf
+            _cy_n = _cuc_yN + (_cuc_yC - _cuc_yN) * _cf
+            _ed_cyl_seg(_bm_cuc_trl, (-10060.0, _cy_s, _cz), (-9150.0, _cy_s, _cz), 8.0, 8.0, segs=6)
+            _ed_cyl_seg(_bm_cuc_trl, (-10060.0, _cy_n, _cz), (-9150.0, _cy_n, _cz), 8.0, 8.0, segs=6)
+
+        def _ed_cordate_cucumber_leaf(bm, base_v, normal_v, fwd_v, rad_m):
+            n = normal_v.normalized()
+            f = (fwd_v - n * fwd_v.dot(n))
+            if f.length < 1e-5:
+                f = mathutils.Vector((1.0, 0.0, 0.0))
+            f = f.normalized()
+            s = n.cross(f).normalized()
+            # Genuine 5-lobed cordate (heart-shaped) cucumber leaf silhouette
+            outline = [
+                ( 0.00, 1.00), ( 0.42, 0.72), ( 0.85, 0.80), ( 1.15, 0.48),
+                ( 1.55, 0.62), ( 2.05, 0.45), ( 2.55, 0.52), ( 3.14, 0.14),
+                (-2.55, 0.52), (-2.05, 0.45), (-1.55, 0.62), (-1.15, 0.48),
+                (-0.85, 0.80), (-0.42, 0.72),
+            ]
+            vc = bm.verts.new(base_v + f * (0.20 * rad_m) - n * (0.08 * rad_m))
+            ring = []
+            for ang, mul in outline:
+                cup = 0.14 * rad_m * mul
+                pt = base_v + (f * math.cos(ang) + s * math.sin(ang)) * (rad_m * mul) + n * cup
+                ring.append(bm.verts.new(pt))
+            for k in range(len(ring)):
+                bm.faces.new([vc, ring[k], ring[(k + 1) % len(ring)]])
+
+        def _ed_hanging_cucumber(bm, top_v, length_m, rad_m, curve_dir):
+            pts = []
+            rads = []
+            for si in range(6):
+                t = si / 5.0
+                bend = curve_dir * (0.016 * math.sin(t * math.pi))
+                pts.append(top_v + mathutils.Vector((bend.x, bend.y, -t * length_m)))
+                profile = 0.35 if si == 0 else (0.95 if si == 1 else (1.0 if si < 4 else (0.88 if si == 4 else 0.45)))
+                rads.append(rad_m * profile)
+            # 8-ribbed cucumber cross-section
+            rings = []
+            for idx, (pt, r) in enumerate(zip(pts, rads)):
+                tang = mathutils.Vector((0.0, 0.0, -1.0)) if idx == 0 else (pts[idx] - pts[idx - 1]).normalized()
+                q = tang.to_track_quat('Z', 'X')
+                ring = []
+                for k in range(8):
+                    a = 2.0 * math.pi * k / 8.0
+                    rk = r * (1.0 + 0.08 * math.cos(4.0 * a))
+                    ring.append(bm.verts.new(pt + q @ mathutils.Vector((rk * math.cos(a), rk * math.sin(a), 0.0))))
+                rings.append(ring)
+            for i in range(len(rings) - 1):
+                for k in range(8):
+                    kn = (k + 1) % 8
+                    bm.faces.new([rings[i][k], rings[i][kn], rings[i + 1][kn], rings[i + 1][k]])
+            bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+
+        for _vx, _side_s in ((-9920.0, -1), (-9460.0, -1), (-9780.0, +1), (-9320.0, +1)):
+            _y_base = _cuc_yS if _side_s < 0 else _cuc_yN
+            _n_slope = mathutils.Vector((0.0, float(_side_s), 0.42)).normalized()
+            _vpts, _vrads = [], []
+            for _step in range(11):
+                _t = _step / 10.0
+                _vx_w = (_vx + 95.0 * math.sin(_t * 5.2 + _side_s)) * MM
+                _vy_w = (_y_base + (_cuc_yC - _y_base) * min(1.0, _t * 1.05)) * MM + float(_side_s) * 0.022
+                _vz_w = z_1f + 0.36 + (_cuc_zR - 0.36) * _t
+                _vpts.append(mathutils.Vector((_vx_w, _vy_w, _vz_w)))
+                _vrads.append(0.0065 * (1.0 - 0.48 * _t))
+            _ed_tube(_bm_cuc_vine, _vpts, _vrads, segs=5)
+            # Tendril + Leaves + Cucumbers + Yellow Blossoms along climbing vine
+            for _si in range(1, 10):
+                _pt = _vpts[_si]
+                for _li in range(2):
+                    _ang = _rng_ed.uniform(-1.3, 1.3)
+                    _l_out = mathutils.Vector((math.sin(_ang)*0.65, float(_side_s)*0.65, _rng_ed.uniform(-0.3, 0.35))).normalized()
+                    _ed_cordate_cucumber_leaf(_bm_cuc_leaf, _pt + _l_out * 0.025, (_n_slope + mathutils.Vector((0, 0, 0.45))).normalized(), _l_out, _rng_ed.uniform(0.048, 0.066))
+                if _si in (2, 4, 6, 8) or (_side_s > 0 and _si == 5):
+                    _hang_v = _pt + mathutils.Vector((_rng_ed.uniform(-0.04, 0.04), float(_side_s) * 0.042, -0.015))
+                    _ed_tube(_bm_cuc_vine, [_pt, _hang_v], [0.0025, 0.0020], segs=4)
+                    _ed_hanging_cucumber(_bm_cuc_frt, _hang_v, _rng_ed.uniform(0.118, 0.155), _rng_ed.uniform(0.013, 0.017), mathutils.Vector((_rng_ed.uniform(-1, 1), float(_side_s)*0.4, 0.0)).normalized())
+                if _si in (3, 5, 7, 9):
+                    _fl_v = _pt + mathutils.Vector((_rng_ed.uniform(-0.04, 0.04), float(_side_s) * 0.036, 0.018))
+                    _ed_star_flower(_bm_cuc_flw, _fl_v, _n_slope, _rng_ed.uniform(0.019, 0.023), cup_m=0.010, petals=5)
+                if _si % 2 == 1:
+                    # Coiled tendril helix
+                    _tpts = [_pt + mathutils.Vector((0.012*math.cos(k*1.7), float(_side_s)*0.018 + 0.008*k, 0.012*math.sin(k*1.7))) for k in range(6)]
+                    _ed_tube(_bm_cuc_vine, _tpts, [0.0014]*6, segs=3)
+        _ed_finalize("1F_BackGarden_Edible_Cucumber_Trellis", _bm_cuc_trl,  _eco_bamboo)
+        _ed_finalize("1F_BackGarden_Edible_Cucumber_Vines",   _bm_cuc_vine, _eco_stem_olv)
+        _ed_finalize("1F_BackGarden_Edible_Cucumber_Leaves",  _bm_cuc_leaf, _eco_cuc_leaf)
+        _ed_finalize("1F_BackGarden_Edible_Cucumber_Fruits",  _bm_cuc_frt,  _eco_cuc_skin)
+        _ed_finalize("1F_BackGarden_Edible_Cucumber_Flowers", _bm_cuc_flw,  _eco_blos_yel)
+
+        # ---- CROP 3: Bed 1 SW (X=-11215..-10175, Y=-2695..-2295) — 香葱 (Fresh Kitchen Scallions) ----
+        _bm_sca_wht, _bm_sca_grn = bmesh.new(), bmesh.new()
+        for _ry in (-2590.0, -2400.0):
+            for _ci in range(6):
+                _cx = -11105.0 + _ci * 168.0
+                for _bi in range(6):
+                    _bx = _cx + _rng_ed.uniform(-22.0, 22.0)
+                    _by = _ry + _rng_ed.uniform(-22.0, 22.0)
+                    _bbase = mathutils.Vector((_bx * MM, _by * MM, z_1f + 0.354))
+                    _btop_w = _bbase + mathutils.Vector((_rng_ed.uniform(-0.008, 0.008), _rng_ed.uniform(-0.008, 0.008), _rng_ed.uniform(0.075, 0.095)))
+                    _ed_tube(_bm_sca_wht, [_bbase, _btop_w], [0.0068, 0.0058], segs=5)
+                    _arch_dir = mathutils.Vector((_rng_ed.uniform(-1.0, 1.0), _rng_ed.uniform(-1.0, 1.0), 0.0))
+                    if _arch_dir.length < 1e-4:
+                        _arch_dir = mathutils.Vector((1.0, 0.0, 0.0))
+                    _arch_dir = _arch_dir.normalized()
+                    _ht = _rng_ed.uniform(0.20, 0.32)
+                    _lean = _rng_ed.uniform(0.04, 0.11)
+                    _gpts = [
+                        _btop_w - mathutils.Vector((0.0, 0.0, 0.006)),
+                        _btop_w + _arch_dir * (_lean * 0.25) + mathutils.Vector((0.0, 0.0, _ht * 0.42)),
+                        _btop_w + _arch_dir * (_lean * 0.65) + mathutils.Vector((0.0, 0.0, _ht * 0.80)),
+                        _btop_w + _arch_dir * _lean + mathutils.Vector((0.0, 0.0, _ht * 0.94)),
+                    ]
+                    _ed_tube(_bm_sca_grn, _gpts, [0.0058, 0.0046, 0.0030, 0.0011], segs=5)
+        _ed_finalize("1F_BackGarden_Edible_Scallion_Whites", _bm_sca_wht, _eco_sca_wht)
+        _ed_finalize("1F_BackGarden_Edible_Scallion_Leaves", _bm_sca_grn, _eco_sca_grn)
+
+        # ---- CROP 4: Bed 1 SE (X=-10125..-9085, Y=-2695..-2295) — 红绿辣椒 (Kitchen Chili Pepper Bushes) ----
+        _bm_chi_stm, _bm_chi_leaf, _bm_chi_red, _bm_chi_grn = (bmesh.new() for _ in range(4))
+        def _ed_chili_pod(bm, top_v, length_m, sway_v):
+            pts = []
+            rads = [0.0045, 0.0085, 0.0072, 0.0048, 0.0014]
+            for idx in range(5):
+                t = idx / 4.0
+                pts.append(top_v + mathutils.Vector((sway_v.x * (t*t), sway_v.y * (t*t), -t * length_m)))
+            _ed_tube(bm, pts, rads, segs=6)
+
+        for _ci, (_cx, _cy) in enumerate(((-9990.0, -2520.0), (-9730.0, -2465.0), (-9470.0, -2525.0), (-9210.0, -2465.0))):
+            _p_root = mathutils.Vector((_cx * MM, _cy * MM, z_1f + 0.355))
+            _p_fork = _p_root + mathutils.Vector((0.0, 0.0, 0.13))
+            _ed_tube(_bm_chi_stm, [_p_root, _p_fork], [0.0075, 0.0055], segs=5)
+            for _br in range(6):
+                _ang = _br * (2.0 * math.pi / 6.0) + _ci * 0.4
+                _top = _p_fork + mathutils.Vector((0.105 * math.cos(_ang), 0.105 * math.sin(_ang), _rng_ed.uniform(0.18, 0.28)))
+                _mid = _p_fork.lerp(_top, 0.5) + mathutils.Vector((0.02 * math.cos(_ang), 0.02 * math.sin(_ang), 0.03))
+                _ed_tube(_bm_chi_stm, [_p_fork, _mid, _top], [0.0045, 0.0032, 0.0018], segs=4)
+                for _li in range(5):
+                    _lp = _mid.lerp(_top, _li / 4.0)
+                    _la = _ang + (_li - 2) * 0.75
+                    _ldir = mathutils.Vector((math.cos(_la), math.sin(_la), _rng_ed.uniform(0.05, 0.35))).normalized()
+                    _ed_lance_leaf(_bm_chi_leaf, _lp, _ldir, _rng_ed.uniform(0.055, 0.074), 0.015, droop_m=0.014)
+                # Hanging glossy red & green chilies
+                _ch_pos = _mid.lerp(_top, _rng_ed.uniform(0.35, 0.72)) + mathutils.Vector((0.016*math.cos(_ang), 0.016*math.sin(_ang), -0.008))
+                _sway = mathutils.Vector((0.014*math.cos(_ang + 0.6), 0.014*math.sin(_ang + 0.6), 0.0))
+                _bm_pod = _bm_chi_red if (_br + _ci) % 3 != 0 else _bm_chi_grn
+                _ed_chili_pod(_bm_pod, _ch_pos, _rng_ed.uniform(0.062, 0.082), _sway)
+                if _br % 2 == 0:
+                    _ch_pos2 = _top + mathutils.Vector((-0.014*math.sin(_ang), 0.014*math.cos(_ang), -0.012))
+                    _ed_chili_pod(_bm_chi_red, _ch_pos2, _rng_ed.uniform(0.058, 0.075), -_sway)
+        _ed_finalize("1F_BackGarden_Edible_Chili_Stems",  _bm_chi_stm,  _eco_stem_olv)
+        _ed_finalize("1F_BackGarden_Edible_Chili_Leaves", _bm_chi_leaf, _eco_chi_leaf)
+        _ed_finalize("1F_BackGarden_Edible_Chili_Red",    _bm_chi_red,  _eco_chi_red)
+        _ed_finalize("1F_BackGarden_Edible_Chili_Green",  _bm_chi_grn,  _eco_chi_grn)
+
+        # ---- CROP 5: Bed 2 NW (X=-11215..-10175, Y=-3435..-2965) — 迷迭香 (Silvery-Sage Rosemary Shrubs) ----
+        _bm_ros_stm, _bm_ros_ndl, _bm_ros_flw = bmesh.new(), bmesh.new(), bmesh.new()
+        for _rx, _ry in ((-11030, -3310), (-10690, -3310), (-10350, -3310), (-11030, -3090), (-10690, -3090), (-10350, -3090)):
+            _r_root = mathutils.Vector((_rx * MM, _ry * MM, z_1f + 0.355))
+            for _sp in range(11):
+                _sa = _sp * (2.0 * math.pi / 11.0) + _rng_ed.uniform(-0.2, 0.2)
+                _spread = _rng_ed.uniform(0.06, 0.145)
+                _ht = _rng_ed.uniform(0.32, 0.54)
+                _p0 = _r_root + mathutils.Vector((0.012*math.cos(_sa), 0.012*math.sin(_sa), 0.0))
+                _p1 = _r_root + mathutils.Vector((_spread*0.55*math.cos(_sa), _spread*0.55*math.sin(_sa), _ht*0.50))
+                _p2 = _r_root + mathutils.Vector((_spread*math.cos(_sa), _spread*math.sin(_sa), _ht))
+                _ed_tube(_bm_ros_stm, [_p0, _p1, _p2], [0.0052, 0.0036, 0.0018], segs=4)
+                _st_dir = (_p2 - _p0).normalized()
+                # Tight bottlebrush whorls of narrow upward-swept needles
+                for _wi in range(14):
+                    _t = 0.22 + 0.78 * (_wi / 13.0)
+                    _wp = _p0.lerp(_p2, _t)
+                    _wa0 = _wi * 1.15
+                    _n_ang = _wa0
+                    _ndir = (mathutils.Vector((math.cos(_n_ang)*0.68, math.sin(_n_ang)*0.68, 0.72)) + _st_dir * 0.25).normalized()
+                    _ed_lance_leaf(_bm_ros_ndl, _wp, _ndir, _rng_ed.uniform(0.026, 0.036), 0.0026, droop_m=0.001, v_fold=0.0012)
+                    _ndir2 = (mathutils.Vector((math.cos(_n_ang + math.pi)*0.68, math.sin(_n_ang + math.pi)*0.68, 0.72)) + _st_dir * 0.25).normalized()
+                    _ed_lance_leaf(_bm_ros_ndl, _wp, _ndir2, _rng_ed.uniform(0.026, 0.036), 0.0026, droop_m=0.001, v_fold=0.0012)
+                    if _wi in (11, 12) and (_sp % 3 == 0):
+                        _ed_star_flower(_bm_ros_flw, _wp + _ndir * 0.010, _ndir, 0.0075, cup_m=0.003, petals=4)
+        _ed_finalize("1F_BackGarden_Edible_Rosemary_Stems",   _bm_ros_stm, _eco_woody)
+        _ed_finalize("1F_BackGarden_Edible_Rosemary_Needles", _bm_ros_ndl, _eco_ros_ndl)
+        _ed_finalize("1F_BackGarden_Edible_Rosemary_Flowers", _bm_ros_flw, _eco_ros_blm)
+
+        # ---- CROP 6: Bed 2 NE (X=-10125..-9085, Y=-3435..-2965) — 薄荷 (Crinkled Opposite-Pair Mint) ----
+        _bm_mnt_stm, _bm_mnt_leaf, _bm_mnt_tip = bmesh.new(), bmesh.new(), bmesh.new()
+        def _ed_mint_leaf(bm, base_v, fwd_v, length_m, half_w_m):
+            f, s, u = _ed_basis(fwd_v)
+            # Serrated diamond-ovate crinkled mint blade
+            pts_rel = [
+                (0.00,  0.00, 0.000),
+                (0.24,  0.72, 0.003), (0.36, 0.56, 0.002), (0.50, 1.00, 0.002),
+                (0.65,  0.72, 0.001), (0.80, 0.45, -0.002), (1.00, 0.00, -0.008),
+                (0.80, -0.45, -0.002), (0.65, -0.72, 0.001), (0.50, -1.00, 0.002),
+                (0.36, -0.56, 0.002), (0.24, -0.72, 0.003),
+            ]
+            vc = bm.verts.new(base_v + f * (0.48 * length_m) - u * 0.003)
+            ring = [bm.verts.new(base_v + f * (fx * length_m) + s * (sy * half_w_m) + u * uz) for fx, sy, uz in pts_rel]
+            for k in range(len(ring)):
+                bm.faces.new([vc, ring[k], ring[(k + 1) % len(ring)]])
+
+        for _mx, _my in ((-9990,-3315), (-9730,-3315), (-9470,-3315), (-9210,-3315),
+                         (-9990,-3090), (-9730,-3090), (-9470,-3090), (-9200,-3090)):
+            _m_root = mathutils.Vector((_mx * MM, _my * MM, z_1f + 0.355))
+            for _ms in range(7):
+                _ma = _ms * (2.0 * math.pi / 7.0) + _rng_ed.uniform(-0.3, 0.3)
+                _arch = _rng_ed.uniform(0.08, 0.16)
+                _ht = _rng_ed.uniform(0.18, 0.32)
+                _p0 = _m_root + mathutils.Vector((0.020*math.cos(_ma), 0.020*math.sin(_ma), 0.0))
+                _p1 = _m_root + mathutils.Vector((_arch*0.52*math.cos(_ma), _arch*0.52*math.sin(_ma), _ht*0.62))
+                _p2 = _m_root + mathutils.Vector((_arch*math.cos(_ma), _arch*math.sin(_ma), _ht))
+                _ed_tube(_bm_mnt_stm, [_p0, _p1, _p2], [0.0035, 0.0026, 0.0016], segs=4)
+                # Decussate (90-deg alternating) opposite leaf pairs
+                for _ni in range(4):
+                    _t = 0.25 + 0.23 * _ni
+                    _np = _p0.lerp(_p2, _t)
+                    _pa = _ma + (_ni % 2) * (math.pi * 0.5)
+                    _bm_tgt = _bm_mnt_tip if _ni == 3 else _bm_mnt_leaf
+                    _l_sz = _rng_ed.uniform(0.036, 0.052) * (0.75 if _ni == 3 else 1.0)
+                    for _sgn in (-1.0, 1.0):
+                        _ldir = mathutils.Vector((_sgn*math.cos(_pa), _sgn*math.sin(_pa), _rng_ed.uniform(0.05, 0.25))).normalized()
+                        _ed_mint_leaf(_bm_tgt, _np, _ldir, _l_sz, _l_sz * 0.34)
+                _ed_mint_leaf(_bm_mnt_tip, _p2, mathutils.Vector((math.cos(_ma)*0.4, math.sin(_ma)*0.4, 0.9)).normalized(), 0.032, 0.011)
+        _ed_finalize("1F_BackGarden_Edible_Mint_Stems",  _bm_mnt_stm,  _eco_mnt_stm)
+        _ed_finalize("1F_BackGarden_Edible_Mint_Leaves", _bm_mnt_leaf, _eco_mnt_leaf)
+        _ed_finalize("1F_BackGarden_Edible_Mint_Tips",   _bm_mnt_tip,  _eco_mnt_tip)
+
+        # ---- CROP 7: Bed 2 SW (X=-11215..-10175, Y=-3955..-3485) — 罗勒叶 (Cupped Glossy Sweet Basil) ----
+        _bm_bas_stm, _bm_bas_leaf, _bm_bas_flw = bmesh.new(), bmesh.new(), bmesh.new()
+        def _ed_basil_spoon_leaf(bm, base_v, fwd_v, length_m, half_w_m):
+            f, s, u = _ed_basis(fwd_v)
+            # Glossy deeply cupped/domed Genovese basil leaf (10 faces for clean smooth spoon curvature)
+            v00 = bm.verts.new(base_v)
+            v1l = bm.verts.new(base_v + f*(0.30*length_m) - s*(0.85*half_w_m) - u*(0.004))
+            v1c = bm.verts.new(base_v + f*(0.32*length_m) + u*(0.012))
+            v1r = bm.verts.new(base_v + f*(0.30*length_m) + s*(0.85*half_w_m) - u*(0.004))
+            v2l = bm.verts.new(base_v + f*(0.68*length_m) - s*(0.92*half_w_m) - u*(0.006))
+            v2c = bm.verts.new(base_v + f*(0.66*length_m) + u*(0.014))
+            v2r = bm.verts.new(base_v + f*(0.68*length_m) + s*(0.92*half_w_m) - u*(0.006))
+            v3t = bm.verts.new(base_v + f*length_m - u*(0.014))
+            bm.faces.new([v00, v1l, v1c]); bm.faces.new([v00, v1c, v1r])
+            bm.faces.new([v1l, v2l, v2c, v1c]); bm.faces.new([v1c, v2c, v2r, v1r])
+            bm.faces.new([v2l, v3t, v2c]); bm.faces.new([v2c, v3t, v2r])
+
+        for _bi, (_bx, _by) in enumerate(((-11030,-3840), (-10690,-3840), (-10350,-3840),
+                                           (-11030,-3605), (-10690,-3605), (-10350,-3605), (-10860,-3720))):
+            _b_root = mathutils.Vector((_bx * MM, _by * MM, z_1f + 0.355))
+            for _bs in range(6):
+                _ba = _bs * (2.0 * math.pi / 6.0) + _bi * 0.4
+                _sp = _rng_ed.uniform(0.055, 0.125)
+                _bh = _rng_ed.uniform(0.24, 0.39)
+                _p0 = _b_root + mathutils.Vector((0.012*math.cos(_ba), 0.012*math.sin(_ba), 0.0))
+                _p1 = _b_root + mathutils.Vector((_sp*0.6*math.cos(_ba), _sp*0.6*math.sin(_ba), _bh*0.58))
+                _p2 = _b_root + mathutils.Vector((_sp*math.cos(_ba), _sp*math.sin(_ba), _bh))
+                _ed_tube(_bm_bas_stm, [_p0, _p1, _p2], [0.0052, 0.0038, 0.0022], segs=4)
+                for _ni in range(3):
+                    _np = _p0.lerp(_p2, 0.30 + 0.28 * _ni)
+                    _pa = _ba + (_ni % 2) * (math.pi * 0.5)
+                    for _sgn in (-1.0, 1.0):
+                        _ldir = mathutils.Vector((_sgn*math.cos(_pa), _sgn*math.sin(_pa), _rng_ed.uniform(0.10, 0.40))).normalized()
+                        _ed_basil_spoon_leaf(_bm_bas_leaf, _np, _ldir, _rng_ed.uniform(0.052, 0.072), _rng_ed.uniform(0.019, 0.027))
+                _ed_basil_spoon_leaf(_bm_bas_leaf, _p2, mathutils.Vector((math.cos(_ba)*0.45, math.sin(_ba)*0.45, 0.85)).normalized(), 0.048, 0.018)
+                if _bs == 0:
+                    # Tiered white sweet basil flower spike
+                    for _fk in range(4):
+                        _fp = _p2 + mathutils.Vector((0.0, 0.0, 0.012 + _fk * 0.014))
+                        _ed_star_flower(_bm_bas_flw, _fp, mathutils.Vector((0.0, 0.0, 1.0)), 0.011, cup_m=0.004, petals=4)
+        _ed_finalize("1F_BackGarden_Edible_Basil_Stems",   _bm_bas_stm,  _eco_stem_olv)
+        _ed_finalize("1F_BackGarden_Edible_Basil_Leaves",  _bm_bas_leaf, _eco_bas_leaf)
+        _ed_finalize("1F_BackGarden_Edible_Basil_Flowers", _bm_bas_flw,  flw_wh)
+
+        # ---- CROP 8: Bed 2 SE (X=-10125..-9085, Y=-3955..-3485) — 豆芽 (Mung & Soybean Sprouts in Twin Ceramic Trays) ----
+        _bm_spr_tray, _bm_spr_mat, _bm_spr_stm, _bm_spr_head, _bm_spr_leaf = (bmesh.new() for _ in range(5))
+        def _add_tray_box(bm, x0, x1, y0, y1, z0, z1):
+            ret = bmesh.ops.create_cube(bm, size=1.0)
+            cx, cy, cz = 0.5*(x0+x1)*MM, 0.5*(y0+y1)*MM, 0.5*(z0+z1)
+            sx, sy, sz = (x1-x0)*MM, (y1-y0)*MM, (z1-z0)
+            for v in ret["verts"]:
+                v.co.x = cx + v.co.x * sx
+                v.co.y = cy + v.co.y * sy
+                v.co.z = cz + v.co.z * sz
+
+        for _tx0, _tx1 in ((-10065.0, -9635.0), (-9575.0, -9145.0)):
+            _ty0, _ty1 = -3910.0, -3530.0
+            _add_tray_box(_bm_spr_tray, _tx0, _tx1, _ty0, _ty1, z_1f + 0.355, z_1f + 0.380)
+            _add_tray_box(_bm_spr_tray, _tx0, _tx1, _ty0, _ty0 + 18.0, z_1f + 0.380, z_1f + 0.435)
+            _add_tray_box(_bm_spr_tray, _tx0, _tx1, _ty1 - 18.0, _ty1, z_1f + 0.380, z_1f + 0.435)
+            _add_tray_box(_bm_spr_tray, _tx0, _tx0 + 18.0, _ty0 + 18.0, _ty1 - 18.0, z_1f + 0.380, z_1f + 0.435)
+            _add_tray_box(_bm_spr_tray, _tx1 - 18.0, _tx1, _ty0 + 18.0, _ty1 - 18.0, z_1f + 0.380, z_1f + 0.435)
+            _add_tray_box(_bm_spr_mat, _tx0 + 18.0, _tx1 - 18.0, _ty0 + 18.0, _ty1 - 18.0, z_1f + 0.380, z_1f + 0.398)
+            # Dense packed crisp bean sprouts (11x11 grid with jitter -> ~120 per tray = ~240 sprouts total)
+            for _gx in range(11):
+                for _gy in range(11):
+                    _sx_mm = _tx0 + 36.0 + _gx * ((_tx1 - _tx0 - 72.0) / 10.0) + _rng_ed.uniform(-11.0, 11.0)
+                    _sy_mm = _ty0 + 36.0 + _gy * ((_ty1 - _ty0 - 72.0) / 10.0) + _rng_ed.uniform(-11.0, 11.0)
+                    _sb = mathutils.Vector((_sx_mm * MM, _sy_mm * MM, z_1f + 0.396))
+                    _sa = _rng_ed.uniform(0.0, 2.0 * math.pi)
+                    _h = _rng_ed.uniform(0.072, 0.118)
+                    _lean = _rng_ed.uniform(0.010, 0.024)
+                    _dv = mathutils.Vector((math.cos(_sa), math.sin(_sa), 0.0))
+                    _p1 = _sb + _dv * (_lean * 0.25) + mathutils.Vector((0.0, 0.0, _h * 0.45))
+                    _p2 = _sb + _dv * (_lean * 0.85) + mathutils.Vector((0.0, 0.0, _h * 0.90))
+                    _p3 = _sb + _dv * (_lean * 1.15) + mathutils.Vector((0.0, 0.0, _h * 0.84))
+                    _ed_tube(_bm_spr_stm, [_sb, _p1, _p2, _p3], [0.0026, 0.0024, 0.0020, 0.0014], segs=4)
+                    # Split golden bean cotyledon cap (2 plump angled halves) at top _p3
+                    _perp = mathutils.Vector((-math.sin(_sa), math.cos(_sa), 0.0))
+                    for _side_c in (-1.0, 1.0):
+                        _ret_b = bmesh.ops.create_icosphere(_bm_spr_head, subdivisions=1, radius=1.0)
+                        for _vb in _ret_b["verts"]:
+                            _vb.co = _p3 + _dv * (_vb.co.x * 0.0055) + _perp * (_side_c * 0.0028 + _vb.co.y * 0.0032) + mathutils.Vector((0.0, 0.0, _vb.co.z * 0.0042))
+                    if (_gx + _gy) % 3 == 0:
+                        # Tiny lime leaf bud peeking out
+                        _ed_lance_leaf(_bm_spr_leaf, _p2, (_dv * 0.7 + mathutils.Vector((0.0, 0.0, 0.7))).normalized(), 0.015, 0.0045, droop_m=0.002)
+        _ed_finalize("1F_BackGarden_Edible_Sprout_Trays",  _bm_spr_tray, _eco_spr_tray, smooth=False)
+        _ed_finalize("1F_BackGarden_Edible_Sprout_BedMat", _bm_spr_mat,  _eco_compost,  smooth=False)
+        _ed_finalize("1F_BackGarden_Edible_Sprout_Stems",  _bm_spr_stm,  _eco_spr_stm)
+        _ed_finalize("1F_BackGarden_Edible_Sprout_Heads",  _bm_spr_head, _eco_spr_head)
+        _ed_finalize("1F_BackGarden_Edible_Sprout_Leaves", _bm_spr_leaf, _eco_spr_leaf)
+
+        # Cute Cozy Doghouse (可爱狗窝) in SW sheltered corner (-11280..-10640, Y=-4840..-4180, facing East toward Laundry Trough)
         dog_roof_mat = make_mat("DogHouse_Roof_Terracotta", (0.82, 0.42, 0.32, 1.0), roughness=0.58)
         dog_trim_mat = make_mat("DogHouse_Trim_Oak",       (0.74, 0.56, 0.38, 1.0), roughness=0.52)
         dog_pad_mat  = make_mat("DogHouse_Cushion_Plush",  (0.95, 0.86, 0.72, 1.0), roughness=0.82)
         dog_bowl_mat = make_mat("DogHouse_Bowl_SkyBlue",   (0.36, 0.72, 0.88, 1.0), roughness=0.22)
-        add_box_mm("1F_BackGarden_DogHouse_Stoop",    -9200.0, -8360.0, -4860.0, -4160.0, z_1f - 0.025, z_1f + 0.035, cmat, col_1f, r_corner=16.0)
-        add_box_mm("1F_BackGarden_DogHouse_WallBack", -9180.0, -9140.0, -4820.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_WallS",    -9180.0, -8560.0, -4820.0, -4780.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_WallN",    -9180.0, -8560.0, -4240.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_FrontL",   -8600.0, -8560.0, -4820.0, -4640.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_FrontR",   -8600.0, -8560.0, -4380.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_FrontHdr", -8600.0, -8560.0, -4640.0, -4380.0, z_1f + 0.390, z_1f + 0.520, wmat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_DoorTrimS",-8560.0, -8538.0, -4655.0, -4625.0, z_1f + 0.035, z_1f + 0.415, dog_trim_mat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_DoorTrimN",-8560.0, -8538.0, -4395.0, -4365.0, z_1f + 0.035, z_1f + 0.415, dog_trim_mat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_DoorTrimT",-8560.0, -8538.0, -4655.0, -4365.0, z_1f + 0.388, z_1f + 0.422, dog_trim_mat, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_Cushion",  -9120.0, -8620.0, -4760.0, -4260.0, z_1f + 0.036, z_1f + 0.110, dog_pad_mat, col_1f, r_corner=24.0)
-        # Cute pitched gable + overhanging shingled roof (two sloped prisms meeting at ridge X=-9220..-8500, Y=-4510)
-        add_prism("1F_BackGarden_DogHouse_GableW", [(-9.180, -4.820), (-9.180, -4.200)], z_1f + 0.520, z_1f + 0.760, wmat, col_1f) if False else None
-        for _gside, _gx0, _gx1 in (("Back", -9180.0, -9140.0), ("Front", -8600.0, -8560.0)):
+        add_box_mm("1F_BackGarden_DogHouse_Stoop",    -11300.0,-10460.0, -4860.0, -4160.0, z_1f - 0.025, z_1f + 0.035, cmat, col_1f, r_corner=16.0)
+        add_box_mm("1F_BackGarden_DogHouse_WallBack", -11280.0,-11240.0, -4820.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_WallS",    -11280.0,-10660.0, -4820.0, -4780.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_WallN",    -11280.0,-10660.0, -4240.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_FrontL",   -10700.0,-10660.0, -4820.0, -4640.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_FrontR",   -10700.0,-10660.0, -4380.0, -4200.0, z_1f + 0.035, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_FrontHdr", -10700.0,-10660.0, -4640.0, -4380.0, z_1f + 0.390, z_1f + 0.520, wmat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_DoorTrimS",-10660.0,-10638.0, -4655.0, -4625.0, z_1f + 0.035, z_1f + 0.415, dog_trim_mat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_DoorTrimN",-10660.0,-10638.0, -4395.0, -4365.0, z_1f + 0.035, z_1f + 0.415, dog_trim_mat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_DoorTrimT",-10660.0,-10638.0, -4655.0, -4365.0, z_1f + 0.388, z_1f + 0.422, dog_trim_mat, col_1f)
+        add_box_mm("1F_BackGarden_DogHouse_Cushion",  -11220.0,-10720.0, -4760.0, -4260.0, z_1f + 0.036, z_1f + 0.110, dog_pad_mat, col_1f, r_corner=24.0)
+        for _gside, _gx0, _gx1 in (("Back", -11280.0, -11240.0), ("Front", -10700.0, -10660.0)):
             _bm_g = bmesh.new()
             _gy0, _gyc, _gy1 = -4.820, -4.510, -4.200
             _gz0, _gz1 = z_1f + 0.520, z_1f + 0.765
@@ -6900,7 +7587,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _ob_g.data.materials.append(wmat); link_obj(_ob_g, col_1f)
         for _rname, _ry_eave, _rz_eave in (("S", -4.875, z_1f + 0.485), ("N", -4.145, z_1f + 0.485)):
             _bm_r = bmesh.new()
-            _rx0, _rx1 = -9.225, -8.495
+            _rx0, _rx1 = -11.325, -10.595
             _ryc, _rz_pk, _rt = -4.510, z_1f + 0.785, 0.036
             _pts_b = [(_rx0, _ry_eave, _rz_eave), (_rx1, _ry_eave, _rz_eave), (_rx1, _ryc, _rz_pk), (_rx0, _ryc, _rz_pk)]
             _pts_t = [(_rx0, _ry_eave, _rz_eave + _rt), (_rx1, _ry_eave, _rz_eave + _rt), (_rx1, _ryc, _rz_pk + _rt), (_rx0, _ryc, _rz_pk + _rt)]
@@ -6913,78 +7600,379 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _bm_r.to_mesh(_me_r); _bm_r.free()
             _ob_r = bpy.data.objects.new(f"1F_BackGarden_DogHouse_Roof_{_rname}", _me_r)
             _ob_r.data.materials.append(dog_roof_mat); link_obj(_ob_r, col_1f)
-        add_box_mm("1F_BackGarden_DogHouse_RidgeCap", -9235.0, -8485.0, -4535.0, -4485.0, z_1f + 0.785, z_1f + 0.835, dog_trim_mat, col_1f, r_corner=8.0)
-        add_box_mm("1F_BackGarden_DogHouse_BoneSign", -8560.0, -8538.0, -4585.0, -4435.0, z_1f + 0.560, z_1f + 0.625, dog_trim_mat, col_1f, r_corner=12.0)
-        add_cyl_mm("1F_BackGarden_DogHouse_BowlFood",  -8455.0, -4680.0, 72.0, z_1f + 0.035, z_1f + 0.095, dog_bowl_mat, col_1f, segs=14)
-        add_cyl_mm("1F_BackGarden_DogHouse_BowlWater", -8455.0, -4340.0, 72.0, z_1f + 0.035, z_1f + 0.095, dog_bowl_mat, col_1f, segs=14)
-        add_cyl_mm("1F_BackGarden_DogHouse_WaterPool", -8455.0, -4340.0, 56.0, z_1f + 0.088, z_1f + 0.098, water_mat, col_1f, segs=12)
-        # Back Garden Solid High Perimeter Walls (1.55m masonry wall + stone coping; single open passage on North/left-hand side when facing Kitchen)
+        add_box_mm("1F_BackGarden_DogHouse_RidgeCap", -11335.0,-10585.0, -4535.0, -4485.0, z_1f + 0.785, z_1f + 0.835, dog_trim_mat, col_1f, r_corner=8.0)
+        add_box_mm("1F_BackGarden_DogHouse_BoneSign", -10660.0,-10638.0, -4585.0, -4435.0, z_1f + 0.560, z_1f + 0.625, dog_trim_mat, col_1f, r_corner=12.0)
+        add_cyl_mm("1F_BackGarden_DogHouse_BowlFood",  -10555.0, -4680.0, 72.0, z_1f + 0.035, z_1f + 0.095, dog_bowl_mat, col_1f, segs=14)
+        add_cyl_mm("1F_BackGarden_DogHouse_BowlWater", -10555.0, -4340.0, 72.0, z_1f + 0.035, z_1f + 0.095, dog_bowl_mat, col_1f, segs=14)
+        add_cyl_mm("1F_BackGarden_DogHouse_WaterPool", -10555.0, -4340.0, 56.0, z_1f + 0.088, z_1f + 0.098, water_mat, col_1f, segs=12)
+        # Back Garden Solid High Perimeter Walls (4.50m depth; 1.55m masonry wall + stone coping; single open passage on North/left-hand side when facing Kitchen)
         _bwall_segs = [
-            ("W",  -9405.0, -9225.0, -5070.0,  -980.0),
-            ("NW", -9225.0, -8780.0, -1160.0,  -980.0),
-            ("NE", -7620.0, -7155.0, -1160.0,  -980.0),
-            ("S",  -9225.0, -7155.0, -5070.0, -4890.0),
+            ("W",  -11655.0,-11475.0, -5070.0,  -980.0),
+            ("NW", -11475.0, -9050.0, -1160.0,  -980.0),
+            ("NE",  -7650.0, -7155.0, -1160.0,  -980.0),
+            ("S",  -11475.0, -7155.0, -5070.0, -4890.0),
         ]
         for _bw_id, _wx0, _wx1, _wy0, _wy1 in _bwall_segs:
             add_box_mm(f"1F_BackGarden_Wall_{_bw_id}", _wx0, _wx1, _wy0, _wy1, z_1f - 0.15, z_1f + 1.50, wmat, col_1f)
             add_box_mm(f"1F_BackGarden_WallCap_{_bw_id}", _wx0 - 15.0, _wx1 + 15.0, _wy0 - 15.0, _wy1 + 15.0, z_1f + 1.50, z_1f + 1.55, smat, col_1f)
-        # Single Open Passageway (通道口, X=-8680..-7720, Y=-1160..-980) on Left-Hand side when facing Kitchen Wall
-        add_box_mm("1F_BackGarden_PassagePillar_W", -8780.0, -8640.0, -1180.0, -960.0, z_1f - 0.15, z_1f + 1.65, smat, col_1f)
-        add_box_mm("1F_BackGarden_PassagePillar_E", -7760.0, -7620.0, -1180.0, -960.0, z_1f - 0.15, z_1f + 1.65, smat, col_1f)
-        for _li, (_lx, _ly) in enumerate(((-8420.0, -1350.0), (-8420.0, -2950.0)), 1):
+        # Single Open Passageway (通道口, X=-8950..-7750, Y=-1160..-980) on Left-Hand side when facing Kitchen Wall
+        add_box_mm("1F_BackGarden_PassagePillar_W", -9050.0, -8850.0, -1180.0, -960.0, z_1f - 0.15, z_1f + 1.65, smat, col_1f)
+        add_box_mm("1F_BackGarden_PassagePillar_E", -7850.0, -7650.0, -1180.0, -960.0, z_1f - 0.15, z_1f + 1.65, smat, col_1f)
+
+        # Outside Back Garden West Wall: Verge + Two Square Soil Tree Pits (L/R) + Road with Median Strip
+        _bg_road_mat = make_mat("BackGarden_OuterRoad_Asphalt", (0.20, 0.21, 0.23, 1.0), roughness=0.88)
+        add_box_mm("1F_BackGarden_OuterVerge", -12555.0, -11655.0, -5070.0, -980.0, z_1f - 0.15, z_1f - 0.025, smat, col_1f)
+        for _sq_id, _sq_y0, _sq_y1, _sq_h, _sq_mat in (
+            ("S", -4850.0, -3950.0, 2.45, leaf_d),
+            ("N", -2100.0, -1200.0, 2.55, leaf_l),
+        ):
+            add_box_mm(f"1F_BackGarden_OuterTreePitCurb_{_sq_id}", -12555.0, -11655.0, _sq_y0, _sq_y1, z_1f - 0.025, z_1f + 0.045, cmat, col_1f)
+            add_box_mm(f"1F_BackGarden_OuterTreePitSoil_{_sq_id}", -12495.0, -11715.0, _sq_y0 + 60.0, _sq_y1 - 60.0, z_1f - 0.010, z_1f + 0.050, soil_mat, col_1f)
+            _tcx, _tcy = -12105.0, 0.5 * (_sq_y0 + _sq_y1)
+            add_cyl_mm(f"1F_BackGarden_OuterTree_{_sq_id}_Trunk", _tcx, _tcy, 58.0, z_1f + 0.03, z_1f + _sq_h - 0.55, dmat, col_1f, segs=10)
+            _add_yard_mound(f"1F_BackGarden_OuterTree_{_sq_id}_CanopyA", _tcx, _tcy, z_1f + _sq_h - 0.35, 450.0, 450.0, 0.38, _sq_mat)
+            _add_yard_mound(f"1F_BackGarden_OuterTree_{_sq_id}_CanopyB", _tcx - 160.0, _tcy + 150.0, z_1f + _sq_h - 0.55, 330.0, 330.0, 0.30, _sq_mat)
+            _add_yard_mound(f"1F_BackGarden_OuterTree_{_sq_id}_CanopyC", _tcx + 150.0, _tcy - 140.0, z_1f + _sq_h - 0.50, 310.0, 330.0, 0.28, leaf_l)
+
+        add_box_mm("1F_BackGarden_OuterRoad", -16355.0, -12555.0, -5600.0, -600.0, z_1f - 0.15, z_1f - 0.035, _bg_road_mat, col_1f)
+        add_box_mm("1F_BackGarden_OuterRoad_MedianCurb", -14595.0, -14315.0, -5600.0, -600.0, z_1f - 0.035, z_1f + 0.065, smat, col_1f)
+        add_box_mm("1F_BackGarden_OuterRoad_MedianGreen", -14555.0, -14355.0, -5560.0, -640.0, z_1f + 0.045, z_1f + 0.085, gmat, col_1f)
+        for _li, (_lx, _ly) in enumerate(((-8880.0, -1420.0), (-8880.0, -2950.0)), 1):
             add_box_mm(f"1F_BackGarden_BollardPost_{_li}", _lx - 45.0, _lx + 45.0, _ly - 45.0, _ly + 45.0, z_1f - 0.02, z_1f + 0.54, fmat, col_1f)
             add_box_mm(f"1F_BackGarden_BollardGlow_{_li}", _lx - 38.0, _lx + 38.0, _ly - 38.0, _ly + 38.0, z_1f + 0.54, z_1f + 0.62, lmat, col_1f)
 
         # ---------------------------------------------------------------------
         # B. East Front Small Garden (CAD-calibrated 3.80m: X=+6742..+10542, Y=-5760..+1765; strictly flush with N/S house bay)
-        #    Sunken Pond X=6535..8650 (Y=-5580..-1700); Sunken Flower Pit X=6565..9500 (Y=-1700..+1480 flush to Wall_N with NO side planter)
+        #    Full-Length Sunken Pond 95x377cm + 40cm Filter (X=6535..8065, Y=-5580..-1730); Balanced Sunken Flower Pit X=6565..9000 (+50cm wider than 8500)
         # ---------------------------------------------------------------------
-        # Transparent Structural Glass Bridge passing straight through the DEAD CENTER of the Sunken Flower Pit (Y=-790..+210, center Y=-290mm)
-        bridge_glass = make_mat("Glass_Bridge_Deck", (0.76, 0.92, 0.96, 0.34), metallic=0.05, roughness=0.06, transmission=0.0, alpha=0.34)
-        add_box_mm("1F_FrontGarden_GlassBridge_Pane",   6742.0, 9500.0, -755.0, +175.0, z_1f - 0.036, z_1f - 0.002, bridge_glass, col_1f)
-        add_box_mm("1F_FrontGarden_GlassBridge_EdgeS",  6742.0, 9500.0, -790.0, -755.0, z_1f - 0.085, z_1f - 0.002, smat, col_1f)
-        add_box_mm("1F_FrontGarden_GlassBridge_EdgeN",  6742.0, 9500.0, +175.0, +210.0, z_1f - 0.085, z_1f - 0.002, smat, col_1f)
-        add_box_mm("1F_FrontGarden_GlassBridge_Rib_1",  7660.0, 7685.0, -755.0, +175.0, z_1f - 0.075, z_1f - 0.036, smat, col_1f)
-        add_box_mm("1F_FrontGarden_GlassBridge_Rib_2",  8580.0, 8605.0, -755.0, +175.0, z_1f - 0.075, z_1f - 0.036, smat, col_1f)
-        add_box_mm("1F_FrontGarden_BridgeGlassS",       6742.0, 9500.0, -782.0, -762.0, z_1f - 0.002, z_1f + 0.198, glmat, col_1f)
-        add_box_mm("1F_FrontGarden_BridgeGlassN",       6742.0, 9500.0, +182.0, +202.0, z_1f - 0.002, z_1f + 0.198, glmat, col_1f)
+        # Travertine Coping & 20cm (200mm) Low Frameless Clear Glass Curb around Pond + Sunken Flower Pit (open across stairwell Y=-755..+175)
+        add_box_mm("1F_FrontGarden_PitCoping_PondE",     7945.0, 8170.0, -5580.0, -1840.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PitCoping_FlowerS",   6742.0, 9120.0, -1840.0, -1670.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PitCoping_FlowerES",  8880.0, 9120.0, -1670.0,  -755.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PitCoping_FlowerEN",  8880.0, 9120.0,  +175.0, +1460.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PitCoping_FlowerN",   6742.0, 9120.0, +1460.0, +1585.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PitGlass_PondE",      8045.0, 8065.0, -5580.0, -1715.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
+        add_box_mm("1F_FrontGarden_PitGlass_FlowerS",    6742.0, 9015.0, -1715.0, -1695.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
+        add_box_mm("1F_FrontGarden_PitGlass_FlowerES",   8995.0, 9015.0, -1695.0,  -755.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
+        add_box_mm("1F_FrontGarden_PitGlass_FlowerEN",   8995.0, 9015.0,  +175.0, +1480.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
+        add_box_mm("1F_FrontGarden_PitGlass_FlowerN",    6742.0, 9015.0, +1470.0, +1490.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
 
-        # Travertine Coping & 20cm (200mm) Low Frameless Clear Glass Curb around Open Sunken Fish Pond + Flower Pit
-        # Notice North Flower Pit comes directly up to Wall_N (+1585) with ZERO side planter along the sliding-door wall!
-        add_box_mm("1F_FrontGarden_PitCoping_PondE",     8530.0, 8750.0, -5580.0, -1670.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
-        add_box_mm("1F_FrontGarden_PitCoping_FlowerS",   8750.0, 9620.0, -1840.0, -1670.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
-        add_box_mm("1F_FrontGarden_PitCoping_FlowerES",  9380.0, 9620.0, -1670.0,  -790.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
-        add_box_mm("1F_FrontGarden_PitCoping_FlowerEN",  9380.0, 9620.0,  +210.0, +1460.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
-        add_box_mm("1F_FrontGarden_PitCoping_FlowerN",   6742.0, 9620.0, +1460.0, +1585.0, z_1f - 0.02, z_1f + 0.03, smat, col_1f)
-        add_box_mm("1F_FrontGarden_PitGlass_PondE",      8630.0, 8650.0, -5580.0, -1705.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
-        add_box_mm("1F_FrontGarden_PitGlass_FlowerS",    8650.0, 9515.0, -1715.0, -1695.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
-        add_box_mm("1F_FrontGarden_PitGlass_FlowerES",   9495.0, 9515.0, -1695.0,  -790.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
-        add_box_mm("1F_FrontGarden_PitGlass_FlowerEN",   9495.0, 9515.0,  +210.0, +1480.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
-        add_box_mm("1F_FrontGarden_PitGlass_FlowerN",    6742.0, 9515.0, +1470.0, +1490.0, z_1f + 0.03, z_1f + 0.23, glmat, col_1f)
-
-        # East Entry Walkway & 2 Stone Stepping Slabs connecting Centered Glass Bridge (Y=-790..+210) to shifted East Gate (Y=-415..+585)
-        add_box_mm("1F_FrontGarden_PathBase_W",  9500.0,  9920.0, -790.0, +210.0, z_1f - 0.15, z_1f - 0.028, smat, col_1f)
+        # East Entry Walkway & 2 Stone Stepping Slabs connecting Sunken Courtyard Rectangular Edge (X=9000, Y=-755..+175) to East Gate (X=10362..10542, Y=-415..+585)
+        add_box_mm("1F_FrontGarden_PitThreshold_E", 9000.0, 9120.0, -755.0, +175.0, z_1f - 0.05, z_1f - 0.008, smat, col_1f)
+        add_box_mm("1F_FrontGarden_PathBase_W",  9120.0,  9920.0, -790.0, +210.0, z_1f - 0.15, z_1f - 0.028, smat, col_1f)
         add_box_mm("1F_FrontGarden_PathBase_E",  9920.0, 10362.0, -480.0, +585.0, z_1f - 0.15, z_1f - 0.028, smat, col_1f)
-        for _pi, (_px0, _px1, _py) in enumerate(((9560.0, 9900.0, -240.0), (9960.0, 10320.0, +85.0)), 1):
+        for _pi, (_px0, _px1, _py) in enumerate(((9300.0, 9680.0, -220.0), (9940.0, 10240.0, +90.0)), 1):
             add_box_mm(f"1F_FrontGarden_SteppingStone_{_pi}", _px0, _px1, _py - 390.0, _py + 390.0, z_1f - 0.028, z_1f - 0.006, cmat, col_1f, r_corner=16.0)
 
-        # Non-overlapping Lawns inside shrunk East Front Garden (NO planter on North wall; Lawn_GateN reaches Wall_N +1585)
-        add_box_mm("1F_FrontGarden_Lawn_MidE",     9620.0, 10080.0, -2050.0,  -790.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        # Lawns inside East Front Garden framing the 9.00m Sunken Flower Courtyard (3.80m East front yard: X=6742..10542)
+        add_box_mm("1F_FrontGarden_Lawn_MidE",     9120.0, 10080.0, -2050.0,  -790.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
         add_box_mm("1F_FrontGarden_Lawn_MidSE",    9920.0, 10080.0,  -790.0,  -480.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
-        add_box_mm("1F_FrontGarden_Lawn_GateNW",   9620.0,  9920.0,  +210.0,  +585.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
-        add_box_mm("1F_FrontGarden_Lawn_GateN",    9620.0, 10362.0,  +585.0, +1585.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
-        add_box_mm("1F_FrontGarden_Lawn_MidStrip", 8750.0,  9620.0, -2050.0, -1840.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
-        add_box_mm("1F_FrontGarden_Lawn_SEStrip",  8750.0,  8820.0, -5060.0, -2050.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        add_box_mm("1F_FrontGarden_Lawn_GateNW",   9120.0,  9920.0,  +210.0,  +585.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        add_box_mm("1F_FrontGarden_Lawn_GateN",    9120.0, 10362.0,  +585.0, +1585.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
+        add_box_mm("1F_FrontGarden_Lawn_MidStrip", 8170.0,  9120.0, -2050.0, -1840.0, z_1f - 0.15, z_1f - 0.030, gmat, col_1f)
 
-        # SE Outdoor Walnut Lounge Deck overlooking the Sunken Pond & Sunken Garden (inside S/ES planters: X=8820..10080, Y=-5020..-2050)
-        add_box_mm("1F_FrontGarden_WoodDeck",         8820.0, 10080.0, -5020.0, -2050.0, z_1f - 0.15,  z_1f - 0.008, dmat, col_1f)
-        add_box_mm("1F_FrontGarden_GardenTableTop",   9180.0,  9740.0, -3920.0, -3180.0, z_1f + 0.68,  z_1f + 0.72,  smat, col_1f, r_corner=24.0)
-        add_box_mm("1F_FrontGarden_GardenTableLeg1",  9260.0,  9660.0, -3820.0, -3760.0, z_1f - 0.008, z_1f + 0.68,  fmat, col_1f)
-        add_box_mm("1F_FrontGarden_GardenTableLeg2",  9260.0,  9660.0, -3340.0, -3280.0, z_1f - 0.008, z_1f + 0.68,  fmat, col_1f)
-        add_box_mm("1F_FrontGarden_Bench_S",          9200.0,  9720.0, -4400.0, -4040.0, z_1f + 0.38,  z_1f + 0.43,  dmat, col_1f, r_corner=12.0)
-        add_box_mm("1F_FrontGarden_Bench_S_Leg",      9260.0,  9660.0, -4320.0, -4120.0, z_1f - 0.008, z_1f + 0.38,  fmat, col_1f)
-        add_box_mm("1F_FrontGarden_Bench_N",          9200.0,  9720.0, -3060.0, -2700.0, z_1f + 0.38,  z_1f + 0.43,  dmat, col_1f, r_corner=12.0)
-        add_box_mm("1F_FrontGarden_Bench_N_Leg",      9260.0,  9660.0, -2980.0, -2780.0, z_1f - 0.008, z_1f + 0.38,  fmat, col_1f)
+        # SE Outdoor Walnut Deck -> Glass Flower Conservatory (玻璃花房) between Fish Pond (8170) & ES/S Planters (10080 / -5020)
+        # Packed with all flowering varieties & featuring a Sculpted Sheet-Metal Art Tea Set (铁皮艺术茶座) inside!
+        add_box_mm("1F_FrontGarden_WoodDeck", 8170.0, 10080.0, -5020.0, -2050.0, z_1f - 0.15, z_1f - 0.008, dmat, col_1f)
+
+        _gh_glass = make_mat("GlassHouse_Clear_Glass", (0.80, 0.93, 0.96, 0.32), metallic=0.04, roughness=0.06, transmission=0.0, alpha=0.32)
+        _gh_frame = MATS["OLO_ToeKick_Black"]
+        _tin_art_mat = make_mat("ArtTea_Tin_Verdigris", (0.28, 0.44, 0.40, 1.0), metallic=0.72, roughness=0.38)
+        _tin_rim_mat = make_mat("ArtTea_Brass_Trim",    (0.76, 0.62, 0.36, 1.0), metallic=0.82, roughness=0.30)
+        _tea_cup_mat = make_mat("ArtTea_Ceramic_Cream", (0.95, 0.93, 0.88, 1.0), roughness=0.22)
+        _flw_gld  = make_mat("Conservatory_Flower_Gold", (0.98, 0.78, 0.18, 1.0), roughness=0.38)
+        _flw_cor  = make_mat("Conservatory_Flower_Coral",(0.96, 0.42, 0.28, 1.0), roughness=0.40)
+        _flw_lav  = make_mat("Conservatory_Flower_Lav",  (0.68, 0.46, 0.86, 1.0), roughness=0.42)
+        _pot_mat  = make_mat("Conservatory_Terracotta",  (0.76, 0.44, 0.30, 1.0), roughness=0.68)
+
+        _gx0, _gx1 = 8240.0, 10020.0
+        _gy0, _gy1 = -4960.0, -2120.0
+        _gxm = 0.5 * (_gx0 + _gx1)
+        _ze, _zr = z_1f + 2.18, z_1f + 2.58
+
+        # Plinth curb & North entry opening (door X=8745..9515 centered in 1.78m Glass House)
+        add_box_mm("1F_FrontGarden_GlassHouse_CurbW",  _gx0, _gx0 + 45,  _gy0, _gy1,        z_1f - 0.008, z_1f + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_CurbE",  _gx1 - 45, _gx1,  _gy0, _gy1,        z_1f - 0.008, z_1f + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_CurbS",  _gx0, _gx1,       _gy0, _gy0 + 45,   z_1f - 0.008, z_1f + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_CurbNL", _gx0, 8745.0,     _gy1 - 45, _gy1,   z_1f - 0.008, z_1f + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_CurbNR", 9515.0, _gx1,     _gy1 - 45, _gy1,   z_1f - 0.008, z_1f + 0.055, _gh_frame, col_1f)
+
+        # Corner & bay vertical aluminum/steel mullions
+        for _mi, (_mx, _my) in enumerate((
+            (_gx0 + 22, _gy0 + 22), (_gx1 - 22, _gy0 + 22), (_gx0 + 22, _gy1 - 22), (_gx1 - 22, _gy1 - 22),
+            (_gx0 + 22, -4020.0), (_gx0 + 22, -3060.0), (_gx1 - 22, -4020.0), (_gx1 - 22, -3060.0),
+            (_gxm, _gy0 + 22), (8745.0, _gy1 - 22), (9515.0, _gy1 - 22),
+        ), 1):
+            add_box_mm(f"1F_FrontGarden_GlassHouse_Post_{_mi}", _mx - 22, _mx + 22, _my - 22, _my + 22, z_1f + 0.055, _ze, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_EaveW", _gx0, _gx0 + 45, _gy0, _gy1,      _ze, _ze + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_EaveE", _gx1 - 45, _gx1, _gy0, _gy1,      _ze, _ze + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_EaveS", _gx0, _gx1,      _gy0, _gy0 + 45, _ze, _ze + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_EaveN", _gx0, _gx1,      _gy1 - 45, _gy1, _ze, _ze + 0.055, _gh_frame, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_DoorHead", 8745.0, 9515.0, _gy1 - 45, _gy1, z_1f + 1.98, _ze, _gh_frame, col_1f)
+
+        # Translucent Clear Glass Wall Panels (W, E, S, N flanks + N transom; doorway X=8745..9515 stays wide open)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassW",     _gx0 + 16, _gx0 + 28, _gy0 + 45, _gy1 - 45, z_1f + 0.055, _ze, _gh_glass, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassE",     _gx1 - 28, _gx1 - 16, _gy0 + 45, _gy1 - 45, z_1f + 0.055, _ze, _gh_glass, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassS",     _gx0 + 45, _gx1 - 45, _gy0 + 16, _gy0 + 28, z_1f + 0.055, _ze, _gh_glass, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassNL",    _gx0 + 45, 8723.0,    _gy1 - 28, _gy1 - 16, z_1f + 0.055, _ze, _gh_glass, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassNR",    9537.0,    _gx1 - 45, _gy1 - 28, _gy1 - 16, z_1f + 0.055, _ze, _gh_glass, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_GlassDoorTop", 8745.0,  9515.0,    _gy1 - 28, _gy1 - 16, z_1f + 2.02, _ze, _gh_glass, col_1f)
+
+        # Pitched Gable Glass Roof & Ridge Beam (slope W & E panes + structural rafters)
+        add_box_mm("1F_FrontGarden_GlassHouse_Ridge", _gxm - 24, _gxm + 24, _gy0, _gy1, _zr - 0.03, _zr + 0.035, _gh_frame, col_1f)
+        for _rside, _rx_eave in (("W", _gx0), ("E", _gx1)):
+            _bm_gr = bmesh.new()
+            _gy0_m, _gy1_m = _gy0 * MM, _gy1 * MM
+            _xe, _xm_m, _ze_m, _zr_m = _rx_eave * MM, _gxm * MM, _ze + 0.035, _zr + 0.015
+            _gt = 0.014
+            _pb = [(_xe, _gy0_m, _ze_m), (_xe, _gy1_m, _ze_m), (_xm_m, _gy1_m, _zr_m), (_xm_m, _gy0_m, _zr_m)]
+            _pt = [(_xe, _gy0_m, _ze_m + _gt), (_xe, _gy1_m, _ze_m + _gt), (_xm_m, _gy1_m, _zr_m + _gt), (_xm_m, _gy0_m, _zr_m + _gt)]
+            _vb = [_bm_gr.verts.new(p) for p in _pb]; _vt = [_bm_gr.verts.new(p) for p in _pt]
+            _bm_gr.faces.new(_vb[::-1]); _bm_gr.faces.new(_vt)
+            for _fi in range(4):
+                _bm_gr.faces.new([_vb[_fi], _vb[(_fi + 1) % 4], _vt[(_fi + 1) % 4], _vt[_fi]])
+            bmesh.ops.recalc_face_normals(_bm_gr, faces=_bm_gr.faces[:])
+            _me_gr = bpy.data.meshes.new(f"1F_FrontGarden_GlassHouse_RoofGlass_{_rside}")
+            _bm_gr.to_mesh(_me_gr); _bm_gr.free()
+            _ob_gr = bpy.data.objects.new(f"1F_FrontGarden_GlassHouse_RoofGlass_{_rside}", _me_gr)
+            _ob_gr.data.materials.append(_gh_glass); link_obj(_ob_gr, col_1f)
+        for _ri, _ry in enumerate((_gy0 + 22, -4020.0, -3060.0, _gy1 - 22), 1):
+            for _rside, _rx_eave in (("W", _gx0), ("E", _gx1)):
+                _bm_rf = bmesh.new()
+                _ry0_m, _ry1_m = (_ry - 16) * MM, (_ry + 16) * MM
+                _xe, _xm_m, _ze_m, _zr_m = _rx_eave * MM, _gxm * MM, _ze + 0.01, _zr - 0.01
+                _rt = 0.042
+                _pb = [(_xe, _ry0_m, _ze_m), (_xe, _ry1_m, _ze_m), (_xm_m, _ry1_m, _zr_m), (_xm_m, _ry0_m, _zr_m)]
+                _pt = [(_xe, _ry0_m, _ze_m + _rt), (_xe, _ry1_m, _ze_m + _rt), (_xm_m, _ry1_m, _zr_m + _rt), (_xm_m, _ry0_m, _zr_m + _rt)]
+                _vb = [_bm_rf.verts.new(p) for p in _pb]; _vt = [_bm_rf.verts.new(p) for p in _pt]
+                _bm_rf.faces.new(_vb[::-1]); _bm_rf.faces.new(_vt)
+                for _fi in range(4):
+                    _bm_rf.faces.new([_vb[_fi], _vb[(_fi + 1) % 4], _vt[(_fi + 1) % 4], _vt[_fi]])
+                bmesh.ops.recalc_face_normals(_bm_rf, faces=_bm_rf.faces[:])
+                _me_rf = bpy.data.meshes.new(f"1F_FrontGarden_GlassHouse_Rafter_{_rside}_{_ri}")
+                _bm_rf.to_mesh(_me_rf); _bm_rf.free()
+                _ob_rf = bpy.data.objects.new(f"1F_FrontGarden_GlassHouse_Rafter_{_rside}_{_ri}", _me_rf)
+                _ob_rf.data.materials.append(_gh_frame); link_obj(_ob_rf, col_1f)
+
+        # Tiered Tropical Plant Beds inside Glass House ("玻璃房里面是各种热带植物": palms, monsteras, ferns, bird-of-paradise, anthuriums)
+        add_box_mm("1F_FrontGarden_GlassHouse_BedW_Box",  8300.0, 8680.0, -4900.0, -2220.0, z_1f - 0.008, z_1f + 0.30, dmat, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_BedW_Soil", 8325.0, 8655.0, -4865.0, -2255.0, z_1f + 0.295, z_1f + 0.33, soil_mat, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_BedS_Box",  8680.0, 9960.0, -4900.0, -4540.0, z_1f - 0.008, z_1f + 0.30, dmat, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_BedS_Soil", 8705.0, 9935.0, -4865.0, -4565.0, z_1f + 0.295, z_1f + 0.33, soil_mat, col_1f)
+        add_box_mm("1F_FrontGarden_GlassHouse_BedE_Shelf", 9680.0, 9960.0, -4540.0, -2380.0, z_1f + 0.48, z_1f + 0.52, dmat, col_1f)
+        for _lsx in (9710.0, 9930.0):
+            add_box_mm(f"1F_FrontGarden_GlassHouse_ShelfLegS_{int(_lsx)}", _lsx - 16, _lsx + 16, -4520.0, -4488.0, z_1f - 0.008, z_1f + 0.48, _gh_frame, col_1f)
+            add_box_mm(f"1F_FrontGarden_GlassHouse_ShelfLegN_{int(_lsx)}", _lsx - 16, _lsx + 16, -2432.0, -2400.0, z_1f - 0.008, z_1f + 0.48, _gh_frame, col_1f)
+
+        _trop_emerald = make_mat("Tropical_Emerald_Leaf",  (0.08, 0.42, 0.16, 1.0), roughness=0.36)
+        _trop_lime    = make_mat("Tropical_Lime_Frond",    (0.24, 0.62, 0.20, 1.0), roughness=0.40)
+        _trop_deep    = make_mat("Tropical_Monstera_Deep", (0.06, 0.28, 0.12, 1.0), roughness=0.34)
+        _trop_bop     = make_mat("Tropical_BirdOfParadise",(0.98, 0.42, 0.10, 1.0), roughness=0.38)
+        _trop_anth    = make_mat("Tropical_Anthurium_Red", (0.90, 0.12, 0.16, 1.0), roughness=0.30)
+
+        def _add_tropical_palm(pname, px_mm, py_mm, base_z, top_h_m, n_fronds=7, mat_frond=_trop_emerald):
+            add_cyl_mm(f"{pname}_Trunk", px_mm, py_mm, 34.0, base_z, base_z + top_h_m, dmat, col_1f, segs=10)
+            bm_p = bmesh.new()
+            cx, cy, cz = px_mm * MM, py_mm * MM, base_z + top_h_m - 0.03
+            for fi in range(n_fronds):
+                ang = 2.0 * math.pi * fi / n_fronds + 0.35
+                ca, sa = math.cos(ang), math.sin(ang)
+                px_perp, py_perp = -sa, ca
+                pts_leaf = []
+                for si in range(6):
+                    u = si / 5.0
+                    dist = u * 0.42
+                    arch_z = cz + 0.18 * math.sin(u * math.pi * 0.78) - 0.26 * (u ** 1.8)
+                    hw = 0.095 * math.sin(max(0.08, min(0.95, u)) * math.pi)
+                    mx, my = cx + ca * dist, cy + sa * dist
+                    pts_leaf.append((bm_p.verts.new((mx - px_perp*hw, my - py_perp*hw, arch_z)),
+                                     bm_p.verts.new((mx + px_perp*hw, my + py_perp*hw, arch_z))))
+                for si in range(5):
+                    v0l, v0r = pts_leaf[si]
+                    v1l, v1r = pts_leaf[si+1]
+                    f = bm_p.faces.new([v0l, v0r, v1r, v1l])
+                    f.smooth = True
+            bmesh.ops.recalc_face_normals(bm_p, faces=bm_p.faces[:])
+            me_p = bpy.data.meshes.new(f"{pname}_Fronds")
+            bm_p.to_mesh(me_p); bm_p.free()
+            ob_p = bpy.data.objects.new(f"{pname}_Fronds", me_p)
+            ob_p.data.materials.append(mat_frond); link_obj(ob_p, col_1f)
+
+        # Towering Tropical Palms, Banana Plants & Bird-of-Paradise inside the Glass House
+        _add_tropical_palm("1F_FrontGarden_GlassHouse_TropicalPalmS", 8485.0, -4680.0, z_1f + 0.32, 1.48, 8, _trop_emerald)
+        _add_tropical_palm("1F_FrontGarden_GlassHouse_TropicalPalmN", 8495.0, -2520.0, z_1f + 0.32, 1.32, 7, _trop_lime)
+        _add_tropical_palm("1F_FrontGarden_GlassHouse_TropicalPalmE", 9780.0, -4700.0, z_1f + 0.32, 1.42, 7, _trop_deep)
+        # Lush Monstera, Elephant Ear, Ferns & Tropical Bird-of-Paradise blooms along W & S beds
+        for _ti, _ty in enumerate(range(-4380, -2680, 340), 1):
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_MonsteraW_{_ti}", 8490.0 + ((_ti%2)*40-20), _ty, z_1f + 0.52, 185.0, 175.0, 0.20, _trop_deep if _ti%2 else _trop_emerald)
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_FernW_{_ti}",     8475.0, _ty + 150.0, z_1f + 0.44, 130.0, 130.0, 0.12, _trop_lime)
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_TropFlwW_{_ti}",  8495.0, _ty + 25.0,  z_1f + 0.72, 65.0,  55.0,  0.075, _trop_bop if _ti%2 else _trop_anth)
+        for _ti, _tx in enumerate(range(8820, 9640, 270), 1):
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_AlocasiaS_{_ti}", _tx, -4710.0, z_1f + 0.54, 175.0, 165.0, 0.22, _trop_emerald if _ti%2 else _trop_deep)
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_AnthS_{_ti}",     _tx, -4680.0, z_1f + 0.76, 62.0,  55.0,  0.070, _trop_anth if _ti%2 else _trop_bop)
+        for _pi, _py in enumerate((-4220.0, -3700.0, -3180.0, -2660.0), 1):
+            add_cyl_mm(f"1F_FrontGarden_GlassHouse_PotE_{_pi}", 9820.0, _py, 105.0, z_1f + 0.52, z_1f + 0.72, _pot_mat, col_1f, segs=12)
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_PotTropE_{_pi}", 9820.0, _py, z_1f + 0.88, 150.0, 150.0, 0.16, _trop_lime if _pi%2 else _trop_emerald)
+            _add_yard_mound(f"1F_FrontGarden_GlassHouse_PotFlwE_{_pi}",  9820.0, _py, z_1f + 1.04, 58.0,  55.0,  0.065, _trop_anth if _pi%2 else _trop_bop)
+
+        # Climbing Wisteria Growing INSIDE the Glass House, Filling the Overhead & Perimeter Space ("紫藤花还是长在玻璃房里面吧，充满空间")
+        _wist_vine   = make_mat("Wisteria_Woody_Vine",   (0.30, 0.20, 0.13, 1.0), roughness=0.82)
+        _wist_leaf   = make_mat("Wisteria_Canopy_Leaf",  (0.15, 0.44, 0.17, 1.0), roughness=0.50)
+        _wist_leaf.use_backface_culling = False
+        _wist_leaf2  = make_mat("Wisteria_Canopy_Leaf2", (0.24, 0.56, 0.21, 1.0), roughness=0.48)
+        _wist_leaf2.use_backface_culling = False
+        _wist_violet = make_mat("Wisteria_Deep_Violet",  (0.48, 0.24, 0.78, 1.0), roughness=0.40)
+        _wist_lilac  = make_mat("Wisteria_Soft_Lilac",   (0.68, 0.50, 0.92, 1.0), roughness=0.38)
+        _wist_blush  = make_mat("Wisteria_Pastel_Pink",  (0.90, 0.82, 0.98, 1.0), roughness=0.38)
+
+        _rng_w = random.Random(46)
+        def _gh_roof_z(wx_mm):
+            _half_w = 0.5 * (_gx1 - _gx0)
+            _t = max(0.0, 1.0 - abs(wx_mm - _gxm) / _half_w)
+            return _ze + 0.055 + (_zr - _ze) * _t
+
+        def _add_wisteria_tube_chain(bm_dst, pts_mm_z, r_start_mm, r_end_mm, segs=7):
+            n_pts = len(pts_mm_z)
+            rings = []
+            for idx, (px, py, pz) in enumerate(pts_mm_z):
+                t = idx / max(1, n_pts - 1)
+                rad = (r_start_mm * (1.0 - t) + r_end_mm * t) * MM
+                p_cur = mathutils.Vector((px * MM, py * MM, pz))
+                if idx == 0:
+                    tangent = mathutils.Vector((pts_mm_z[1][0]*MM, pts_mm_z[1][1]*MM, pts_mm_z[1][2])) - p_cur
+                elif idx == n_pts - 1:
+                    tangent = p_cur - mathutils.Vector((pts_mm_z[-2][0]*MM, pts_mm_z[-2][1]*MM, pts_mm_z[-2][2]))
+                else:
+                    tangent = mathutils.Vector((pts_mm_z[idx+1][0]*MM, pts_mm_z[idx+1][1]*MM, pts_mm_z[idx+1][2])) - mathutils.Vector((pts_mm_z[idx-1][0]*MM, pts_mm_z[idx-1][1]*MM, pts_mm_z[idx-1][2]))
+                if tangent.length < 1e-5:
+                    tangent = mathutils.Vector((0.0, 0.0, 1.0))
+                q = tangent.normalized().to_track_quat('Z', 'X')
+                ring = [bm_dst.verts.new(p_cur + q @ mathutils.Vector((rad*math.cos(2*math.pi*k/segs), rad*math.sin(2*math.pi*k/segs), 0.0))) for k in range(segs)]
+                rings.append(ring)
+            for idx in range(n_pts - 1):
+                r0, r1 = rings[idx], rings[idx+1]
+                for k in range(segs):
+                    kn = (k + 1) % segs
+                    f = bm_dst.faces.new([r0[k], r0[kn], r1[kn], r1[k]])
+                    f.smooth = True
+            bm_dst.faces.new(rings[0][::-1]); bm_dst.faces.new(rings[-1])
+
+        # Woody twisting wisteria trunks rooted inside the 4 interior corners, crisscrossing under the interior glass roof
+        _bm_wv = bmesh.new()
+        _vine_paths = [
+            [(8360, -4820, z_1f+0.30), (8330, -4770, z_1f+0.95), (8380, -4830, z_1f+1.62), (8350, -4780, _ze-0.06), (8820, -4560, _gh_roof_z(8820)-0.08), (9130, -4220, _zr-0.08), (9520, -3720, _gh_roof_z(9520)-0.09), (9890, -3100, _ze-0.08)],
+            [(8360, -2300, z_1f+0.30), (8390, -2360, z_1f+0.95), (8335, -2290, z_1f+1.64), (8360, -2340, _ze-0.06), (8780, -2640, _gh_roof_z(8780)-0.08), (9130, -3040, _zr-0.08), (9500, -3420, _gh_roof_z(9500)-0.09), (9880, -3960, _ze-0.08)],
+            [(9890, -4820, z_1f+0.30), (9920, -4760, z_1f+0.98), (9865, -4835, z_1f+1.66), (9890, -4780, _ze-0.06), (9480, -4480, _gh_roof_z(9480)-0.08), (9130, -3840, _zr-0.08), (8760, -3280, _gh_roof_z(8760)-0.09), (8360, -2820, _ze-0.08)],
+            [(9890, -2300, z_1f+0.30), (9860, -2350, z_1f+0.98), (9915, -2285, z_1f+1.65), (9890, -2340, _ze-0.06), (9460, -2620, _gh_roof_z(9460)-0.08), (9130, -3280, _zr-0.08), (9130, -4480, _zr-0.08)],
+        ]
+        for _vp in _vine_paths:
+            _add_wisteria_tube_chain(_bm_wv, _vp, 24.0, 9.0, segs=7)
+        bmesh.ops.recalc_face_normals(_bm_wv, faces=_bm_wv.faces[:])
+        _me_wv = bpy.data.meshes.new("1F_FrontGarden_GlassHouse_Wisteria_Vines")
+        _bm_wv.to_mesh(_me_wv); _bm_wv.free()
+        _ob_wv = bpy.data.objects.new("1F_FrontGarden_GlassHouse_Wisteria_Vines", _me_wv)
+        _ob_wv.data.materials.append(_wist_vine); link_obj(_ob_wv, col_1f)
+
+        def _add_leaf_quad_twins(bm_dst, center_v, tangent_v, side_v, length_m, half_w_m, thick_m=0.0025):
+            n_dir = tangent_v.cross(side_v)
+            n_dir = n_dir.normalized() if n_dir.length > 1e-6 else mathutils.Vector((0.0, 0.0, 1.0))
+            p0 = center_v - tangent_v * (0.45 * length_m)
+            p1 = center_v - side_v * half_w_m + n_dir * (0.12 * half_w_m)
+            p2 = center_v + tangent_v * (0.55 * length_m) + n_dir * (0.08 * half_w_m)
+            p3 = center_v + side_v * half_w_m + n_dir * (0.12 * half_w_m)
+            off = n_dir * thick_m
+            qf = [bm_dst.verts.new(p + off * 0.5) for p in (p0, p1, p2, p3)]
+            qb = [bm_dst.verts.new(p - off * 0.5) for p in (p0, p1, p2, p3)]
+            bm_dst.faces.new(qf); bm_dst.faces.new(qb[::-1])
+
+        # Dense interior leafy canopy filling the Glass House ceiling & upper walls (X=8320..9940, Y=-4880..-2200)
+        _bm_wl1, _bm_wl2 = bmesh.new(), bmesh.new()
+        _roof_patch_centers = []
+        for _wy in range(-4860, -2200, 220):
+            for _wx in (8380, 8680, 8980, 9280, 9580, 9880):
+                _roof_patch_centers.append((_wx + _rng_w.uniform(-65, 65), _wy + _rng_w.uniform(-60, 60)))
+        for _pi, (_px, _py) in enumerate(_roof_patch_centers):
+            _px_c = max(8330.0, min(9930.0, _px))
+            _py_c = max(-4880.0, min(-2200.0, _py))
+            _pz = _gh_roof_z(_px_c) - _rng_w.uniform(0.06, 0.14)
+            for _li in range(5):
+                _ang = _rng_w.uniform(0.0, 2.0 * math.pi)
+                _tilt = _rng_w.uniform(-0.40, 0.30)
+                _tv = mathutils.Vector((math.cos(_ang), math.sin(_ang), _tilt)).normalized()
+                _sv = mathutils.Vector((-math.sin(_ang), math.cos(_ang), _rng_w.uniform(-0.2, 0.2))).normalized()
+                _cx_l = max(8310.0, min(9950.0, _px_c + _rng_w.uniform(-90, 90)))
+                _cy_l = max(-4900.0, min(-2180.0, _py_c + _rng_w.uniform(-90, 90)))
+                _c = mathutils.Vector((_cx_l * MM, _cy_l * MM, min(_gh_roof_z(_cx_l) - 0.04, _pz + _rng_w.uniform(-0.04, 0.03))))
+                _bm_target = _bm_wl1 if (_pi + _li) % 2 == 0 else _bm_wl2
+                _add_leaf_quad_twins(_bm_target, _c, _tv, _sv, _rng_w.uniform(0.11, 0.17), _rng_w.uniform(0.032, 0.046))
+        for _ltag, _bm_wl, _lmat in (("LeafA", _bm_wl1, _wist_leaf), ("LeafB", _bm_wl2, _wist_leaf2)):
+            bmesh.ops.recalc_face_normals(_bm_wl, faces=_bm_wl.faces[:])
+            _me_wl = bpy.data.meshes.new(f"1F_FrontGarden_GlassHouse_Wisteria_{_ltag}")
+            _bm_wl.to_mesh(_me_wl); _bm_wl.free()
+            _ob_wl = bpy.data.objects.new(f"1F_FrontGarden_GlassHouse_Wisteria_{_ltag}", _me_wl)
+            _ob_wl.data.materials.append(_lmat); link_obj(_ob_wl, col_1f)
+
+        # Abundant cascading wisteria racemes filling the interior Glass House overhead space (perimeter deep drops + central canopy framing tea set)
+        def _append_beaded_raceme(bm_dst, cx_mm, cy_mm, top_z, drop_m):
+            _cx, _cy = cx_mm * MM, cy_mm * MM
+            n_beads = 5 if drop_m < 0.50 else 6
+            for bi in range(n_beads):
+                t = bi / float(max(1, n_beads - 1))
+                bz = top_z - 0.045 - t * (drop_m - 0.06)
+                rb = (0.044 * (1.0 - 0.60 * t)) + _rng_w.uniform(-0.005, 0.005)
+                ox = _rng_w.uniform(-0.014, 0.014) * (1.0 - 0.5 * t)
+                oy = _rng_w.uniform(-0.014, 0.014) * (1.0 - 0.5 * t)
+                bmesh.ops.create_icosphere(bm_dst, subdivisions=1, radius=rb,
+                                           matrix=mathutils.Matrix.Translation((_cx + ox, _cy + oy, bz)) @ mathutils.Matrix.Scale(1.35, 4, (0.0, 0.0, 1.0)))
+
+        _bm_wb = [bmesh.new(), bmesh.new(), bmesh.new()]
+        _raceme_specs = []
+        # Full interior grid of hanging blooms (longer 0.52..0.76m over perimeter beds/corners, 0.34..0.48m over central tea set & walk)
+        for _wy in range(-4840, -2200, 240):
+            for _wx in (8400.0, 8760.0, 9130.0, 9500.0, 9860.0):
+                _rx = max(8330.0, min(9930.0, _wx + _rng_w.uniform(-75, 75)))
+                _ry = max(-4870.0, min(-2210.0, float(_wy) + _rng_w.uniform(-65, 65)))
+                _is_perim = (_rx < 8680.0 or _rx > 9580.0 or _ry < -4480.0)
+                _drop = _rng_w.uniform(0.52, 0.76) if _is_perim else _rng_w.uniform(0.34, 0.48)
+                _raceme_specs.append((_rx, _ry, _gh_roof_z(_rx) - 0.08, _drop))
+        # Extra cascading drapes descending along the 4 interior corners
+        for _cx_k, _cy_k in ((8400.0, -4780.0), (8400.0, -2340.0), (9860.0, -4780.0), (9860.0, -2340.0)):
+            for _dz in (1.72, 1.45):
+                _raceme_specs.append((_cx_k + _rng_w.uniform(-50, 50), _cy_k + _rng_w.uniform(-50, 50), z_1f + _dz, _rng_w.uniform(0.36, 0.50)))
+        for _ri, (_rx, _ry, _rz_top, _rdrop) in enumerate(_raceme_specs):
+            _append_beaded_raceme(_bm_wb[_ri % 3], _rx, _ry, _rz_top, _rdrop)
+        for _wtag, _bm_cur, _wmat in (("Violet", _bm_wb[0], _wist_violet), ("Lilac", _bm_wb[1], _wist_lilac), ("Blush", _bm_wb[2], _wist_blush)):
+            for _f in _bm_cur.faces:
+                _f.smooth = True
+            bmesh.ops.recalc_face_normals(_bm_cur, faces=_bm_cur.faces[:])
+            _me_wb = bpy.data.meshes.new(f"1F_FrontGarden_GlassHouse_Wisteria_Blooms_{_wtag}")
+            _bm_cur.to_mesh(_me_wb); _bm_cur.free()
+            _ob_wb = bpy.data.objects.new(f"1F_FrontGarden_GlassHouse_Wisteria_Blooms_{_wtag}", _me_wb)
+            _ob_wb.data.materials.append(_wmat); link_obj(_ob_wb, col_1f)
+
+        # Sculpted Sheet-Metal Art Tea Set (铁皮艺术茶座) centered in Glass House (X=9180, Y=-3500)
+        _tx, _ty = 9180.0, -3500.0
+        add_cyl_mm("1F_FrontGarden_ArtTea_TableTop",  _tx, _ty, 390.0, z_1f + 0.675, z_1f + 0.705, _tin_art_mat, col_1f, segs=24)
+        add_cyl_mm("1F_FrontGarden_ArtTea_TableRim",  _tx, _ty, 396.0, z_1f + 0.660, z_1f + 0.708, _tin_rim_mat, col_1f, segs=24)
+        add_cyl_mm("1F_FrontGarden_ArtTea_TableRing", _tx, _ty, 185.0, z_1f + 0.220, z_1f + 0.245, _gh_frame, col_1f, segs=18)
+        for _li in range(3):
+            _ang = math.radians(30.0 + _li * 120.0)
+            _lx, _ly = _tx + 245.0 * math.cos(_ang), _ty + 245.0 * math.sin(_ang)
+            add_cyl_mm(f"1F_FrontGarden_ArtTea_TableLeg_{_li+1}", _lx, _ly, 16.0, z_1f - 0.008, z_1f + 0.675, _gh_frame, col_1f, segs=10)
+        add_cyl_mm("1F_FrontGarden_ArtTea_PotBody",   _tx - 40.0, _ty + 20.0, 62.0, z_1f + 0.708, z_1f + 0.805, _tea_cup_mat, col_1f, segs=14)
+        add_cyl_mm("1F_FrontGarden_ArtTea_PotLid",    _tx - 40.0, _ty + 20.0, 22.0, z_1f + 0.805, z_1f + 0.835, _tin_rim_mat, col_1f, segs=10)
+        add_cyl_mm("1F_FrontGarden_ArtTea_CupS",      _tx + 85.0, _ty - 125.0, 34.0, z_1f + 0.708, z_1f + 0.762, _tea_cup_mat, col_1f, segs=12)
+        add_cyl_mm("1F_FrontGarden_ArtTea_CupN",      _tx + 65.0, _ty + 145.0, 34.0, z_1f + 0.708, z_1f + 0.762, _tea_cup_mat, col_1f, segs=12)
+
+        # Two Vintage Sculpted Sheet-Metal Art Chairs facing the tea table (S & N)
+        for _cid, _cy, _back_dir in (("S", -4060.0, -1.0), ("N", -2940.0, +1.0)):
+            add_cyl_mm(f"1F_FrontGarden_ArtTea_ChairSeat_{_cid}",    _tx, _cy, 250.0, z_1f + 0.405, z_1f + 0.432, _tin_art_mat, col_1f, segs=18)
+            add_cyl_mm(f"1F_FrontGarden_ArtTea_ChairCushion_{_cid}", _tx, _cy, 215.0, z_1f + 0.432, z_1f + 0.472, _tea_cup_mat, col_1f, segs=18)
+            add_box_mm(f"1F_FrontGarden_ArtTea_ChairBack_{_cid}",    _tx - 210.0, _tx + 210.0, _cy + _back_dir * 195.0, _cy + _back_dir * 218.0, z_1f + 0.430, z_1f + 0.830, _tin_art_mat, col_1f, r_corner=48.0)
+            add_box_mm(f"1F_FrontGarden_ArtTea_ChairBackTrim_{_cid}",_tx - 214.0, _tx + 214.0, _cy + _back_dir * 192.0, _cy + _back_dir * 221.0, z_1f + 0.805, z_1f + 0.835, _tin_rim_mat, col_1f, r_corner=8.0)
+            for _lxi, _lx in enumerate((_tx - 165.0, _tx + 165.0)):
+                for _lyi, _ly in enumerate((_cy - 155.0, _cy + 155.0)):
+                    add_cyl_mm(f"1F_FrontGarden_ArtTea_ChairLeg_{_cid}_{_lxi}_{_lyi}", _lx, _ly, 12.0, z_1f - 0.008, z_1f + 0.405, _gh_frame, col_1f, segs=8)
 
         # Solid High Perimeter Masonry Walls (1.55m wall + stone coping; NO iron fence/railings around courtyard)
         # Gate shifted +40cm toward center/left (-Y): Gate opening Y=-415..+585, EN short wall = 80cm (+785..+1585)
@@ -7008,14 +7996,14 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
 
         # Interior Perimeter Planters ONLY along outer front ES & East-of-pond South wall (NO Planter along sliding-door North wall; NO planter along pond South wall)
         for _fp_id, _px0, _px1, _py0, _py1 in [
-            ("ES", 10080.0, 10362.0, -5060.0,  -615.0),
-            ("S",   8750.0, 10362.0, -5580.0, -5060.0),
+            ("ES", 10080.0, 10362.0, -5020.0,  -615.0),
+            ("S",   8170.0, 10362.0, -5580.0, -5020.0),
         ]:
             add_box_mm(f"1F_FrontGarden_Planter_{_fp_id}",     _px0,        _px1,        _py0,        _py1,        z_1f - 0.03, z_1f + 0.34, wmat, col_1f)
             add_box_mm(f"1F_FrontGarden_PlanterSoil_{_fp_id}", _px0 + 45.0, _px1 - 45.0, _py0 + 45.0, _py1 - 45.0, z_1f + 0.34, z_1f + 0.37, soil_mat, col_1f)
 
-        # Sculpted Ornamental Courtyard Trees around ES/S corner (clear of pond side and North wall)
-        _add_yard_tree("1F_FrontGarden_Tree_SE",    10180.0, -5320.0, 2.35, leaf_red)
+        # Sculpted Ornamental Courtyard Trees around ES/S corner (compact deep green so exterior Japanese Maple shines cleanly)
+        _add_yard_tree("1F_FrontGarden_Tree_SE",    10180.0, -5320.0, 1.95, leaf_d)
         _add_yard_tree("1F_FrontGarden_Tree_GateS", 10200.0, -1080.0, 2.10, leaf_l)
 
         # Shrubs & Flowers lining ES & East-of-pond South Planters
@@ -7030,22 +8018,295 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             add_box_mm(f"1F_FrontGarden_BollardPost_{_li}", _lx - 45.0, _lx + 45.0, _ly - 45.0, _ly + 45.0, z_1f - 0.02, z_1f + 0.54, fmat, col_1f)
             add_box_mm(f"1F_FrontGarden_BollardGlow_{_li}", _lx - 38.0, _lx + 38.0, _ly - 38.0, _ly + 38.0, z_1f + 0.54, z_1f + 0.62, lmat, col_1f)
 
-        # Exterior Roadside Planters OUTSIDE East Perimeter Wall (约100cm纵深: X=+10542..+11542) for trees, flowers & grass
+        # Exterior Roadside Planters OUTSIDE East Perimeter Wall (约100cm纵深: X=+10542..+11542)
+        # Hero Specimen Trio: 1 Flowering Sakura (樱花树), 1 Crimson Maple (枫树), 1 Cloud-Pruned Podocarpus (造型罗汉松) + rich sculpted topiaries (造型植物)
         add_box_mm("1F_FrontGarden_OuterEntryPad", 10542.0, 11542.0, -615.0, 785.0, z_1f - 0.15, z_1f - 0.012, smat, col_1f)
         for _op_id, _oy0, _oy1 in (("S", -5760.0, -615.0), ("N", 785.0, 1765.0)):
             add_box_mm(f"1F_FrontGarden_OuterPlanter_{_op_id}",     10542.0, 11542.0, _oy0,        _oy1,        z_1f - 0.15, z_1f + 0.34, wmat, col_1f)
             add_box_mm(f"1F_FrontGarden_OuterPlanterCap_{_op_id}",  10542.0, 11562.0, _oy0 - 10.0, _oy1 + 10.0, z_1f + 0.34, z_1f + 0.37, smat, col_1f)
             add_box_mm(f"1F_FrontGarden_OuterPlanterSoil_{_op_id}", 10592.0, 11492.0, _oy0 + 50.0, _oy1 - 50.0, z_1f + 0.35, z_1f + 0.39, soil_mat, col_1f)
-        _add_yard_tree("1F_FrontGarden_OuterTree_S1", 11042.0, -5050.0, 2.75, leaf_l)
-        _add_yard_tree("1F_FrontGarden_OuterTree_S2", 11042.0, -2950.0, 2.95, leaf_d)
-        _add_yard_tree("1F_FrontGarden_OuterTree_S3", 11042.0, -1120.0, 2.60, leaf_red)
-        _add_yard_tree("1F_FrontGarden_OuterTree_N1", 11042.0,  1275.0, 2.45, leaf_l)
-        for _oi, _oy in enumerate((-5450.0, -4450.0, -3650.0, -2250.0, -1620.0, -820.0), 1):
-            _add_yard_mound(f"1F_FrontGarden_OuterShrubS_{_oi}",  11042.0, _oy, z_1f + 0.60, 320.0, 290.0, 0.26, leaf_l if _oi % 2 else leaf_d)
-            _add_yard_mound(f"1F_FrontGarden_OuterFlowerS_{_oi}", 11202.0, _oy + 210.0, z_1f + 0.50, 150.0, 145.0, 0.13, flw_pk if _oi % 2 else flw_wh)
-        for _oi, _oy in enumerate((980.0, 1540.0), 1):
-            _add_yard_mound(f"1F_FrontGarden_OuterShrubN_{_oi}",  10862.0, _oy, z_1f + 0.58, 220.0, 190.0, 0.22, leaf_d if _oi % 2 else leaf_l)
-            _add_yard_mound(f"1F_FrontGarden_OuterFlowerN_{_oi}", 11262.0, _oy - 60.0, z_1f + 0.50, 140.0, 140.0, 0.12, flw_pk)
+
+        _sakura_white  = make_mat("Outer_Sakura_PetalWhite", (0.99, 0.88, 0.92, 1.0), roughness=0.40)
+        _sakura_pink   = make_mat("Outer_Sakura_PetalPink",  (0.97, 0.64, 0.76, 1.0), roughness=0.42)
+        _sakura_heart  = make_mat("Outer_Sakura_RoseHeart",  (0.86, 0.36, 0.52, 1.0), roughness=0.44)
+        _sakura_leaf   = make_mat("Outer_Sakura_SpringLeaf", (0.30, 0.44, 0.16, 1.0), roughness=0.50)
+        _sakura_bk     = make_mat("Outer_Sakura_DarkBark",   (0.22, 0.14, 0.12, 1.0), roughness=0.84)
+        _maple_bark    = make_mat("Outer_Maple_Bark",        (0.30, 0.25, 0.21, 1.0), roughness=0.82)
+        _maple_wine    = make_mat("Outer_Maple_DeepWine",    (0.38, 0.03, 0.06, 1.0), roughness=0.44)
+        _maple_crimson = make_mat("Outer_Maple_Crimson",     (0.74, 0.06, 0.07, 1.0), roughness=0.42)
+        _maple_scarlet = make_mat("Outer_Maple_Scarlet",     (0.90, 0.15, 0.06, 1.0), roughness=0.40)
+        _maple_amber   = make_mat("Outer_Maple_BurntAmber",  (0.94, 0.34, 0.06, 1.0), roughness=0.42)
+        for _ds_m in (_sakura_white, _sakura_pink, _sakura_heart, _sakura_leaf, _maple_wine, _maple_crimson, _maple_scarlet, _maple_amber):
+            _ds_m.use_backface_culling = False
+        _pod_pine   = make_mat("Outer_Podocarpus_Needle",  (0.09, 0.32, 0.15, 1.0), roughness=0.56)
+        _pod_bark   = make_mat("Outer_Podocarpus_Bark",    (0.32, 0.24, 0.18, 1.0), roughness=0.84)
+        _top_box1   = make_mat("Outer_Topiary_Emerald",    (0.14, 0.44, 0.18, 1.0), roughness=0.52)
+        _top_box2   = make_mat("Outer_Topiary_OliveLime",  (0.30, 0.56, 0.20, 1.0), roughness=0.50)
+
+        def _add_branch_seg(bname, p0_mm, p1_mm, r0_mm, r1_mm, mat_b, segs=10):
+            bm_b = bmesh.new()
+            v0 = mathutils.Vector((p0_mm[0]*MM, p0_mm[1]*MM, z_1f + p0_mm[2]))
+            v1 = mathutils.Vector((p1_mm[0]*MM, p1_mm[1]*MM, z_1f + p1_mm[2]))
+            axis = v1 - v0
+            if axis.length < 1e-4:
+                bm_b.free(); return
+            quat = axis.normalized().to_track_quat('Z', 'X')
+            ring0, ring1 = [], []
+            for k in range(segs):
+                a = 2.0 * math.pi * k / segs
+                o0 = quat @ mathutils.Vector((r0_mm*MM*math.cos(a), r0_mm*MM*math.sin(a), 0.0))
+                o1 = quat @ mathutils.Vector((r1_mm*MM*math.cos(a), r1_mm*MM*math.sin(a), 0.0))
+                ring0.append(bm_b.verts.new(v0 + o0))
+                ring1.append(bm_b.verts.new(v1 + o1))
+            for k in range(segs):
+                kn = (k + 1) % segs
+                f = bm_b.faces.new([ring0[k], ring0[kn], ring1[kn], ring1[k]])
+                f.smooth = True
+            bm_b.faces.new(ring0[::-1]); bm_b.faces.new(ring1)
+            bmesh.ops.recalc_face_normals(bm_b, faces=bm_b.faces[:])
+            me_b = bpy.data.meshes.new(bname)
+            bm_b.to_mesh(me_b); bm_b.free()
+            ob_b = bpy.data.objects.new(bname, me_b)
+            ob_b.data.materials.append(mat_b); link_obj(ob_b, col_1f)
+
+        # 1) 造型罗汉松 (Cloud-pruned sculptural Podocarpus bonsai planted midway between Maple -4480 & Sakura -1480: X=11042, Y=-2980)
+        _add_branch_seg("1F_FrontGarden_Podocarpus_Trunk1", (11042, -2980, 0.36), (10960, -3045, 1.05), 72, 54, _pod_bark)
+        _add_branch_seg("1F_FrontGarden_Podocarpus_Trunk2", (10960, -3045, 1.03), (11110, -2915, 1.72), 54, 40, _pod_bark)
+        _add_branch_seg("1F_FrontGarden_Podocarpus_Trunk3", (11110, -2915, 1.70), (11020, -2990, 2.38), 40, 26, _pod_bark)
+        for _pi, (_bx0, _by0, _bz0, _bx1, _by1, _bz1, _rx, _ry, _rz) in enumerate([
+            (10960, -3045, 1.05, 10840, -3195, 1.24, 240, 230, 0.105),
+            (11110, -2915, 1.56, 11260, -2775, 1.72, 230, 220, 0.095),
+            (11050, -2965, 1.78, 10880, -2835, 1.96, 225, 220, 0.095),
+            (11080, -2945, 2.02, 11220, -3135, 2.18, 210, 200, 0.090),
+            (11020, -2990, 2.36, 11030, -2980, 2.52, 290, 280, 0.125),
+        ], 1):
+            _add_branch_seg(f"1F_FrontGarden_Podocarpus_Limb_{_pi}", (_bx0, _by0, _bz0), (_bx1, _by1, _bz1), 24, 14, _pod_bark)
+            _add_yard_mound(f"1F_FrontGarden_Podocarpus_CloudPad_{_pi}", _bx1, _by1, z_1f + _bz1 + 0.04, _rx, _ry, _rz, _pod_pine)
+
+        # 2) Lush Botanical 樱花树 (Yoshino Cherry Blossom Tree near South Gate corner: X=11042, Y=-1480)
+        # Wide-spreading umbrella boughs + wobbled floral bouquet puffs + ~250 large doubleSided 5-petal sakura rosettes + spring leaves
+        _rng_bt = random.Random(44)
+        def _add_merged_branches(bm_dst, p0_mm, p1_mm, r0_mm, r1_mm, segs=7):
+            v0 = mathutils.Vector((p0_mm[0]*MM, p0_mm[1]*MM, z_1f + p0_mm[2]))
+            v1 = mathutils.Vector((p1_mm[0]*MM, p1_mm[1]*MM, z_1f + p1_mm[2]))
+            axis = v1 - v0
+            if axis.length < 1e-4:
+                return
+            quat = axis.normalized().to_track_quat('Z', 'X')
+            ring0 = [bm_dst.verts.new(v0 + quat @ mathutils.Vector((r0_mm*MM*math.cos(2*math.pi*k/segs), r0_mm*MM*math.sin(2*math.pi*k/segs), 0.0))) for k in range(segs)]
+            ring1 = [bm_dst.verts.new(v1 + quat @ mathutils.Vector((r1_mm*MM*math.cos(2*math.pi*k/segs), r1_mm*MM*math.sin(2*math.pi*k/segs), 0.0))) for k in range(segs)]
+            for k in range(segs):
+                kn = (k + 1) % segs
+                f = bm_dst.faces.new([ring0[k], ring0[kn], ring1[kn], ring1[k]])
+                f.smooth = True
+            bm_dst.faces.new(ring0[::-1]); bm_dst.faces.new(ring1)
+
+        def _append_wobbled_puff(bm_dst, center_v, rx_m, ry_m, rz_m):
+            ret = bmesh.ops.create_icosphere(bm_dst, subdivisions=1, radius=1.0)
+            for v in ret["verts"]:
+                wob = 1.0 + 0.22 * math.sin(v.co.x * 4.3 + v.co.y * 3.7) * math.cos(v.co.z * 3.9)
+                v.co.x = center_v.x + v.co.x * rx_m * wob
+                v.co.y = center_v.y + v.co.y * ry_m * wob
+                v.co.z = center_v.z + v.co.z * rz_m * wob
+
+        def _append_sakura_rosette(bm_dst, center_v, normal_v, radius_m, cup_m=0.010):
+            n_dir = normal_v.normalized()
+            q = n_dir.to_track_quat('Z', 'X')
+            phi0 = _rng_bt.uniform(0.0, 2.0 * math.pi)
+            for pk in range(5):
+                a_mid = phi0 + 2.0 * math.pi * pk / 5.0
+                a_l, a_r = a_mid - 0.36, a_mid + 0.36
+                p0 = center_v
+                pl = center_v + q @ mathutils.Vector((0.68*radius_m*math.cos(a_l), 0.68*radius_m*math.sin(a_l), cup_m*0.6))
+                pt = center_v + q @ mathutils.Vector((radius_m*math.cos(a_mid),    radius_m*math.sin(a_mid),    cup_m))
+                pr = center_v + q @ mathutils.Vector((0.68*radius_m*math.cos(a_r), 0.68*radius_m*math.sin(a_r), cup_m*0.6))
+                bm_dst.faces.new([bm_dst.verts.new(p) for p in (p0, pl, pt, pr)])
+
+        def _append_palmate_maple_leaf(bm_dst, center_v, normal_v, forward_v, radius_m):
+            n_dir = normal_v.normalized()
+            f_dir = (forward_v - n_dir * forward_v.dot(n_dir))
+            if f_dir.length < 1e-5:
+                f_dir = mathutils.Vector((1.0, 0.0, 0.0))
+            f_dir = f_dir.normalized()
+            s_dir = n_dir.cross(f_dir).normalized()
+            lobe_specs = [
+                (-1.72, 0.56), (-1.38, 0.24), (-0.88, 0.86), (-0.44, 0.30),
+                ( 0.00, 1.00), ( 0.44, 0.30), ( 0.88, 0.86), ( 1.38, 0.24), ( 1.72, 0.56), (3.14, 0.14)
+            ]
+            ring_f = [bm_dst.verts.new(center_v + f_dir * (0.04 * radius_m))]
+            for ang, r_mul in lobe_specs:
+                fold = 0.12 * radius_m * (1.0 - r_mul)
+                pt = center_v + (f_dir * math.cos(ang) + s_dir * math.sin(ang)) * (radius_m * r_mul) + n_dir * fold
+                ring_f.append(bm_dst.verts.new(pt))
+            n_rim = len(lobe_specs)
+            for k in range(n_rim):
+                kn = (k + 1) % n_rim
+                bm_dst.faces.new([ring_f[0], ring_f[1 + k], ring_f[1 + kn]])
+
+        def _append_single_leaf(bm_dst, center_v, tangent_v, side_v, length_m, half_w_m):
+            p0 = center_v - tangent_v * (0.45 * length_m)
+            p1 = center_v - side_v * half_w_m
+            p2 = center_v + tangent_v * (0.55 * length_m)
+            p3 = center_v + side_v * half_w_m
+            bm_dst.faces.new([bm_dst.verts.new(p) for p in (p0, p1, p2, p3)])
+
+        _bm_sak_trunk = bmesh.new()
+        _add_merged_branches(_bm_sak_trunk, (11042, -1480, 0.36), (11015, -1460, 0.95), 78, 60, segs=9)
+        _add_merged_branches(_bm_sak_trunk, (11015, -1460, 0.94), (11045, -1440, 1.42), 60, 48, segs=9)
+        _sak_boughs = [
+            ((10840, -1680, 1.96), (10680, -1860, 2.24)),
+            ((11250, -1720, 2.04), (11420, -1900, 2.34)),
+            ((10740, -1380, 2.02), (10610, -1320, 2.30)),
+            ((11340, -1400, 2.08), (11520, -1350, 2.38)),
+            ((10860, -1080, 1.98), (10720,  -840, 2.22)),
+            ((11240, -1060, 2.05), (11390,  -810, 2.30)),
+            ((11045, -1430, 2.15), (11050, -1420, 2.68)),
+        ]
+        _sak_clusters = []
+        for _mid, _tip in _sak_boughs:
+            _add_merged_branches(_bm_sak_trunk, (11045, -1440, 1.39), _mid, 30, 18, segs=7)
+            _add_merged_branches(_bm_sak_trunk, _mid, _tip, 18, 10, segs=6)
+            _sak_clusters.append(_mid)
+            _sak_clusters.append(_tip)
+            for _tw_i in range(3):
+                _base = _tip if _tw_i < 2 else _mid
+                _tx = max(10600, min(11620, _base[0] + _rng_bt.uniform(-220, 220)))
+                _ty = min(-760, max(-2180, _base[1] + _rng_bt.uniform(-220, 220)))
+                _tz = _base[2] + _rng_bt.uniform(0.08, 0.34)
+                _add_merged_branches(_bm_sak_trunk, _base, (_tx, _ty, _tz), 10, 5, segs=5)
+                _sak_clusters.append((_tx, _ty, _tz))
+        bmesh.ops.recalc_face_normals(_bm_sak_trunk, faces=_bm_sak_trunk.faces[:])
+        _me_st = bpy.data.meshes.new("1F_FrontGarden_Sakura_Branches")
+        _bm_sak_trunk.to_mesh(_me_st); _bm_sak_trunk.free()
+        _ob_st = bpy.data.objects.new("1F_FrontGarden_Sakura_Branches", _me_st)
+        _ob_st.data.materials.append(_sakura_bk); link_obj(_ob_st, col_1f)
+
+        _bm_sw, _bm_sp, _bm_sh, _bm_sl = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+        for _ni, (_nx, _ny, _nz) in enumerate(_sak_clusters):
+            # 2-3 small billowing blossom-bouquet cores hugging twigs + 7 crisp large 5-petal rosettes bristling outside
+            n_puffs = 2 if _ni % 2 else 3
+            for _pi in range(n_puffs):
+                _pv = mathutils.Vector(((_nx + _rng_bt.uniform(-110, 110))*MM, (_ny + _rng_bt.uniform(-110, 110))*MM, z_1f + _nz + _rng_bt.uniform(-0.04, 0.08)))
+                _rad = _rng_bt.uniform(0.085, 0.130)
+                _pick = _rng_bt.random()
+                _bm_target = _bm_sp if _pick < 0.56 else (_bm_sw if _pick < 0.90 else _bm_sh)
+                _append_wobbled_puff(_bm_target, _pv, _rad, _rad * 0.96, _rad * 0.72)
+            for _fi in range(7):
+                _cv = mathutils.Vector(((_nx + _rng_bt.uniform(-165, 165))*MM, (_ny + _rng_bt.uniform(-165, 165))*MM, z_1f + _nz + _rng_bt.uniform(-0.08, 0.12)))
+                _nv = mathutils.Vector((_rng_bt.uniform(-0.85, 0.85), _rng_bt.uniform(-0.85, 0.85), _rng_bt.uniform(0.20, 1.0)))
+                _pick = _rng_bt.random()
+                _bm_target = _bm_sw if _pick < 0.54 else (_bm_sp if _pick < 0.88 else _bm_sh)
+                _append_sakura_rosette(_bm_target, _cv, _nv, _rng_bt.uniform(0.044, 0.066))
+            for _li in range(2):
+                _cv = mathutils.Vector(((_nx + _rng_bt.uniform(-140, 140))*MM, (_ny + _rng_bt.uniform(-140, 140))*MM, z_1f + _nz + _rng_bt.uniform(-0.06, 0.10)))
+                _ang = _rng_bt.uniform(0.0, 2.0 * math.pi)
+                _append_single_leaf(_bm_sl, _cv, mathutils.Vector((math.cos(_ang), math.sin(_ang), _rng_bt.uniform(-0.2, 0.3))).normalized(),
+                                    mathutils.Vector((-math.sin(_ang), math.cos(_ang), 0.1)).normalized(), 0.085, 0.024)
+        for _pi in range(50):
+            _cv = mathutils.Vector(((11042 + _rng_bt.uniform(-340, 340))*MM, (-1480 + _rng_bt.uniform(-380, 380))*MM, z_1f + 0.396))
+            _ang = _rng_bt.uniform(0.0, 2.0 * math.pi)
+            _append_single_leaf(_bm_sp, _cv, mathutils.Vector((math.cos(_ang), math.sin(_ang), 0.0)), mathutils.Vector((-math.sin(_ang), math.cos(_ang), 0.0)), 0.032, 0.016)
+        for _btag, _bm_cur, _bmat in (("White", _bm_sw, _sakura_white), ("Pink", _bm_sp, _sakura_pink), ("Heart", _bm_sh, _sakura_heart), ("SpringLeaves", _bm_sl, _sakura_leaf)):
+            for _f in _bm_cur.faces:
+                _f.smooth = True
+            bmesh.ops.recalc_face_normals(_bm_cur, faces=_bm_cur.faces[:])
+            _name = "1F_FrontGarden_Sakura_SpringLeaves" if _btag == "SpringLeaves" else f"1F_FrontGarden_Sakura_Blossoms_{_btag}"
+            _me_sb = bpy.data.meshes.new(_name)
+            _bm_cur.to_mesh(_me_sb); _bm_cur.free()
+            _ob_sb = bpy.data.objects.new(_name, _me_sb)
+            _ob_sb.data.materials.append(_bmat); link_obj(_ob_sb, col_1f)
+
+        # 3) Lush Botanical Japanese Red Maple Tree (Acer palmatum 鸡爪槭红枫: X=11042, Y=-4480)
+        # Multi-stem curved trunks -> 10 stratified horizontal boughs -> 24 spreading twigs + 480 large crisp 5-lobed palmate maple leaves + inner pads
+        _bm_map_trunk = bmesh.new()
+        _maple_stems = [
+            ((11042, -4480, 0.36), (10960, -4550, 1.15), (10830, -4680, 1.78)),
+            ((11055, -4460, 0.36), (11145, -4510, 1.24), (11260, -4600, 1.88)),
+            ((11020, -4450, 0.36), (11010, -4320, 1.20), (11070, -4200, 1.82)),
+        ]
+        _maple_twig_tiers = []
+        for _si_m, (_p0, _p1, _p2) in enumerate(_maple_stems):
+            _add_merged_branches(_bm_map_trunk, _p0, _p1, 50, 32, segs=8)
+            _add_merged_branches(_bm_map_trunk, _p1, _p2, 32, 20, segs=7)
+            # Lower & upper stratified horizontal spreading boughs
+            for _mi in range(3 if _si_m != 1 else 4):
+                _ang = math.radians(_mi * 105.0 + _si_m * 40.0 + _rng_bt.uniform(-18, 18))
+                _is_upper = (_mi % 2 == 1)
+                _lx = max(10620, min(11620, _p2[0] + (280 if not _is_upper else 210) * math.cos(_ang)))
+                _ly = _p2[1] + (280 if not _is_upper else 210) * math.sin(_ang)
+                _lz = _p2[2] + (_rng_bt.uniform(0.06, 0.28) if not _is_upper else _rng_bt.uniform(0.46, 0.82))
+                _add_merged_branches(_bm_map_trunk, _p2, (_lx, _ly, _lz), 18, 9, segs=6)
+                _maple_twig_tiers.append((_lx, _ly, _lz))
+                for _tw_j in range(2):
+                    _tx = max(10580, min(11660, _lx + _rng_bt.uniform(-220, 220)))
+                    _ty = _ly + _rng_bt.uniform(-220, 220)
+                    _tz = _lz + _rng_bt.uniform(-0.04, 0.16)
+                    _add_merged_branches(_bm_map_trunk, (_lx, _ly, _lz), (_tx, _ty, _tz), 8, 4, segs=5)
+                    _maple_twig_tiers.append((_tx, _ty, _tz))
+        bmesh.ops.recalc_face_normals(_bm_map_trunk, faces=_bm_map_trunk.faces[:])
+        _me_mt = bpy.data.meshes.new("1F_FrontGarden_Maple_Branches")
+        _bm_map_trunk.to_mesh(_me_mt); _bm_map_trunk.free()
+        _ob_mt = bpy.data.objects.new("1F_FrontGarden_Maple_Branches", _me_mt)
+        _ob_mt.data.materials.append(_maple_bark); link_obj(_ob_mt, col_1f)
+
+        _bm_mw, _bm_mc, _bm_ms, _bm_ma = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+        for _ti, (_tx, _ty, _tz) in enumerate(_maple_twig_tiers):
+            # 1 thin flattened inner foliage pad + 16 large crisp 5-lobed palmate maple leaves per horizontal tier
+            _pad_v = mathutils.Vector((_tx * MM, _ty * MM, z_1f + _tz))
+            _pad_r = _rng_bt.uniform(0.115, 0.150)
+            _append_wobbled_puff(_bm_mw if _ti % 2 == 0 else _bm_mc, _pad_v, _pad_r, _pad_r * 0.95, 0.045)
+            for _li in range(16):
+                _dx = _rng_bt.uniform(-210, 210)
+                _dy = _rng_bt.uniform(-210, 210)
+                _dz = _rng_bt.uniform(-0.05, 0.07)
+                _cv = mathutils.Vector(((_tx + _dx)*MM, (_ty + _dy)*MM, z_1f + _tz + _dz))
+                _nv = mathutils.Vector((_rng_bt.uniform(-0.26, 0.26), _rng_bt.uniform(-0.26, 0.26), _rng_bt.uniform(0.75, 1.0)))
+                _ang = _rng_bt.uniform(0.0, 2.0 * math.pi)
+                _fv = mathutils.Vector((math.cos(_ang), math.sin(_ang), _rng_bt.uniform(-0.22, 0.08)))
+                _pick = _rng_bt.random()
+                if _dz < -0.01:
+                    _bm_m = _bm_mw if _pick < 0.56 else _bm_mc
+                elif _dz > 0.03:
+                    _bm_m = _bm_ms if _pick < 0.72 else (_bm_ma if _pick < 0.90 else _bm_mc)
+                else:
+                    _bm_m = _bm_mc if _pick < 0.64 else (_bm_ms if _pick < 0.90 else _bm_mw)
+                _append_palmate_maple_leaf(_bm_m, _cv, _nv, _fv, _rng_bt.uniform(0.080, 0.125))
+        for _mtag, _bm_cur, _mmat in (("Wine", _bm_mw, _maple_wine), ("Crimson", _bm_mc, _maple_crimson), ("Scarlet", _bm_ms, _maple_scarlet), ("Amber", _bm_ma, _maple_amber)):
+            bmesh.ops.recalc_face_normals(_bm_cur, faces=_bm_cur.faces[:])
+            _me_ml = bpy.data.meshes.new(f"1F_FrontGarden_Maple_Leaves_{_mtag}")
+            _bm_cur.to_mesh(_me_ml); _bm_cur.free()
+            _ob_ml = bpy.data.objects.new(f"1F_FrontGarden_Maple_Leaves_{_mtag}", _me_ml)
+            _ob_ml.data.materials.append(_mmat); link_obj(_ob_ml, col_1f)
+
+        # 4) Surrounding Sculpted Topiaries (棒棒糖造型球/多层造型圆球/锥形造型树) throughout both outer roadside flower beds!
+        # Lollipop multi-tier sculpted topiaries flanking gate & tucked cleanly between the 3 hero trees
+        for _ti, (_tx, _ty, _h_top, _r1, _r2) in enumerate([
+            (10860,  -860, 1.38, 185, 130),
+            (11220, -2180, 1.46, 200, 140),
+            (10840,  1275, 1.28, 180, 125),
+            (11220, -3560, 1.42, 195, 135),
+            (10860, -5280, 1.34, 185, 130),
+            (10840,   920, 1.26, 155, 110),
+            (11260,  1610, 1.32, 165, 115),
+        ], 1):
+            add_cyl_mm(f"1F_FrontGarden_OuterTopiaryStem_{_ti}", _tx, _ty, 18.0, z_1f + 0.36, z_1f + _h_top, _pod_bark, col_1f, segs=8)
+            _add_yard_mound(f"1F_FrontGarden_OuterTopiaryLo_{_ti}", _tx, _ty, z_1f + 0.72, _r1, _r1, _r1 * MM * 0.85, _top_box1 if _ti % 2 else _pod_pine)
+            _add_yard_mound(f"1F_FrontGarden_OuterTopiaryHi_{_ti}", _tx, _ty, z_1f + _h_top, _r2, _r2, _r2 * MM * 0.85, _top_box2 if _ti % 2 else _top_box1)
+
+        # Conical clipped topiary spires flanking East entry gate & corners + low globe topiaries + colorful flowers
+        for _ci, (_cx, _cy, _ch) in enumerate(((11260, -760, 1.55), (11260, 920, 1.55), (11260, -5520, 1.65)), 1):
+            add_cyl_mm(f"1F_FrontGarden_OuterConeStem_{_ci}", _cx, _cy, 20.0, z_1f + 0.36, z_1f + 0.54, _pod_bark, col_1f, segs=8)
+            for _tier_i in range(4):
+                _tz = 0.56 + _tier_i * ((_ch - 0.56) / 4.0)
+                _tr = 210.0 * (1.0 - _tier_i * 0.21)
+                _add_yard_mound(f"1F_FrontGarden_OuterConeTier_{_ci}_{_tier_i+1}", _cx, _cy, z_1f + _tz, _tr, _tr, 0.16, _pod_pine if _tier_i % 2 else _top_box1)
+
+        for _oi, _oy in enumerate((-5560.0, -4960.0, -3960.0, -3220.0, -2520.0, -1880.0, -1080.0), 1):
+            _add_yard_mound(f"1F_FrontGarden_OuterGlobeS_{_oi}",  11240.0 if _oi % 2 else 10840.0, _oy, z_1f + 0.56, 210.0, 210.0, 0.17, _top_box1 if _oi % 2 else _top_box2)
+            _add_yard_mound(f"1F_FrontGarden_OuterFlowerS_{_oi}", 10880.0 if _oi % 2 else 11220.0, _oy + 160.0, z_1f + 0.48, 145.0, 140.0, 0.11, flw_pk if _oi % 2 else flw_wh)
+        for _oi, _oy in enumerate((1040.0, 1520.0), 1):
+            _add_yard_mound(f"1F_FrontGarden_OuterGlobeN_{_oi}",  11260.0 if _oi == 1 else 10840.0, _oy, z_1f + 0.55, 175.0, 175.0, 0.15, _top_box2 if _oi % 2 else _top_box1)
+            _add_yard_mound(f"1F_FrontGarden_OuterFlowerN_{_oi}", 10860.0 if _oi == 1 else 11240.0, _oy + 60.0, z_1f + 0.48, 130.0, 130.0, 0.10, flw_pk if _oi % 2 else flw_wh)
     _build_1f_courtyard()
 
     # 1F -> 2F Spiral Stair: Steps 16..30 spiral COUNTER-CLOCKWISE from +25° (ENE on 1F) to +265° (S landing on 2F)
@@ -7063,14 +8324,14 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     z_2f, h_2f = p_2f["z0"], p_2f["h"]
     zf_2f = z_2f + 0.005
 
-    add_box_mm("2F_Slab_Washing", -8980, -6871, -1480, 1020, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
+    add_box_mm("2F_Slab_Washing", -8980, -6871, -1480, 852, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_Child_Balcony", -6869, -3480, -2660, 380, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_ChildWIC", -5270, -3480, -4560, -2660, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_SW_Laundry", -6869, -5270, -4560, -2660, z_2f - 0.15, z_2f, MATS["Slab_Tile_Bath"], col_2f)
     add_box_mm("2F_Slab_Child_EntryHall", -3480, -1552, -2660, -1605, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_ChildBath", -3480, -1552, -1605, 380, z_2f - 0.15, z_2f, MATS["Slab_Tile_Bath"], col_2f)
-    add_box_mm("2F_Slab_MasterBath", -3490, -542, -5400, -2682, z_2f - 0.15, z_2f, MATS["Slab_Tile_Bath"], col_2f)
-    add_box_mm("2F_Slab_WIC", -540, 1640, -5400, -2682, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
+    add_box_mm("2F_Slab_MasterBath", -3608, -376, -5520, -2610, z_2f - 0.15, z_2f, MATS["Slab_Tile_Bath"], col_2f)
+    add_box_mm("2F_Slab_WIC", -376, 1640, -5400, -2682, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_MasterBed", 1642, 6622, -5400, -1782, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_ParentRoom", 650, 6622, -1780, 1580, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
     add_box_mm("2F_Slab_Crossing_S", -1550, 1640, -2680, -1620, z_2f - 0.15, z_2f, MATS["Slab_Wood"], col_2f)
@@ -7081,7 +8342,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     c2f_cutouts = [
         (-9090, -8890, -1580,   940), # NW Tatami W full-height floor-to-ceiling glass
         (-9090, -6850, -1590, -1395), # NW Tatami S full-height floor-to-ceiling glass
-        (-7020, -6820, -4660, -2300), # SW Laundry W full-height glass + balcony door
+        (-7020, -6820, -4660, -1420), # SW Laundry & Tatami E-to-balcony full-height glass + door (NO solid wall)
         (-7010, -5340, -4660, -4465), # SW Laundry S full-height glass
         (-3615, -3360, -5280, -4630), # MasterBath win
         ( 6495,  6755, -5280, -2140), # MasterBed win (aligned flush to 1F East wall 6502..6742)
@@ -7093,17 +8354,25 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         ( 1355,  1510, -1410,  -580), # ParentRoom door
         ( 1640,  2450,  -495,  -355), # ParentBath door
         ( -615,  -445, -4540, -3485), # WIC Bath door
+        (-1592, -1496, -3416, -2852), # Erase stray MasterBath stub wall (Plan B)
+        ( -618,  -492, -5275, -2852), # Erase old MasterBath/WIC partition to calibrate WIC=1950mm (WechatIMG7)
+        (-9065, -6860,   792,  1210), # Shift NW Tatami North wall -168mm South -> 2272mm depth (WechatIMG7)
     ]
     build_manifold_walls(msp, "2F_Plan", p_2f["xr"], p_2f["yr"], *p_2f["orig"], z_2f + 0.002, h_2f, c2f_cutouts, col_2f)
+    # Calibrated 2F interior walls matching WechatIMG7.jpg: NW Tatami North wall (2272mm depth) & MasterBath/WIC partition (WIC=1950mm)
+    add_box_mm("2F_NW_NorthWall",        -9058, -6868,   792,  1032, z_2f + 0.002, z_2f + h_2f, MATS["Wall_Struct"], col_2f)
+    add_box_mm("2F_WIC_Bath_Wall_S",      -486,  -376, -5280, -4540, z_2f + 0.002, z_2f + h_2f, MATS["Wall_New"],    col_2f)
+    add_box_mm("2F_WIC_Bath_Wall_N",      -486,  -376, -3485, -2846, z_2f + 0.002, z_2f + h_2f, MATS["Wall_New"],    col_2f)
 
-    # Full floor-to-ceiling exterior curtain glass (h1_sill=0.00, h2_win=2.500) for NW Tatami & SW Laundry
-    build_window("2F_Win_Washing_W",  -9000, -8920, -1480,   935, z_2f + 0.002, h_2f, 0.00, 2.500, col_2f)
-    build_window("2F_Win_Washing_S",  -8960, -6870, -1525, -1445, z_2f + 0.002, h_2f, 0.00, 2.500, col_2f)
-    add_box_mm("2F_Win_Washing_CornerPost", -9005, -8920, -1530, -1445, z_2f + 0.002, z_2f + 2.500, MATS["Window_Frame"], col_2f)
-    build_window("2F_Win_Balcony_W",  -6955, -6880, -4550, -3450, z_2f + 0.002, h_2f, 0.00, 2.500, col_2f)
-    build_window("2F_Win_Balcony_WN", -6955, -6880, -2620, -2305, z_2f + 0.002, h_2f, 0.00, 2.500, col_2f)
+    # Full floor-to-ceiling exterior curtain glass (h1_sill=0.00, h2_win=h_2f) for NW Tatami & SW Laundry (no solid wall facing drying balcony)
+    build_window("2F_Win_Washing_W",  -9000, -8920, -1480,   767, z_2f + 0.002, h_2f, 0.00, h_2f, col_2f)
+    build_window("2F_Win_Washing_S",  -8960, -6880, -1525, -1445, z_2f + 0.002, h_2f, 0.00, h_2f, col_2f)
+    add_box_mm("2F_Win_Washing_CornerPost", -9005, -8920, -1530, -1445, z_2f + 0.002, z_2f + h_2f, MATS["Window_Frame"], col_2f)
+    build_window("2F_Win_Balcony_W",  -6955, -6880, -4550, -3450, z_2f + 0.002, h_2f, 0.00, h_2f, col_2f)
+    build_window("2F_Win_Balcony_WN", -6955, -6880, -2620, -1525, z_2f + 0.002, h_2f, 0.00, h_2f, col_2f)
+    add_box_mm("2F_Win_Tatami_SE_Post", -6960, -6880, -1530, -1445, z_2f + 0.002, z_2f + h_2f, MATS["Window_Frame"], col_2f)
     build_window("2F_Win_Balcony_S",  -6920, -5345, -4595, -4515, z_2f + 0.002, h_2f, 0.00, 2.500, col_2f)
-    add_box_mm("2F_Win_Balcony_CornerPost", -6960, -6880, -4600, -4515, z_2f + 0.002, z_2f + 2.500, MATS["Window_Frame"], col_2f)
+    add_box_mm("2F_Win_Balcony_CornerPost", -6960, -6880, -4600, -4515, z_2f + 0.002, z_2f + h_2f, MATS["Window_Frame"], col_2f)
     build_window("2F_Win_MasterBath", -3609, -3369, -5280, -4630, z_2f + 0.002, h_2f, 0.86, 1.75, col_2f)
     build_window("2F_Win_MasterBed",   6502,  6742, -5280, -2140, z_2f + 0.002, h_2f, 0.30, 2.05, col_2f)
     build_window("2F_Win_ParentRoom",  6502,  6742, -1340,  1130, z_2f + 0.002, h_2f, 0.20, 2.20, col_2f)
@@ -7273,7 +8542,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
                 for pk, pz in enumerate((z_floor + 0.94, z_floor + 1.28), 1):
                     add_box_mm(f"{name}_{ltag}_Post{sgn_i}_{pk}", sx0, sx1, hy - 5.0, hy + 5.0, pz - 0.005, pz + 0.005, frame_mat, col)
 
-    build_double_sliding_glass_door("2F_Door_WIC_Bath", -610, -450, -4540, -3485, z_2f + 0.002, h_2f, 2.500, col_2f)
+    build_double_sliding_glass_door("2F_Door_WIC_Bath", -486, -326, -4540, -3485, z_2f + 0.002, h_2f, 2.500, col_2f)
 
     # 2F Furniture & Fixtures (West/SW calibrated to Kujiale 装修图纸.dwg & 全屋定制_CAD)
     def add_cyl_x_mm(name, x0_mm, x1_mm, cy_mm, cz_m, r_mm, mat, col, segs=32):
@@ -7308,22 +8577,22 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     # 1A. NW Window Alcove: Tatami Platform + Hanging Wardrobe (5086/5088/5091/5093/5095, unified 2.50m datum)
     # Clear walls: West=-8918, East pier/opening=-6868, South=-1420, North=+960
     add_box_mm("2F_ChildTatami_ToeKick_E", -6935.0, -6895.0, -1415.0, 260.0, zf_2f, z_2f + 0.045, MATS["OLO_ToeKick_Black"], col_2f)
-    add_box_mm("2F_ChildTatami_Plinth", -8910.0, -6935.0, -1415.0, 955.0, zf_2f, z_2f + 0.045, MATS["Cabinet_Cream"], col_2f)
-    add_box_mm("2F_ChildTatami_Base", -8910.0, -6895.0, -1415.0, 955.0, z_2f + 0.045, z_2f + 0.415, MATS["Cabinet_Cream"], col_2f)
-    for _td_i, (_dy0, _dy1) in enumerate(((-1395.0, -575.0), (-565.0, 255.0)), 1):
+    add_box_mm("2F_ChildTatami_Plinth", -8910.0, -6935.0, -1415.0, 787.0, zf_2f, z_2f + 0.045, MATS["Cabinet_Cream"], col_2f)
+    add_box_mm("2F_ChildTatami_Base", -8910.0, -6895.0, -1415.0, 787.0, z_2f + 0.045, z_2f + 0.415, MATS["Cabinet_Cream"], col_2f)
+    for _td_i, (_dy0, _dy1) in enumerate(((-1395.0, -610.0), (-600.0, 185.0)), 1):
         add_box_mm(f"2F_ChildTatami_Drawer_{_td_i}", -6895.0, -6873.0, _dy0, _dy1, z_2f + 0.050, z_2f + 0.405, MATS["Cabinet_Walnut"], col_2f)
         _dym = 0.5 * (_dy0 + _dy1)
         add_box_mm(f"2F_ChildTatami_DrawerPull_{_td_i}", -6873.0, -6862.0, _dym - 110.0, _dym + 110.0, z_2f + 0.365, z_2f + 0.388, MATS["Stair_Bronze_Iron"], col_2f)
 
     # Walnut Tatami deck with 6 top-lift hatch seams (2x3 grid per 5095) + window-sill backrest trim
-    add_box_mm("2F_ChildTatami_Top", -8910.0, -6873.0, -1415.0, 360.0, z_2f + 0.415, z_2f + 0.440, MATS["Cabinet_Walnut"], col_2f)
-    add_box_mm("2F_ChildTatami_HatchSeam_X", -7894.0, -7888.0, -1410.0, 355.0, z_2f + 0.436, z_2f + 0.442, MATS["Cabinet_Charcoal"], col_2f)
-    for _hy_i, _hy in enumerate((-823.0, -232.0), 1):
+    add_box_mm("2F_ChildTatami_Top", -8910.0, -6873.0, -1415.0, 192.0, z_2f + 0.415, z_2f + 0.440, MATS["Cabinet_Walnut"], col_2f)
+    add_box_mm("2F_ChildTatami_HatchSeam_X", -7894.0, -7888.0, -1410.0, 187.0, z_2f + 0.436, z_2f + 0.442, MATS["Cabinet_Charcoal"], col_2f)
+    for _hy_i, _hy in enumerate((-880.0, -345.0), 1):
         add_box_mm(f"2F_ChildTatami_HatchSeam_Y{_hy_i}", -8905.0, -6878.0, _hy - 3.0, _hy + 3.0, z_2f + 0.436, z_2f + 0.442, MATS["Cabinet_Charcoal"], col_2f)
-    add_box_mm("2F_ChildTatami_RimTrim_W", -8910.0, -8875.0, -1415.0, 360.0, z_2f + 0.440, z_2f + 0.460, MATS["Cabinet_Walnut"], col_2f)
+    add_box_mm("2F_ChildTatami_RimTrim_W", -8910.0, -8875.0, -1415.0, 192.0, z_2f + 0.440, z_2f + 0.460, MATS["Cabinet_Walnut"], col_2f)
     add_box_mm("2F_ChildTatami_RimTrim_S", -8875.0, -6875.0, -1415.0, -1380.0, z_2f + 0.440, z_2f + 0.460, MATS["Cabinet_Walnut"], col_2f)
     # Woven tatami mattress + 2 backrest cushions + low square tea table + 2 floor cushions
-    add_box_mm("2F_ChildTatami_Mat", -8865.0, -6905.0, -1370.0, 340.0, z_2f + 0.440, z_2f + 0.485, MATS["Bed_Linen"], col_2f, r_corner=24.0)
+    add_box_mm("2F_ChildTatami_Mat", -8865.0, -6905.0, -1370.0, 172.0, z_2f + 0.440, z_2f + 0.485, MATS["Bed_Linen"], col_2f, r_corner=24.0)
     add_box_mm("2F_ChildTatami_BackCushion_L", -8560.0, -7940.0, 210.0, 345.0, z_2f + 0.485, z_2f + 0.785, MATS["Bed_Throw"], col_2f, r_corner=35.0)
     add_box_mm("2F_ChildTatami_BackCushion_R", -7860.0, -7240.0, 210.0, 345.0, z_2f + 0.485, z_2f + 0.785, MATS["Bed_Linen"], col_2f, r_corner=35.0)
     add_box_mm("2F_ChildTatami_TeaTable_Top", -8120.0, -7640.0, -840.0, -360.0, z_2f + 0.765, z_2f + 0.800, MATS["Cabinet_Walnut"], col_2f, r_corner=18.0)
@@ -7373,6 +8642,12 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_Pane", _gx_a + 22.0, _gx_b - 22.0, 366.0, 376.0, _gz_a + 0.022, _gz_b - 0.022, MATS["Window_Glass"], col_2f)
     add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_Handle", _gx_a + 6.0, _gx_a + 16.0, 349.0, 360.0, z_2f + 0.960, z_2f + 1.520, MATS["Stair_Bronze_Iron"], col_2f)
     add_box_mm("2F_ChildTatami_Soffit", -8910.0, -6875.0, 360.0, 955.0, z_2f + 2.500, z_2f + h_2f, MATS["Pure_White_Ceiling"], col_2f)
+    # Shift Tatami wardrobe, garments, soffit & back cushions -168mm South to match 2272mm NW Tatami depth (WechatIMG7)
+    for _ob in col_2f.objects:
+        if _ob.name.startswith(("2F_ChildTatami_Wardrobe_", "2F_ChildTatami_Garment_", "2F_ChildTatami_Soffit", "2F_ChildTatami_BackCushion_")):
+            for _v in _ob.data.vertices:
+                _v.co.y -= 0.168
+            _ob.data.update()
 
     # Child Bedroom Sleeping Zone (18.12 m²)
     build_bed("2F_Child_Bed", -5986, -4186, -1740, 260, z_2f, "top", col_2f)
@@ -7512,19 +8787,55 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     add_cyl_mm("2F_SW_WinCab_FaucetNozzle", -6380.0, -4305.0, 11.0, z_2f + 1.140, z_2f + 1.170, MATS["Gold_Brass"], col_2f, segs=16)
     add_box_mm("2F_SW_WinCab_FaucetLever", -6352.0, -6320.0, -4450.0, -4420.0, z_2f + 0.960, z_2f + 0.978, MATS["Gold_Brass"], col_2f)
 
-    # Updated Master Bathroom (7.24 m², wet/dry partition)
-    pts_tub = []
-    for k in range(28):
-        a = 2.0 * math.pi * k / 28.0
-        pts_tub.append((-2653.0 + 370.0*math.cos(a), -4555.0 + 735.0*math.sin(a)))
-    add_prism("2F_MasterBath_Tub", pts_tub, zf_2f, zf_2f + 0.58, MATS["Sanitary_White"], col_2f)
-    add_box_mm("2F_MasterBath_ShowerGlass", -1595, -1575, -3760, -3411, zf_2f, zf_2f + 2.15, MATS["Window_Glass"], col_2f)
-    add_cyl_mm("2F_MasterBath_ShowerHead", -2530, -2960, 100, zf_2f + 2.12, zf_2f + 2.15, MATS["Gold_Brass"], col_2f)
-    add_box_mm("2F_MasterBath_Vanity", -1495, -615, -3360, -2850, zf_2f, zf_2f + 0.84, MATS["Cabinet_Walnut"], col_2f)
-    add_cyl_mm("2F_MasterBath_Basin1", -1055, -3100, 180, zf_2f + 0.842, zf_2f + 0.94, MATS["Sanitary_White"], col_2f)
-    add_box_mm("2F_MasterBath_Mirror", -1460, -650, -2862, -2850, zf_2f + 1.05, zf_2f + 2.05, MATS["Mirror_Silver"], col_2f)
-    add_box_mm("2F_MasterBath_Toilet", -1320, -880, -5250, -4560, zf_2f, zf_2f + 0.42, MATS["Sanitary_White"], col_2f, r_corner=60.0)
-    add_box_mm("2F_MasterBath_ToiletTank", -1320, -880, -5250, -5050, zf_2f, zf_2f + 0.78, MATS["Sanitary_White"], col_2f, r_corner=30.0)
+    # Updated Master Bathroom (Plan B — calibrated to WechatIMG7.jpg hand-measured sketch):
+    # - 100mm Wet/Dry Partition Wall at X=-1789..-1689 with 940mm full-height glass shower door (Y=-4360..-3420)
+    # - West Wet Zone (X=-3338..-1789, 1549mm): Horizontal E-W soaking tub (1385x740mm, 15mm clear of South wall) + North walk-in rain shower + West niche
+    # - East Dry Zone (X=-1689..-486, EXACT 1203mm): Full-width 1203mm walnut/marble vanity + centered oval basin + backlit mirror + South concealed-cistern toilet
+    # Dry/wet area open (NO partition door or wall at separation; ONLY 1 wall next to vanity basin)
+    add_box_mm("2F_MasterBath_PartWall_N",   -1789.0, -1689.0, -3420.0, -2846.0, z_2f, z_2f + h_2f, MATS["Wall_New"], col_2f)
+
+    # Horizontal E-W Sculpted Freestanding Soaking Bathtub along South wall (X=-3318..-1933 = 1385mm, Y=-5235..-4495 = 740mm)
+    def _stadium_pts(x0_mm, x1_mm, y0_mm, y1_mm, n_arc=10):
+        ry = 0.5 * (y1_mm - y0_mm)
+        cy = 0.5 * (y0_mm + y1_mm)
+        cx_l, cx_r = x0_mm + ry, x1_mm - ry
+        pts = []
+        for k in range(n_arc + 1):
+            a = 0.5 * math.pi + math.pi * (k / n_arc)
+            pts.append((cx_l + ry * math.cos(a), cy + ry * math.sin(a)))
+        for k in range(n_arc + 1):
+            a = -0.5 * math.pi + math.pi * (k / n_arc)
+            pts.append((cx_r + ry * math.cos(a), cy + ry * math.sin(a)))
+        return pts
+
+    add_prism("2F_MasterBath_Tub", _stadium_pts(-3318.0, -1933.0, -5235.0, -4495.0), zf_2f, zf_2f + 0.56, MATS["Sanitary_White"], col_2f)
+    add_prism("2F_MasterBath_TubBasin", _stadium_pts(-3253.0, -1998.0, -5170.0, -4560.0), zf_2f + 0.54, zf_2f + 0.565, MATS["Counter_Marble"], col_2f)
+    add_cyl_mm("2F_MasterBath_TubDrain", -3120.0, -4865.0, 26.0, zf_2f + 0.562, zf_2f + 0.570, MATS["B2_Chrome_Silver"], col_2f, segs=16)
+    add_cyl_mm("2F_MasterBath_TubFaucetPost", -3240.0, -4565.0, 16.0, zf_2f, zf_2f + 0.86, MATS["Gold_Brass"], col_2f, segs=14)
+    add_box_mm("2F_MasterBath_TubFaucetSpout", -3248.0, -3232.0, -4740.0, -4565.0, zf_2f + 0.84, zf_2f + 0.86, MATS["Gold_Brass"], col_2f)
+
+    # North Walk-In Rain Shower & West Shower Niche
+    add_cyl_mm("2F_MasterBath_ShowerHead", -2563.0, -2950.0, 135.0, zf_2f + 2.13, zf_2f + 2.16, MATS["Gold_Brass"], col_2f, segs=24)
+    add_box_mm("2F_MasterBath_ShowerArm", -2575.0, -2551.0, -2950.0, -2742.0, zf_2f + 2.14, zf_2f + 2.165, MATS["Gold_Brass"], col_2f)
+    add_box_mm("2F_MasterBath_ShowerBar", -2573.0, -2553.0, -2766.0, -2746.0, zf_2f + 1.02, zf_2f + 2.15, MATS["Gold_Brass"], col_2f)
+    add_box_mm("2F_MasterBath_ShowerValve", -2640.0, -2486.0, -2774.0, -2742.0, zf_2f + 1.00, zf_2f + 1.08, MATS["Gold_Brass"], col_2f)
+    add_box_mm("2F_MasterBath_WestNicheB", -3338.0, -3240.0, -3560.0, -2810.0, zf_2f + 0.94, zf_2f + 0.97, MATS["Counter_Marble"], col_2f)
+    add_box_mm("2F_MasterBath_WestNicheT", -3338.0, -3240.0, -3560.0, -2810.0, zf_2f + 1.44, zf_2f + 1.47, MATS["Counter_Marble"], col_2f)
+
+    # East Dry Zone (1203mm wide: X=-1689..-486): Full-width floating vanity + oval basin + backlit mirror + South concealed-cistern toilet
+    add_box_mm("2F_MasterBath_Vanity", -1684.0, -491.0, -3410.0, -2850.0, zf_2f + 0.30, zf_2f + 0.81, MATS["Cabinet_Walnut"], col_2f)
+    add_box_mm("2F_MasterBath_VanityTop", -1687.0, -488.0, -3415.0, -2848.0, zf_2f + 0.81, zf_2f + 0.855, MATS["Counter_Marble"], col_2f)
+    _pts_basin = [(-1088.0 + 255.0 * math.cos(2.0 * math.pi * k / 24.0), -3130.0 + 180.0 * math.sin(2.0 * math.pi * k / 24.0)) for k in range(24)]
+    add_prism("2F_MasterBath_Basin1", _pts_basin, zf_2f + 0.855, zf_2f + 0.955, MATS["Sanitary_White"], col_2f)
+    add_cyl_mm("2F_MasterBath_BasinFaucet", -1088.0, -2915.0, 16.0, zf_2f + 0.855, zf_2f + 1.075, MATS["Gold_Brass"], col_2f, segs=14)
+    add_box_mm("2F_MasterBath_BasinSpout", -1098.0, -1078.0, -3040.0, -2915.0, zf_2f + 1.055, zf_2f + 1.075, MATS["Gold_Brass"], col_2f)
+    add_box_mm("2F_MasterBath_Mirror", -1635.0, -540.0, -2864.0, -2850.0, zf_2f + 1.02, zf_2f + 2.12, MATS["Mirror_Silver"], col_2f)
+    add_box_mm("2F_MasterBath_MirrorLED", -1645.0, -530.0, -2854.0, -2848.0, zf_2f + 1.01, zf_2f + 2.13, MATS["Warm_LED_Glow"], col_2f)
+    add_box_mm("2F_MasterBath_ToiletLedge", -1689.0, -486.0, -5250.0, -5070.0, zf_2f, zf_2f + 1.02, MATS["Wall_New"], col_2f)
+    add_box_mm("2F_MasterBath_ToiletLedgeTop", -1689.0, -486.0, -5250.0, -5068.0, zf_2f + 1.02, zf_2f + 1.05, MATS["Counter_Marble"], col_2f)
+    add_box_mm("2F_MasterBath_ToiletFlush", -1156.0, -1020.0, -5072.0, -5064.0, zf_2f + 0.82, zf_2f + 0.92, MATS["Gold_Brass"], col_2f)
+    add_box_mm("2F_MasterBath_Toilet", -1278.0, -898.0, -5070.0, -4540.0, zf_2f + 0.06, zf_2f + 0.42, MATS["Sanitary_White"], col_2f, r_corner=95.0)
+    add_box_mm("2F_MasterBath_ToiletLid", -1274.0, -902.0, -5065.0, -4555.0, zf_2f + 0.42, zf_2f + 0.45, MATS["Sanitary_White"], col_2f, r_corner=90.0)
     # W.I.C
     # add_box_mm("2F_WIC_Wardrobe_N", -440, 1355, -3350, -2810, zf_2f, z_2f + 2.35, MATS["Cabinet_Walnut"], col_2f)  # replaced by f2_wic_spec (rev. 2026-10-28)
     # add_box_mm("2F_WIC_Wardrobe_S", -440, 1355, -5240, -4700, zf_2f, z_2f + 2.35, MATS["Cabinet_Walnut"], col_2f)  # replaced by f2_wic_spec (rev. 2026-10-28)
@@ -7733,10 +9044,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     add_box_mm("2F_WIC_DispN_RailB_Knuckle_1", 1474.0, 1496.0, -2894.0, -2872.0, z_2f + 2.0200, z_2f + 2.0950, MATS["RoseGold_Metal"], col_2f)
     add_box_mm("2F_WIC_DispN_Books", 1280.0, 1420.0, -3348.0, -3198.0, z_2f + 0.9000, z_2f + 1.1800, MATS["Book_Cream"], col_2f)
     add_box_mm("2F_WIC_DispN_Vase", 1290.0, 1420.0, -3100.0, -2970.0, z_2f + 1.4650, z_2f + 1.6800, MATS["OLO_Cab_White"], col_2f)
-    # Calibrate 2F WIC (+213 mm East divider -> 1573..1713) cleanly in vertex space:
+    # Calibrate 2F WIC (+213 mm East divider -> 1573..1713 & West wall -> -486..-376 giving 1950mm net WIC per WechatIMG7):
     # - Display alcoves, partitions, and N Bulkhead_Pass translate +213mm East (1220..1500 -> 1433..1713)
-    # - North & South wardrobe runs expand smoothly from -450..1220 to -450..1433 (zero gap to display back)
-    _wic_scale_x = (1433.0 - (-450.0)) / (1220.0 - (-450.0))
+    # - North & South wardrobe runs fit cleanly from -376 to +1433 (1950mm WIC net width)
+    _wic_scale_x = (1433.0 - (-376.0)) / (1220.0 - (-450.0))
     for _ob in col_2f.objects:
         if not _ob.data or not hasattr(_ob.data, "vertices"):
             continue
@@ -7747,7 +9058,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             _ob.data.update()
         elif _nm.startswith(("2F_WIC_N_", "2F_WIC_S_")):
             for _v in _ob.data.vertices:
-                _v.co.x = -0.450 + (_v.co.x - (-0.450)) * _wic_scale_x
+                _v.co.x = -0.376 + (_v.co.x - (-0.450)) * _wic_scale_x
             _ob.data.update()
             if _ob.data.uv_layers and _ob.data.uv_layers.active:
                 _uv_data = _ob.data.uv_layers.active.data
@@ -8159,10 +9470,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             add_box_mm(f"2F_MBR_OppCab_Col_Trim_{ci}", rx1 + 22.0, rx2 - 22.0, yf - scoop_d + 18.0, yf - scoop_d + 24.0, z0 + cz - 0.001, z0 + cz + 0.015, MATS["Antique_Champagne_Brass"], col_2f)
 
     build_2f_mbr_opp_wardrobe()
-    # 2F North Bedroom South Wall Opposite-Bed Cabinet & Curved Art Alcove (x: 1800..6633, y: -1720..-1420, depth=300mm, unified H=2485/2500mm)
+    # 2F North Bedroom South Wall Opposite-Bed Cabinet & Curved Art Alcove (x: 1800..6633, y: -1720..-1320, depth=400mm, unified H=2485/2500mm)
     def build_2f_northbed_opp_cabinet():
         yb = -1720.0
-        yf = -1420.0
+        yf = -1320.0
         z0 = z_2f
         h_cab = 2.485
         h_tot = 2.500

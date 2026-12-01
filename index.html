@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <script src="./config.js"></script>
   <title>ArchiSpace 4D | Online 3D Home Tour and Spatial Analysis</title>
   <meta name="description" content="Explore a four-storey home in 3D, follow a guided room-to-room tour, check door-swing clearances and measure in millimetres. No sign-up required." />
@@ -1492,6 +1495,7 @@
 
     const PRESETS = [
       { id: 'overview', name: '全屋鸟瞰', cam: [-10.8, 12.6, 16.2], target: [0.2, 0.9, 1.9], floors: ['2F', '1F', 'B1', 'B2'], hideCeilings: true, hideWalls: true },
+      { id: 'b1_sunken_garden', name: '1F/B1 下沉式回字玻璃花园', cam: [10.45, 3.65, -2.15], target: [7.78, -0.58, 0.12], floors: ['1F', 'B1'], hideCeilings: false, hideWalls: false },
       { id: 'b1_stairs_junction', name: 'B1↔1F & B1↔B2 双楼梯衔接', cam: [0.25, -1.20, 3.85], target: [1.45, -2.35, 0.25], floors: ['B1', 'B2'], hideCeilings: true, hideWalls: false },
       { id: 'b2_b1_lounge', name: 'B2+B1 挑空地下室', cam: [2.15, -3.00, 5.32], target: [2.15, -2.60, -0.20], floors: ['B1', 'B2'], hideCeilings: false, hideWalls: false },
       { id: 'b1_site_room', name: 'B1 负一楼实景书柜(图3)', cam: [2.35, -1.05, 1.35], target: [4.25, -1.35, -0.80], floors: ['B1', 'B2'], hideCeilings: false, hideWalls: false },
@@ -1525,7 +1529,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt63';
+    const VIEWER_BUILD = '20261201_opt64';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2002,10 +2006,10 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt63';
+    const ASSET_VERSION = '20261201_opt64';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
-    const FLOOR_BYTES_EST = { '1F': 7007312, 'B1': 905056, 'B2': 2607684, '2F': 5157676 };
+    const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3503572 };
     const floorBytesLoaded = { '1F': 0, 'B1': 0, 'B2': 0, '2F': 0 };
     function loadPercent() {
       const tot = Object.values(FLOOR_BYTES_EST).reduce((a, b) => a + b, 0);
@@ -2159,6 +2163,8 @@
       applyCeilingVisibility();
       applyWallVisibility();
       applyFloorCheckboxes();
+      const initPresetId = URL_PARAMS.get('preset');
+      if (initPresetId) jumpToPresetById(initPresetId);
       refreshShadows();
       syncBodyState();
       updateBriefSummary();
