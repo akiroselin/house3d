@@ -672,6 +672,32 @@
     }
     .measure-3d-tag .sub { font-size: 10px; color: var(--text-secondary); display: block; }
     .measure-3d-del { margin-left: 6px; color: #FCA5A5; cursor: pointer; font-weight: 700; background: transparent; border: none; }
+    .sh-pill-tag {
+      position: absolute; transform: translate(-50%, -115%);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      background: rgba(16, 18, 24, 0.90); backdrop-filter: blur(8px);
+      border: 1px solid rgba(45, 212, 191, 0.45); color: var(--text-primary);
+      font-size: 11px; white-space: nowrap; pointer-events: auto; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); transition: transform 0.14s, border-color 0.14s;
+    }
+    .sh-pill-tag:hover { transform: translate(-50%, -122%) scale(1.04); border-color: var(--accent-gold); }
+    .sh-pill-tag .sh-occ { width: 7px; height: 7px; border-radius: 50%; background: #64748B; flex-shrink: 0; }
+    .sh-pill-tag .sh-occ.on { background: #34D399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
+    .sh-pill-tag .sh-light-chip {
+      padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.08); color: var(--text-secondary);
+    }
+    .sh-pill-tag .sh-light-chip.on { background: rgba(212, 175, 99, 0.25); color: #FDE047; }
+    .sh-step-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .sh-step-chip {
+      font-size: 10px; padding: 2px 6px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hairline);
+      color: var(--text-secondary); line-height: 1.35;
+    }
+    .sh-step-chip.ok { border-color: rgba(52, 211, 153, 0.45); color: #6EE7B7; }
+    .sh-step-chip.obs { border-color: rgba(234, 179, 8, 0.45); color: #FDE047; }
+    .sh-step-chip.err { border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5; }
 
     /* Pin Comment Popover */
     #pin-popover {
@@ -929,6 +955,7 @@
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-garden" checked /> 显示花园</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-autorotate" checked /> 自动慢速旋转</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-shadows" /> 桌面静态阴影</label>
+          <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-sh-overlay" /> 显示 3D 智能传感胶囊</label>
         </div>
       </div>
       <div class="section">
@@ -1034,6 +1061,7 @@
       <button type="button" class="tab-btn" data-tab="analytics" title="体检">体检</button>
       <button type="button" class="tab-btn" data-tab="lifecycle" title="全链路">全链路(<span id="cnt-lc">12</span>)</button>
       <button type="button" class="tab-btn" data-tab="studio" title="工作室">工作室</button>
+      <button type="button" class="tab-btn" data-tab="smarthome" title="智控">智控</button>
     </div>
 
     <div class="tab-body active" id="tab-home">
@@ -1260,6 +1288,44 @@
       </div>
     </div>
 
+    <div class="tab-body" id="tab-smarthome">
+      <div class="list-card" style="gap:6px;border-color:rgba(45,212,191,0.38);">
+        <div class="list-card-top">
+          <strong style="color:#5EEAD4;">3D 智能家居数字孪生 · 空间智控</strong>
+          <span class="studio-badge ok" id="sh-conn-badge">离线孪生沙盘</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">房间实体绑定 + 中文规则默认「先观察后授权」+「发现→下发→回查验证」审计，支持装修弱电/传感器点位校核与 HA 实时同步。</div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-primary);cursor:pointer;">
+          <input type="checkbox" id="sh-overlay-chk" />
+          <span>在 3D 场景悬浮显示各房间温度 / 光照 / 开关胶囊</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button type="button" class="mini-btn" id="sh-sim-b1-study">模拟 B1 书房进人且暗(65 lx)</button>
+          <button type="button" class="mini-btn" id="sh-sim-conservatory">模拟花房升温 29.2°C</button>
+          <button type="button" class="mini-btn" id="sh-sim-sunken">模拟下沉花园入夜(45 lx)</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);display:flex;justify-content:space-between;align-items:center;">
+        <span>空间感知与设备绑定 (含点位预留)</span>
+        <span style="font-size:10px;color:var(--text-secondary);" id="sh-room-summary"></span>
+      </div>
+      <div id="sh-rooms-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+
+      <div style="font-size:11px;font-weight:700;color:#FDE047;margin-top:4px;">中文自然语言自动化规则 (先观察 · 再授权)</div>
+      <div class="list-card" style="gap:6px;">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:5px;">
+          <input type="text" id="sh-rule-input" class="clean-input" placeholder="例：1F 客厅有人且光线低于 90 lx 就打开波浪灯" />
+          <button type="button" class="send-btn" id="sh-rule-add-btn" style="padding:5px 10px;">编译规则</button>
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);">支持识别：房间名、有人/无人、光线低于 N lx、温度高/低于 N°C、湿度高于 N%、持续 N 秒。新规则默认观察，不直接控设备。</div>
+      </div>
+      <div id="sh-rules-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+
+      <div style="font-size:11px;font-weight:700;color:#6EE7B7;margin-top:4px;">「发现 → 执行 → 验证」审计时间线</div>
+      <div id="sh-timeline-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
     <div style="position:relative;">
       <div id="mention-popup" style="display:none;position:absolute;bottom:52px;left:12px;right:12px;background:var(--surface-elevated);border:1px solid var(--border-gold);border-radius:8px;padding:4px;z-index:20;max-height:130px;overflow-y:auto;"></div>
       <form class="chat-input-bar" id="chat-form">
@@ -1329,6 +1395,7 @@
       <button type="button" class="qa-sugg-btn" data-q="1F到B1、B1到B2双楼梯如何衔接？扶手什么材质？">双楼梯衔接与扶手</button>
       <button type="button" class="qa-sugg-btn" data-q="全屋预估总造价、各空间材料五金分别是什么？">全屋造价与材料五金</button>
       <button type="button" class="qa-sugg-btn" data-q="当前顾客需求和供应商待确认事项进度如何？">需求与当前进度</button>
+      <button type="button" class="qa-sugg-btn" data-q="1F玻璃花房现在温度多少？B1书房和下沉花园灯带开了吗？">全屋智能传感与灯控</button>
     </div>
 
     <!-- Always-Ready Bottom Smart House Q&A Bar -->
@@ -1529,7 +1596,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt64';
+    const VIEWER_BUILD = '20261201_opt65';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1938,6 +2005,13 @@
         markDirty(6);
       });
     }
+    const shOverlayCb = document.getElementById('toggle-sh-overlay');
+    if (shOverlayCb) {
+      shOverlayCb.checked = false;
+      shOverlayCb.addEventListener('change', (e) => {
+        if (typeof setSmartHomeOverlay === 'function') setSmartHomeOverlay(e.target.checked);
+      });
+    }
     syncBodyState();
 
     // Minimal Popover & Collaboration Disclosure Controls
@@ -2006,7 +2080,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt64';
+    const ASSET_VERSION = '20261201_opt65';
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3503572 };
@@ -2458,6 +2532,10 @@
       if (tabName === 'analytics') renderAnalyticsTab();
       else if (tabName === 'lifecycle') renderLifecycleTab();
       else if (tabName === 'studio') renderStudioTab();
+      else if (tabName === 'smarthome') {
+        if (typeof setSmartHomeOverlay === 'function' && !showSmartHomeOverlay) setSmartHomeOverlay(true);
+        if (typeof renderSmartHomeTab === 'function') renderSmartHomeTab();
+      }
     }
     document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab)));
 
@@ -2831,6 +2909,9 @@
         if (Array.isArray(pkt.sketchFiles)) sketchFilesList = pkt.sketchFiles;
         if (Array.isArray(pkt.videoCaptures)) videoCapturesList = pkt.videoCaptures;
         if (Array.isArray(pkt.blenderJobs)) blenderJobsList = pkt.blenderJobs;
+        if (pkt.smarthome && Array.isArray(pkt.smarthome.rooms) && typeof hydrateSmartHomeState === 'function') {
+          hydrateSmartHomeState(pkt.smarthome, true);
+        }
         if (pkt.cursors) Object.values(pkt.cursors).forEach(updateRemoteCursor);
         pruneRemoteCursors();
         renderRoster(); renderHomeTab(); renderChat(); renderVersionsTab(); renderBomTab(); renderPinsTab(); renderMeasuresTab();
@@ -3648,6 +3729,535 @@
         });
       }
     }
+
+    // =======================================================================
+    // SMART HOME 3D SPATIAL TWIN, RULE COMPILER ("OBSERVE-FIRST") & TIMELINE
+    // =======================================================================
+    const SH_STORAGE_KEY = 'house3d_smarthome_v1';
+    const SH_STEP_LABELS = {
+      'rule.matched': '条件匹配',
+      'rule.cooldown': '冷却跳过',
+      'rule.observed': '观察模式',
+      'rule.triggered': '规则触发',
+      'command.requested': '请求控制',
+      'command.dispatched': '指令下发',
+      'command.verified': '状态已验证',
+      'command.skipped': '已是目标状态',
+      'command.failed': '执行失败',
+    };
+    let showSmartHomeOverlay = false;
+    let shHaConnected = false;
+    let shApiReachable = false;
+    const shLightGroup = new THREE.Group();
+    shLightGroup.name = 'SmartHomeLights';
+    scene.add(shLightGroup);
+    const shPointLights = new Map();
+    const shRoomTags = new Map();
+
+    function createDefaultSmartHomeState() {
+      const now = Date.now();
+      return {
+        schemaVersion: 1,
+        rooms: [
+          { id: '1f_living', floor: '1F', name: '1F 客厅', presetId: '1f_living_fireplace', anchor: [2.85, 1.85, 2.20], occupancy: 'occupied', tempC: 23.8, humidity: 48, lux: 185, prewire: '零火双控 + 波浪天花 DALI 调光 + 毫米波存在' },
+          { id: '1f_dining', floor: '1F', name: '1F 餐厅与中厨', presetId: '1f_dining', anchor: [-2.80, 1.80, 1.50], occupancy: 'idle', tempC: 24.4, humidity: 52, lux: 240, prewire: '餐边柜灯带 24V 电源 + 灶台燃气/烟雾传感器' },
+          { id: '1f_conservatory', floor: '1F', name: '1F 东庭院玻璃花房', presetId: 'b1_sunken_garden', anchor: [9.10, 1.35, 3.55], occupancy: 'idle', tempC: 27.6, humidity: 61, lux: 620, prewire: '防潮温湿度探头 + 顶棚电动遮阳预留管' },
+          { id: 'b1_sunken', floor: 'B1', name: 'B1 下沉回字玻璃花园', presetId: 'b1_sunken_garden', anchor: [7.80, -0.35, 0.12], occupancy: 'idle', tempC: 20.4, humidity: 69, lux: 145, prewire: '防水 24V 回字台阶灯带 + 雨水/积水传感器' },
+          { id: 'b1_study', floor: 'B1', name: 'B1 夹层书房(韵律书柜)', presetId: 'b1_site_room', anchor: [3.95, -0.70, -1.10], occupancy: 'idle', tempC: 21.5, humidity: 58, lux: 72, prewire: '14 路竖向斜倾灯带驱动 + 书桌人体存在' },
+          { id: 'b2_lounge', floor: 'B2', name: 'B2 挑空茶室与健身区', presetId: 'b2_b1_lounge', anchor: [3.10, -2.55, 0.45], occupancy: 'idle', tempC: 19.8, humidity: 64, lux: 95, prewire: '新风除湿一体机 RS485 + 水光影灯控制' },
+          { id: '2f_mbr', floor: '2F', name: '2F 主卧与衣帽间', presetId: '2f_mbr_wardrobe', anchor: [4.55, 4.60, 3.60], occupancy: 'idle', tempC: 22.1, humidity: 47, lux: 110, prewire: '床头双控零火 + 光学木影梳妆台感应 + 窗帘电机' },
+          { id: '2f_north', floor: '2F', name: '2F 北次卧', presetId: '2f_north_wardrobe', anchor: [4.25, 4.55, -0.60], occupancy: 'idle', tempC: 21.8, humidity: 46, lux: 130, prewire: '圆弧格栅背光灯槽 + 静音风管温控面板' },
+        ],
+        devices: [
+          { entityId: 'light.1f_living_wave', name: '1F 客厅波浪天花洗墙灯', domain: 'light', roomId: '1f_living', floor: '1F', state: 'on', value: '亮度 72% · 3500K', powerW: 38, provenance: 'user-binding', anchor: [3.50, 2.35, 0.40] },
+          { entityId: 'climate.1f_living_ac', name: '1F 客厅中央空调', domain: 'climate', roomId: '1f_living', floor: '1F', state: 'on', value: '制冷 24°C', powerW: 620, provenance: 'ha-area', anchor: [1.85, 2.55, 2.80] },
+          { entityId: 'light.1f_dining_niche', name: '1F 餐边柜夹丝玻璃灯带', domain: 'light', roomId: '1f_dining', floor: '1F', state: 'on', value: '亮度 65% · 3000K', powerW: 24, provenance: 'user-binding', anchor: [-3.40, 1.55, 0.20] },
+          { entityId: 'fan.1f_conservatory_vent', name: '1F 玻璃花房换气扇', domain: 'fan', roomId: '1f_conservatory', floor: '1F', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [9.10, 2.15, 3.55] },
+          { entityId: 'cover.1f_conservatory_shade', name: '1F 玻璃花房电动遮阳帘', domain: 'cover', roomId: '1f_conservatory', floor: '1F', state: 'open', value: '已开启 100%', powerW: 0, provenance: 'ha-area', anchor: [9.10, 2.35, 2.40] },
+          { entityId: 'light.b1_sunken_glass_led', name: 'B1 回字玻璃台阶灯带', domain: 'light', roomId: 'b1_sunken', floor: 'B1', state: 'on', value: '琥珀暖光 55%', powerW: 32, provenance: 'user-binding', anchor: [7.80, -0.45, 0.12] },
+          { entityId: 'light.b1_study_bookshelf', name: 'B1 书柜竖向斜倾灯带', domain: 'light', roomId: 'b1_study', floor: 'B1', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [4.15, -0.75, -1.20] },
+          { entityId: 'humidifier.b2_dehumidifier', name: 'B2/B1 新风除湿系统', domain: 'humidifier', roomId: 'b2_lounge', floor: 'B2', state: 'on', value: '目标湿度 55%', powerW: 180, provenance: 'name-inference', anchor: [2.20, -2.10, 0.25] },
+          { entityId: 'light.b2_water_ripple', name: 'B2 电视墙水光影灯', domain: 'light', roomId: 'b2_lounge', floor: 'B2', state: 'on', value: '柔和氛围 50%', powerW: 18, provenance: 'user-binding', anchor: [4.95, -2.50, 0.85] },
+          { entityId: 'light.2f_mbr_bedend', name: '2F 主卧床尾白影木灯带', domain: 'light', roomId: '2f_mbr', floor: '2F', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [4.60, 4.35, 3.00] },
+          { entityId: 'cover.2f_mbr_curtain', name: '2F 主卧双轨电动窗帘', domain: 'cover', roomId: '2f_mbr', floor: '2F', state: 'open', value: '已开启 100%', powerW: 0, provenance: 'ha-area', anchor: [6.45, 4.90, 3.60] },
+          { entityId: 'light.2f_north_grille', name: '2F 次卧圆弧格栅氛围灯', domain: 'light', roomId: '2f_north', floor: '2F', state: 'off', value: '待机', powerW: 0, provenance: 'user-binding', anchor: [4.86, 4.45, -1.20] },
+        ],
+        rules: [
+          {
+            id: 'rule-b1-study-light',
+            intent: 'B1 书房有人且光线低于 100 lx 持续 10 秒就打开 B1 书柜竖向斜倾灯带',
+            roomId: 'b1_study', roomName: 'B1 夹层书房(韵律书柜)',
+            conditions: [{ kind: 'occupancy', op: 'eq', value: 'occupied', label: 'B1 书房有人' }, { kind: 'lux', op: 'lt', value: 100, label: '光照 < 100 lx' }],
+            durationSec: 10, cooldownSec: 45, actionLabel: '打开 B1 书柜竖向斜倾灯带', targetAction: 'on',
+            targetEntityIds: ['light.b1_study_bookshelf'], mode: 'authorized', lastTriggeredAt: 0, hitCount: 1,
+          },
+          {
+            id: 'rule-conservatory-vent',
+            intent: '1F 玻璃花房温度高于 28°C 持续 15 秒就打开花房换气扇',
+            roomId: '1f_conservatory', roomName: '1F 东庭院玻璃花房',
+            conditions: [{ kind: 'tempC', op: 'gt', value: 28.0, label: '温度 > 28.0°C' }],
+            durationSec: 15, cooldownSec: 60, actionLabel: '打开 1F 玻璃花房换气扇', targetAction: 'on',
+            targetEntityIds: ['fan.1f_conservatory_vent'], mode: 'observe', lastTriggeredAt: 0, hitCount: 0,
+          },
+          {
+            id: 'rule-b1-sunken-led',
+            intent: 'B1 下沉回字花园光线低于 90 lx 就打开回字玻璃台阶灯带',
+            roomId: 'b1_sunken', roomName: 'B1 下沉回字玻璃花园',
+            conditions: [{ kind: 'lux', op: 'lt', value: 90, label: '光照 < 90 lx' }],
+            durationSec: 10, cooldownSec: 60, actionLabel: '打开 B1 回字玻璃台阶灯带', targetAction: 'on',
+            targetEntityIds: ['light.b1_sunken_glass_led'], mode: 'observe', lastTriggeredAt: 0, hitCount: 0,
+          },
+        ],
+        timeline: [
+          {
+            id: 'tl-seed-1', ts: now - 120000, title: 'B1 回字玻璃台阶灯带巡检', roomName: 'B1 下沉回字玻璃花园', status: 'verified',
+            steps: [
+              { evType: 'rule.matched', label: '条件匹配', detail: '傍晚光照回落检查', ts: now - 120000 },
+              { evType: 'command.dispatched', label: '指令下发', detail: 'light.b1_sunken_glass_led → on', ts: now - 119500 },
+              { evType: 'command.verified', label: '状态已验证', detail: '已回查确认亮灯 (琥珀暖光 55%)', ts: now - 119000 },
+            ],
+          },
+        ],
+        activeEpisodeRules: {},
+      };
+    }
+
+    function loadLocalSmartHomeState() {
+      try {
+        const raw = localStorage.getItem(SH_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length) return parsed;
+        }
+      } catch (_) {}
+      return createDefaultSmartHomeState();
+    }
+    let smarthomeState = loadLocalSmartHomeState();
+
+    function saveLocalSmartHomeState() {
+      try { localStorage.setItem(SH_STORAGE_KEY, JSON.stringify(smarthomeState)); } catch (_) {}
+    }
+
+    function syncSmartHomeLightsTo3D() {
+      for (const dev of (smarthomeState.devices || [])) {
+        if (dev.domain !== 'light') continue;
+        let pt = shPointLights.get(dev.entityId);
+        if (!pt) {
+          pt = new THREE.PointLight(0xffcf87, 0, 5.2, 1.8);
+          if (Array.isArray(dev.anchor) && dev.anchor.length === 3) {
+            pt.position.set(dev.anchor[0], dev.anchor[1], dev.anchor[2]);
+          }
+          shLightGroup.add(pt);
+          shPointLights.set(dev.entityId, pt);
+        }
+        const flVis = !dev.floor || !floorGroups[dev.floor] || floorGroups[dev.floor].visible;
+        pt.visible = flVis;
+        pt.intensity = dev.state === 'on' ? 2.4 : 0.0;
+      }
+      markDirty(4);
+    }
+
+    function ensureSmartHomeRoomTags() {
+      const activeIds = new Set((smarthomeState.rooms || []).map((r) => r.id));
+      for (const [rid, entry] of shRoomTags.entries()) {
+        if (!activeIds.has(rid)) {
+          entry.el.remove();
+          shRoomTags.delete(rid);
+        }
+      }
+      for (const r of (smarthomeState.rooms || [])) {
+        let entry = shRoomTags.get(r.id);
+        if (!entry) {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'sh-pill-tag';
+          el.style.display = 'none';
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const lightDev = (smarthomeState.devices || []).find((d) => d.roomId === r.id && d.domain === 'light')
+              || (smarthomeState.devices || []).find((d) => d.roomId === r.id);
+            if (r.presetId) jumpToPresetById(r.presetId);
+            if (lightDev) toggleSmartHomeDevice(lightDev.entityId);
+          });
+          overlayLayer.appendChild(el);
+          entry = { room: r, pos: new THREE.Vector3(...(r.anchor || [0, 1.5, 0])), el };
+          shRoomTags.set(r.id, entry);
+        } else {
+          entry.room = r;
+          if (Array.isArray(r.anchor)) entry.pos.set(...r.anchor);
+        }
+        const lightDev = (smarthomeState.devices || []).find((d) => d.roomId === r.id && d.domain === 'light')
+          || (smarthomeState.devices || []).find((d) => d.roomId === r.id);
+        const lit = lightDev && (lightDev.state === 'on' || lightDev.state === 'open');
+        const chipLbl = lightDev ? (lit ? '开启' : '关闭') : '传感';
+        entry.el.innerHTML = `<span class="sh-occ ${r.occupancy === 'occupied' ? 'on' : ''}"></span><span>${escapeHtml(r.name)}</span><span style="color:#7DD3FC;font-family:var(--font-mono);">${r.tempC}°C · ${r.lux}lx</span><span class="sh-light-chip ${lit ? 'on' : ''}">${chipLbl}</span>`;
+      }
+    }
+
+    function setSmartHomeOverlay(on) {
+      showSmartHomeOverlay = !!on;
+      const chkTop = document.getElementById('toggle-sh-overlay');
+      const chkTab = document.getElementById('sh-overlay-chk');
+      if (chkTop) chkTop.checked = showSmartHomeOverlay;
+      if (chkTab) chkTab.checked = showSmartHomeOverlay;
+      if (showSmartHomeOverlay) ensureSmartHomeRoomTags();
+      else {
+        for (const entry of shRoomTags.values()) entry.el.style.display = 'none';
+      }
+      markDirty(4);
+    }
+
+    function hydrateSmartHomeState(nextState, fromBackend = false) {
+      if (!nextState || !Array.isArray(nextState.rooms)) return;
+      smarthomeState = nextState;
+      shApiReachable = fromBackend || shApiReachable;
+      saveLocalSmartHomeState();
+      syncSmartHomeLightsTo3D();
+      if (showSmartHomeOverlay) ensureSmartHomeRoomTags();
+      renderSmartHomeTab();
+    }
+
+    function shMatchRoomLocal(text) {
+      const t = (text || '').toLowerCase();
+      const map = [
+        ['b1_sunken', ['下沉', '回字', '太湖石', '下沉花园']],
+        ['1f_conservatory', ['花房', '玻璃房', '阳光房', '热带植物']],
+        ['b1_study', ['书房', '书柜', 'b1夹层', '夹层']],
+        ['b2_lounge', ['b2', '地下室', '茶室', '麻将', '健身', '单车']],
+        ['1f_dining', ['餐厅', '餐边柜', '厨房', '灶台']],
+        ['1f_living', ['客厅', '壁炉', '波浪天花']],
+        ['2f_mbr', ['主卧', '衣帽间', '梳妆台', '床尾柜']],
+        ['2f_north', ['次卧', '北卧', '格栅']],
+      ];
+      for (const [rid, kws] of map) {
+        if (kws.some((kw) => t.includes(kw))) return smarthomeState.rooms.find((r) => r.id === rid) || null;
+      }
+      return null;
+    }
+
+    function shCompileRuleLocal(intentText) {
+      const text = String(intentText || '').trim();
+      if (text.length < 6) throw new Error('请完整描述触发条件与设备动作，例如：1F 客厅有人且光线低于 90 lx 就打开波浪灯');
+      const room = shMatchRoomLocal(text) || smarthomeState.rooms[0];
+      const conds = [];
+      if (/有人|人体|存在|进入/.test(text)) conds.push({ kind: 'occupancy', op: 'eq', value: 'occupied', label: `${room.name} 有人` });
+      if (/无人|离开|没人/.test(text)) conds.push({ kind: 'occupancy', op: 'eq', value: 'idle', label: `${room.name} 无人` });
+      if (/暗|光线不足|亮度低|光线\s*(?:低于|小于)|(?:低于|小于)\s*\d+\s*(?:lx|勒克斯)/i.test(text)) {
+        const m = text.match(/(?:低于|小于|<)\s*(\d+)\s*(?:lx|勒克斯)?/i);
+        const lux = m ? Number(m[1]) : 100;
+        conds.push({ kind: 'lux', op: 'lt', value: lux, label: `光照 < ${lux} lx` });
+      }
+      if (/温度\s*(?:高于|大于|超过|>)|太热|升温/.test(text)) {
+        const m = text.match(/(?:高于|大于|超过|>)\s*(\d+(?:\.\d+)?)\s*(?:度|°?C)?/i);
+        const temp = m ? Number(m[1]) : 28.0;
+        conds.push({ kind: 'tempC', op: 'gt', value: temp, label: `温度 > ${temp.toFixed(1)}°C` });
+      }
+      if (/湿度\s*(?:高于|大于|超过|>)|潮湿/.test(text)) {
+        const m = text.match(/(?:高于|大于|超过|>)\s*(\d+)\s*%?/);
+        const hum = m ? Number(m[1]) : 70;
+        conds.push({ kind: 'humidity', op: 'gt', value: hum, label: `湿度 > ${hum}%` });
+      }
+      if (!conds.length) throw new Error('未识别到传感条件（请包含如 有人 / 光线低于 100 lx / 温度高于 28°C / 湿度高于 70%）');
+      const actM = text.match(/(?:就|则|便|时|后)[，,\s]*(.+)$/) || text.match(/((?:打开|开启|关闭|关掉|拉开|拉上|启动).+)$/);
+      const actionLabel = (actM ? actM[1] : '').trim();
+      if (!actionLabel) throw new Error('未识别到执行动作，请写明要打开或关闭哪台设备');
+      let targetAction = /关闭|关掉|关上|停止/.test(actionLabel) ? 'off' : 'on';
+      if (/拉开|开启遮阳/.test(actionLabel)) targetAction = 'open';
+      else if (/拉上|合上窗帘/.test(actionLabel)) targetAction = 'closed';
+      const roomDevs = smarthomeState.devices.filter((d) => d.roomId === room.id);
+      const wantDom = /窗帘|遮阳/.test(actionLabel) ? 'cover' : (/风扇|换气|通风/.test(actionLabel) ? 'fan' : (/空调/.test(actionLabel) ? 'climate' : (/除湿|新风/.test(actionLabel) ? 'humidifier' : 'light')));
+      const devs = roomDevs.filter((d) => d.domain === wantDom);
+      const picked = devs.length ? devs : roomDevs.slice(0, 1);
+      const durM = text.match(/持续\s*(\d+)\s*秒/);
+      return {
+        id: 'rule-' + Math.random().toString(36).slice(2, 8),
+        intent: text, roomId: room.id, roomName: room.name, conditions: conds,
+        durationSec: durM ? Math.max(1, Number(durM[1])) : 10, cooldownSec: 45,
+        actionLabel, targetAction, targetEntityIds: picked.map((d) => d.entityId),
+        mode: 'observe', lastTriggeredAt: 0, hitCount: 0,
+      };
+    }
+
+    function shDispatchDeviceLocal(entityId, targetState = null, sourceTitle = '手动控制台') {
+      const dev = smarthomeState.devices.find((d) => d.entityId === entityId);
+      if (!dev) return;
+      const room = smarthomeState.rooms.find((r) => r.id === dev.roomId);
+      const ts = Date.now();
+      const nextState = targetState || (dev.domain === 'cover' ? (dev.state === 'open' ? 'closed' : 'open') : (dev.state === 'on' ? 'off' : 'on'));
+      const steps = [
+        { evType: 'command.requested', label: '请求控制', detail: `${dev.name} → ${nextState}`, ts },
+        { evType: 'command.dispatched', label: '指令下发', detail: `${entityId} · 本地数字孪生`, ts: ts + 60 },
+      ];
+      if (nextState === dev.state) {
+        steps.push({ evType: 'command.skipped', label: '已是目标状态', detail: `${dev.name} 已保持 ${nextState}`, ts: ts + 120 });
+      } else {
+        dev.state = nextState;
+        if (dev.domain === 'cover') dev.value = nextState === 'open' ? '已开启 100%' : '已闭合遮阳';
+        else if (dev.domain === 'light') dev.value = nextState === 'on' ? '暖光照明中 75%' : '待机';
+        else if (dev.domain === 'climate') dev.value = nextState === 'on' ? '制冷 24°C' : '关机';
+        else if (dev.domain === 'fan') dev.value = nextState === 'on' ? '高速换气中' : '待机';
+        else if (dev.domain === 'humidifier') dev.value = nextState === 'on' ? '除湿运行中 (目标55%)' : '待机';
+        dev.powerW = (nextState === 'off' || nextState === 'closed') ? 0 : (dev.powerW || 36);
+        steps.push({ evType: 'command.verified', label: '状态已验证', detail: `${dev.name} = ${dev.state} (${dev.value})`, ts: ts + 180 });
+      }
+      smarthomeState.timeline.unshift({
+        id: 'tl-' + Math.random().toString(36).slice(2, 8),
+        ts, title: sourceTitle, roomName: room ? room.name : dev.floor, status: 'verified', steps,
+      });
+      smarthomeState.timeline = smarthomeState.timeline.slice(0, 30);
+      return steps;
+    }
+
+    function shEvaluateRoomLocal(roomId, reason = '场景推演') {
+      const room = smarthomeState.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const ts = Date.now();
+      smarthomeState.activeEpisodeRules = smarthomeState.activeEpisodeRules || {};
+      const prev = new Set(smarthomeState.activeEpisodeRules[roomId] || []);
+      const next = new Set();
+      for (const rule of smarthomeState.rules) {
+        if (rule.roomId !== roomId) continue;
+        const ok = (rule.conditions || []).every((c) => {
+          const v = room[c.kind];
+          if (c.op === 'eq') return v === c.value;
+          if (c.op === 'lt') return Number(v) < Number(c.value);
+          if (c.op === 'gt') return Number(v) > Number(c.value);
+          return false;
+        });
+        if (!ok) continue;
+        next.add(rule.id);
+        if (prev.has(rule.id)) continue;
+        const condTxt = (rule.conditions || []).map((c) => c.label).join(' 且 ');
+        const steps = [{ evType: 'rule.matched', label: '条件匹配', detail: `${reason} · ${condTxt}`, ts }];
+        rule.hitCount = (rule.hitCount || 0) + 1;
+        let status = 'observed';
+        if (rule.mode !== 'authorized') {
+          steps.push({ evType: 'rule.observed', label: '观察模式', detail: '仅记录命中，等待用户授权后才控制设备', ts: ts + 60 });
+        } else if (rule.lastTriggeredAt && (nowSec - rule.lastTriggeredAt) < (rule.cooldownSec || 45)) {
+          status = 'cooldown';
+          steps.push({ evType: 'rule.cooldown', label: '冷却跳过', detail: `剩余 ${(rule.cooldownSec || 45) - (nowSec - rule.lastTriggeredAt)} 秒冷却`, ts: ts + 60 });
+        } else {
+          status = 'verified';
+          rule.lastTriggeredAt = nowSec;
+          steps.push({ evType: 'rule.triggered', label: '规则触发', detail: rule.actionLabel, ts: ts + 60 });
+          for (const eid of (rule.targetEntityIds || [])) {
+            const ds = shDispatchDeviceLocal(eid, rule.targetAction, `自动规则：${rule.actionLabel}`);
+            if (ds) steps.push(...ds);
+          }
+        }
+        smarthomeState.timeline.unshift({
+          id: 'tl-' + Math.random().toString(36).slice(2, 8),
+          ts, title: rule.intent, roomName: room.name, status, steps,
+        });
+        smarthomeState.timeline = smarthomeState.timeline.slice(0, 30);
+      }
+      smarthomeState.activeEpisodeRules[roomId] = [...next];
+    }
+
+    async function toggleSmartHomeDevice(entityId) {
+      try {
+        const res = await fetch(`${API_BASE}/api/smarthome/device`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ entityId }),
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.smarthome) { hydrateSmartHomeState(d.smarthome, true); showToast(`已验证：${d.device?.name} → ${d.device?.state}`); return; }
+        }
+      } catch (_) {}
+      shDispatchDeviceLocal(entityId);
+      hydrateSmartHomeState(smarthomeState, false);
+      const dev = smarthomeState.devices.find((x) => x.entityId === entityId);
+      if (dev) showToast(`已验证：${dev.name} → ${dev.state}`);
+    }
+
+    async function simulateSmartHomeRoom(roomId, patch, reason) {
+      try {
+        const res = await fetch(`${API_BASE}/api/smarthome/simulate`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomId, reason, ...patch }),
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.smarthome) { hydrateSmartHomeState(d.smarthome, true); showToast(`场景推演完成：${reason}`); return; }
+        }
+      } catch (_) {}
+      const room = smarthomeState.rooms.find((r) => r.id === roomId);
+      if (room) Object.assign(room, patch);
+      shEvaluateRoomLocal(roomId, reason);
+      hydrateSmartHomeState(smarthomeState, false);
+      showToast(`场景推演完成：${reason}`);
+    }
+
+    async function createSmartHomeRule(intent) {
+      try {
+        const res = await fetch(`${API_BASE}/api/smarthome/rules`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ intent }),
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.smarthome) { hydrateSmartHomeState(d.smarthome, true); showToast('已编译为「观察模式」规则，授权后才执行'); return true; }
+        } else if (res.status === 400) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || '规则编译失败'); return false;
+        }
+      } catch (_) {}
+      try {
+        const rule = shCompileRuleLocal(intent);
+        smarthomeState.rules.unshift(rule);
+        hydrateSmartHomeState(smarthomeState, false);
+        showToast('已编译为「观察模式」规则，授权后才执行');
+        return true;
+      } catch (err) {
+        showToast(err.message || '规则格式不支持');
+        return false;
+      }
+    }
+
+    async function toggleSmartHomeRuleAuth(ruleId, authorized) {
+      try {
+        const res = await fetch(`${API_BASE}/api/smarthome/rules/${encodeURIComponent(ruleId)}/authorize`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ authorized }),
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.smarthome) { hydrateSmartHomeState(d.smarthome, true); showToast(authorized ? '规则已授权执行并完成立即校验' : '规则已退回仅观察模式'); return; }
+        }
+      } catch (_) {}
+      const rule = smarthomeState.rules.find((r) => r.id === ruleId);
+      if (rule) {
+        rule.mode = authorized ? 'authorized' : 'observe';
+        if (authorized) {
+          if (smarthomeState.activeEpisodeRules) delete smarthomeState.activeEpisodeRules[rule.roomId];
+          shEvaluateRoomLocal(rule.roomId, '授权生效立即校验');
+        }
+        hydrateSmartHomeState(smarthomeState, false);
+        showToast(authorized ? '规则已授权执行' : '规则已退回仅观察模式');
+      }
+    }
+
+    async function deleteSmartHomeRule(ruleId) {
+      try {
+        const res = await fetch(`${API_BASE}/api/smarthome/rules/${encodeURIComponent(ruleId)}`, { method: 'DELETE' });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.smarthome) { hydrateSmartHomeState(d.smarthome, true); return; }
+        }
+      } catch (_) {}
+      smarthomeState.rules = smarthomeState.rules.filter((r) => r.id !== ruleId);
+      hydrateSmartHomeState(smarthomeState, false);
+    }
+
+    function renderSmartHomeTab() {
+      const badgeEl = document.getElementById('sh-conn-badge');
+      const sumEl = document.getElementById('sh-room-summary');
+      const roomsEl = document.getElementById('sh-rooms-list');
+      const rulesEl = document.getElementById('sh-rules-list');
+      const tlEl = document.getElementById('sh-timeline-list');
+      if (badgeEl) {
+        badgeEl.textContent = shHaConnected ? 'HA 实时连线' : (shApiReachable ? '后端数字孪生已同步' : '本地孪生沙盘');
+      }
+      const rooms = smarthomeState.rooms || [];
+      const devices = smarthomeState.devices || [];
+      const onCount = devices.filter((d) => d.state === 'on' || d.state === 'open').length;
+      if (sumEl) sumEl.textContent = `${rooms.length} 空间 · ${onCount}/${devices.length} 运行`;
+
+      if (roomsEl) {
+        roomsEl.innerHTML = rooms.map((r) => {
+          const rDevs = devices.filter((d) => d.roomId === r.id);
+          const occBadge = r.occupancy === 'occupied'
+            ? '<span class="studio-badge ok">有人</span>'
+            : '<span class="studio-badge">无人</span>';
+          const devsHtml = rDevs.map((d) => {
+            const active = d.state === 'on' || d.state === 'open';
+            return `<button type="button" class="mini-btn" data-sh-toggle="${escapeHtml(d.entityId)}" style="${active ? 'border-color:rgba(212,175,99,0.65);color:#FDE047;' : ''}">${active ? '●' : '○'} ${escapeHtml(d.name.replace(r.floor + ' ', ''))} (${escapeHtml(d.state)})</button>`;
+          }).join('');
+          return `<div class="list-card" style="gap:5px;">
+            <div class="list-card-top">
+              <strong style="color:var(--text-primary);">${escapeHtml(r.name)}</strong>
+              <span style="display:flex;gap:4px;align-items:center;">${occBadge}<button type="button" class="mini-btn" data-sh-focus="${escapeHtml(r.presetId || 'overview')}">定位</button></span>
+            </div>
+            <div style="font-size:10.5px;color:#7DD3FC;font-family:var(--font-mono);">${r.tempC}°C · 湿度 ${r.humidity}% · ${r.lux} lx</div>
+            <div style="font-size:10px;color:var(--text-secondary);">预留点位：${escapeHtml(r.prewire || '')}</div>
+            <div class="card-actions">${devsHtml}</div>
+          </div>`;
+        }).join('');
+        roomsEl.querySelectorAll('[data-sh-toggle]').forEach((b) => b.addEventListener('click', () => toggleSmartHomeDevice(b.dataset.shToggle)));
+        roomsEl.querySelectorAll('[data-sh-focus]').forEach((b) => b.addEventListener('click', () => {
+          if (!showSmartHomeOverlay) setSmartHomeOverlay(true);
+          jumpToPresetById(b.dataset.shFocus);
+        }));
+      }
+
+      if (rulesEl) {
+        rulesEl.innerHTML = (smarthomeState.rules || []).map((rule) => {
+          const isAuth = rule.mode === 'authorized';
+          const badge = isAuth
+            ? '<span class="studio-badge ok">已授权执行</span>'
+            : '<span class="studio-badge warn">观察中 (不控设备)</span>';
+          const condChips = (rule.conditions || []).map((c) => `<span class="sh-step-chip">${escapeHtml(c.label)}</span>`).join('');
+          return `<div class="list-card" style="gap:5px;">
+            <div class="list-card-top">
+              <span style="font-size:11.5px;font-weight:600;color:var(--text-primary);">${escapeHtml(rule.intent)}</span>
+              ${badge}
+            </div>
+            <div class="sh-step-row">${condChips}<span class="sh-step-chip">持续 ${rule.durationSec || 10}s · 冷却 ${rule.cooldownSec || 45}s</span><span class="sh-step-chip">命中 ${rule.hitCount || 0} 次</span></div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-sh-auth="${escapeHtml(rule.id)}" data-next-auth="${isAuth ? '0' : '1'}">${isAuth ? '退回观察模式' : '授权执行'}</button>
+              <button type="button" class="mini-btn danger" data-sh-del-rule="${escapeHtml(rule.id)}">删除</button>
+            </div>
+          </div>`;
+        }).join('');
+        rulesEl.querySelectorAll('[data-sh-auth]').forEach((b) => b.addEventListener('click', () => toggleSmartHomeRuleAuth(b.dataset.shAuth, b.dataset.nextAuth === '1')));
+        rulesEl.querySelectorAll('[data-sh-del-rule]').forEach((b) => b.addEventListener('click', () => deleteSmartHomeRule(b.dataset.shDelRule)));
+      }
+
+      if (tlEl) {
+        tlEl.innerHTML = (smarthomeState.timeline || []).slice(0, 10).map((entry) => {
+          const stepsHtml = (entry.steps || []).map((st) => {
+            const evT = st.evType || st.type || '';
+            const cls = evT === 'command.verified' || evT === 'rule.triggered' ? 'ok' : (evT === 'rule.observed' || evT === 'rule.cooldown' ? 'obs' : (evT === 'command.failed' ? 'err' : ''));
+            return `<span class="sh-step-chip ${cls}" title="${escapeHtml(st.detail || '')}">${escapeHtml(st.label || SH_STEP_LABELS[evT] || evT)}：${escapeHtml(st.detail || '')}</span>`;
+          }).join('');
+          const timeStr = new Date(entry.ts || Date.now()).toLocaleTimeString('zh-CN', { hour12: false });
+          return `<div class="list-card" style="gap:4px;">
+            <div class="list-card-top">
+              <span style="font-size:11px;font-weight:600;color:var(--text-primary);">${escapeHtml(entry.roomName || '')} · ${escapeHtml(entry.title || '')}</span>
+              <span style="font-size:10px;color:var(--text-secondary);font-family:var(--font-mono);">${timeStr}</span>
+            </div>
+            <div class="sh-step-row">${stepsHtml}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    document.getElementById('sh-overlay-chk')?.addEventListener('change', (e) => setSmartHomeOverlay(e.target.checked));
+    document.getElementById('sh-sim-b1-study')?.addEventListener('click', () => simulateSmartHomeRoom('b1_study', { occupancy: 'occupied', lux: 65 }, '模拟夜间进入 B1 书房'));
+    document.getElementById('sh-sim-conservatory')?.addEventListener('click', () => simulateSmartHomeRoom('1f_conservatory', { tempC: 29.2, lux: 880 }, '模拟午后玻璃花房升温'));
+    document.getElementById('sh-sim-sunken')?.addEventListener('click', () => simulateSmartHomeRoom('b1_sunken', { lux: 45, humidity: 74 }, '模拟下沉回字花园入夜'));
+    document.getElementById('sh-rule-add-btn')?.addEventListener('click', async () => {
+      const inp = document.getElementById('sh-rule-input');
+      const txt = (inp?.value || '').trim();
+      if (!txt) { showToast('请输入自然语言联动规则'); return; }
+      const ok = await createSmartHomeRule(txt);
+      if (ok && inp) inp.value = '';
+    });
+
+    (async function fetchInitialSmartHome() {
+      syncSmartHomeLightsTo3D();
+      try {
+        const r = await fetch(`${API_BASE}/api/smarthome/state`, { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          shHaConnected = !!d.haConnected;
+          if (Array.isArray(d.rooms)) hydrateSmartHomeState(d, true);
+        }
+      } catch (_) {}
+      renderSmartHomeTab();
+    })();
 
     function readFileAsBase64(file) {
       return new Promise((resolve, reject) => {
@@ -4923,6 +5533,18 @@
       const blocks = [];
       const hl = [];
 
+      if (/(智能|传感器|温度|湿度|光照|亮不亮|开了吗|灯带|空调|除湿|花房|窗帘|联动|规则|ha)/.test(ql)) {
+        const rooms = smarthomeState?.rooms || [];
+        const matchedR = (typeof shMatchRoomLocal === 'function' ? shMatchRoomLocal(ql) : null) || rooms[0];
+        if (matchedR) {
+          presetId = matchedR.presetId || 'overview';
+          presetName = matchedR.name;
+          const rDevs = (smarthomeState.devices || []).filter((d) => d.roomId === matchedR.id);
+          const devStr = rDevs.map((d) => `${d.name}:${d.state}(${d.value})`).join('；') || '暂无绑定设备';
+          blocks.push(`【全屋智能感知（只读事实源）】${matchedR.name} 当前 ${matchedR.occupancy === 'occupied' ? '有人' : '无人'} · ${matchedR.tempC}°C · 湿度 ${matchedR.humidity}% · ${matchedR.lux} lx；点位预留：${matchedR.prewire}；设备实态：${devStr}。`);
+          hl.push({ label: matchedR.name, value: `${matchedR.tempC}°C · ${matchedR.lux} lx` });
+        }
+      }
       if (/(b1|夹层|负一|净高|板厚|15cm|1\.9|书柜|鱼池|灯带|竖板|斜倾|斜板|弹压)/.test(ql)) {
         presetId = 'b1_site_room'; presetName = 'B1 负一楼实景书柜(图3)';
         blocks.push('【B1 夹层与韵律书柜】B1 夹层净高 1.90 m，楼板厚 15 cm（150 mm），清玻护栏无金边；北墙 5110×320×1880 mm 闭门白柜采用错落三行格子与不同韵律灯带——14 处竖向灯带挡板左侧加装齐平弹压门板，右侧设透光斜倾木板透出竖板琥珀暖光；鱼池下黑金矮柜配底座与层板下错落灯带。');
@@ -5285,6 +5907,20 @@
           draftLabelEl.style.top = `${sc.y}px`;
         } else {
           draftLabelEl.style.display = 'none';
+        }
+      }
+      if (typeof shRoomTags !== 'undefined') {
+        for (const entry of shRoomTags.values()) {
+          const fl = entry.room?.floor;
+          if (!showSmartHomeOverlay || (fl && floorGroups[fl] && !floorGroups[fl].visible)) {
+            entry.el.style.display = 'none';
+            continue;
+          }
+          const sc = toScreen(entry.pos);
+          if (!sc) { entry.el.style.display = 'none'; continue; }
+          entry.el.style.display = 'inline-flex';
+          entry.el.style.left = `${sc.x}px`;
+          entry.el.style.top = `${sc.y}px`;
         }
       }
     }
