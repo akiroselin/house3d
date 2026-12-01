@@ -1744,7 +1744,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt73';
+    const VIEWER_BUILD = '20261201_opt74';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2277,7 +2277,9 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt73';
+    const ASSET_VERSION = '20261201_opt74';
+    const animatedWaterTextures = new Set();
+    let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
     let loadedCount = 0;
     const FLOOR_BYTES_EST = { '1F': 10051108, 'B1': 1248100, 'B2': 2712792, '2F': 3877568 };
@@ -2376,6 +2378,14 @@
                 for (const m of mats) {
                   sanitizeMeshMaterial(m);
                   if (m && m.transparent) hasTransparent = true;
+                  if (m && (m.name || '').startsWith('Garden_Water_')) {
+                    m.side = THREE.DoubleSide;
+                    if (m.map) {
+                      m.map.wrapS = THREE.RepeatWrapping;
+                      m.map.wrapT = THREE.RepeatWrapping;
+                      animatedWaterTextures.add(m.map);
+                    }
+                  }
                 }
                 const nmLow = (child.name || '').toLowerCase();
                 const smallDetail = /(pull|knob|handle|roller|led|glass|baffle|slant)/.test(nmLow);
@@ -7212,6 +7222,17 @@
         }
         const camDelta = camera.position.distanceToSquared(_prevCamPos) + controls.target.distanceToSquared(_prevCamTgt);
         const camMoved = camDelta > 1e-10;
+        const waterFlowActive = animatedWaterTextures.size > 0 && showGarden && Boolean(floorGroups.B1?.visible) && !clayMode;
+        if (waterFlowActive) {
+          animatedWaterTextures.forEach((tx) => {
+            tx.offset.x = (tx.offset.x - dt * 0.42) % 1;
+            tx.offset.y = (tx.offset.y - dt * 0.28) % 1;
+          });
+          if (nowMs - lastWaterRenderMs >= 42) {
+            lastWaterRenderMs = nowMs;
+            dirtyFrames = Math.max(dirtyFrames, 1);
+          }
+        }
         const shouldRender = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible;
 
         if (shouldRender) {
@@ -7223,7 +7244,7 @@
           if (dirtyFrames > 0) dirtyFrames -= 1;
         }
 
-        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible;
+        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || waterFlowActive;
       } finally {
         inAnimate = false;
       }
