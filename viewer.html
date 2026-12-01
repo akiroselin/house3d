@@ -1724,7 +1724,7 @@
       { id: '2f_wic_north', name: '2F 主卧衣帽间 (四门光学木影北柜)', cam: [1.90, 4.55, 4.18], target: [0.25, 4.55, 3.35], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_wic_bath_door', name: '2F 衣帽间通往主卫 (对开移门)', cam: [1.35, 4.48, 4.02], target: [-0.55, 4.46, 4.02], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_north_bath_door', name: '2F 次卫磨砂玻璃门', cam: [3.20, 4.42, 1.24], target: [2.05, 4.42, 0.42], floors: ['2F'], hideCeilings: false, hideWalls: false },
-      { id: '2f_north_cab', name: '2F 次卧床对面柜', cam: [4.02, 4.48, -0.90], target: [4.02, 4.46, 1.55], floors: ['2F'], hideCeilings: false, hideWalls: false },
+      { id: '2f_north_cab', name: '2F 次卧弧拱水滴木作开放柜', cam: [4.35, 4.58, -0.78], target: [4.35, 4.46, 1.50], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '2f_north_wardrobe', name: '2F 次卧撞色镜脚衣柜(图2)', cam: [4.65, 4.45, -0.35], target: [3.22, 4.45, -0.55], floors: ['2F'], hideCeilings: false, hideWalls: false },
       { id: '1f_toilet_door', name: '1F 客卫隐形门', cam: [-0.30, 1.30, 2.02], target: [-0.30, 1.24, 4.28], floors: ['1F'], hideCeilings: false, hideWalls: false },
       { id: '1f_living_fireplace', name: '1F 客厅雕塑壁炉背景墙', cam: [2.7235, 1.34, 0.15], target: [2.7235, 1.32, 5.51], floors: ['1F'], hideCeilings: false, hideWalls: false },
@@ -1744,7 +1744,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt74';
+    const VIEWER_BUILD = '20261201_opt75';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2277,7 +2277,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt74';
+    const ASSET_VERSION = '20261201_opt75';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
