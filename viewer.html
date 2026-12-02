@@ -1642,6 +1642,21 @@
     </div>
   </div>
 
+  <!-- A3 Architectural Sheet Preview & Print-to-PDF Modal -->
+  <div id="a3-preview-modal" style="display:none;position:fixed;inset:0;z-index:4800;background:rgba(10,14,22,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px;">
+    <div style="background:#0f172a;border:1px solid rgba(255,255,255,0.16);border-radius:14px;max-width:960px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <strong id="a3-preview-title" style="font-size:13px;color:#f8fafc;">A3 建筑平立剖成套图纸预览</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="mini-btn" id="a3-redownload-btn">重新下载 SVG</button>
+          <button type="button" class="mini-btn" id="a3-print-btn" style="background:#0284c7;color:#fff;border-color:#38bdf8;">打印 / 存为 A3 PDF</button>
+          <button type="button" class="mini-btn" id="a3-close-btn">关闭</button>
+        </div>
+      </div>
+      <div id="a3-preview-body" style="padding:14px;overflow:auto;background:#e2e8f0;display:flex;align-items:center;justify-content:center;"></div>
+    </div>
+  </div>
+
   <!-- DEPLOY_CONFIG_HOOK -->
   <script src="./i18n.js?v=tour1"></script>
   <script type="module">
@@ -1744,7 +1759,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt77';
+    const VIEWER_BUILD = '20261201_opt78';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2277,7 +2292,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt77';
+    const ASSET_VERSION = '20261201_opt78';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -6042,67 +6057,209 @@
       ['A-ELEV-HIDD', 8], ['A-SECT', 7], ['A-ROOF', 7],
     ];
 
-    function exportFloorDxf(floorKey) {
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    const FLOOR_CUT_SPEC = {
+      B2: { baseY: -4.55, cutY: -3.40 },
+      B1: { baseY: -2.05, cutY: -1.00 },
+      '1F': { baseY: 0.00, cutY: 1.15 },
+      '2F': { baseY: 3.30, cutY: 4.45 },
+    };
+
+    function classifyCadLayer(name) {
+      const nm = String(name || '');
+      if (/wall|manifold|pier|beam/i.test(nm)) return 'A-WALL';
+      if (/stair|step|tread|riser|flowglass|ring\d/i.test(nm)) return 'A-FLOR-STRS';
+      if (/win|glaz|glass/i.test(nm)) return 'A-GLAZ';
+      if (/door|gate/i.test(nm)) return 'A-DOOR';
+      if (/cab|wardrobe|vanity|shelf|mill|island|counter|oppcab|tallcab|wine|kitchen/i.test(nm)) return 'A-MILL';
+      if (/garden|lawn|rock|soil|pond|bamboo/i.test(nm)) return 'A-SITE';
+      return 'A-FURN';
+    }
+
+    function sliceGeometryAtY(geom, matrixWorld, cutY, outSegs, layer) {
+      const pos = geom?.attributes?.position;
+      if (!pos) return false;
+      const idx = geom.index;
+      const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
+      if (triCount <= 0) return false;
+      const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+      const hitPts = [];
+      let hitCount = 0;
+      for (let t = 0; t < triCount; t += 1) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        v0.fromBufferAttribute(pos, i0).applyMatrix4(matrixWorld);
+        v1.fromBufferAttribute(pos, i1).applyMatrix4(matrixWorld);
+        v2.fromBufferAttribute(pos, i2).applyMatrix4(matrixWorld);
+        const d0 = v0.y - cutY, d1 = v1.y - cutY, d2 = v2.y - cutY;
+        const posCnt = (d0 >= 0 ? 1 : 0) + (d1 >= 0 ? 1 : 0) + (d2 >= 0 ? 1 : 0);
+        if (posCnt === 0 || posCnt === 3) continue;
+        hitPts.length = 0;
+        const pairs = [[v0, v1, d0, d1], [v1, v2, d1, d2], [v2, v0, d2, d0]];
+        for (const [a, b, da, db] of pairs) {
+          if ((da >= 0 && db < 0) || (da < 0 && db >= 0)) {
+            const frac = da / (da - db);
+            hitPts.push([
+              Math.round((a.x + (b.x - a.x) * frac) * 1000),
+              Math.round(-(a.z + (b.z - a.z) * frac) * 1000),
+            ]);
+          }
+        }
+        if (hitPts.length >= 2) {
+          const [pA, pB] = hitPts;
+          const dx = pB[0] - pA[0], dy = pB[1] - pA[1];
+          if (dx * dx + dy * dy >= 225) {
+            outSegs.push([layer, pA[0], pA[1], pB[0], pB[1]]);
+            hitCount += 1;
+          }
+        }
+      }
+      return hitCount > 0;
+    }
+
+    function extractFloorCadData(floorKey) {
       const grp = floorGroups[floorKey];
-      if (!grp) { showToast('该楼层模型尚未加载完成'); return; }
-      const lines = ['0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', String(AIA_NCS_LAYERS.length)];
+      if (!grp || grp.children.length === 0) return null;
+      grp.updateMatrixWorld(true);
+      const spec = FLOOR_CUT_SPEC[floorKey] || { baseY: 0, cutY: 1.15 };
+      const segs = [];
+      const elevRects = [];
+      const secRects = [];
+      const box = new THREE.Box3();
+      const archBounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      let elemCount = 0;
+
+      const pushBoxRect = (layer, x0, y0, x1, y1) => {
+        segs.push([layer, x0, y0, x1, y0]);
+        segs.push([layer, x1, y0, x1, y1]);
+        segs.push([layer, x1, y1, x0, y1]);
+        segs.push([layer, x0, y1, x0, y0]);
+      };
+
+      grp.traverse((child) => {
+        if (!child.isMesh) return;
+        const nm = child.name || '';
+        if (/(ceiling|soffit|cove|led|glow|leaf|petal|bamboo|rug|curtain|shrub|moss|lawn)/i.test(nm)) return;
+        box.setFromObject(child);
+        if (box.isEmpty()) return;
+        const dx = box.max.x - box.min.x, dy = box.max.y - box.min.y, dz = box.max.z - box.min.z;
+        if (dx < 0.025 && dz < 0.025) return;
+        const layer = classifyCadLayer(nm);
+        elemCount += 1;
+        const x0mm = Math.round(box.min.x * 1000), x1mm = Math.round(box.max.x * 1000);
+        const y0mm = Math.round(-box.max.z * 1000), y1mm = Math.round(-box.min.z * 1000);
+        if (layer !== 'A-SITE' && dx < 20.0 && dz < 20.0) {
+          archBounds.minX = Math.min(archBounds.minX, x0mm);
+          archBounds.maxX = Math.max(archBounds.maxX, x1mm);
+          archBounds.minY = Math.min(archBounds.minY, y0mm);
+          archBounds.maxY = Math.max(archBounds.maxY, y1mm);
+        }
+
+        // Cross-section cut lines at floor cut plane (plus 4 water-step slices for B1 sunken garden)
+        const cutHeights = (floorKey === 'B1' && /Garden/i.test(nm)) ? [-0.20, -0.39, -0.58, -0.77] : [spec.cutY];
+        let sliced = false;
+        if (dx < 20.0 && dz < 20.0) {
+          for (const cy of cutHeights) {
+            if (sliceGeometryAtY(child.geometry, child.matrixWorld, cy, segs, layer)) sliced = true;
+          }
+        }
+        if (!sliced && box.min.y <= spec.cutY + 0.25 && !/slab|floor_batch|soil/i.test(nm) && dx < 16.0 && dz < 16.0) {
+          pushBoxRect(layer, x0mm, y0mm, x1mm, y1mm);
+        }
+        if (dx < 20.0 && dz < 20.0) {
+          elevRects.push({ layer, x: box.min.x, y: box.min.y - spec.baseY, w: dx, h: dy });
+          secRects.push({ layer, x: -box.max.z, y: box.min.y - spec.baseY, w: dz, h: dy });
+        }
+      });
+
+      if (!Number.isFinite(archBounds.minX)) {
+        archBounds.minX = -7500; archBounds.maxX = 7500; archBounds.minY = -6000; archBounds.maxY = 2000;
+      }
+      return { floorKey, spec, segs, elevRects, secRects, bounds: archBounds, elemCount };
+    }
+
+    function exportFloorDxf(floorKey) {
+      const cad = extractFloorCadData(floorKey);
+      if (!cad || cad.segs.length === 0) { showToast('该楼层模型尚未加载完成'); return; }
+      const { bounds, segs, elemCount } = cad;
+      const fx0 = bounds.minX - 1200, fy0 = bounds.minY - 1200;
+      const fx1 = bounds.maxX + 1200, fy1 = bounds.maxY + 1400;
+      const cx = ((fx0 + fx1) * 0.5).toFixed(1), cy = ((fy0 + fy1) * 0.5).toFixed(1);
+      const vh = Math.max(2000, (fy1 - fy0) * 1.12).toFixed(1);
+      const lines = [
+        '0', 'SECTION', '2', 'HEADER',
+        '9', '$ACADVER', '1', 'AC1009',
+        '9', '$INSUNITS', '70', '4',
+        '9', '$MEASUREMENT', '70', '1',
+        '9', '$LIMMIN', '10', fx0.toFixed(1), '20', fy0.toFixed(1),
+        '9', '$LIMMAX', '10', fx1.toFixed(1), '20', fy1.toFixed(1),
+        '9', '$EXTMIN', '10', fx0.toFixed(1), '20', fy0.toFixed(1), '30', '0.0',
+        '9', '$EXTMAX', '10', fx1.toFixed(1), '20', fy1.toFixed(1), '30', '0.0',
+        '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'TABLES',
+        '0', 'TABLE', '2', 'VPORT', '70', '1',
+        '0', 'VPORT', '2', '*ACTIVE', '70', '0',
+        '10', '0.0', '20', '0.0', '11', '1.0', '21', '1.0',
+        '12', cx, '22', cy, '40', vh, '41', '1.414',
+        '0', 'ENDTAB',
+        '0', 'TABLE', '2', 'LTYPE', '70', '1',
+        '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
+        '0', 'ENDTAB',
+        '0', 'TABLE', '2', 'LAYER', '70', String(AIA_NCS_LAYERS.length),
+      ];
       for (const [ln, aci] of AIA_NCS_LAYERS) {
         lines.push('0', 'LAYER', '2', ln, '70', '0', '62', String(aci), '6', 'CONTINUOUS');
       }
-      lines.push('0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES');
-      const box = new THREE.Box3();
-      const globalBox = new THREE.Box3();
-      let count = 0;
-      const rects = [];
-      grp.traverse((child) => {
-        if (!child.isMesh || !child.visible) return;
-        const nm = child.name || '';
-        if (nm.includes('Ceiling') || nm.includes('LED') || nm.includes('Glow')) return;
-        box.setFromObject(child);
-        if (box.isEmpty()) return;
-        const x0 = Math.round(box.min.x * 1000);
-        const x1 = Math.round(box.max.x * 1000);
-        const y0 = Math.round(-box.max.z * 1000);
-        const y1 = Math.round(-box.min.z * 1000);
-        if (Math.abs(x1 - x0) < 20 || Math.abs(y1 - y0) < 20) return;
-        globalBox.union(box);
-        const layer = /wall|manifold/i.test(nm)
-          ? 'A-WALL'
-          : (/stair|step|tread/i.test(nm)
-            ? 'A-FLOR-STRS'
-            : (/win|glaz|glass/i.test(nm)
-              ? 'A-GLAZ'
-              : (/door|gate/i.test(nm) ? 'A-DOOR' : (/cab|wardrobe|vanity|shelf|mill/i.test(nm) ? 'A-MILL' : 'A-FURN'))));
-        rects.push([layer, x0, y0, x1, y1]);
-        count += 1;
-      });
-      if (!globalBox.isEmpty()) {
-        const fx0 = Math.round(globalBox.min.x * 1000) - 900;
-        const fy0 = Math.round(-globalBox.max.z * 1000) - 900;
-        const fx1 = Math.round(globalBox.max.x * 1000) + 900;
-        const fy1 = Math.round(-globalBox.min.z * 1000) + 900;
-        const fpts = [[fx0, fy0], [fx1, fy0], [fx1, fy1], [fx0, fy1]];
-        for (let i = 0; i < 4; i++) {
-          const a = fpts[i], b = fpts[(i + 1) % 4];
-          lines.push('0', 'LINE', '8', 'A-ANNO-TTLB', '10', String(a[0]), '20', String(a[1]), '30', '0', '11', String(b[0]), '21', String(b[1]), '31', '0');
-        }
-        lines.push('0', 'TEXT', '8', 'A-ANNO-TEXT', '10', String(fx0 + 200), '20', String(fy1 - 360), '30', '0', '40', '220', '1', `HOUSE4D ${floorKey} AIA/NCS PLAN (MM)`);
-      }
-      for (const [layer, x0, y0, x1, y1] of rects) {
-        const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-        for (let i = 0; i < 4; i++) {
-          const a = pts[i], b = pts[(i + 1) % 4];
-          lines.push('0', 'LINE', '8', layer, '10', String(a[0]), '20', String(a[1]), '30', '0', '11', String(b[0]), '21', String(b[1]), '31', '0');
-        }
+      lines.push(
+        '0', 'ENDTAB',
+        '0', 'TABLE', '2', 'STYLE', '70', '1',
+        '0', 'STYLE', '2', 'STANDARD', '70', '0', '40', '0.0', '41', '1.0', '50', '0.0', '71', '0', '42', '200.0', '3', 'txt', '4', '',
+        '0', 'ENDTAB',
+        '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'BLOCKS', '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'ENTITIES'
+      );
+      const pushLine = (layer, x1, y1, x2, y2) => {
+        lines.push('0', 'LINE', '8', layer, '10', x1.toFixed(1), '20', y1.toFixed(1), '30', '0.0', '11', x2.toFixed(1), '21', y2.toFixed(1), '31', '0.0');
+      };
+      const pushText = (layer, x, y, h, txt) => {
+        lines.push('0', 'TEXT', '8', layer, '7', 'STANDARD', '10', x.toFixed(1), '20', y.toFixed(1), '30', '0.0', '40', String(h), '1', txt);
+      };
+      // Outer A3 Frame + Title Block
+      pushLine('A-ANNO-TTLB', fx0, fy0, fx1, fy0);
+      pushLine('A-ANNO-TTLB', fx1, fy0, fx1, fy1);
+      pushLine('A-ANNO-TTLB', fx1, fy1, fx0, fy1);
+      pushLine('A-ANNO-TTLB', fx0, fy1, fx0, fy0);
+      pushText('A-ANNO-TEXT', fx0 + 250, fy1 - 420, 240, `HOUSE4D ${floorKey} AIA/NCS PLAN (MM) [${ASSET_VERSION}]`);
+      // Overall width & depth dimension callouts
+      const dimY = bounds.minY - 520, dimX = bounds.minX - 520;
+      pushLine('A-ANNO-DIMS', bounds.minX, dimY, bounds.maxX, dimY);
+      pushText('A-ANNO-DIMS', (bounds.minX + bounds.maxX) * 0.5 - 450, dimY - 300, 180, `W=${Math.round(bounds.maxX - bounds.minX)}mm`);
+      pushLine('A-ANNO-DIMS', dimX, bounds.minY, dimX, bounds.maxY);
+      pushText('A-ANNO-DIMS', dimX - 1100, (bounds.minY + bounds.maxY) * 0.5, 180, `D=${Math.round(bounds.maxY - bounds.minY)}mm`);
+      const maxSegs = 28000;
+      const step = segs.length > maxSegs ? Math.ceil(segs.length / maxSegs) : 1;
+      for (let i = 0; i < segs.length; i += step) {
+        const [layer, x1, y1, x2, y2] = segs[i];
+        pushLine(layer, x1, y1, x2, y2);
       }
       lines.push('0', 'ENDSEC', '0', 'EOF');
-      const blob = new Blob([lines.join('\n') + '\n'], { type: 'application/dxf' });
+      const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'application/dxf' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `house4d_${floorKey}_aia.dxf`;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast(`已导出 ${floorKey} AIA/NCS 20层标准 DXF (${count} 构件 + A3 图框)`);
+      showToast(`已导出 ${floorKey} AC1009 标准 DXF (${elemCount} 构件 · ${Math.min(segs.length, maxSegs)} 剖切线段)`);
     }
 
     const FLOOR_AREA_SPECS = {
@@ -6218,52 +6375,110 @@
     }
 
     function exportA3SheetBundle(floorKey) {
-      const grp = floorGroups[floorKey];
+      const cad = extractFloorCadData(floorKey);
       const sched = computeFloorAreaScheduleClient(floorKey);
-      if (!grp || !sched) { showToast('楼层数据尚未就绪'); return; }
-      const b = new THREE.Box3();
-      const planEls = [], elevEls = [], secEls = [];
-      let minX = 99, maxX = -99, minZ = 99, maxZ = -99, minY = 99, maxY = -99;
-      grp.traverse((ch) => {
-        if (!ch.isMesh || !ch.visible) return;
-        const nm = ch.name || '';
-        if (nm.includes('Ceiling') || nm.includes('LED') || nm.includes('Glow')) return;
-        b.setFromObject(ch);
-        if (b.isEmpty()) return;
-        const dx = b.max.x - b.min.x, dy = b.max.y - b.min.y, dz = b.max.z - b.min.z;
-        if (dx < 0.03 && dz < 0.03) return;
-        minX = Math.min(minX, b.min.x); maxX = Math.max(maxX, b.max.x);
-        minZ = Math.min(minZ, b.min.z); maxZ = Math.max(maxZ, b.max.z);
-        minY = Math.min(minY, b.min.y); maxY = Math.max(maxY, b.max.y);
-        const col = /wall|manifold/i.test(nm) ? '#111827' : (/door|win|glaz/i.test(nm) ? '#0284c7' : (/stair/i.test(nm) ? '#7c3aed' : '#475569'));
-        const fill = /wall|manifold/i.test(nm) ? 'rgba(15,23,42,0.18)' : 'none';
-        planEls.push({ x: b.min.x, y: b.min.z, w: dx, h: dz, col, fill });
-        elevEls.push({ x: b.min.x, y: b.min.y, w: dx, h: dy, col });
-        secEls.push({ x: b.min.z, y: b.min.y, w: dz, h: dy, col });
-      });
-      const scP = Math.min(340 / Math.max(1, maxX - minX), 185 / Math.max(1, maxZ - minZ));
-      const oxP = 210 - ((minX + maxX) / 2) * scP, oyP = 148 - ((minZ + maxZ) / 2) * scP;
-      const planSvg = planEls.slice(0, 600).map((r) => `<rect x="${(oxP + r.x * scP).toFixed(1)}" y="${(oyP + r.y * scP).toFixed(1)}" width="${Math.max(0.5, r.w * scP).toFixed(1)}" height="${Math.max(0.5, r.h * scP).toFixed(1)}" stroke="${r.col}" stroke-width="0.4" fill="${r.fill}"/>`).join('');
-      const scE = Math.min(330 / Math.max(1, maxX - minX), 150 / Math.max(1, maxY - minY));
-      const oxE = 210 - ((minX + maxX) / 2) * scE, oyE = 215 + minY * scE;
-      const elevSvg = elevEls.slice(0, 500).map((r) => `<rect x="${(oxE + r.x * scE).toFixed(1)}" y="${(oyE - (r.y + r.h) * scE).toFixed(1)}" width="${Math.max(0.5, r.w * scE).toFixed(1)}" height="${Math.max(0.5, r.h * scE).toFixed(1)}" stroke="${r.col}" stroke-width="0.4" fill="none"/>`).join('');
-      const scS = Math.min(300 / Math.max(1, maxZ - minZ), 150 / Math.max(1, maxY - minY));
-      const oxS = 210 - ((minZ + maxZ) / 2) * scS;
-      const secSvg = secEls.slice(0, 500).map((r) => `<rect x="${(oxS + r.x * scS).toFixed(1)}" y="${(oyE - (r.y + r.h) * scE).toFixed(1)}" width="${Math.max(0.5, r.w * scS).toFixed(1)}" height="${Math.max(0.5, r.h * scE).toFixed(1)}" stroke="${r.col}" stroke-width="0.4" fill="none"/>`).join('');
-      const areaRowsSvg = sched.rooms.map((r, idx) => `<text x="12" y="${36 + idx * 8}" font-size="4.4" fill="#0f172a">${r.name} (${r.altName})</text><text x="165" y="${36 + idx * 8}" font-size="4.4" font-family="monospace" text-anchor="end" fill="#0f172a">${r.area.toFixed(2)} m2</text>`).join('')
-        + `<text x="12" y="72" font-size="4.4" fill="#334155">楼梯 + 走道 + 墙体</text><text x="165" y="72" font-size="4.4" font-family="monospace" text-anchor="end" fill="#334155">${(sched.stairs + sched.circulation + sched.walls).toFixed(2)} m2</text>`
-        + `<line x1="10" y1="76" x2="170" y2="76" stroke="#0f172a" stroke-width="0.4"/><text x="12" y="83" font-size="4.8" font-weight="700" fill="#0f172a">建筑面积 (得房率 ${sched.efficiencyPct}%)</text><text x="165" y="83" font-size="4.8" font-weight="700" font-family="monospace" text-anchor="end" fill="#0284c7">${sched.built.toFixed(2)} m2</text>`;
-      const planTx = planEls.slice(0, 600).map((r) => `<rect x="${(oxP * 0.45 + r.x * scP * 0.42).toFixed(1)}" y="${(oyP * 0.42 + r.y * scP * 0.42).toFixed(1)}" width="${Math.max(0.4, r.w * scP * 0.42).toFixed(1)}" height="${Math.max(0.4, r.h * scP * 0.42).toFixed(1)}" stroke="${r.col}" stroke-width="0.3" fill="${r.fill}"/>`).join('');
-      const elevTx = elevEls.slice(0, 500).map((r) => `<rect x="${(oxE * 0.45 + r.x * scE * 0.42).toFixed(1)}" y="${(oyE * 0.45 - (r.y + r.h) * scE * 0.42).toFixed(1)}" width="${Math.max(0.4, r.w * scE * 0.42).toFixed(1)}" height="${Math.max(0.4, r.h * scE * 0.42).toFixed(1)}" stroke="${r.col}" stroke-width="0.3" fill="none"/>`).join('');
-      const secTx = secEls.slice(0, 500).map((r) => `<rect x="${(oxS * 0.45 + r.x * scS * 0.42).toFixed(1)}" y="${(oyE * 0.45 - (r.y + r.h) * scE * 0.42).toFixed(1)}" width="${Math.max(0.4, r.w * scS * 0.42).toFixed(1)}" height="${Math.max(0.4, r.h * scE * 0.42).toFixed(1)}" stroke="${r.col}" stroke-width="0.3" fill="none"/>`).join('');
-      const a3Svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="420mm" height="297mm"><rect width="420" height="297" fill="#ffffff"/><rect x="8" y="8" width="404" height="281" fill="none" stroke="#0f172a" stroke-width="0.8"/><line x1="210" y1="8" x2="210" y2="275" stroke="#cbd5e1" stroke-width="0.4"/><line x1="8" y1="142" x2="412" y2="142" stroke="#cbd5e1" stroke-width="0.4"/><g transform="translate(12,14)"><text x="10" y="10" font-size="6.2" font-weight="700" fill="#0f172a">A-000 ${floorKey} 正交网格零误差面积表 (${ASSET_VERSION})</text><text x="10" y="20" font-size="3.8" fill="#475569">房间净面积 + 楼梯 + 走道 + 墙体 = 100% 建筑面积</text>${areaRowsSvg}</g><g transform="translate(214,14)"><text x="6" y="10" font-size="6.2" font-weight="700" fill="#0f172a">A-101 ${floorKey} 平面图 (AIA/NCS 投影)</text><g transform="translate(182,12)"><circle r="6" fill="none" stroke="#0f172a" stroke-width="0.4"/><polygon points="0,-5 2,3 0,1 -2,3" fill="#0f172a"/><text x="-1.5" y="-7" font-size="3.8">N</text></g>${planTx}</g><g transform="translate(12,146)"><text x="10" y="10" font-size="6.2" font-weight="700" fill="#0f172a">A-201 ${floorKey} 南向立面投影</text>${elevTx}</g><g transform="translate(214,146)"><text x="6" y="10" font-size="6.2" font-weight="700" fill="#0f172a">A-301 ${floorKey} A-A 剖面投影</text>${secTx}</g><rect x="8" y="275" width="404" height="14" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/><text x="14" y="284" font-size="4.8" font-weight="700" fill="#0f172a">筑境 4D · ArchiSpace | A3 ARCHITECTURAL CONCEPT SHEET SET | FLOOR: ${floorKey} | BUILD: ${ASSET_VERSION}</text></svg>`;
+      if (!cad || !sched) { showToast('楼层数据尚未就绪'); return; }
+      const colorForLayer = (ly) => (
+        ly === 'A-WALL' ? '#0f172a'
+          : ly === 'A-DOOR' || ly === 'A-GLAZ' ? '#0284c7'
+            : ly === 'A-FLOR-STRS' ? '#0d9488'
+              : ly === 'A-MILL' ? '#92400e'
+                : ly === 'A-SITE' ? '#64748b' : '#475569'
+      );
+      const { bounds, segs, elevRects, secRects } = cad;
+      const bw = Math.max(1000, bounds.maxX - bounds.minX);
+      const bh = Math.max(1000, bounds.maxY - bounds.minY);
+      const pad = 650;
+      // SVG Y increases downward, whereas CAD Plan Y increases Northward (+Y), so negate Y cleanly
+      const pVb = `${bounds.minX - pad} ${-(bounds.maxY + pad)} ${bw + pad * 2} ${bh + pad * 2}`;
+      const maxPlanSvg = 9000;
+      const pStep = segs.length > maxPlanSvg ? Math.ceil(segs.length / maxPlanSvg) : 1;
+      const swPlan = Math.max(18, Math.round(Math.max(bw, bh) / 280));
+      const planLinesSvg = [];
+      for (let i = 0; i < segs.length; i += pStep) {
+        const [ly, x1, y1, x2, y2] = segs[i];
+        const sw = ly === 'A-WALL' ? swPlan * 1.45 : swPlan * 0.85;
+        planLinesSvg.push(`<line x1="${x1}" y1="${-y1}" x2="${x2}" y2="${-y2}" stroke="${colorForLayer(ly)}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
+      }
+      // Elevation (X vs Y) & Cross-Section (PlanY vs Height Y)
+      const calcBounds = (arr) => {
+        let mnX = Infinity, mxX = -Infinity, mnY = Infinity, mxY = -Infinity;
+        for (const r of arr) {
+          mnX = Math.min(mnX, r.x); mxX = Math.max(mxX, r.x + r.w);
+          mnY = Math.min(mnY, r.y); mxY = Math.max(mxY, r.y + r.h);
+        }
+        if (!Number.isFinite(mnX)) return { mnX: -7, mxX: 7, mnY: 0, mxY: 3.5 };
+        return { mnX, mxX, mnY: Math.min(0, mnY), mxY: Math.max(3.0, mxY) };
+      };
+      const eb = calcBounds(elevRects);
+      const sb = calcBounds(secRects);
+      const eVb = `${(eb.mnX - 0.5).toFixed(2)} ${(-(eb.mxY + 0.4)).toFixed(2)} ${Math.max(1, eb.mxX - eb.mnX + 1.0).toFixed(2)} ${Math.max(1, eb.mxY - eb.mnY + 0.8).toFixed(2)}`;
+      const sVb = `${(sb.mnX - 0.5).toFixed(2)} ${(-(sb.mxY + 0.4)).toFixed(2)} ${Math.max(1, sb.mxX - sb.mnX + 1.0).toFixed(2)} ${Math.max(1, sb.mxY - sb.mnY + 0.8).toFixed(2)}`;
+      const elevSvg = elevRects.slice(0, 600).map((r) => `<rect x="${r.x.toFixed(3)}" y="${(-(r.y + r.h)).toFixed(3)}" width="${Math.max(0.02, r.w).toFixed(3)}" height="${Math.max(0.02, r.h).toFixed(3)}" stroke="${colorForLayer(r.layer)}" stroke-width="0.03" fill="${r.layer === 'A-WALL' ? 'rgba(15,23,42,0.10)' : 'none'}"/>`).join('');
+      const secSvg = secRects.slice(0, 600).map((r) => `<rect x="${r.x.toFixed(3)}" y="${(-(r.y + r.h)).toFixed(3)}" width="${Math.max(0.02, r.w).toFixed(3)}" height="${Math.max(0.02, r.h).toFixed(3)}" stroke="${colorForLayer(r.layer)}" stroke-width="0.03" fill="${r.layer === 'A-WALL' ? 'rgba(15,23,42,0.10)' : 'none'}"/>`).join('');
+
+      const areaRowsSvg = sched.rooms.map((r, idx) => `<text x="6" y="${26 + idx * 8.5}" font-size="4.3" fill="#0f172a">${escapeXml(r.name)} (${escapeXml(r.altName)})</text><text x="184" y="${26 + idx * 8.5}" font-size="4.3" font-family="monospace" text-anchor="end" fill="#0f172a">${r.area.toFixed(2)} m2</text>`).join('')
+        + `<text x="6" y="${30 + sched.rooms.length * 8.5}" font-size="4.3" fill="#334155">楼梯 + 走道 + 墙体</text><text x="184" y="${30 + sched.rooms.length * 8.5}" font-size="4.3" font-family="monospace" text-anchor="end" fill="#334155">${(sched.stairs + sched.circulation + sched.walls).toFixed(2)} m2</text>`
+        + `<line x1="6" y1="${34 + sched.rooms.length * 8.5}" x2="184" y2="${34 + sched.rooms.length * 8.5}" stroke="#0f172a" stroke-width="0.4"/>`
+        + `<text x="6" y="${41 + sched.rooms.length * 8.5}" font-size="4.8" font-weight="700" fill="#0f172a">建筑面积 (得房率 ${sched.efficiencyPct}%)</text>`
+        + `<text x="184" y="${41 + sched.rooms.length * 8.5}" font-size="4.8" font-weight="700" font-family="monospace" text-anchor="end" fill="#0284c7">${sched.built.toFixed(2)} m2</text>`;
+
+      const a3Svg = `<?xml version="1.0" encoding="UTF-8"?>`
+        + `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="420mm" height="297mm">`
+        + `<rect width="420" height="297" fill="#ffffff"/>`
+        + `<rect x="8" y="8" width="404" height="281" fill="none" stroke="#0f172a" stroke-width="0.8"/>`
+        + `<line x1="210" y1="8" x2="210" y2="275" stroke="#cbd5e1" stroke-width="0.4"/>`
+        + `<line x1="8" y1="141" x2="412" y2="141" stroke="#cbd5e1" stroke-width="0.4"/>`
+        + `<g transform="translate(12,12)">`
+        +   `<text x="6" y="8" font-size="5.6" font-weight="700" fill="#0f172a">A-000 ${escapeXml(floorKey)} 正交网格零误差面积表 (${escapeXml(ASSET_VERSION)})</text>`
+        +   `<text x="6" y="15" font-size="3.6" fill="#475569">房间净面积 + 楼梯 + 走道 + 墙体 = 100% 建筑面积 | 剖切总宽 ${Math.round(bw)} x ${Math.round(bh)} mm</text>`
+        +   `${areaRowsSvg}`
+        + `</g>`
+        + `<g transform="translate(214,12)">`
+        +   `<text x="4" y="8" font-size="5.6" font-weight="700" fill="#0f172a">A-101 ${escapeXml(floorKey)} 平面剖切图 (1:${Math.round(Math.max(bw, bh) / 140)} · AIA/NCS)</text>`
+        +   `<g transform="translate(186,10)"><circle r="5.5" fill="none" stroke="#0f172a" stroke-width="0.4"/><polygon points="0,-4.5 1.8,2.5 0,0.8 -1.8,2.5" fill="#0f172a"/><text x="-1.4" y="-6.2" font-size="3.5">N</text></g>`
+        +   `<svg x="2" y="13" width="190" height="112" viewBox="${pVb}" preserveAspectRatio="xMidYMid meet">${planLinesSvg.join('')}</svg>`
+        + `</g>`
+        + `<g transform="translate(12,145)">`
+        +   `<text x="6" y="8" font-size="5.6" font-weight="700" fill="#0f172a">A-201 ${escapeXml(floorKey)} 南向立面投影</text>`
+        +   `<svg x="2" y="13" width="190" height="112" viewBox="${eVb}" preserveAspectRatio="xMidYMid meet">${elevSvg}</svg>`
+        + `</g>`
+        + `<g transform="translate(214,145)">`
+        +   `<text x="4" y="8" font-size="5.6" font-weight="700" fill="#0f172a">A-301 ${escapeXml(floorKey)} A-A 剖面投影</text>`
+        +   `<svg x="2" y="13" width="190" height="112" viewBox="${sVb}" preserveAspectRatio="xMidYMid meet">${secSvg}</svg>`
+        + `</g>`
+        + `<rect x="8" y="275" width="404" height="14" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/>`
+        + `<text x="14" y="284" font-size="4.6" font-weight="700" fill="#0f172a">筑境 4D ArchiSpace | A3 ARCHITECTURAL SHEET SET | FLOOR: ${escapeXml(floorKey)} | BUILD: ${escapeXml(ASSET_VERSION)}</text>`
+        + `</svg>`;
       const blob = new Blob([a3Svg], { type: 'image/svg+xml;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `house4d_${floorKey}_A3_sheet.svg`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast(`已生成 ${floorKey} A3 成套矢量图纸 SVG（含封面面积表 + 平面 + 立面 + 剖面）`);
+      const triggerSvgDownload = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `house4d_${floorKey}_A3_sheet.svg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      };
+      triggerSvgDownload();
+      const modal = document.getElementById('a3-preview-modal');
+      const body = document.getElementById('a3-preview-body');
+      const title = document.getElementById('a3-preview-title');
+      if (title) title.textContent = `A3 成套图纸预览 · ${floorKey} (${planLinesSvg.length} 条真实剖切线)`;
+      if (body) {
+        body.innerHTML = a3Svg;
+        const svgEl = body.querySelector('svg');
+        if (svgEl) { svgEl.style.width = '100%'; svgEl.style.height = 'auto'; svgEl.style.maxHeight = '74vh'; svgEl.style.boxShadow = '0 8px 28px rgba(15,23,42,0.22)'; }
+      }
+      if (modal) modal.style.display = 'flex';
+      const reBtn = document.getElementById('a3-redownload-btn');
+      if (reBtn) reBtn.onclick = triggerSvgDownload;
+      const prBtn = document.getElementById('a3-print-btn');
+      if (prBtn) prBtn.onclick = () => {
+        const w = window.open('', '_blank', 'width=1200,height=860');
+        if (w) { w.document.write(`<!doctype html><html><head><title>A3_${floorKey}</title><style>@page{size:A3 landscape;margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;background:#fff}svg{width:420mm;height:297mm}</style></head><body>${a3Svg}</body></html>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 250); }
+      };
+      const clBtn = document.getElementById('a3-close-btn');
+      if (clBtn && modal) clBtn.onclick = () => { modal.style.display = 'none'; };
+      showToast(`已生成 ${floorKey} A3 成套矢量图纸 SVG（含 ${planLinesSvg.length} 条真实剖切线）`);
     }
 
     function runFloor5cmReachabilityAudit(floorKey) {
