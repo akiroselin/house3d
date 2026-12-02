@@ -275,7 +275,7 @@
        ===================================================================== */
     #collab-topbar {
       position: fixed; top: 16px; left: 16px;
-      max-width: calc(100vw - 262px);
+      max-width: calc(100vw - 625px);
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       background: var(--surface-glass);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -1760,7 +1760,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt81';
+    const VIEWER_BUILD = '20261201_opt82';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2322,7 +2322,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt81';
+    const ASSET_VERSION = '20261201_opt82';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
