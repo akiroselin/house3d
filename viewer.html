@@ -1759,7 +1759,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt78';
+    const VIEWER_BUILD = '20261201_opt79';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2292,7 +2292,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt78';
+    const ASSET_VERSION = '20261201_opt79';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4773,10 +4773,105 @@
     // -----------------------------------------------------------------------
     // MengTo 3d-virtual-tour: Real-Opening Guided House Walkthrough
     // Guided walk through real doorways and stairs. The roof overview cuts here; it is not a flight through the building.
-    const TOUR_RAW = [{"x":-10.8,"y":12.6,"z":16.2,"floors":["2F","1F","B1","B2"],"stop":"全屋鸟瞰","look":[0.2,0.9,1.9],"ceil":true,"walls":true},{"x":7.1,"y":1.48,"z":0.09,"floors":["1F"],"stop":"1F 入户门外","look":[6.2,1.25,0.09],"cut":true},{"x":6.48,"y":1.48,"z":0.12,"floors":["1F"]},{"x":6.2,"y":1.48,"z":0.1,"floors":["1F"],"stop":"1F 玄关","look":[3.2,1.25,1.4]},{"x":5.52,"y":1.48,"z":0.36,"floors":["1F"]},{"x":4.88,"y":1.48,"z":0.52,"floors":["1F"]},{"x":4.24,"y":1.48,"z":1.16,"floors":["1F"]},{"x":3.6,"y":1.48,"z":1.64,"floors":["1F"]},{"x":2.96,"y":1.48,"z":2.04,"floors":["1F"]},{"x":2.75,"y":1.48,"z":2.15,"floors":["1F"],"stop":"1F 客厅","look":[2.75,1.15,5.2]},{"x":2.08,"y":1.48,"z":2.36,"floors":["1F"]},{"x":1.44,"y":1.48,"z":2.52,"floors":["1F"]},{"x":0.8,"y":1.48,"z":3.08,"floors":["1F"]},{"x":0.16,"y":1.48,"z":3.32,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["1F"]},{"x":-0.32,"y":1.48,"z":4.2,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":4.6,"floors":["1F"],"stop":"1F 客卫","look":[-0.3,1.15,5.15]},{"x":-0.32,"y":1.48,"z":3.96,"floors":["1F"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["1F"]},{"x":0.32,"y":1.48,"z":3.48,"floors":["1F"]},{"x":0.96,"y":1.48,"z":3.48,"floors":["1F"]},{"x":1.6,"y":1.48,"z":2.84,"floors":["1F"]},{"x":2.24,"y":1.48,"z":2.36,"floors":["1F"]},{"x":2.4,"y":1.48,"z":2.3,"floors":["1F"]},{"x":1.76,"y":1.48,"z":2.28,"floors":["1F"]},{"x":1.12,"y":1.48,"z":2.28,"floors":["1F"]},{"x":0.48,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-0.16,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-0.8,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-1.44,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-2.08,"y":1.48,"z":2.28,"floors":["1F"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["1F"],"stop":"1F 餐厅","look":[-3.7,1.05,0.4]},{"x":-3.12,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-3.76,"y":1.48,"z":3.32,"floors":["1F"]},{"x":-4.15,"y":1.48,"z":3.55,"floors":["1F"],"stop":"1F 厨房","look":[-4.2,1.05,4.25]},{"x":-4.8,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-5.44,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-6.08,"y":1.48,"z":2.2,"floors":["1F"]},{"x":-6.25,"y":1.48,"z":2.15,"floors":["1F"],"stop":"1F 西侧门厅","look":[-7.0,1.15,2.15]},{"x":-5.6,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-4.96,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-4.32,"y":1.48,"z":3.48,"floors":["1F"]},{"x":-4.15,"y":1.48,"z":3.55,"floors":["1F"]},{"x":-3.52,"y":1.48,"z":3.0,"floors":["1F"]},{"x":-2.88,"y":1.48,"z":2.68,"floors":["1F"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["1F"]},{"x":-1.84,"y":1.48,"z":1.96,"floors":["1F"]},{"x":-1.2,"y":1.48,"z":1.8,"floors":["1F"]},{"x":-0.85,"y":1.48,"z":1.58,"floors":["1F"]},{"x":-0.82,"y":1.15,"z":1.3,"floors":["1F","B1"]},{"x":-0.7,"y":0.75,"z":1.05,"floors":["1F","B1"]},{"x":-0.5,"y":0.35,"z":0.82,"floors":["1F","B1"]},{"x":-0.2,"y":-0.05,"z":0.62,"floors":["1F","B1"]},{"x":0.1,"y":-0.4,"z":0.48,"floors":["1F","B1"]},{"x":0.48,"y":-0.7,"z":0.36,"floors":["1F","B1"]},{"x":1.2,"y":-0.7,"z":0.42,"floors":["B1","B2"]},{"x":2.35,"y":-0.7,"z":0.55,"floors":["B1","B2"],"stop":"B1 夹层书房","look":[4.3,-1.15,-0.9]},{"x":2.55,"y":-0.7,"z":1.05,"floors":["B1","B2"]},{"x":1.55,"y":-0.7,"z":1.35,"floors":["B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":2.15,"y":-3.05,"z":4.35,"floors":["B1","B2"],"stop":"B2 挑空客厅","look":[2.15,-2.4,1.0]},{"x":2.82,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":3.46,"y":-3.05,"z":3.18,"floors":["B1","B2"]},{"x":3.55,"y":-3.05,"z":3.15,"floors":["B1","B2"],"stop":"B2 酒架","look":[5.15,-3.15,0.4]},{"x":2.9,"y":-3.05,"z":3.82,"floors":["B1","B2"]},{"x":2.26,"y":-3.05,"z":4.38,"floors":["B1","B2"]},{"x":2.15,"y":-3.05,"z":4.35,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["B1","B2"]},{"x":1.55,"y":-0.7,"z":1.35,"floors":["B1","B2"]},{"x":2.55,"y":-0.7,"z":1.05,"floors":["B1","B2"]},{"x":2.35,"y":-0.7,"z":0.55,"floors":["B1","B2"]},{"x":1.2,"y":-0.7,"z":0.42,"floors":["B1","B2"]},{"x":0.48,"y":-0.7,"z":0.36,"floors":["B1","B2"]},{"x":0.1,"y":-0.4,"z":0.48,"floors":["B1","1F"]},{"x":-0.2,"y":-0.05,"z":0.62,"floors":["B1","1F"]},{"x":-0.5,"y":0.35,"z":0.82,"floors":["B1","1F"]},{"x":-0.7,"y":0.75,"z":1.05,"floors":["B1","1F"]},{"x":-0.82,"y":1.15,"z":1.3,"floors":["B1","1F"]},{"x":-0.85,"y":1.48,"z":1.58,"floors":["1F","2F"]},{"x":-0.7,"y":2.05,"z":1.5,"floors":["1F","2F"]},{"x":-0.45,"y":2.65,"z":1.48,"floors":["1F","2F"]},{"x":-0.15,"y":3.25,"z":1.55,"floors":["1F","2F"]},{"x":0.1,"y":3.85,"z":1.68,"floors":["1F","2F"]},{"x":0.35,"y":4.5,"z":1.85,"floors":["1F","2F"]},{"x":0.95,"y":4.5,"z":1.58,"floors":["2F"]},{"x":1.05,"y":4.5,"z":1.55,"floors":["2F"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.99,"y":4.5,"z":1.1,"floors":["2F"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F"]},{"x":2.79,"y":4.5,"z":1.02,"floors":["2F"]},{"x":3.43,"y":4.5,"z":0.94,"floors":["2F"]},{"x":4.07,"y":4.5,"z":0.54,"floors":["2F"]},{"x":4.35,"y":4.5,"z":0.45,"floors":["2F"],"stop":"2F 次卧","look":[4.86,4.35,-1.15]},{"x":3.67,"y":4.5,"z":0.46,"floors":["2F"]},{"x":3.03,"y":4.5,"z":0.54,"floors":["2F"]},{"x":2.87,"y":4.5,"z":0.7,"floors":["2F"]},{"x":2.23,"y":4.5,"z":0.86,"floors":["2F"]},{"x":2.15,"y":4.5,"z":0.85,"floors":["2F"]},{"x":2.15,"y":4.5,"z":0.22,"floors":["2F"]},{"x":2.05,"y":4.5,"z":0.05,"floors":["2F"],"stop":"2F 次卫","look":[2.05,4.35,-0.55]},{"x":2.07,"y":4.5,"z":0.7,"floors":["2F"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F"]},{"x":1.51,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F"]},{"x":1.11,"y":4.5,"z":1.42,"floors":["2F"]},{"x":1.11,"y":4.5,"z":2.06,"floors":["2F"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F"]},{"x":1.75,"y":4.5,"z":2.22,"floors":["2F"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F"]},{"x":2.87,"y":4.5,"z":2.62,"floors":["2F"]},{"x":3.51,"y":4.5,"z":2.78,"floors":["2F"]},{"x":4.15,"y":4.5,"z":3.42,"floors":["2F"]},{"x":4.4,"y":4.5,"z":3.5,"floors":["2F"],"stop":"2F 主卧","look":[4.6,4.35,2.3]},{"x":3.75,"y":4.5,"z":3.5,"floors":["2F"]},{"x":3.11,"y":4.5,"z":3.5,"floors":["2F"]},{"x":2.47,"y":4.5,"z":3.58,"floors":["2F"]},{"x":1.83,"y":4.5,"z":3.9,"floors":["2F"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F"],"stop":"2F 衣帽间","look":[0.3,4.35,4.35]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F"]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F"]},{"x":-1.0,"y":4.5,"z":4.01,"floors":["2F"],"stop":"2F 主卫","look":[-1.7,4.35,4.01]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F"]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F"]},{"x":1.83,"y":4.5,"z":3.34,"floors":["2F"]},{"x":2.07,"y":4.5,"z":2.7,"floors":["2F"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F"]},{"x":1.59,"y":4.5,"z":2.38,"floors":["2F"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F"]},{"x":0.47,"y":4.5,"z":2.22,"floors":["2F"]},{"x":0.15,"y":4.5,"z":2.2,"floors":["2F"]},{"x":-0.49,"y":4.5,"z":2.22,"floors":["2F"]},{"x":-1.15,"y":4.5,"z":2.12,"floors":["2F"]},{"x":-1.77,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-2.41,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-3.05,"y":4.5,"z":2.14,"floors":["2F"]},{"x":-3.1,"y":4.5,"z":2.1,"floors":["2F"]},{"x":-3.77,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-4.41,"y":4.5,"z":1.74,"floors":["2F"]},{"x":-5.05,"y":4.5,"z":1.26,"floors":["2F"]},{"x":-5.2,"y":4.5,"z":1.15,"floors":["2F"],"stop":"2F 儿童房","look":[-6.4,4.35,0.8]},{"x":-4.57,"y":4.5,"z":1.18,"floors":["2F"]},{"x":-3.93,"y":4.5,"z":1.5,"floors":["2F"]},{"x":-3.53,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F"]},{"x":-2.9,"y":4.5,"z":1.15,"floors":["2F"],"stop":"2F 儿童卫生间","look":[-2.9,4.35,0.55]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-3.93,"y":4.5,"z":1.9,"floors":["2F"]},{"x":-4.47,"y":4.5,"z":2.15,"floors":["2F"]},{"x":-4.49,"y":4.5,"z":2.78,"floors":["2F"]},{"x":-4.47,"y":4.5,"z":3.15,"floors":["2F"],"stop":"2F 儿童衣帽间","look":[-4.47,4.35,3.8]},{"x":-4.57,"y":4.5,"z":2.62,"floors":["2F"]},{"x":-4.81,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-5.45,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-5.93,"y":4.5,"z":2.38,"floors":["2F"]},{"x":-6.09,"y":4.5,"z":2.54,"floors":["2F"]},{"x":-6.17,"y":4.5,"z":2.62,"floors":["2F"]},{"x":-6.25,"y":4.5,"z":3.2,"floors":["2F"],"stop":"2F 洗衣间","look":[-7.15,4.35,3.05]}];
+    const TOUR_RAW = [{"x":-10.8,"y":12.6,"z":16.2,"floors":["2F","1F","B1","B2"],"ceil":true,"walls":true,"stop":"全屋鸟瞰","look":[0.2,0.9,1.9]},{"x":-2.5,"y":9.5,"z":13.0,"floors":["2F","1F","B1","B2"],"ceil":true,"walls":true},{"x":8.8,"y":7.2,"z":1.2,"floors":["2F","1F","B1","B2"]},{"x":12.6,"y":4.2,"z":-0.25,"floors":["2F","1F","B1","B2"]},{"x":9.4,"y":2.0,"z":-0.25,"floors":["2F","1F","B1","B2"]},{"x":7.55,"y":1.48,"z":-0.25,"floors":["2F","1F","B1","B2"],"stop":"1F 入户门外","look":[5.8,1.25,-0.25]},{"x":6.2,"y":1.48,"z":-0.2,"floors":["2F","1F","B1","B2"],"stop":"1F 玄关","look":[3.2,1.25,1.4]},{"x":5.52,"y":1.48,"z":0.36,"floors":["2F","1F","B1","B2"]},{"x":4.88,"y":1.48,"z":0.52,"floors":["2F","1F","B1","B2"]},{"x":4.24,"y":1.48,"z":1.16,"floors":["2F","1F","B1","B2"]},{"x":3.6,"y":1.48,"z":1.64,"floors":["2F","1F","B1","B2"]},{"x":2.96,"y":1.48,"z":2.04,"floors":["2F","1F","B1","B2"]},{"x":2.75,"y":1.48,"z":2.15,"floors":["2F","1F","B1","B2"],"stop":"1F 客厅","look":[2.75,1.15,5.2]},{"x":2.08,"y":1.48,"z":2.36,"floors":["2F","1F","B1","B2"]},{"x":1.44,"y":1.48,"z":2.52,"floors":["2F","1F","B1","B2"]},{"x":0.8,"y":1.48,"z":3.08,"floors":["2F","1F","B1","B2"]},{"x":0.16,"y":1.48,"z":3.32,"floors":["2F","1F","B1","B2"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["2F","1F","B1","B2"]},{"x":-0.3,"y":1.48,"z":4.0,"floors":["2F","1F","B1","B2"]},{"x":-0.3,"y":1.48,"z":4.55,"floors":["2F","1F","B1","B2"],"stop":"1F 客卫","look":[-0.3,1.15,5.2]},{"x":-0.3,"y":1.48,"z":4.0,"floors":["2F","1F","B1","B2"]},{"x":-0.3,"y":1.48,"z":3.55,"floors":["2F","1F","B1","B2"]},{"x":0.32,"y":1.48,"z":3.48,"floors":["2F","1F","B1","B2"]},{"x":0.96,"y":1.48,"z":3.48,"floors":["2F","1F","B1","B2"]},{"x":1.6,"y":1.48,"z":2.84,"floors":["2F","1F","B1","B2"]},{"x":2.24,"y":1.48,"z":2.36,"floors":["2F","1F","B1","B2"]},{"x":2.4,"y":1.48,"z":2.3,"floors":["2F","1F","B1","B2"]},{"x":1.76,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":1.12,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":0.48,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":-0.16,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":-0.8,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":-1.44,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":-2.08,"y":1.48,"z":2.28,"floors":["2F","1F","B1","B2"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["2F","1F","B1","B2"],"stop":"1F 餐厅","look":[-3.7,1.05,0.4]},{"x":-3.12,"y":1.48,"z":3.0,"floors":["2F","1F","B1","B2"]},{"x":-3.76,"y":1.48,"z":3.32,"floors":["2F","1F","B1","B2"]},{"x":-4.15,"y":1.48,"z":3.55,"floors":["2F","1F","B1","B2"],"stop":"1F 厨房","look":[-4.2,1.05,4.25]},{"x":-4.45,"y":1.48,"z":3.1,"floors":["2F","1F","B1","B2"]},{"x":-4.45,"y":1.48,"z":2.2,"floors":["2F","1F","B1","B2"]},{"x":-5.35,"y":1.48,"z":2.15,"floors":["2F","1F","B1","B2"]},{"x":-6.25,"y":1.48,"z":2.15,"floors":["2F","1F","B1","B2"],"stop":"1F 西侧门厅","look":[-7.0,1.15,2.15]},{"x":-5.35,"y":1.48,"z":2.15,"floors":["2F","1F","B1","B2"]},{"x":-4.45,"y":1.48,"z":2.2,"floors":["2F","1F","B1","B2"]},{"x":-4.15,"y":1.48,"z":2.75,"floors":["2F","1F","B1","B2"]},{"x":-2.45,"y":1.48,"z":2.45,"floors":["2F","1F","B1","B2"]},{"x":-1.84,"y":1.48,"z":1.96,"floors":["2F","1F","B1","B2"]},{"x":-1.2,"y":1.48,"z":1.8,"floors":["2F","1F","B1","B2"]},{"x":-0.45,"y":1.48,"z":1.35,"floors":["2F","1F","B1","B2"]},{"x":0.02,"y":1.45,"z":0.92,"floors":["2F","1F","B1","B2"]},{"x":-0.64,"y":0.91,"z":0.64,"floors":["2F","1F","B1","B2"]},{"x":-0.78,"y":0.36,"z":-0.02,"floors":["2F","1F","B1","B2"]},{"x":-0.56,"y":-0.18,"z":-0.58,"floors":["2F","1F","B1","B2"]},{"x":0.02,"y":-0.72,"z":-0.96,"floors":["2F","1F","B1","B2"]},{"x":0.75,"y":-0.72,"z":-0.78,"floors":["2F","1F","B1","B2"]},{"x":1.65,"y":-0.72,"z":-0.25,"floors":["2F","1F","B1","B2"]},{"x":2.35,"y":-0.72,"z":0.55,"floors":["2F","1F","B1","B2"],"stop":"B1 夹层书房","look":[4.3,-1.15,-0.9]},{"x":2.55,"y":-0.72,"z":1.05,"floors":["2F","1F","B1","B2"]},{"x":1.55,"y":-0.72,"z":1.35,"floors":["2F","1F","B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["2F","1F","B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["2F","1F","B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["2F","1F","B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["2F","1F","B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["2F","1F","B1","B2"]},{"x":2.15,"y":-3.05,"z":4.35,"floors":["2F","1F","B1","B2"],"stop":"B2 挑空客厅","look":[2.15,-2.4,1.0]},{"x":2.82,"y":-3.05,"z":3.74,"floors":["2F","1F","B1","B2"]},{"x":3.46,"y":-3.05,"z":3.18,"floors":["2F","1F","B1","B2"]},{"x":3.55,"y":-3.05,"z":3.15,"floors":["2F","1F","B1","B2"],"stop":"B2 酒架","look":[5.15,-3.15,0.4]},{"x":2.9,"y":-3.05,"z":3.82,"floors":["2F","1F","B1","B2"]},{"x":2.26,"y":-3.05,"z":4.38,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":3.74,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":3.1,"floors":["2F","1F","B1","B2"]},{"x":2.18,"y":-3.05,"z":2.46,"floors":["2F","1F","B1","B2"]},{"x":2.2,"y":-3.05,"z":1.8,"floors":["2F","1F","B1","B2"]},{"x":2.2,"y":-2.6,"z":1.68,"floors":["2F","1F","B1","B2"]},{"x":2.1,"y":-2.15,"z":1.58,"floors":["2F","1F","B1","B2"]},{"x":1.95,"y":-1.65,"z":1.5,"floors":["2F","1F","B1","B2"]},{"x":1.75,"y":-1.15,"z":1.42,"floors":["2F","1F","B1","B2"]},{"x":1.55,"y":-0.72,"z":1.35,"floors":["2F","1F","B1","B2"]},{"x":2.55,"y":-0.72,"z":1.05,"floors":["2F","1F","B1","B2"]},{"x":2.35,"y":-0.72,"z":0.55,"floors":["2F","1F","B1","B2"]},{"x":1.65,"y":-0.72,"z":-0.25,"floors":["2F","1F","B1","B2"]},{"x":0.75,"y":-0.72,"z":-0.78,"floors":["2F","1F","B1","B2"]},{"x":0.02,"y":-0.72,"z":-0.96,"floors":["2F","1F","B1","B2"]},{"x":-0.56,"y":-0.18,"z":-0.58,"floors":["2F","1F","B1","B2"]},{"x":-0.78,"y":0.36,"z":-0.02,"floors":["2F","1F","B1","B2"]},{"x":-0.64,"y":0.91,"z":0.64,"floors":["2F","1F","B1","B2"]},{"x":0.02,"y":1.45,"z":0.92,"floors":["2F","1F","B1","B2"]},{"x":0.95,"y":1.48,"z":0.55,"floors":["2F","1F","B1","B2"]},{"x":1.15,"y":1.48,"z":-0.2,"floors":["2F","1F","B1","B2"]},{"x":0.86,"y":1.45,"z":-0.4,"floors":["2F","1F","B1","B2"]},{"x":0.48,"y":1.89,"z":-0.82,"floors":["2F","1F","B1","B2"]},{"x":-0.08,"y":2.34,"z":-0.95,"floors":["2F","1F","B1","B2"]},{"x":-0.61,"y":2.78,"z":-0.73,"floors":["2F","1F","B1","B2"]},{"x":-0.92,"y":3.23,"z":-0.25,"floors":["2F","1F","B1","B2"]},{"x":-0.89,"y":3.67,"z":0.32,"floors":["2F","1F","B1","B2"]},{"x":-0.54,"y":4.12,"z":0.78,"floors":["2F","1F","B1","B2"]},{"x":-0.08,"y":4.5,"z":0.95,"floors":["2F","1F","B1","B2"]},{"x":0.35,"y":4.5,"z":1.55,"floors":["2F","1F","B1","B2"]},{"x":0.95,"y":4.5,"z":1.58,"floors":["2F","1F","B1","B2"]},{"x":1.05,"y":4.5,"z":1.55,"floors":["2F","1F","B1","B2"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F","1F","B1","B2"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F","1F","B1","B2"]},{"x":1.99,"y":4.5,"z":1.1,"floors":["2F","1F","B1","B2"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F","1F","B1","B2"]},{"x":2.79,"y":4.5,"z":1.02,"floors":["2F","1F","B1","B2"]},{"x":3.43,"y":4.5,"z":0.94,"floors":["2F","1F","B1","B2"]},{"x":4.07,"y":4.5,"z":0.54,"floors":["2F","1F","B1","B2"]},{"x":4.35,"y":4.5,"z":0.45,"floors":["2F","1F","B1","B2"],"stop":"2F 次卧","look":[4.86,4.35,-1.15]},{"x":3.67,"y":4.5,"z":0.46,"floors":["2F","1F","B1","B2"]},{"x":3.03,"y":4.5,"z":0.54,"floors":["2F","1F","B1","B2"]},{"x":2.87,"y":4.5,"z":0.7,"floors":["2F","1F","B1","B2"]},{"x":2.23,"y":4.5,"z":0.86,"floors":["2F","1F","B1","B2"]},{"x":2.15,"y":4.5,"z":0.85,"floors":["2F","1F","B1","B2"]},{"x":2.15,"y":4.5,"z":0.22,"floors":["2F","1F","B1","B2"]},{"x":2.05,"y":4.5,"z":0.05,"floors":["2F","1F","B1","B2"],"stop":"2F 次卫","look":[2.05,4.35,-0.55]},{"x":2.07,"y":4.5,"z":0.7,"floors":["2F","1F","B1","B2"]},{"x":2.15,"y":4.5,"z":1.0,"floors":["2F","1F","B1","B2"]},{"x":1.51,"y":4.5,"z":1.18,"floors":["2F","1F","B1","B2"]},{"x":1.35,"y":4.5,"z":1.18,"floors":["2F","1F","B1","B2"]},{"x":1.19,"y":4.5,"z":1.34,"floors":["2F","1F","B1","B2"]},{"x":1.11,"y":4.5,"z":1.42,"floors":["2F","1F","B1","B2"]},{"x":1.11,"y":4.5,"z":2.06,"floors":["2F","1F","B1","B2"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F","1F","B1","B2"]},{"x":1.75,"y":4.5,"z":2.22,"floors":["2F","1F","B1","B2"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F","1F","B1","B2"]},{"x":2.87,"y":4.5,"z":2.62,"floors":["2F","1F","B1","B2"]},{"x":3.51,"y":4.5,"z":2.78,"floors":["2F","1F","B1","B2"]},{"x":4.15,"y":4.5,"z":3.42,"floors":["2F","1F","B1","B2"]},{"x":4.4,"y":4.5,"z":3.5,"floors":["2F","1F","B1","B2"],"stop":"2F 主卧","look":[4.6,4.35,2.3]},{"x":3.75,"y":4.5,"z":3.5,"floors":["2F","1F","B1","B2"]},{"x":3.11,"y":4.5,"z":3.5,"floors":["2F","1F","B1","B2"]},{"x":2.47,"y":4.5,"z":3.58,"floors":["2F","1F","B1","B2"]},{"x":1.83,"y":4.5,"z":3.9,"floors":["2F","1F","B1","B2"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F","1F","B1","B2"],"stop":"2F 衣帽间","look":[0.3,4.35,4.35]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":-1.0,"y":4.5,"z":4.01,"floors":["2F","1F","B1","B2"],"stop":"2F 主卫","look":[-1.7,4.35,4.01]},{"x":-0.33,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":0.31,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":0.95,"y":4.5,"z":3.98,"floors":["2F","1F","B1","B2"]},{"x":1.6,"y":4.5,"z":4.0,"floors":["2F","1F","B1","B2"]},{"x":1.83,"y":4.5,"z":3.34,"floors":["2F","1F","B1","B2"]},{"x":2.07,"y":4.5,"z":2.7,"floors":["2F","1F","B1","B2"]},{"x":2.25,"y":4.5,"z":2.35,"floors":["2F","1F","B1","B2"]},{"x":1.59,"y":4.5,"z":2.38,"floors":["2F","1F","B1","B2"]},{"x":1.15,"y":4.5,"z":2.25,"floors":["2F","1F","B1","B2"]},{"x":0.47,"y":4.5,"z":2.22,"floors":["2F","1F","B1","B2"]},{"x":0.15,"y":4.5,"z":2.2,"floors":["2F","1F","B1","B2"]},{"x":-0.49,"y":4.5,"z":2.22,"floors":["2F","1F","B1","B2"]},{"x":-1.15,"y":4.5,"z":2.12,"floors":["2F","1F","B1","B2"]},{"x":-1.77,"y":4.5,"z":2.14,"floors":["2F","1F","B1","B2"]},{"x":-2.41,"y":4.5,"z":2.14,"floors":["2F","1F","B1","B2"]},{"x":-3.05,"y":4.5,"z":2.14,"floors":["2F","1F","B1","B2"]},{"x":-3.1,"y":4.5,"z":2.1,"floors":["2F","1F","B1","B2"]},{"x":-3.77,"y":4.5,"z":1.9,"floors":["2F","1F","B1","B2"]},{"x":-4.41,"y":4.5,"z":1.74,"floors":["2F","1F","B1","B2"]},{"x":-5.05,"y":4.5,"z":1.26,"floors":["2F","1F","B1","B2"]},{"x":-5.2,"y":4.5,"z":1.15,"floors":["2F","1F","B1","B2"],"stop":"2F 儿童房","look":[-6.4,4.35,0.8]},{"x":-4.57,"y":4.5,"z":1.18,"floors":["2F","1F","B1","B2"]},{"x":-3.93,"y":4.5,"z":1.5,"floors":["2F","1F","B1","B2"]},{"x":-3.53,"y":4.5,"z":1.9,"floors":["2F","1F","B1","B2"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F","1F","B1","B2"]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F","1F","B1","B2"]},{"x":-2.9,"y":4.5,"z":1.15,"floors":["2F","1F","B1","B2"],"stop":"2F 儿童卫生间","look":[-2.9,4.35,0.55]},{"x":-3.05,"y":4.5,"z":1.66,"floors":["2F","1F","B1","B2"]},{"x":-3.29,"y":4.5,"z":1.9,"floors":["2F","1F","B1","B2"]},{"x":-3.93,"y":4.5,"z":1.9,"floors":["2F","1F","B1","B2"]},{"x":-4.47,"y":4.5,"z":2.15,"floors":["2F","1F","B1","B2"]},{"x":-4.49,"y":4.5,"z":2.78,"floors":["2F","1F","B1","B2"]},{"x":-4.47,"y":4.5,"z":3.15,"floors":["2F","1F","B1","B2"],"stop":"2F 儿童衣帽间","look":[-4.47,4.35,3.8]},{"x":-4.57,"y":4.5,"z":2.62,"floors":["2F","1F","B1","B2"]},{"x":-4.81,"y":4.5,"z":2.38,"floors":["2F","1F","B1","B2"]},{"x":-5.45,"y":4.5,"z":2.38,"floors":["2F","1F","B1","B2"]},{"x":-5.93,"y":4.5,"z":2.38,"floors":["2F","1F","B1","B2"]},{"x":-6.09,"y":4.5,"z":2.54,"floors":["2F","1F","B1","B2"]},{"x":-6.17,"y":4.5,"z":2.62,"floors":["2F","1F","B1","B2"]},{"x":-6.25,"y":4.5,"z":3.2,"floors":["2F","1F","B1","B2"],"stop":"2F 洗衣间","look":[-7.15,4.35,3.05]}];
     const tourState = { active: false, playing: false, time: 0, durationSec: 1, stopIdx: 0, sceneSig: '' };
     let tourKeys = [];
     let tourStops = [];
+    let tourDoorUnits = null;
+
+    function collectTourDoorUnits() {
+      if (tourDoorUnits) return tourDoorUnits;
+      const groups = new Map();
+      const box = new THREE.Box3();
+      const tmpV = new THREE.Vector3();
+      Object.values(floorGroups).forEach((grp) => {
+        grp.traverse((m) => {
+          if (!m.isMesh) return;
+          const nm = m.name || '';
+          if (!/(_Door_.*Leaf|_HiddenDoor_Leaf|_Entry_Door_Leaf)/i.test(nm)) return;
+          // Group multi-part sliding/glass doors by logical leaf unit (e.g. 1F_Front_Entry_Door_LeafN, 2F_Door_WIC_Bath_LeafN, 2F_Door_ParentBath_Leaf)
+          const unitMatch = nm.match(/^(.*?(?:HiddenDoor_Leaf|_Door_Leaf[NSWE]?|_Leaf[NSWE]?))/i);
+          const key = unitMatch ? unitMatch[1] : nm;
+          if (!groups.has(key)) groups.set(key, { key, meshes: [], box: new THREE.Box3(), center: new THREE.Vector3(), opened: false, progress: 0 });
+          const u = groups.get(key);
+          if (!m.userData._tourOrigPos) {
+            m.userData._tourOrigPos = m.position.clone();
+            m.userData._tourOrigQuat = m.quaternion.clone();
+          }
+          u.meshes.push(m);
+          box.setFromObject(m);
+          u.box.union(box);
+        });
+      });
+      groups.forEach((u) => {
+        u.box.getCenter(u.center);
+        const sz = new THREE.Vector3();
+        u.box.getSize(sz);
+        u.isSlide = /Front_Entry|WIC_Bath|Balcony/i.test(u.key);
+        if (u.isSlide) {
+          // Slide along long horizontal axis of leaf (clearing the doorway)
+          u.slideDir = sz.x >= sz.z ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+          if (/LeafN|LeafW/i.test(u.key)) u.slideDir.negate();
+        } else {
+          u.hingePos = sz.x >= sz.z
+            ? new THREE.Vector3(u.box.min.x, u.center.y, u.center.z)
+            : new THREE.Vector3(u.center.x, u.center.y, u.box.min.z);
+          u.swingAngle = Math.PI * 0.48;
+        }
+        tmpV.copy(u.center);
+      });
+      tourDoorUnits = Array.from(groups.values());
+      return tourDoorUnits;
+    }
+
+    function applyDoorUnitProgress(u, p) {
+      const clamped = Math.max(0, Math.min(1, p));
+      u.progress = clamped;
+      for (const m of u.meshes) {
+        if (!m.userData._tourOrigPos) continue;
+        m.position.copy(m.userData._tourOrigPos);
+        m.quaternion.copy(m.userData._tourOrigQuat);
+        if (clamped <= 0.001) continue;
+        if (u.isSlide) {
+          const shift = u.slideDir.clone().multiplyScalar(0.92 * clamped);
+          if (m.parent) {
+            m.parent.updateMatrixWorld(true);
+            const p0 = m.parent.worldToLocal(u.center.clone());
+            const p1 = m.parent.worldToLocal(u.center.clone().add(shift));
+            m.position.add(p1.sub(p0));
+          } else {
+            m.position.add(shift);
+          }
+        } else {
+          const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), u.swingAngle * clamped);
+          const localHinge = m.parent ? m.parent.worldToLocal(u.hingePos.clone()) : u.hingePos.clone();
+          const off = m.userData._tourOrigPos.clone().sub(localHinge).applyQuaternion(q);
+          m.position.copy(localHinge).add(off);
+          m.quaternion.copy(q).multiply(m.userData._tourOrigQuat);
+        }
+        m.updateMatrixWorld(true);
+      }
+    }
+
+    function updateAutoOpenTourDoors(camPos, dt = 0.033) {
+      const units = collectTourDoorUnits();
+      for (const u of units) {
+        const dx = camPos.x - u.center.x, dy = camPos.y - u.center.y, dz = camPos.z - u.center.z;
+        const dist = Math.hypot(dx, dz);
+        const wantOpen = tourState.active && Math.abs(dy) < 1.65 && dist < 2.15;
+        const target = wantOpen ? 1 : 0;
+        if (Math.abs(u.progress - target) > 0.005) {
+          const step = Math.min(1, dt * 3.8);
+          const next = u.progress + (target - u.progress) * Math.max(0.25, step);
+          applyDoorUnitProgress(u, Math.abs(target - next) < 0.02 ? target : next);
+        }
+      }
+    }
+
+    function resetAllTourDoors() {
+      if (!tourDoorUnits) return;
+      for (const u of tourDoorUnits) applyDoorUnitProgress(u, 0);
+    }
 
     function buildTourKeys() {
       const raw = prefersReducedMotion
@@ -4786,61 +4881,115 @@
       let t = 0;
       raw.forEach((k, i) => {
         if (i > 0) {
-          if (k.cut) t += 0.45;
-          else {
-            const p = raw[i - 1];
-            const dist = Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z);
-            t += dist / (Math.abs(k.y - p.y) > 0.18 ? 0.62 : 1.12);
-          }
+          const p = raw[i - 1];
+          const dist = Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z);
+          // Smooth exterior sweep from overview (~25m) runs faster (~4.2 m/s), interior walk ~1.25 m/s, stairs ~0.78 m/s
+          const speed = (i <= 5) ? 4.4 : (Math.abs(k.y - p.y) > 0.18 ? 0.78 : 1.25);
+          t += Math.max(0.18, dist / speed);
         }
-        out.push({ ...k, t });
+        const tEnter = t;
+        out.push({ ...k, t, isDwellStart: !!k.stop });
         if (k.stop) {
-          t += k.stop === '全屋鸟瞰' ? 3.1 : 2.35;
-          out.push({ ...k, t, cut: false, stop: null });
+          t += k.stop === '全屋鸟瞰' ? 2.6 : 2.1;
+          out.push({ ...k, t, cut: false, stop: null, dwellEndFor: tEnter });
         }
       });
       tourKeys = out;
       tourStops = [];
-      out.forEach((k, idx) => { if (k.stop) tourStops.push({ ...k, idx }); });
+      out.forEach((k, idx) => {
+        if (k.stop) {
+          const dwellEnd = (out[idx + 1] && out[idx + 1].dwellEndFor !== undefined) ? out[idx + 1].t : k.t;
+          tourStops.push({ ...k, idx, dwellEnd });
+        }
+      });
       tourState.durationSec = Math.max(1, out[out.length - 1].t);
     }
 
-    function tourSample(time) {
+    function catmullRom1D(p0, p1, p2, p3, u) {
+      const u2 = u * u, u3 = u2 * u;
+      return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3);
+    }
+
+    function sampleTourPositionAt(time) {
       const keys = tourKeys;
       const last = keys.length - 1;
+      const tc = Math.max(0, Math.min(tourState.durationSec, time));
       let i = 0;
-      while (i < last && keys[i + 1].t <= time) i += 1;
+      while (i < last && keys[i + 1].t <= tc) i += 1;
       const a = keys[i];
       const b = keys[Math.min(last, i + 1)];
-      if (a === b || b.cut) {
-        const show = b.cut && time >= b.t ? b : a;
-        return { pose: show, cut: !!(b.cut && time < b.t && time > a.t) };
+      if (a === b) return { x: a.x, y: a.y, z: a.z, a, b, u: 0 };
+      const u = Math.max(0, Math.min(1, (tc - a.t) / Math.max(0.0001, b.t - a.t)));
+      // Stationary dwell segment at a named room stop
+      if (Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < 0.005) {
+        return { x: a.x, y: a.y, z: a.z, a, b, u };
       }
-      const u = Math.max(0, Math.min(1, (time - a.t) / Math.max(0.0001, b.t - a.t)));
+      // Smooth Catmull-Rom interpolation across surrounding distinct spatial waypoints
+      let p0 = a;
+      for (let k = i - 1; k >= 0; k--) {
+        if (Math.hypot(keys[k].x - a.x, keys[k].y - a.y, keys[k].z - a.z) > 0.01) { p0 = keys[k]; break; }
+      }
+      let p3 = b;
+      for (let k = i + 2; k <= last; k++) {
+        if (Math.hypot(keys[k].x - b.x, keys[k].y - b.y, keys[k].z - b.z) > 0.01) { p3 = keys[k]; break; }
+      }
+      const us = u * u * (3 - 2 * u); // Gentle C1 acceleration/deceleration at stops
+      const uBlend = (a.isDwellStart || b.isDwellStart) ? (0.4 * u + 0.6 * us) : u;
+      return {
+        x: catmullRom1D(p0.x, a.x, b.x, p3.x, uBlend),
+        y: catmullRom1D(p0.y, a.y, b.y, p3.y, uBlend),
+        z: catmullRom1D(p0.z, a.z, b.z, p3.z, uBlend),
+        a, b, u: uBlend,
+      };
+    }
+
+    function tourSample(time) {
+      const s = sampleTourPositionAt(time);
       return {
         pose: {
-          x: a.x + (b.x - a.x) * u,
-          y: a.y + (b.y - a.y) * u,
-          z: a.z + (b.z - a.z) * u,
-          floors: u < 0.5 ? a.floors : b.floors,
-          ceil: u < 0.5 ? a.ceil : b.ceil,
-          walls: u < 0.5 ? a.walls : b.walls,
-          look: a.look || b.look || null,
+          x: s.x, y: s.y, z: s.z,
+          floors: s.u < 0.5 ? s.a.floors : s.b.floors,
+          ceil: s.u < 0.5 ? s.a.ceil : s.b.ceil,
+          walls: s.u < 0.5 ? s.a.walls : s.b.walls,
+          look: s.a.look || s.b.look || null,
         },
         cut: false,
       };
     }
 
     function tourLook(time, pose) {
-      const ahead = tourSample(Math.min(tourState.durationSec, time + 0.75)).pose;
-      const dx = ahead.x - pose.x;
-      const dy = ahead.y - pose.y;
-      const dz = ahead.z - pose.z;
-      const moving = dx * dx + dy * dy + dz * dz;
-      if (moving < 0.035 && pose.look) return pose.look;
-      if (moving < 0.0004) return [pose.x + 0.2, pose.y - 0.05, pose.z + 1];
-      const len = Math.sqrt(moving);
-      return [pose.x + dx / len * 1.2, pose.y - 0.05, pose.z + dz / len * 1.2];
+      // Tangent look ahead along continuous curve
+      const ahead = sampleTourPositionAt(Math.min(tourState.durationSec, time + 0.65));
+      const behind = sampleTourPositionAt(Math.max(0, time - 0.15));
+      const dx = ahead.x - behind.x, dy = ahead.y - behind.y, dz = ahead.z - behind.z;
+      const len = Math.hypot(dx, dy, dz);
+      const fwdLook = len > 0.02
+        ? [pose.x + (dx / len) * 1.6, pose.y + (dy / len) * 0.45 - 0.06, pose.z + (dz / len) * 1.6]
+        : [pose.x + 0.2, pose.y - 0.05, pose.z + 1.0];
+
+      // Smoothly blend toward nearest stop's curated look point within a 1.05s ramp (zero sudden head snap!)
+      let bestW = 0;
+      let bestLook = null;
+      const ramp = 1.05;
+      for (const st of tourStops) {
+        if (!st.look) continue;
+        let w = 0;
+        if (time >= st.t && time <= st.dwellEnd) w = 1;
+        else if (time >= st.t - ramp && time < st.t) w = (time - (st.t - ramp)) / ramp;
+        else if (time > st.dwellEnd && time <= st.dwellEnd + ramp) w = 1 - (time - st.dwellEnd) / ramp;
+        if (w > bestW) {
+          bestW = w * w * (3 - 2 * w);
+          bestLook = st.look;
+        }
+      }
+      if (bestLook && bestW > 0.001) {
+        return [
+          fwdLook[0] + (bestLook[0] - fwdLook[0]) * bestW,
+          fwdLook[1] + (bestLook[1] - fwdLook[1]) * bestW,
+          fwdLook[2] + (bestLook[2] - fwdLook[2]) * bestW,
+        ];
+      }
+      return fwdLook;
     }
 
     function applyTourScene(pose) {
@@ -4875,7 +5024,7 @@
       document.querySelectorAll('.tour-chip').forEach((c, idx) => c.classList.toggle('active', idx === tourState.stopIdx));
     }
 
-    function applyTourAtTime(time) {
+    function applyTourAtTime(time, dt = 0.033) {
       if (!tourKeys.length) buildTourKeys();
       const clamped = Math.max(0, Math.min(tourState.durationSec, time));
       tourState.time = clamped;
@@ -4885,11 +5034,12 @@
       const look = tourLook(clamped, pose);
       camera.position.set(pose.x, pose.y, pose.z);
       controls.target.set(look[0], look[1], look[2]);
+      updateAutoOpenTourDoors(camera.position, dt);
       let stopIdx = 0;
       tourStops.forEach((st, idx) => { if (st.t <= clamped + 0.04) stopIdx = idx; });
       tourState.stopIdx = stopIdx;
       const veil = document.getElementById('tour-fade');
-      if (veil) veil.classList.toggle('show', sample.cut);
+      if (veil) veil.classList.remove('show');
       updateTourHudUI();
       markDirty(4);
     }
@@ -4908,13 +5058,14 @@
       tourState.playing = true;
       tourState.sceneSig = '';
       const idx = Math.max(0, Math.min(tourStops.length - 1, startIdx));
-      applyTourAtTime(idx === 0 ? 0 : tourStops[idx].t);
-      showToast(prefersReducedMotion ? '已按房间切换全屋导览' : '已沿门洞和楼梯开始全屋走看');
+      applyTourAtTime(idx === 0 ? 0 : tourStops[idx].t, 0.5);
+      showToast('已启动连续无闪烁实景漫游（自动推门穿过真实洞口与螺旋楼梯）');
     }
 
     function stopGuidedTour() {
       tourState.active = false;
       tourState.playing = false;
+      resetAllTourDoors();
       const veil = document.getElementById('tour-fade');
       if (veil) veil.classList.remove('show');
       updateTourHudUI();
@@ -4946,7 +5097,7 @@
           tourState.active = true;
           tourState.playing = false;
           tourState.sceneSig = '';
-          applyTourAtTime(st.t);
+          applyTourAtTime(st.t, 0.5);
         });
         tourChipsEl.appendChild(chip);
       });
@@ -4966,19 +5117,19 @@
       tourState.playing = false;
       const next = Math.max(0, tourState.stopIdx - 1);
       tourState.sceneSig = '';
-      applyTourAtTime(tourStops[next].t);
+      applyTourAtTime(tourStops[next].t, 0.5);
     });
     document.getElementById('tour-next-btn')?.addEventListener('click', () => {
       tourState.playing = false;
       const next = Math.min(tourStops.length - 1, tourState.stopIdx + 1);
       tourState.sceneSig = '';
-      applyTourAtTime(tourStops[next].t);
+      applyTourAtTime(tourStops[next].t, 0.5);
     });
     document.getElementById('tour-exit-btn')?.addEventListener('click', stopGuidedTour);
     document.getElementById('tour-scrubber')?.addEventListener('input', (e) => {
       tourState.playing = false;
       if (!tourState.active) tourState.active = true;
-      applyTourAtTime(Number(e.target.value) / 1000 * tourState.durationSec);
+      applyTourAtTime(Number(e.target.value) / 1000 * tourState.durationSec, 0.5);
     });
     controls.addEventListener('start', () => {
       pauseAutoRotate();
@@ -7352,12 +7503,12 @@
         if (tourState && tourState.playing && !camAnim) {
           const nextT = tourState.time + dt;
           if (nextT >= tourState.durationSec) {
-            applyTourAtTime(tourState.durationSec);
+            applyTourAtTime(tourState.durationSec, dt);
             tourState.playing = false;
             updateTourHudUI();
             showToast('全屋走看已完成，可继续自由拖拽查看细节');
           } else {
-            applyTourAtTime(nextT);
+            applyTourAtTime(nextT, dt);
           }
         }
 
