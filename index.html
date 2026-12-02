@@ -1329,7 +1329,8 @@
           <button type="button" class="mini-btn" id="exp-dxf-btn">导出 AIA 图层 DXF</button>
           <button type="button" class="mini-btn" id="exp-a3-pack-btn">导出 A3 成套图纸</button>
           <button type="button" class="mini-btn" id="exp-area-csv-btn">精确面积表 CSV</button>
-          <button type="button" class="mini-btn" id="exp-glb-btn">下载楼层 GLB</button>
+          <button type="button" class="mini-btn" id="exp-glb-btn">下载轻量 GLB</button>
+          <button type="button" class="mini-btn" id="exp-obj-btn">导出通用 OBJ (Mac/SU)</button>
         </div>
         <div id="area-schedule-box" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;padding:4px 6px;background:rgba(255,255,255,0.03);border-radius:6px;">正交网格精确面积审计：选择楼层后自动计算房间净面积、墙体/交通占比与得房率。</div>
       </div>
@@ -1759,7 +1760,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt80';
+    const VIEWER_BUILD = '20261201_opt81';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -1921,9 +1922,38 @@
     const clearancePreviewGroup = new THREE.Group();
     scene.add(remoteCursorGroup, pinsGroup, measuresGroup, previewGroup, customAssetsGroup, clearancePreviewGroup);
 
-    let requirementsList = [];
-    let supplierTasksList = [];
-    let bomItemsList = [];
+    function _mkBomLinks(kw) {
+      const q = encodeURIComponent(kw || '');
+      return {
+        taobao: `https://s.taobao.com/search?q=${q}`,
+        jd: `https://search.jd.com/Search?keyword=${q}`,
+        '1688': `https://s.1688.com/selloffer/offer_search.htm?keywords=${q}`,
+      };
+    }
+    let requirementsList = [
+      { id: 'req-1', title: '1F 玄关帕斯卡造型改纯白（非洞石）+ 隐藏卫生间门', owner: '全屋定制供应商', status: '已完成' },
+      { id: 'req-2', title: '1F 餐边柜门檐下净宽 1.2m，两侧玻璃门从倒数第二格内沿直通柜顶', owner: '全屋定制供应商', status: '已对齐' },
+      { id: 'req-3', title: 'B1 夹层净高 1.9m、板厚 15cm；下沉花园波浪流水形玻璃台阶左右对称', owner: '施工方', status: '已完成' },
+      { id: 'req-4', title: 'B1 北墙整面闭门斜板发光书柜 + 鱼池下黑金矮柜', owner: '全屋定制供应商', status: '已对齐' },
+      { id: 'req-5', title: 'B2 电视墙 15cm 突出水波纹空心下摆 + 十字鞋柜低一半 + 当代石狮子', owner: '灯光/软装供应商', status: '已对齐' },
+      { id: 'req-6', title: '2F 主卧床尾柜左 45cm / 右 60cm 内陷墙，次卧弧拱水滴背光木作开放柜', owner: '设计师', status: '已完成' },
+    ];
+    let supplierTasksList = [
+      { id: 'sup-1', supplier: '全屋定制供应商', title: 'B1 北墙斜板柜门阻尼铰链选型与灯带散热槽深度确认', detail: '斜板倾角处预留 18mm 铝型材灯槽，百隆 110° 缓冲铰链', status: '待总监确认' },
+      { id: 'sup-2', supplier: '灯光/软装供应商', title: 'B2 电视墙上方水纹灯安装距墙 180mm 角度标定', detail: '确认 AC220V 调光驱动盒藏于吊顶检修口内', status: '已确认' },
+      { id: 'sup-3', supplier: '施工方', title: 'B1→B2 悬空楼梯钢结构预埋与下沉花园防水斜流槽验收', detail: '右侧香槟金钢板护栏 12mm，下沉花园深板岩水槽与 24V 防水灯带', status: '待总监确认' },
+      { id: 'sup-4', supplier: '全屋定制供应商', title: '1F 餐边柜 1.2m 飞檐斗拱木材含水率及哑光清漆色板确认', detail: '浅色北美白橡木原木色，不含深胡桃染色', status: '已确认' },
+    ];
+    let bomItemsList = [
+      { id: 'bom-1', floor: 'B2', name: 'B2 鱼肚白仿大理石瓷砖地面', spec: '800×800mm 通体砖 · 约 62㎡', material: '广东佛山灰白鱼肚白柔光通体仿大理石瓷砖', hardware: '十字卡缝 1.5mm + 环氧彩砂美缝剂', craft: '地面找平 + 薄贴法密缝铺贴 + 成品保护', unitPrice: 195, laborFee: 4960, totalPrice: 17050, ecommerceLinks: _mkBomLinks('鱼肚白 仿大理石瓷砖 800x800 柔光') },
+      { id: 'bom-2', floor: 'B2', name: 'B2 15cm 空心弧形水波纹电视背景墙', spec: '2830×3880×150mm（底部空心弧形下摆）', material: '镀锌方管基层 + 阻燃欧松板 + 艺术微水泥 + 3000K 水光灯', hardware: '轻钢龙骨膨胀螺栓 + 铝型材水光洗墙灯槽', craft: 'CNC 弧形龙骨弯弧成型 + 底部空心反光灯槽', unitPrice: 1680, laborFee: 5200, totalPrice: 21800, ecommerceLinks: _mkBomLinks('水波纹 投影灯 线性洗墙灯') },
+      { id: 'bom-3', floor: 'B2', name: 'B2 玄关十字发光悬空鞋柜 + 当代石狮子', spec: '鞋柜 1020×300×1900mm（离地 175mm）+ 石狮子摆件', material: 'E0 级多层实木烤漆白板 + 青灰天然花岗岩雕刻', hardware: '重型承重壁挂三角支架 + 百隆阻尼反弹器 + 24V 灯带', craft: '45° 斜切免拉手十字嵌入灯槽 + 墙体预埋钢架悬空', unitPrice: 1450, laborFee: 2400, totalPrice: 12800, ecommerceLinks: _mkBomLinks('新中式 现代 石狮子 摆件') },
+      { id: 'bom-4', floor: 'B1', name: 'B1 北墙整面闭门内斜透光书柜', spec: '5110×320×1880mm（10 列闭门 + 交错内斜灯带）', material: 'F4 星级净味哑光烤漆白门板 + 18mm 欧松板柜体', hardware: '海蒂诗快装阻尼铰链 ×36 + 24V 3000K 线性灯带', craft: '门板内斜角 CNC 精加工 + 隐藏嵌入式斜缝透光工艺', unitPrice: 1580, laborFee: 3600, totalPrice: 18800, ecommerceLinks: _mkBomLinks('极简 隐形灯带 铝型材 柜体灯') },
+      { id: 'bom-5', floor: 'B1', name: 'B1 鱼池观景窗下黑金展示矮柜', spec: '2440×300×870mm（黑色柜体 + 香槟金横板）', material: '肤感哑光黑实木颗粒板 + 304 拉丝香槟金不锈钢层板', hardware: '不锈钢防锈角码 + 隐藏式可调脚垫', craft: '黑钛激光焊接收边 + 拉丝防指纹 PVD 镀膜工艺', unitPrice: 1750, laborFee: 1800, totalPrice: 8900, ecommerceLinks: _mkBomLinks('拉丝香槟金 不锈钢层板 定制') },
+      { id: 'bom-6', floor: 'B1/B2', name: 'B1→B2 镂空悬浮楼梯 + 1F→B1 旋转楼梯', spec: '双段钢结构踏步（水墨大理石 + 右金钢板 + 左纯白清玻）', material: 'Q345B 折弯钢梁 + 水墨山水大理石 + 12+12 超白夹胶玻璃', hardware: '高强度化学锚栓 + 隐藏踏步感应 24V 灯带控制器', craft: '底部全镂空无支撑悬挑焊接 + 满焊打磨批腻子', unitPrice: 3200, laborFee: 14500, totalPrice: 58500, ecommerceLinks: _mkBomLinks('旋转楼梯 钢结构 夹胶玻璃') },
+      { id: 'bom-7', floor: '1F', name: '1F 飞檐斗拱餐边柜（1.2m 门檐 + 到顶丝网玻璃门）', spec: '宽 3706mm · 门檐下 1.20m · 两侧夹丝玻璃门通顶 (2.456m)', material: '北美白橡木实木雕花飞檐 + 金丝夹胶玻璃 + 哑光白烤漆柜体', hardware: '铜质仿古拉手 + 窄边框青古铜铝框 + 缓冲门铰', craft: '传统榫卯斗拱精雕 + 实木波浪浮雕背板', unitPrice: 2150, laborFee: 4800, totalPrice: 26800, ecommerceLinks: _mkBomLinks('新中式 实木 飞檐 斗拱 餐边柜') },
+      { id: 'bom-8', floor: '2F', name: '2F 主卧内凹弧形床尾柜 + 次卧弧拱水滴木作开放柜', spec: '主卧左深 45cm / 右深 60cm · 次卧 40cm 弧拱尖水滴背光柜', material: '白影木饰面 + 暖橡圆肩护墙 + 背光雪花石水滴壁龛 + 胡桃格栅', hardware: '琥珀透光拉手 + 阻尼滑轨 + 嵌入式暖光灯带', craft: '异形圆肩弧翼 CNC 精铣 + 刻方格木饰带 + 弧拱端景台', unitPrice: 1820, laborFee: 5400, totalPrice: 32400, ecommerceLinks: _mkBomLinks('实木 弧形 壁龛 护墙板 定制') },
+    ];
     let versionHistoryList = [];
     let lifecycleStages = ['设计中', '已定稿', '深化拆单', '工厂生产', '发货在途', '现场安装', '验收交付'];
     let lifecycleFilterStage = '全部';
@@ -2292,7 +2322,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt80';
+    const ASSET_VERSION = '20261201_opt81';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3375,14 +3405,53 @@
         if (t && payload.status) t.status = payload.status;
         else if (payload.title) supplierTasksList.push({ id: 'sup_' + Date.now(), title: payload.title, detail: payload.detail || '', supplier: payload.supplier || '访客', status: payload.status || '待确认' });
         renderHomeTab();
+      } else if (kind === 'submit_change') {
+        const revNum = versionHistoryList.length + 1;
+        const verObj = {
+          id: 'ver_' + Date.now().toString(36),
+          revNum,
+          author: currentUser?.name || '设计师',
+          role: currentUser?.role || '设计师',
+          color: currentUser?.color || '#C9A24B',
+          reason: payload.reason || '新增设计方案',
+          action: payload.action || 'add_3d_asset',
+          payload: payload.payload || {},
+          baseVersionRef: baseVersion,
+          status: '待总监审批',
+          ts: nowSec,
+        };
+        versionHistoryList.push(verObj);
+        if (verObj.action === 'add_3d_asset' && verObj.payload?.spec) {
+          customAssetsGroup.add(buildAssetGroupFromSpec(verObj.payload.spec, verObj.payload.pos, verObj.payload.rotY || 0));
+        }
+        renderVersionsTab();
+      } else if (kind === 'approve_change') {
+        const v = versionHistoryList.find((x) => x.id === payload.revId);
+        if (v) {
+          if (payload.approve) {
+            v.status = '已认可并同步';
+            baseVersion += 1;
+            showToast(`已认可 v${v.revNum} 并升级至 Base v${baseVersion}`);
+          } else {
+            v.status = '已驳回';
+            showToast(`已驳回版本 v${v.revNum}`);
+          }
+          renderVersionsTab();
+          updateHudSummary();
+        }
       }
       markDirty(4);
     }
 
+    let offlineApiFailures = 0;
     async function sendCollabEvent(payload) {
       if (!currentUser) return;
       if (ws && wsConnected && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify(payload));
+        return;
+      }
+      if (offlineApiFailures >= 2) {
+        applyOfflineCollabFallback(payload);
         return;
       }
       try {
@@ -3392,22 +3461,31 @@
           body: JSON.stringify({ ...payload, clientId: selfId }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        offlineApiFailures = 0;
         const data = await res.json();
         if (data.clientId && !selfId) selfId = data.clientId;
         if (Array.isArray(data.emitted)) data.emitted.forEach(handleIncomingPacket);
       } catch (_) {
+        offlineApiFailures += 1;
         applyOfflineCollabFallback(payload);
       }
     }
 
     async function startHttpFallbackPolling() {
-      if (httpPollTimer || !currentUser) return;
+      if (httpPollTimer || !currentUser || offlineApiFailures >= 2) return;
       if (!selfId) selfId = 'u_' + Math.random().toString(36).slice(2, 10);
       await sendCollabEvent({ type: 'join', ...currentUser });
+      if (offlineApiFailures >= 1) return;
       httpPollTimer = setInterval(async () => {
         if (wsConnected || !currentUser) return;
+        if (offlineApiFailures >= 2) {
+          clearInterval(httpPollTimer);
+          httpPollTimer = null;
+          return;
+        }
         try {
           const r = await fetch(`${API_BASE}/api/state?since=${lastSeq}&clientId=${encodeURIComponent(selfId)}&role=${encodeURIComponent(currentUser?.role || '')}`);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const d = await r.json();
           if (d.full) {
             handleIncomingPacket({ type: 'init', ...d });
@@ -5349,40 +5427,78 @@
       }
     });
 
+    function buildLocalAssetSpec(desc, w, d, h, archetype = '', imageUrl = '') {
+      const txt = `${desc} ${archetype}`.toLowerCase();
+      let arch = archetype || '';
+      if (!arch) {
+        if (/桌|茶几|台|table|desk|island/.test(txt)) arch = 'table';
+        else if (/椅|凳|沙发|chair|stool|sofa/.test(txt)) arch = 'chair';
+        else if (/灯|lamp|light/.test(txt)) arch = 'lamp';
+        else if (/雕|摆件|石|花瓶|狮|sculpt|vase/.test(txt)) arch = 'sculpture';
+        else arch = 'cabinet';
+      }
+      const color = /黑|胡桃|深|black|walnut/.test(txt) ? '#3b2f28'
+        : (/金|铜|brass|gold/.test(txt) ? '#c6a258'
+          : (/青|绿|玉|celadon|jade/.test(txt) ? '#6fa89c'
+            : (/白|石|marble|white/.test(txt) ? '#eceae4' : '#cfa87a')));
+      return { description: desc, widthMm: w, depthMm: d, heightMm: h, archetype: arch, color, imageUrl: imageUrl || '' };
+    }
+
     document.getElementById('gen-3d-btn')?.addEventListener('click', async () => {
       const desc = document.getElementById('asset-desc-input').value.trim() || '自定义3D物件';
       const w = Number(document.getElementById('asset-w').value) || 600;
       const d = Number(document.getElementById('asset-d').value) || 500;
       const h = Number(document.getElementById('asset-h').value) || 800;
+      const archetype = document.getElementById('asset-archetype')?.value || '';
       const imgDataUrl = await readSelectedImageDataUrl();
-      const res = await fetch(`${API_BASE}/api/generate_asset`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: desc, widthMm: w, depthMm: d, heightMm: h, imageDataUrl: imgDataUrl }),
-      });
-      const data = await res.json();
+      let spec = null;
+      if (offlineApiFailures < 2) {
+        try {
+          const res = await fetch(`${API_BASE}/api/generate_asset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: desc, widthMm: w, depthMm: d, heightMm: h, imageDataUrl: imgDataUrl }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            spec = data?.spec || null;
+          }
+        } catch (_) {}
+      }
+      if (!spec) spec = buildLocalAssetSpec(desc, w, d, h, archetype, imgDataUrl);
       if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
       const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
-      const group = buildAssetGroupFromSpec(data.spec, pos, 0);
+      const group = buildAssetGroupFromSpec(spec, pos, 0);
       customAssetsGroup.add(group);
-      draftAsset = { action: 'add_3d_asset', description: desc, spec: data.spec, pos, rotY: 0, group };
+      draftAsset = { action: 'add_3d_asset', description: desc, spec, pos, rotY: 0, group };
       showDraftBox();
+      markDirty(8);
+      showToast(`已在场景中心生成「${desc}」(${w}×${d}×${h}mm)，可微调旋转或提交审批`);
     });
 
     document.getElementById('apply-tex-btn')?.addEventListener('click', async () => {
       if (!selectedMesh) { showToast('请先在 3D 画面中点击选中一个构件表面'); return; }
       const imgDataUrl = await readSelectedImageDataUrl();
       if (!imgDataUrl) { showToast('请先在上方选择要原样平铺的图片'); return; }
-      const res = await fetch(`${API_BASE}/api/generate_asset`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: '纹理原样平铺', imageDataUrl: imgDataUrl }),
-      });
-      const data = await res.json();
-      const imageUrl = data.spec.imageUrl;
+      let imageUrl = imgDataUrl;
+      if (offlineApiFailures < 2) {
+        try {
+          const res = await fetch(`${API_BASE}/api/generate_asset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: '纹理原样平铺', imageDataUrl: imgDataUrl }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.spec?.imageUrl) imageUrl = data.spec.imageUrl;
+          }
+        } catch (_) {}
+      }
       applyTiledTextureToMesh(selectedMesh, imageUrl);
       draftAsset = { action: 'apply_texture', description: `纹理平铺 -> ${selectedMesh.name}`, spec: { widthMm: 0, depthMm: 0, heightMm: 0 }, meshName: selectedMesh.name, imageUrl };
       showDraftBox();
+      markDirty(8);
+      showToast(`已将贴图平铺到 ${selectedMesh.name}`);
     });
 
     document.getElementById('draft-resize-btn')?.addEventListener('click', () => {
@@ -6643,8 +6759,8 @@
 
     function runFloor5cmReachabilityAudit(floorKey) {
       const grp = floorGroups[floorKey];
-      const baseZ = { '1F': 0.0, '2F': 3.3, 'B1': -2.35, 'B2': -5.9 }[floorKey] ?? 0.0;
-      const stops = TOUR_RAW.filter((s) => s.stop && s.stop !== '全屋鸟瞰' && ((s.stop.slice(0, 2) === floorKey) || (s.floors || [])[0] === floorKey));
+      const baseZ = { '1F': 0.0, '2F': 3.30, 'B1': -2.05, 'B2': -4.55 }[floorKey] ?? 0.0;
+      const stops = TOUR_RAW.filter((s) => s.stop && s.stop !== '全屋鸟瞰' && s.stop.startsWith(floorKey));
       if (!grp || !stops.length) { showToast(`${floorKey} 暂无房间探测点`); return null; }
       const step = 0.05;
       const xs = stops.map((s) => s.x), ys = stops.map((s) => -s.z);
@@ -6740,11 +6856,12 @@
       clearClearance3D();
       const grp = floorGroups[floorKey];
       if (!grp) return;
+      ensureFloorVisible(floorKey);
+      grp.updateMatrixWorld(true);
       const furnBoxes = [];
       const b = new THREE.Box3();
-      const baseY = { '1F': 0.0, '2F': 3.3, 'B1': -2.35, 'B2': -5.9 }[floorKey] ?? 0.0;
       grp.traverse((ch) => {
-        if (!ch.isMesh || !ch.visible) return;
+        if (!ch.isMesh || ch.userData.isCeiling) return;
         const nl = (ch.name || '').toLowerCase();
         if (/(rug|carpet|led|glow|lamp|light|ceiling|floor|slab)/.test(nl)) return;
         if (/(bed|sofa|couch|table|desk|chair|bench|vanity|piano)/.test(nl)) {
@@ -6757,7 +6874,7 @@
       });
       let doorCnt = 0, clashCnt = 0;
       grp.traverse((ch) => {
-        if (!ch.isMesh || !ch.visible) return;
+        if (!ch.isMesh || ch.userData.isCeiling) return;
         const nl = (ch.name || '').toLowerCase();
         if (!/(door|leaf)/.test(nl) || /(handle|pull|knob|lintel|header|track|thresh|frame|sill|jamb)/.test(nl)) return;
         b.setFromObject(ch);
@@ -6807,14 +6924,78 @@
     document.getElementById('pascal-scan-all-swings-btn')?.addEventListener('click', () => scanAllDoorSwingsInFloor(document.getElementById('exp-floor-sel')?.value || '2F'));
     setTimeout(() => renderAreaScheduleBox(document.getElementById('exp-floor-sel')?.value || '1F'), 400);
 
-    function downloadFloorGlb(floorKey) {
+    async function downloadFloorGlb(floorKey) {
       const entry = floorFiles.find(([fk]) => fk === floorKey);
       if (!entry) return;
+      const url = `${entry[1]}?v=${ASSET_VERSION}`;
+      showToast(`正在准备轻量标准版 ${floorKey}.glb…`);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const mb = (blob.size / 1e6).toFixed(2);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([blob], { type: 'model/gltf-binary' }));
+        a.download = `house4d_${floorKey}.glb`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        showToast(`已下载 ${floorKey}.glb (${mb} MB · Blender 直开；Mac 空格预览或 SketchUp 请点右侧「导出通用 OBJ」)`);
+      } catch (_) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `house4d_${floorKey}.glb`;
+        a.click();
+      }
+    }
+
+    function exportFloorObj(floorKey) {
+      const grp = floorGroups[floorKey];
+      if (!grp || grp.children.length === 0) { showToast(`${floorKey} 模型尚未加载完成`); return; }
+      grp.updateMatrixWorld(true);
+      const lines = [`# House4D ${floorKey} Architectural Wavefront OBJ (${ASSET_VERSION})`];
+      let vOffset = 1;
+      let meshCnt = 0;
+      let faceCnt = 0;
+      const v = new THREE.Vector3();
+      grp.traverse((ch) => {
+        if (!ch.isMesh) return;
+        const nm = ch.name || `Mesh_${meshCnt}`;
+        if (/(leaf|petal|bamboo|edible|scallion|sprout|led|glow)/i.test(nm) && !/Door/i.test(nm)) return;
+        const pos = ch.geometry?.attributes?.position;
+        if (!pos || pos.count < 3) return;
+        meshCnt += 1;
+        lines.push(`o ${nm.replace(/\s+/g, '_')}`);
+        const mw = ch.matrixWorld;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+          lines.push(`v ${v.x.toFixed(4)} ${v.y.toFixed(4)} ${v.z.toFixed(4)}`);
+        }
+        const idx = ch.geometry.index;
+        if (idx) {
+          for (let i = 0; i < idx.count; i += 3) {
+            const a = idx.getX(i) + vOffset;
+            const b = idx.getX(i + 1) + vOffset;
+            const c = idx.getX(i + 2) + vOffset;
+            lines.push(`f ${a} ${b} ${c}`);
+            faceCnt += 1;
+          }
+        } else {
+          for (let i = 0; i + 2 < pos.count; i += 3) {
+            lines.push(`f ${vOffset + i} ${vOffset + i + 1} ${vOffset + i + 2}`);
+            faceCnt += 1;
+          }
+        }
+        vOffset += pos.count;
+      });
+      const objStr = lines.join('\n') + '\n';
+      const blob = new Blob([objStr], { type: 'text/plain;charset=utf-8' });
+      const mb = (blob.size / 1e6).toFixed(2);
       const a = document.createElement('a');
-      a.href = `${entry[1]}?v=${ASSET_VERSION}`;
-      a.download = `house4d_${floorKey}_${ASSET_VERSION}.glb`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `house4d_${floorKey}.obj`;
       a.click();
-      showToast(`正在下载 ${floorKey}.glb（可直接导入 SketchUp / Blender）`);
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast(`已导出 ${floorKey}.obj (${mb} MB · ${meshCnt} 构件 · ${faceCnt} 三角面，Mac 空格/预览与 SketchUp 可直接打开)`);
     }
 
     // 6. Carpenter Method: White-Clay vs PBR, 6-Stage 3D Assembly Scrubbing, Dual-LOD Toggle & Live Clash/Camera Audit
@@ -6953,6 +7134,12 @@
     document.getElementById('exp-glb-btn')?.addEventListener('click', () => {
       downloadFloorGlb(document.getElementById('exp-floor-sel')?.value || '1F');
     });
+    document.getElementById('exp-obj-btn')?.addEventListener('click', () => {
+      exportFloorObj(document.getElementById('exp-floor-sel')?.value || '1F');
+    });
+    renderHomeTab();
+    renderBomTab();
+    renderVersionsTab();
 
     // =======================================================================
     // BOTTOM SMART HOUSE Q&A BAR (Backend /api/ask + Offline Fallback)
