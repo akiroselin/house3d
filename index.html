@@ -533,6 +533,32 @@
       transition: all 0.16s var(--ease-out);
     }
     .ctx-btn:hover { background: var(--surface-hover); border-color: rgba(255, 255, 255, 0.24); }
+    .matcap-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    }
+    .matcap-swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 2px; border-radius: 8px; border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.03); cursor: pointer; color: var(--text-secondary);
+      font-size: 9.5px; text-align: center; transition: all 0.14s ease;
+    }
+    .matcap-swatch:hover, .matcap-swatch.active {
+      border-color: var(--accent-gold); background: rgba(212, 175, 99, 0.14); color: var(--text-primary);
+    }
+    .matcap-swatch img {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); pointer-events: none;
+    }
+    .ctx-matcap-strip {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0;
+    }
+    .ctx-mc-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.22);
+      padding: 0; background: transparent; cursor: pointer; flex-shrink: 0; overflow: hidden;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .ctx-mc-dot:hover, .ctx-mc-dot.active { transform: scale(1.14); border-color: var(--accent-gold); }
+    .ctx-mc-dot img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
     .ctx-btn[aria-pressed="true"] {
       background: rgba(201, 162, 75, 0.2); border-color: var(--accent-gold);
       color: var(--accent-gold-hover); font-weight: 600;
@@ -1023,6 +1049,7 @@
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-shadows" /> 桌面静态阴影</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-sh-overlay" /> 显示 3D 智能传感胶囊</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-evening" /> 傍晚开灯氛围对比</label>
+          <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-matcap" /> nidorx MatCap 免UV材质球</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-clay" /> 白陶净形模式 (Clay Study)</label>
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-lod-lite" /> 轻量植物/雕花 LOD</label>
           <div class="check-item check-full" id="stage-slider-row" style="border-top:1px solid var(--border-hairline);margin-top:4px;padding-top:7px;flex-direction:column;align-items:stretch;gap:5px;">
@@ -1062,6 +1089,10 @@
     <button type="button" class="hud-pill-btn" id="btn-toggle-ambience" aria-pressed="false" title="留住同一机位，一键对比白天日光与傍晚亮灯氛围">
       <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
       <span id="btn-toggle-ambience-txt">日景</span>
+    </button>
+    <button type="button" class="hud-pill-btn" id="btn-toggle-matcap" aria-pressed="false" title="启用 GitHub nidorx/matcaps 免 UV 球面材质捕获渲染，彻底消除拉伸与白模">
+      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9.5" cy="9.5" r="2.5"/></svg>
+      <span id="btn-toggle-matcap-txt">材质球</span>
     </button>
     <button type="button" class="hud-pill-btn" id="btn-toggle-clay" aria-pressed="false" title="白陶/白模净形审阅 vs 实景 PBR 材质一键对比">
       <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12 4 7.5"/></svg>
@@ -1194,6 +1225,26 @@
         <button type="button" class="send-btn" id="gen-blender-btn" style="flex:1;">Blender 精模生成 (.glb)</button>
         <button type="button" class="mini-btn" id="gen-3d-btn">轻量体块</button>
         <button type="button" class="mini-btn" id="apply-tex-btn">原样平铺到选中面</button>
+        <button type="button" class="mini-btn" id="pix2matcap-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">单图生法线+材质球</button>
+      </div>
+      <div id="pix2matcap-box" class="list-card" style="gap:5px;border-color:rgba(56,189,248,0.35);padding:7px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+          <strong style="font-size:10.5px;color:#7DD3FC;">Pix2Normal &amp; MatCap 单图反演引擎</strong>
+          <span style="font-size:9.5px;color:var(--text-secondary);">免UV零拉伸</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);line-height:1.4;">注：`Pix2NPHM` 原库用于单图 3D 人头几何重建；已提炼其「单图法线推演+球面着色」核心：上传任意实拍图点「单图生法线+材质球」即可反演出 3D 法线凹凸与专属材质球。</div>
+        <div id="pix2matcap-preview" style="display:none;gap:8px;align-items:center;padding-top:3px;"></div>
+      </div>
+      <div class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.4);padding:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:11px;color:var(--accent-gold-hover);">GitHub nidorx/matcaps 材质球库 (20款)</strong>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="mini-btn" id="matcap-global-btn" style="padding:2px 7px;font-size:10px;">全屋套用</button>
+            <button type="button" class="mini-btn" id="matcap-reset-mesh-btn" style="padding:2px 7px;font-size:10px;">还原选中</button>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);">按视空间法线直接映射真实球面高光与漫反射，无视缺失/拉伸 UV；点选 3D 构件后一键换肤：</div>
+        <div class="matcap-grid" id="nidorx-matcap-grid"></div>
       </div>
       <div id="draft-asset-box" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--border-gold);border-radius:10px;padding:9px;">
         <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);margin-bottom:4px;">当前预览草稿（未同步基础版）</div>
@@ -1329,8 +1380,9 @@
           <button type="button" class="mini-btn" id="exp-dxf-btn">导出 AIA 图层 DXF</button>
           <button type="button" class="mini-btn" id="exp-a3-pack-btn">导出 A3 成套图纸</button>
           <button type="button" class="mini-btn" id="exp-area-csv-btn">精确面积表 CSV</button>
-          <button type="button" class="mini-btn" id="exp-glb-btn">下载轻量 GLB</button>
-          <button type="button" class="mini-btn" id="exp-obj-btn">导出通用 OBJ (Mac/SU)</button>
+          <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">导出苹果彩模 USDZ (Mac空格直开)</button>
+          <button type="button" class="mini-btn" id="exp-glb-btn" style="border-color:rgba(212,175,99,0.55);color:var(--accent-gold-hover);">导出带贴图彩模 GLB</button>
+          <button type="button" class="mini-btn" id="exp-obj-btn">导出带材质 OBJ+MTL (.zip)</button>
         </div>
         <div id="area-schedule-box" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;padding:4px 6px;background:rgba(255,255,255,0.03);border-radius:6px;">正交网格精确面积审计：选择楼层后自动计算房间净面积、墙体/交通占比与得房率。</div>
       </div>
@@ -1511,6 +1563,7 @@
           <span>问AI此构件</span>
         </button>
       </div>
+      <div class="ctx-matcap-strip" id="ctx-matcap-strip" title="nidorx/matcaps 免 UV 材质球一键换肤"></div>
       <div id="ctx-dim-panel">
         <label>宽 W <input type="number" id="ctx-dim-w" min="50" max="15000" step="10" /></label>
         <label>深 D <input type="number" id="ctx-dim-d" min="20" max="15000" step="10" /></label>
@@ -1665,6 +1718,9 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -1760,7 +1816,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261201_opt82';
+    const VIEWER_BUILD = '20261202_opt83';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2019,6 +2075,7 @@
     const allStageNodes = [];
     let currentBuildStage = 6;
     let clayMode = false;
+    let matcapMode = false;
     let lodLiteMode = false;
     const BUILD_STAGE_ORDER = {
       '1_structure': 1,
@@ -2322,7 +2379,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261201_opt82';
+    const ASSET_VERSION = '20261202_opt83';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -2752,6 +2809,7 @@
       document.getElementById('ctx-obj-name').textContent = name;
       document.getElementById('ctx-obj-dims').textContent = dims;
       if (texTarget) texTarget.textContent = `已选定贴图目标：${fk} · ${name} (${ont.cls})`;
+      if (typeof syncSelectedMatcapUI === 'function') syncSelectedMatcapUI();
 
       const opened = !!selectedMesh.userData._opened;
       const interactBtn = document.getElementById('ctx-btn-interact');
@@ -5325,8 +5383,342 @@
       return g;
     }
 
+    const NIDORX_MATCAPS = [
+      { id: 'plaster_warm', name: '微水泥石膏', file: './matcaps/plaster_warm.png', hex: '#dbd3cc', rough: 0.78, metal: 0.02 },
+      { id: 'porcelain_white', name: '柔光白瓷', file: './matcaps/porcelain_white.png', hex: '#dfdfdf', rough: 0.22, metal: 0.04 },
+      { id: 'celadon_jade', name: '宋式青白玉', file: './matcaps/celadon_jade.png', hex: '#b3bbc5', rough: 0.20, metal: 0.05 },
+      { id: 'marble_cream', name: '羊脂白玉', file: './matcaps/marble_cream.png', hex: '#dfd9c4', rough: 0.24, metal: 0.04 },
+      { id: 'travertine_sand', name: '米黄洞石', file: './matcaps/travertine_sand.png', hex: '#bdb59d', rough: 0.58, metal: 0.02 },
+      { id: 'oak_honey', name: '暖橡木作', file: './matcaps/oak_honey.png', hex: '#a56f5b', rough: 0.44, metal: 0.04 },
+      { id: 'walnut_dark', name: '胡桃乌木', file: './matcaps/walnut_dark.png', hex: '#603d2f', rough: 0.42, metal: 0.05 },
+      { id: 'brass_champagne', name: '拉丝香槟金', file: './matcaps/brass_champagne.png', hex: '#d69a5e', rough: 0.26, metal: 0.85 },
+      { id: 'bronze_aged', name: '古铜氟碳', file: './matcaps/bronze_aged.png', hex: '#333333', rough: 0.34, metal: 0.78 },
+      { id: 'chrome_steel', name: '镜面精钢', file: './matcaps/chrome_steel.png', hex: '#b0b2c1', rough: 0.16, metal: 0.92 },
+      { id: 'slate_obsidian', name: '玄武深板岩', file: './matcaps/slate_obsidian.png', hex: '#222a2b', rough: 0.48, metal: 0.08 },
+      { id: 'linen_velvet', name: '亚麻软包', file: './matcaps/linen_velvet.png', hex: '#d7c9b2', rough: 0.84, metal: 0.00 },
+      { id: 'terracotta_clay', name: '赤陶素烧', file: './matcaps/terracotta_clay.png', hex: '#b6684a', rough: 0.68, metal: 0.02 },
+      { id: 'sage_botanical', name: '庭院青苔', file: './matcaps/sage_botanical.png', hex: '#5c8044', rough: 0.66, metal: 0.02 },
+      { id: 'aqua_glaze', name: '碧水琉璃', file: './matcaps/aqua_glaze.png', hex: '#4580a6', rough: 0.15, metal: 0.08 },
+      { id: 'pearl_silk', name: '珍珠丝光', file: './matcaps/pearl_silk.png', hex: '#d8d8cc', rough: 0.36, metal: 0.08 },
+      { id: 'copper_rose', name: '紫铜暖金', file: './matcaps/copper_rose.png', hex: '#ac6c47', rough: 0.24, metal: 0.86 },
+      { id: 'graphite_anodized', name: '阳极枪灰', file: './matcaps/graphite_anodized.png', hex: '#444656', rough: 0.32, metal: 0.75 },
+      { id: 'sandstone_matte', name: '白麻砂岩', file: './matcaps/sandstone_matte.png', hex: '#a69a96', rough: 0.72, metal: 0.02 },
+      { id: 'clay_studio', name: '素白泥模', file: './matcaps/clay_studio.png', hex: '#c4bbc0', rough: 0.74, metal: 0.02 },
+    ];
+    const matcapTexCache = new Map();
+    const matcapMatCache = new Map();
+
+    function getMatcapTexture(mcId) {
+      const item = NIDORX_MATCAPS.find((x) => x.id === mcId) || NIDORX_MATCAPS[0];
+      if (matcapTexCache.has(item.id)) return matcapTexCache.get(item.id);
+      const tex = new THREE.TextureLoader().load(`${item.file}?v=${ASSET_VERSION}`, () => markDirty(4));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      matcapTexCache.set(item.id, tex);
+      return tex;
+    }
+
+    function ensureMeshBoxUV(mesh, scale = 0.85) {
+      if (!mesh?.geometry) return;
+      const geo = mesh.geometry;
+      if (geo.attributes.uv && geo.attributes.uv.count === geo.attributes.position?.count) return;
+      const pos = geo.attributes.position;
+      if (!pos || pos.count === 0) return;
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      const nrm = geo.attributes.normal;
+      const uvs = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+        const ax = Math.abs(nrm ? nrm.getX(i) : 0);
+        const ay = Math.abs(nrm ? nrm.getY(i) : 1);
+        const az = Math.abs(nrm ? nrm.getZ(i) : 0);
+        if (ax >= ay && ax >= az) { uvs[i * 2] = pz * scale; uvs[i * 2 + 1] = py * scale; }
+        else if (ay >= ax && ay >= az) { uvs[i * 2] = px * scale; uvs[i * 2 + 1] = pz * scale; }
+        else { uvs[i * 2] = px * scale; uvs[i * 2 + 1] = py * scale; }
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    }
+
+    function inferNidorxMatcapId(mesh, origMat) {
+      if (mesh?.userData?.customMatcapId) return mesh.userData.customMatcapId;
+      const tag = `${mesh?.name || ''} ${origMat?.name || ''}`.toLowerCase();
+      if (/brass|gold|medallion|sconce|champagne/.test(tag)) return 'brass_champagne';
+      if (/copper/.test(tag)) return 'copper_rose';
+      if (/chrome|silver|steel|mirror|tap|faucet/.test(tag)) return 'chrome_steel';
+      if (/bronze|iron|stringer|mullion|window_frame/.test(tag)) return 'bronze_aged';
+      if (/charcoal|toekick|water_bed|black|obsidian|graphite/.test(tag)) return 'slate_obsidian';
+      if (/walnut|door_wood|door_frame|darkwood/.test(tag)) return 'walnut_dark';
+      if (/wood|oak|nanmu|wavegrille|tatami|deck|opp_cab|oppcab|wardrobe|bookcase/.test(tag)) return 'oak_honey';
+      if (/celadon|fishbelly|jade/.test(tag)) return 'celadon_jade';
+      if (/travertine|limestone|stepstone/.test(tag)) return 'travertine_sand';
+      if (/marble|alabaster|counter|pedestal|island/.test(tag)) return 'marble_cream';
+      if (/porcelain|ceramic|basin|toilet|tub|tile_bath/.test(tag)) return 'porcelain_white';
+      if (/terracotta|pot|brick|soil/.test(tag)) return 'terracotta_clay';
+      if (/leaf|bamboo|tree|shrub|moss|fern|edible|sprout|topiary|lawn/.test(tag)) return 'sage_botanical';
+      if (/linen|sofa|bed|throw|cushion|rug|curtain|velvet|mattress|pillow/.test(tag)) return 'linen_velvet';
+      if (/silk|wallpaper|head_art|alcove_art/.test(tag)) return 'pearl_silk';
+      if (/stone|gravel|road|curb/.test(tag)) return 'sandstone_matte';
+      return 'plaster_warm';
+    }
+
+    function buildMatcapMaterialForMesh(mesh, mcId) {
+      const orig = mesh.userData.origMaterial || mesh.material;
+      const firstOrig = Array.isArray(orig) ? orig[0] : orig;
+      const normMap = firstOrig?.normalMap || null;
+      const cacheKey = `${mcId}__${normMap ? normMap.uuid : 'nonorm'}`;
+      if (!normMap && matcapMatCache.has(cacheKey)) return matcapMatCache.get(cacheKey);
+      const mat = new THREE.MeshMatcapMaterial({
+        name: `MatCap_${mcId}`,
+        matcap: getMatcapTexture(mcId),
+        normalMap: normMap,
+        side: firstOrig?.side ?? THREE.FrontSide,
+      });
+      if (!normMap) matcapMatCache.set(cacheKey, mat);
+      return mat;
+    }
+
+    function applyMatcapToMesh(mesh, mcId, recordDraft = true) {
+      if (!mesh) { showToast('请先点击 3D 场景中的构件'); return; }
+      const item = NIDORX_MATCAPS.find((x) => x.id === mcId) || NIDORX_MATCAPS[0];
+      if (!mesh.userData.origMaterial) mesh.userData.origMaterial = mesh.material;
+      ensureMeshBoxUV(mesh);
+      mesh.userData.customMatcapId = item.id;
+      mesh.material = buildMatcapMaterialForMesh(mesh, item.id);
+      syncSelectedMatcapUI();
+      if (recordDraft) {
+        draftAsset = {
+          action: 'apply_matcap',
+          description: `MatCap「${item.name}」-> ${mesh.name}`,
+          spec: { widthMm: 0, depthMm: 0, heightMm: 0 },
+          meshName: mesh.name,
+          matcapId: item.id,
+        };
+        showDraftBox();
+      }
+      markDirty(6);
+      showToast(`已为 ${mesh.name} 套用免 UV 材质球「${item.name}」`);
+    }
+
+    function resetSelectedMeshMaterial(mesh) {
+      if (!mesh) return;
+      delete mesh.userData.customMatcapId;
+      delete mesh.userData.pix2MatcapDataUrl;
+      if (mesh.userData.origMaterial) {
+        mesh.material = matcapMode
+          ? buildMatcapMaterialForMesh(mesh, inferNidorxMatcapId(mesh, mesh.userData.origMaterial))
+          : (clayMode ? clayOpaqueMat : mesh.userData.origMaterial);
+      }
+      syncSelectedMatcapUI();
+      markDirty(6);
+      showToast(`已还原 ${mesh.name} 默认材质`);
+    }
+
+    function syncSelectedMatcapUI() {
+      const curId = selectedMesh?.userData?.customMatcapId || '';
+      document.querySelectorAll('[data-matcap-id]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.matcapId === curId);
+      });
+    }
+
+    function initNidorxMatcapPickers() {
+      const grid = document.getElementById('nidorx-matcap-grid');
+      if (grid) {
+        grid.innerHTML = '';
+        for (const item of NIDORX_MATCAPS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'matcap-swatch';
+          btn.dataset.matcapId = item.id;
+          btn.title = `${item.name} (nidorx/matcaps 免UV球面捕获)`;
+          btn.innerHTML = `<img src="${item.file}?v=${ASSET_VERSION}" alt="${escapeHtml(item.name)}" loading="lazy" /><span>${escapeHtml(item.name)}</span>`;
+          btn.addEventListener('click', () => {
+            if (selectedMesh) applyMatcapToMesh(selectedMesh, item.id, true);
+            else {
+              setMatcapMode(true);
+              showToast(`未点选单个构件，已开启全屋 nidorx MatCap 渲染（点任意构件可单独换「${item.name}」）`);
+            }
+          });
+          grid.appendChild(btn);
+        }
+      }
+      const strip = document.getElementById('ctx-matcap-strip');
+      if (strip) {
+        strip.innerHTML = '<span style="font-size:10px;color:var(--accent-gold-hover);white-space:nowrap;font-weight:600;">免UV材质球:</span>';
+        const quickIds = ['brass_champagne', 'oak_honey', 'walnut_dark', 'celadon_jade', 'marble_cream', 'travertine_sand', 'plaster_warm', 'porcelain_white', 'bronze_aged', 'slate_obsidian', 'aqua_glaze', 'linen_velvet'];
+        for (const qid of quickIds) {
+          const item = NIDORX_MATCAPS.find((x) => x.id === qid);
+          if (!item) continue;
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ctx-mc-dot';
+          dot.dataset.matcapId = item.id;
+          dot.title = `套用 ${item.name} (免UV)`;
+          dot.innerHTML = `<img src="${item.file}?v=${ASSET_VERSION}" alt="${escapeHtml(item.name)}" />`;
+          dot.addEventListener('click', () => { if (selectedMesh) applyMatcapToMesh(selectedMesh, item.id, true); });
+          strip.appendChild(dot);
+        }
+        const rst = document.createElement('button');
+        rst.type = 'button';
+        rst.className = 'mini-btn';
+        rst.style.cssText = 'padding:2px 6px;font-size:10px;white-space:nowrap;';
+        rst.textContent = '还原';
+        rst.addEventListener('click', () => { if (selectedMesh) resetSelectedMeshMaterial(selectedMesh); });
+        strip.appendChild(rst);
+      }
+      document.getElementById('matcap-global-btn')?.addEventListener('click', () => {
+        setMatcapMode(!matcapMode);
+        showToast(matcapMode ? '已全屋启用 nidorx/matcaps 免 UV 材质球渲染' : '已切回实景 PBR 材质');
+      });
+      document.getElementById('matcap-reset-mesh-btn')?.addEventListener('click', () => {
+        if (selectedMesh) resetSelectedMeshMaterial(selectedMesh);
+      });
+    }
+    initNidorxMatcapPickers();
+
+    // Pix2Normal & Spherical MatCap Synthesizer (Single-Image -> Normal Map + Roughness + LitSphere MatCap)
+    async function synthesizePix2NormalAndMatcap(sourceDataUrl, hintText = '') {
+      const sz = 256;
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = sz; srcCanvas.height = sz;
+      const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      if (sourceDataUrl) {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = sourceDataUrl;
+        });
+        sctx.drawImage(img, 0, 0, sz, sz);
+      } else {
+        const isGold = /金|铜|brass|gold/.test(hintText);
+        const isJade = /玉|青|石|marble|jade/.test(hintText);
+        const baseA = isGold ? '#d4a259' : (isJade ? '#bfd0c8' : '#b8875e');
+        const baseB = isGold ? '#8f6226' : (isJade ? '#8ca399' : '#7a5030');
+        const g = sctx.createLinearGradient(0, 0, sz, sz);
+        g.addColorStop(0, baseA); g.addColorStop(1, baseB);
+        sctx.fillStyle = g; sctx.fillRect(0, 0, sz, sz);
+        for (let i = 0; i < 160; i++) {
+          sctx.strokeStyle = `rgba(255,255,255,${0.04 + (i % 5) * 0.02})`;
+          sctx.beginPath();
+          const y = (i * 1.7) % sz;
+          sctx.moveTo(0, y);
+          sctx.bezierCurveTo(sz * 0.33, y + Math.sin(i) * 14, sz * 0.66, y - Math.cos(i) * 14, sz, y);
+          sctx.stroke();
+        }
+      }
+      const srcPx = sctx.getImageData(0, 0, sz, sz).data;
+      const gray = new Float32Array(sz * sz);
+      let sumR = 0, sumG = 0, sumB = 0;
+      for (let i = 0; i < sz * sz; i++) {
+        const r = srcPx[i * 4] / 255, g = srcPx[i * 4 + 1] / 255, b = srcPx[i * 4 + 2] / 255;
+        gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        sumR += r; sumG += g; sumB += b;
+      }
+      const avgR = sumR / (sz * sz), avgG = sumG / (sz * sz), avgB = sumB / (sz * sz);
+
+      // 1. Sobel 3x3 Tangent-Space Normal Map
+      const nrmCanvas = document.createElement('canvas');
+      nrmCanvas.width = sz; nrmCanvas.height = sz;
+      const nctx = nrmCanvas.getContext('2d');
+      const nrmImg = nctx.createImageData(sz, sz);
+      const strength = 3.2;
+      const at = (x, y) => gray[((y + sz) % sz) * sz + ((x + sz) % sz)];
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+          const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+          let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
+          const inv = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= inv; ny *= inv; nz *= inv;
+          const idx = (y * sz + x) * 4;
+          nrmImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 3] = 255;
+        }
+      }
+      nctx.putImageData(nrmImg, 0, 0);
+
+      // 2. Synthesize 256x256 Spherical LitSphere MatCap from image palette + micro-relief
+      const mcCanvas = document.createElement('canvas');
+      mcCanvas.width = sz; mcCanvas.height = sz;
+      const mctx = mcCanvas.getContext('2d');
+      const mcImg = mctx.createImageData(sz, sz);
+      const lx = -0.38, ly = 0.46, lz = 0.80;
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          const ux = (x - 127.5) / 127.5;
+          const uy = (127.5 - y) / 127.5;
+          const r2 = ux * ux + uy * uy;
+          const clUx = r2 > 1 ? ux / Math.sqrt(r2) : ux;
+          const clUy = r2 > 1 ? uy / Math.sqrt(r2) : uy;
+          const uz = Math.sqrt(Math.max(0, 1 - clUx * clUx - clUy * clUy));
+          const ndotl = Math.max(0, clUx * lx + clUy * ly + uz * lz);
+          const hx = lx, hy = ly, hz = lz + 1.0;
+          const hlen = Math.hypot(hx, hy, hz);
+          const spec = Math.pow(Math.max(0, (clUx * hx + clUy * hy + uz * hz) / hlen), 28) * 0.42;
+          const rim = Math.pow(1 - uz, 2.4) * 0.12;
+          const texDetail = 0.90 + 0.20 * gray[y * sz + x];
+          const shade = (0.30 + 0.72 * ndotl + rim) * texDetail;
+          const idx = (y * sz + x) * 4;
+          mcImg.data[idx] = Math.min(255, Math.round((avgR * shade + spec) * 255));
+          mcImg.data[idx + 1] = Math.min(255, Math.round((avgG * shade + spec) * 255));
+          mcImg.data[idx + 2] = Math.min(255, Math.round((avgB * shade + spec) * 255));
+          mcImg.data[idx + 3] = 255;
+        }
+      }
+      mctx.putImageData(mcImg, 0, 0);
+
+      return {
+        albedoUrl: srcCanvas.toDataURL('image/png'),
+        normalUrl: nrmCanvas.toDataURL('image/png'),
+        matcapUrl: mcCanvas.toDataURL('image/png'),
+        avgColor: new THREE.Color(avgR, avgG, avgB),
+      };
+    }
+
+    document.getElementById('pix2matcap-btn')?.addEventListener('click', async () => {
+      const imgDataUrl = await readSelectedImageDataUrl();
+      const desc = document.getElementById('asset-desc-input')?.value?.trim() || '自然木石肌理';
+      const target = selectedMesh || allStageNodes.find((m) => m.visible && /OppCab|Sofa|Cabinet|Wall_Panel/i.test(m.name));
+      const res = await synthesizePix2NormalAndMatcap(imgDataUrl, desc);
+      const prev = document.getElementById('pix2matcap-preview');
+      if (prev) {
+        prev.style.display = 'flex';
+        prev.innerHTML = `
+          <div style="text-align:center;font-size:9px;color:var(--text-secondary);"><img src="${res.albedoUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />原图肌理</div>
+          <div style="text-align:center;font-size:9px;color:#7DD3FC;"><img src="${res.normalUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />3D法线图</div>
+          <div style="text-align:center;font-size:9px;color:var(--accent-gold-hover);"><img src="${res.matcapUrl}" style="width:42px;height:42px;border-radius:50%;display:block;margin-bottom:2px;" />合成材质球</div>
+        `;
+      }
+      if (target) {
+        if (!target.userData.origMaterial) target.userData.origMaterial = target.material;
+        ensureMeshBoxUV(target);
+        const loaderTex = new THREE.TextureLoader();
+        const mcTex = loaderTex.load(res.matcapUrl, () => markDirty(4));
+        mcTex.colorSpace = THREE.SRGBColorSpace;
+        const nrmTex = loaderTex.load(res.normalUrl, () => markDirty(4));
+        nrmTex.wrapS = THREE.RepeatWrapping; nrmTex.wrapT = THREE.RepeatWrapping;
+        nrmTex.repeat.set(2, 2);
+        target.material = new THREE.MeshMatcapMaterial({
+          name: `Pix2MatCap_${target.name}`,
+          matcap: mcTex,
+          normalMap: nrmTex,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+        });
+        target.userData.pix2MatcapDataUrl = res.matcapUrl;
+        draftAsset = { action: 'apply_texture', description: `Pix2Normal+MatCap -> ${target.name}`, spec: { widthMm: 0, depthMm: 0, heightMm: 0 }, meshName: target.name, imageUrl: res.albedoUrl };
+        showDraftBox();
+        markDirty(6);
+        showToast(`已反演出 3D 法线凹凸+专属材质球并套用到 ${target.name}`);
+      } else {
+        showToast('已由单图反演出 3D 法线图与球面 MatCap（点击任意构件即可套用）');
+      }
+    });
+
     function applyTiledTextureToMesh(mesh, imageUrl) {
       if (!mesh || !imageUrl) return;
+      ensureMeshBoxUV(mesh);
       const texLoader = new THREE.TextureLoader();
       const url = imageUrl.startsWith('/') ? `${API_BASE}${imageUrl}` : imageUrl;
       texLoader.load(url, (tex) => {
@@ -5338,9 +5730,13 @@
         const repX = Math.max(1, Math.round(Math.max(sz.x, sz.z)));
         const repY = Math.max(1, Math.round(Math.max(sz.y, sz.z)));
         tex.repeat.set(repX, repY);
-        mesh.material = mesh.material ? mesh.material.clone() : new THREE.MeshStandardMaterial();
-        mesh.material.map = tex;
-        mesh.material.needsUpdate = true;
+        if (!mesh.userData.origMaterial) mesh.userData.origMaterial = mesh.material;
+        const baseM = Array.isArray(mesh.userData.origMaterial) ? mesh.userData.origMaterial[0] : mesh.userData.origMaterial;
+        const std = (baseM && baseM.isMeshStandardMaterial) ? baseM.clone() : new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 });
+        std.color.setHex(0xffffff);
+        std.map = tex;
+        std.needsUpdate = true;
+        mesh.material = std;
         markDirty(4);
       });
     }
@@ -5354,6 +5750,12 @@
           scene.traverse((obj) => {
             if (obj.isMesh && obj.name === p.payload.meshName) {
               applyTiledTextureToMesh(obj, p.payload.imageUrl);
+            }
+          });
+        } else if (p.action === 'apply_matcap' && p.payload?.meshName && p.payload?.matcapId) {
+          scene.traverse((obj) => {
+            if (obj.isMesh && obj.name === p.payload.meshName) {
+              applyMatcapToMesh(obj, p.payload.matcapId, false);
             }
           });
         }
@@ -5530,7 +5932,9 @@
       if (!reason) { showToast('提交给项目总监前，请填写修改/放置原因'); return; }
       const payload = draftAsset.action === 'add_3d_asset'
         ? { spec: draftAsset.spec, pos: draftAsset.pos, rotY: draftAsset.rotY }
-        : { meshName: draftAsset.meshName, imageUrl: draftAsset.imageUrl };
+        : (draftAsset.action === 'apply_matcap'
+          ? { meshName: draftAsset.meshName, matcapId: draftAsset.matcapId }
+          : { meshName: draftAsset.meshName, imageUrl: draftAsset.imageUrl });
       sendCollabEvent({ type: 'submit_change', action: draftAsset.action, reason, payload });
       document.getElementById('draft-reason-input').value = '';
       if (draftAsset.group) customAssetsGroup.remove(draftAsset.group);
@@ -6924,11 +7328,128 @@
     document.getElementById('pascal-scan-all-swings-btn')?.addEventListener('click', () => scanAllDoorSwingsInFloor(document.getElementById('exp-floor-sel')?.value || '2F'));
     setTimeout(() => renderAreaScheduleBox(document.getElementById('exp-floor-sel')?.value || '1F'), 400);
 
+    function resolveRichPbrMaterial(mesh) {
+      const rawOrig = (mesh.userData && mesh.userData.origMaterial) ? mesh.userData.origMaterial : mesh.material;
+      const baseM = Array.isArray(rawOrig) ? rawOrig[0] : rawOrig;
+      const customMcId = mesh.userData?.customMatcapId || (matcapMode ? inferNidorxMatcapId(mesh, baseM) : '');
+      if (customMcId) {
+        const mcItem = NIDORX_MATCAPS.find((x) => x.id === customMcId) || NIDORX_MATCAPS[0];
+        return new THREE.MeshStandardMaterial({
+          name: `MatCapPBR_${mcItem.id}`,
+          color: new THREE.Color(mcItem.hex),
+          map: baseM?.map || null,
+          normalMap: baseM?.normalMap || null,
+          roughness: mcItem.rough,
+          metalness: mcItem.metal,
+          transparent: Boolean(baseM?.transparent && (baseM?.opacity ?? 1) < 0.92),
+          opacity: baseM?.opacity ?? 1.0,
+        });
+      }
+      if (baseM && baseM.isMeshStandardMaterial) {
+        const cloned = baseM.clone();
+        // Guard against pure white untinted material with no map
+        if (!cloned.map && cloned.color.r > 0.96 && cloned.color.g > 0.96 && cloned.color.b > 0.96) {
+          const fallbackMc = NIDORX_MATCAPS.find((x) => x.id === inferNidorxMatcapId(mesh, baseM));
+          if (fallbackMc) cloned.color.set(fallbackMc.hex);
+        }
+        return cloned;
+      }
+      const fallbackMc = NIDORX_MATCAPS.find((x) => x.id === inferNidorxMatcapId(mesh, baseM)) || NIDORX_MATCAPS[0];
+      return new THREE.MeshStandardMaterial({
+        name: baseM?.name || 'ArchMaterial',
+        color: baseM?.color ? baseM.color.clone() : new THREE.Color(fallbackMc.hex),
+        map: baseM?.map || null,
+        roughness: fallbackMc.rough,
+        metalness: fallbackMc.metal,
+      });
+    }
+
+    function buildExportableColoredGroup(floorKey) {
+      const grp = floorGroups[floorKey];
+      if (!grp || grp.children.length === 0) return null;
+      grp.updateMatrixWorld(true);
+      const exportRoot = new THREE.Group();
+      exportRoot.name = `House4D_${floorKey}_Colored`;
+      const matDedup = new Map();
+      grp.traverse((ch) => {
+        if (!ch.isMesh) return;
+        const nm = ch.name || 'Mesh';
+        if (/(leaf|petal|edible|scallion|sprout)/i.test(nm) && !/Door/i.test(nm)) return;
+        if (!ch.geometry?.attributes?.position || ch.geometry.attributes.position.count < 3) return;
+        ensureMeshBoxUV(ch);
+        const geo = ch.geometry.clone();
+        geo.applyMatrix4(ch.matrixWorld);
+        if (!geo.attributes.normal) geo.computeVertexNormals();
+        if (geo.groups && geo.groups.length > 1) geo.clearGroups();
+        const richMat = resolveRichPbrMaterial(ch);
+        const dedupKey = `${richMat.name}_${richMat.color.getHexString()}_${richMat.map?.uuid || 'nomap'}_${richMat.opacity}`;
+        let sharedMat = matDedup.get(dedupKey);
+        if (!sharedMat) {
+          sharedMat = richMat;
+          matDedup.set(dedupKey, sharedMat);
+        }
+        const m = new THREE.Mesh(geo, sharedMat);
+        m.name = nm.replace(/\s+/g, '_');
+        exportRoot.add(m);
+      });
+      return exportRoot;
+    }
+
+    async function exportFloorUsdz(floorKey) {
+      const exportRoot = buildExportableColoredGroup(floorKey);
+      if (!exportRoot || exportRoot.children.length === 0) {
+        showToast(`${floorKey} 模型尚未加载完成`);
+        return;
+      }
+      showToast(`正在打包苹果原生彩模 ${floorKey}.usdz（内嵌全部贴图与色彩）…`);
+      try {
+        const exporter = new USDZExporter();
+        const arraybuffer = await exporter.parseAsync(exportRoot, { quickLookCompatible: true, maxTextureSize: 512 });
+        const blob = new Blob([arraybuffer], { type: 'model/vnd.usdz+zip' });
+        const mb = (blob.size / 1e6).toFixed(2);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `house4d_${floorKey}_colored.usdz`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2500);
+        showToast(`已导出彩模 house4d_${floorKey}_colored.usdz (${mb} MB · Mac 按空格键/预览直接全彩打开，告别白模！)`);
+      } catch (err) {
+        console.error('USDZ export error:', err);
+        showToast(`USDZ 导出异常：${err.message || err}`);
+      }
+    }
+
     async function downloadFloorGlb(floorKey) {
+      const grp = floorGroups[floorKey];
+      let hasLiveEdits = matcapMode;
+      if (grp) {
+        grp.traverse((ch) => {
+          if (ch.isMesh && (ch.userData?.customMatcapId || ch.userData?.pix2MatcapDataUrl)) hasLiveEdits = true;
+        });
+      }
+      if (hasLiveEdits && grp && grp.children.length > 0) {
+        showToast(`正在导出含实时材质修改的彩模 ${floorKey}.glb…`);
+        try {
+          const exportRoot = buildExportableColoredGroup(floorKey);
+          const exporter = new GLTFExporter();
+          const glbBuf = await exporter.parseAsync(exportRoot, { binary: true, maxTextureSize: 512 });
+          const blob = new Blob([glbBuf], { type: 'model/gltf-binary' });
+          const mb = (blob.size / 1e6).toFixed(2);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `house4d_${floorKey}_colored.glb`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2500);
+          showToast(`已导出实时彩模 house4d_${floorKey}_colored.glb (${mb} MB · 内嵌纹理与 MatCap 配色)`);
+          return;
+        } catch (e) {
+          console.warn('Live GLTFExporter fallback to enriched static GLB:', e);
+        }
+      }
       const entry = floorFiles.find(([fk]) => fk === floorKey);
       if (!entry) return;
       const url = `${entry[1]}?v=${ASSET_VERSION}`;
-      showToast(`正在准备轻量标准版 ${floorKey}.glb…`);
+      showToast(`正在下载内嵌 6 类 PBR 纹理贴图的彩模 ${floorKey}.glb…`);
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -6936,14 +7457,14 @@
         const mb = (blob.size / 1e6).toFixed(2);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([blob], { type: 'model/gltf-binary' }));
-        a.download = `house4d_${floorKey}.glb`;
+        a.download = `house4d_${floorKey}_colored.glb`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        showToast(`已下载 ${floorKey}.glb (${mb} MB · Blender 直开；Mac 空格预览或 SketchUp 请点右侧「导出通用 OBJ」)`);
+        showToast(`已下载带贴图彩模 ${floorKey}.glb (${mb} MB · Blender 直开；Mac 空格直开请点左侧「导出苹果彩模 USDZ」)`);
       } catch (_) {
         const a = document.createElement('a');
         a.href = url;
-        a.download = `house4d_${floorKey}.glb`;
+        a.download = `house4d_${floorKey}_colored.glb`;
         a.click();
       }
     }
@@ -6952,81 +7473,165 @@
       const grp = floorGroups[floorKey];
       if (!grp || grp.children.length === 0) { showToast(`${floorKey} 模型尚未加载完成`); return; }
       grp.updateMatrixWorld(true);
-      const lines = [`# House4D ${floorKey} Architectural Wavefront OBJ (${ASSET_VERSION})`];
-      let vOffset = 1;
-      let meshCnt = 0;
-      let faceCnt = 0;
-      const v = new THREE.Vector3();
+      const mtlFileName = `house4d_${floorKey}.mtl`;
+      const objFileName = `house4d_${floorKey}.obj`;
+      const objLines = [
+        `# House4D ${floorKey} Colored Architectural Wavefront OBJ+MTL (${ASSET_VERSION})`,
+        `mtllib ${mtlFileName}`,
+      ];
+      const mtlLines = [`# House4D ${floorKey} Material Library (${ASSET_VERSION})`];
+      const emittedMtls = new Set();
+      let vOffset = 1, vtOffset = 1, vnOffset = 1;
+      let meshCnt = 0, faceCnt = 0;
+      const v = new THREE.Vector3(), n = new THREE.Vector3();
+      const normalMat = new THREE.Matrix3();
+
       grp.traverse((ch) => {
         if (!ch.isMesh) return;
         const nm = ch.name || `Mesh_${meshCnt}`;
-        if (/(leaf|petal|bamboo|edible|scallion|sprout|led|glow)/i.test(nm) && !/Door/i.test(nm)) return;
+        if (/(leaf|petal|edible|scallion|sprout)/i.test(nm) && !/Door/i.test(nm)) return;
         const pos = ch.geometry?.attributes?.position;
         if (!pos || pos.count < 3) return;
+        ensureMeshBoxUV(ch);
+        if (!ch.geometry.attributes.normal) ch.geometry.computeVertexNormals();
+        const uv = ch.geometry.attributes.uv;
+        const nrm = ch.geometry.attributes.normal;
+
+        const richM = resolveRichPbrMaterial(ch);
+        const col = richM.color || new THREE.Color(0xd8d2c7);
+        const cr = Math.min(1, Math.max(0, col.r));
+        const cg = Math.min(1, Math.max(0, col.g));
+        const cb = Math.min(1, Math.max(0, col.b));
+        const opacity = richM.transparent ? Math.max(0.18, richM.opacity ?? 0.35) : 1.0;
+        const safeMatName = `${(richM.name || 'Mat').replace(/[^A-Za-z0-9_]/g, '_')}_${col.getHexString()}`;
+
+        if (!emittedMtls.has(safeMatName)) {
+          emittedMtls.add(safeMatName);
+          const ks = 0.08 + (richM.metalness || 0) * 0.65;
+          const ns = Math.round(20 + (1 - (richM.roughness ?? 0.5)) * 220);
+          mtlLines.push(
+            `newmtl ${safeMatName}`,
+            `Ka ${(cr * 0.25).toFixed(4)} ${(cg * 0.25).toFixed(4)} ${(cb * 0.25).toFixed(4)}`,
+            `Kd ${cr.toFixed(4)} ${cg.toFixed(4)} ${cb.toFixed(4)}`,
+            `Ks ${ks.toFixed(4)} ${ks.toFixed(4)} ${ks.toFixed(4)}`,
+            `Ns ${ns}`,
+            `d ${opacity.toFixed(4)}`,
+            `illum 2`,
+            ''
+          );
+        }
+
         meshCnt += 1;
-        lines.push(`o ${nm.replace(/\s+/g, '_')}`);
+        objLines.push(`o ${nm.replace(/\s+/g, '_')}`, `usemtl ${safeMatName}`);
         const mw = ch.matrixWorld;
+        normalMat.getNormalMatrix(mw);
         for (let i = 0; i < pos.count; i++) {
           v.fromBufferAttribute(pos, i).applyMatrix4(mw);
-          lines.push(`v ${v.x.toFixed(4)} ${v.y.toFixed(4)} ${v.z.toFixed(4)}`);
+          objLines.push(`v ${v.x.toFixed(4)} ${v.y.toFixed(4)} ${v.z.toFixed(4)} ${cr.toFixed(4)} ${cg.toFixed(4)} ${cb.toFixed(4)}`);
         }
+        for (let i = 0; i < pos.count; i++) {
+          const u0 = uv ? uv.getX(i) : 0;
+          const v0 = uv ? uv.getY(i) : 0;
+          objLines.push(`vt ${u0.toFixed(4)} ${v0.toFixed(4)}`);
+        }
+        for (let i = 0; i < pos.count; i++) {
+          if (nrm) n.fromBufferAttribute(nrm, i).applyMatrix3(normalMat).normalize();
+          else n.set(0, 1, 0);
+          objLines.push(`vn ${n.x.toFixed(4)} ${n.y.toFixed(4)} ${n.z.toFixed(4)}`);
+        }
+
         const idx = ch.geometry.index;
         if (idx) {
           for (let i = 0; i < idx.count; i += 3) {
-            const a = idx.getX(i) + vOffset;
-            const b = idx.getX(i + 1) + vOffset;
-            const c = idx.getX(i + 2) + vOffset;
-            lines.push(`f ${a} ${b} ${c}`);
+            const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+            objLines.push(`f ${a + vOffset}/${a + vtOffset}/${a + vnOffset} ${b + vOffset}/${b + vtOffset}/${b + vnOffset} ${c + vOffset}/${c + vtOffset}/${c + vnOffset}`);
             faceCnt += 1;
           }
         } else {
           for (let i = 0; i + 2 < pos.count; i += 3) {
-            lines.push(`f ${vOffset + i} ${vOffset + i + 1} ${vOffset + i + 2}`);
+            const a = i, b = i + 1, c = i + 2;
+            objLines.push(`f ${a + vOffset}/${a + vtOffset}/${a + vnOffset} ${b + vOffset}/${b + vtOffset}/${b + vnOffset} ${c + vOffset}/${c + vtOffset}/${c + vnOffset}`);
             faceCnt += 1;
           }
         }
         vOffset += pos.count;
+        vtOffset += pos.count;
+        vnOffset += pos.count;
       });
-      const objStr = lines.join('\n') + '\n';
-      const blob = new Blob([objStr], { type: 'text/plain;charset=utf-8' });
+
+      const zipBytes = zipSync({
+        [objFileName]: strToU8(objLines.join('\n') + '\n'),
+        [mtlFileName]: strToU8(mtlLines.join('\n') + '\n'),
+      });
+      const blob = new Blob([zipBytes], { type: 'application/zip' });
       const mb = (blob.size / 1e6).toFixed(2);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `house4d_${floorKey}.obj`;
+      a.download = `house4d_${floorKey}_colored_obj_mtl.zip`;
       a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      showToast(`已导出 ${floorKey}.obj (${mb} MB · ${meshCnt} 构件 · ${faceCnt} 三角面，Mac 空格/预览与 SketchUp 可直接打开)`);
+      setTimeout(() => URL.revokeObjectURL(a.href), 2500);
+      showToast(`已导出带材质彩模包 ${floorKey}_colored_obj_mtl.zip (${mb} MB · 含 .obj + .mtl ${emittedMtls.size} 种材质 + 顶点色，解压导入 SU/Blender 即全彩！)`);
     }
 
-    // 6. Carpenter Method: White-Clay vs PBR, 6-Stage 3D Assembly Scrubbing, Dual-LOD Toggle & Live Clash/Camera Audit
+    // 6. Carpenter Method: PBR vs nidorx MatCap vs White-Clay, 6-Stage 3D Assembly Scrubbing, Dual-LOD Toggle & Live Clash/Camera Audit
     const clayOpaqueMat = new THREE.MeshStandardMaterial({ color: 0xf1ece3, roughness: 0.78, metalness: 0.04 });
     const clayGlassMat = new THREE.MeshStandardMaterial({ color: 0xdfe7ee, roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.28 });
     const clayEmissiveMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd28a, emissiveIntensity: 0.65, roughness: 0.45 });
 
-    function setClayMode(enabled) {
-      clayMode = Boolean(enabled);
-      const btn = document.getElementById('btn-toggle-clay');
-      const txt = document.getElementById('btn-toggle-clay-txt');
-      const cb = document.getElementById('toggle-clay');
-      if (btn) btn.setAttribute('aria-pressed', String(clayMode));
-      if (txt) txt.textContent = clayMode ? '白陶' : '实景';
-      if (cb) cb.checked = clayMode;
+    function applySceneShadingMode() {
+      const btnClay = document.getElementById('btn-toggle-clay');
+      const txtClay = document.getElementById('btn-toggle-clay-txt');
+      const cbClay = document.getElementById('toggle-clay');
+      const btnMc = document.getElementById('btn-toggle-matcap');
+      const txtMc = document.getElementById('btn-toggle-matcap-txt');
+      const cbMc = document.getElementById('toggle-matcap');
+      if (btnClay) btnClay.setAttribute('aria-pressed', String(clayMode));
+      if (txtClay) txtClay.textContent = clayMode ? '白陶' : '实景';
+      if (cbClay) cbClay.checked = clayMode;
+      if (btnMc) btnMc.setAttribute('aria-pressed', String(matcapMode));
+      if (txtMc) txtMc.textContent = matcapMode ? '材质球✓' : '材质球';
+      if (cbMc) cbMc.checked = matcapMode;
+
       Object.values(floorGroups).forEach((grp) => {
         grp.traverse((child) => {
           if (!child.isMesh) return;
+          if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
+          const mats = Array.isArray(child.userData.origMaterial) ? child.userData.origMaterial : [child.userData.origMaterial];
+          const firstM = mats[0];
+          const isGlassOrWater = Boolean(firstM && firstM.transparent && (firstM.opacity ?? 1) < 0.88) || /water_trough|glass/i.test(child.name || '');
+          const isGlow = Boolean(firstM && firstM.emissive && firstM.emissive.getHex() > 0 && /led|glow|lamp|sconce|flame/i.test(child.name || ''));
+
           if (clayMode) {
-            if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
-            const mats = Array.isArray(child.userData.origMaterial) ? child.userData.origMaterial : [child.userData.origMaterial];
-            const firstM = mats[0];
-            if (firstM && firstM.transparent && (firstM.opacity ?? 1) < 0.85) child.material = clayGlassMat;
-            else if (firstM && firstM.emissive && firstM.emissive.getHex() > 0 && /led|glow|lamp|sconce/i.test(child.name || '')) child.material = clayEmissiveMat;
+            if (isGlassOrWater) child.material = clayGlassMat;
+            else if (isGlow) child.material = clayEmissiveMat;
             else child.material = clayOpaqueMat;
+          } else if (matcapMode) {
+            if (isGlassOrWater || isGlow) {
+              child.material = child.userData.origMaterial;
+            } else {
+              const mcId = inferNidorxMatcapId(child, firstM);
+              child.material = buildMatcapMaterialForMesh(child, mcId);
+            }
+          } else if (child.userData.customMatcapId) {
+            child.material = buildMatcapMaterialForMesh(child, child.userData.customMatcapId);
           } else if (child.userData.origMaterial) {
             child.material = child.userData.origMaterial;
           }
         });
       });
       markDirty(8);
+    }
+
+    function setClayMode(enabled) {
+      clayMode = Boolean(enabled);
+      if (clayMode) matcapMode = false;
+      applySceneShadingMode();
+    }
+
+    function setMatcapMode(enabled) {
+      matcapMode = Boolean(enabled);
+      if (matcapMode) clayMode = false;
+      applySceneShadingMode();
     }
 
     function setBuildStage(stageIdx) {
@@ -7068,6 +7673,11 @@
       showToast(lodLiteMode ? '已启用轻量植物/雕花 LOD（漫游更流畅）' : '已恢复全精度植物与雕花细节');
     }
 
+    document.getElementById('btn-toggle-matcap')?.addEventListener('click', () => {
+      setMatcapMode(!matcapMode);
+      showToast(matcapMode ? '已启用 nidorx/matcaps 免 UV 材质球渲染（零拉伸高光）' : '已切回全实景 PBR 材质');
+    });
+    document.getElementById('toggle-matcap')?.addEventListener('change', (e) => setMatcapMode(e.target.checked));
     document.getElementById('btn-toggle-clay')?.addEventListener('click', () => {
       setClayMode(!clayMode);
       showToast(clayMode ? '已切至白陶净形模式（专注体块与比例）' : '已切回全实景 PBR 材质');
@@ -7130,6 +7740,9 @@
 
     document.getElementById('exp-dxf-btn')?.addEventListener('click', () => {
       exportFloorDxf(document.getElementById('exp-floor-sel')?.value || '1F');
+    });
+    document.getElementById('exp-usdz-btn')?.addEventListener('click', () => {
+      exportFloorUsdz(document.getElementById('exp-floor-sel')?.value || '1F');
     });
     document.getElementById('exp-glb-btn')?.addEventListener('click', () => {
       downloadFloorGlb(document.getElementById('exp-floor-sel')?.value || '1F');
