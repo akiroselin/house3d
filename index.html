@@ -12,6 +12,9 @@
   <meta property="og:title" content="ArchiSpace 4D | Interactive Home Tour and Design Collaboration" />
   <meta property="og:description" content="Open an interactive 3D home tour with room navigation, spatial checks, revision pins and precise measurements." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0F12'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23D4AF63' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="importmap">
   {
     "imports": {
@@ -22,31 +25,32 @@
   </script>
   <style>
     :root {
-      --bg-canvas: #0E0F12;
-      --surface-glass: rgba(18, 19, 24, 0.84);
-      --surface-elevated: rgba(24, 26, 32, 0.94);
-      --surface-subtle: rgba(255, 255, 255, 0.06);
-      --surface-hover: rgba(255, 255, 255, 0.12);
-      --border-hairline: rgba(255, 255, 255, 0.11);
-      --border-gold: rgba(212, 175, 99, 0.48);
-      --text-primary: #F8F6F1;
-      --text-secondary: #A6A8B3;
-      --accent-gold: #D4AF63;
-      --accent-gold-hover: #E5C57B;
+      --bg-canvas: #111215;
+      --surface-glass: rgba(18, 19, 23, 0.86);
+      --surface-elevated: #191B20;
+      --surface-subtle: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.085);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(200, 169, 110, 0.42);
+      --text-primary: #F4F3EF;
+      --text-secondary: #9497A1;
+      --text-tertiary: #636672;
+      --accent-gold: #C8A96E;
+      --accent-gold-hover: #D7BA80;
       --on-gold: #121316;
       --accent-emerald: #34D399;
-      --accent-amber: #EAB308;
-      --accent-teal: #2DD4BF;
-      --accent-danger: #EF4444;
-      --font-display: "Cinzel", "Songti SC", "Noto Serif SC", Georgia, serif;
-      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --accent-amber: #D97706;
+      --accent-teal: #34D399;
+      --accent-danger: #DC2626;
+      --font-display: "Outfit", "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
       --radius-pill: 999px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --shadow-glass: 0 20px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow-glass: 0 20px 44px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -340,40 +344,128 @@
     }
     .workspace-heading {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
-      padding:14px 14px 12px; border-bottom:1px solid var(--border-hairline);
-      background:linear-gradient(135deg,rgba(212,175,99,.12),rgba(255,255,255,.02));
+      padding:12px 14px 10px; border-bottom:1px solid var(--border-hairline);
+      background:transparent;
     }
-    .workspace-heading-copy { min-width:0; display:grid; gap:3px; }
-    .workspace-eyebrow { color:var(--accent-gold-hover); font:700 9px/1.2 var(--font-mono); letter-spacing:.14em; }
-    .workspace-title { color:var(--text-primary); font-size:15px; line-height:1.25; }
-    .workspace-flow { color:var(--text-secondary); font-size:10.5px; overflow-wrap:anywhere; }
+    .workspace-heading-copy { min-width:0; display:flex; align-items:baseline; gap:8px; }
+    .workspace-eyebrow { display:none; }
+    .workspace-title { color:var(--text-primary); font-size:14px; font-weight:600; letter-spacing:-0.015em; line-height:1.2; }
+    .workspace-flow { color:var(--text-tertiary); font-size:11px; font-family:var(--font-mono); }
     .workspace-live {
-      flex:0 0 auto; padding:4px 8px; border:1px solid rgba(52,211,153,.35);
-      border-radius:999px; color:#86efac; background:rgba(52,211,153,.10);
-      font:700 9px/1 var(--font-mono); letter-spacing:.08em;
+      flex:0 0 auto; padding:3px 8px; border:1px solid var(--border-hairline);
+      border-radius:999px; color:var(--text-secondary); background:var(--surface-subtle);
+      font:500 10px/1 var(--font-mono); letter-spacing:.04em;
     }
     body.collab-open #collab-panel {
       opacity: 1; pointer-events: auto; visibility: visible; transform: translateX(0);
     }
 
-    .tab-bar {
-      display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
-      border-bottom:1px solid var(--border-hairline);
-      background:rgba(255,255,255,.025);
+    /* Stitch 5-Domain Architecture + Contextual Sub-Segmented Switcher */
+    .primary-domain-bar {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 6px; background: rgba(255, 255, 255, 0.015);
     }
+    .domain-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 10px 2px 9px; font-size: 11.5px; font-weight: 500; letter-spacing: -0.01em;
+      white-space: nowrap; border-bottom: 2px solid transparent;
+      transition: color 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+    }
+    .domain-btn:hover { color: var(--text-primary); }
+    .domain-btn.active {
+      color: var(--text-primary); font-weight: 600; border-bottom-color: var(--accent-gold);
+    }
+    .sub-tab-bar {
+      display: flex; align-items: center; gap: 4px;
+      padding: 7px 12px; border-bottom: 1px solid var(--border-hairline);
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .sub-tab-bar.single-hidden { display: none; }
     .tab-btn {
-      min-width:0; background:transparent; border:none; color:var(--text-secondary);
-      padding:9px 4px; font-size:10.5px; font-weight:600; white-space:nowrap;
-      overflow:hidden; text-overflow:ellipsis;
-      border-bottom: 2px solid transparent; transition: all 0.16s;
+      flex: 1; min-width: 0; background: transparent; border: 1px solid transparent;
+      color: var(--text-secondary); border-radius: 7px;
+      padding: 5px 8px; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+      transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
     }
-    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn[hidden] { display: none !important; }
+    .tab-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
     .tab-btn.active {
-      color: var(--accent-gold-hover); border-bottom-color: var(--accent-gold);
-      background: rgba(201, 162, 75, 0.08); font-weight: 600;
+      color: var(--text-primary); background: var(--surface-elevated);
+      border-color: var(--border-gold); font-weight: 600;
     }
-    .tab-body { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 9px; }
+    .tab-body { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 11px; }
     .tab-body.active { display: flex; }
+
+    /* Stitch Anti-Slop Discipline: Neutralize rainbow card borders, hide upsell banners, tactile press */
+    .pro-tier-banner { display: none !important; }
+    button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    #collab-panel .list-card {
+      background: rgba(255, 255, 255, 0.028) !important;
+      border: 1px solid var(--border-hairline) !important;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+    #collab-panel .list-card-top strong {
+      color: var(--text-primary) !important;
+      font-weight: 600; letter-spacing: -0.01em;
+    }
+    #collab-chat-footer { display: none; position: relative; }
+    body[data-active-tab="chat"] #collab-chat-footer { display: block; }
+
+    /* Unified Top-Left Studio Masthead & Top-Right Segmented Viewport Capsule */
+    .studio-masthead-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .studio-status-inline {
+      display: flex; align-items: center; gap: 6px; font-size: 11.5px;
+      color: var(--text-secondary); font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #brief-drawer-body {
+      display: none; flex-direction: column; gap: 7px;
+      padding-top: 8px; border-top: 1px solid var(--border-hairline);
+    }
+    #brief-drawer-body.open { display: flex; }
+    .quick-floor-strip {
+      display: flex; align-items: center; gap: 4px;
+      padding-top: 8px; border-top: 1px solid var(--border-hairline);
+    }
+    .quick-floor-pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-hairline);
+      background: transparent; color: var(--text-secondary); transition: all 0.15s var(--ease-out);
+    }
+    .quick-floor-pill:hover { color: var(--text-primary); background: var(--surface-hover); }
+    .quick-floor-pill.active {
+      background: rgba(200, 169, 110, 0.15); border-color: var(--border-gold); color: var(--accent-gold-hover);
+    }
+    .hud-viewport-capsule {
+      display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 3px 5px;
+      background: var(--surface-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-glass);
+    }
+    .hud-cap-sep {
+      width: 1px; height: 16px; background: var(--border-hairline); margin: 0 2px; flex-shrink: 0;
+    }
+    .hud-seg-btn {
+      display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+      border-radius: var(--radius-pill); border: 1px solid transparent; background: transparent;
+      color: var(--text-secondary); font-size: 12px; font-weight: 500; white-space: nowrap;
+      transition: all 0.15s var(--ease-out);
+    }
+    .hud-seg-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
+    .hud-seg-btn[aria-pressed="true"], .hud-seg-btn.active {
+      color: var(--text-primary); background: var(--surface-elevated);
+      border-color: var(--border-gold); font-weight: 600;
+    }
+    .popover-footer-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-top: 1px solid var(--border-hairline); background: rgba(0, 0, 0, 0.16);
+    }
+    input[type="number"], .ctx-dims, .tour-stop-badge { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
     .chat-msg {
       background: var(--surface-subtle); border: 1px solid var(--border-hairline);
@@ -415,15 +507,15 @@
     }
     .badge-resolved, .status-pill.resolved { background: rgba(52, 211, 153, 0.18); color: #6EE7B7; }
     /* Batch-1: issue ledger + source badges */
-    .iss-st-open { background: rgba(234,179,8,.18); color:#FDE047; }
+    .iss-st-open { background: rgba(234,179,8,.18); color:var(--text-primary); }
     .iss-st-reopened { background: rgba(239,68,68,.18); color:#FCA5A5; }
-    .iss-st-fixed { background: rgba(45,212,191,.16); color:#5EEAD4; }
+    .iss-st-fixed { background: rgba(45,212,191,.16); color:var(--text-primary); }
     .iss-st-verified { background: rgba(52,211,153,.18); color:#6EE7B7; }
     .iss-st-closed_without_evidence { background: rgba(249,115,22,.18); color:#FDBA74; }
     .iss-chips { display:flex; flex-wrap:wrap; gap:4px; }
     .iss-chip { font-size:10px; padding:1px 6px; border-radius:999px; border:1px solid var(--border-hairline); color:var(--text-secondary); }
     .iss-chip.sev-blocker { border-color:#EF4444; color:#FCA5A5; }
-    .iss-chip.sev-major { border-color:#EAB308; color:#FDE047; }
+    .iss-chip.sev-major { border-color:#EAB308; color:var(--text-primary); }
     .iss-chip.sev-minor { border-color:#64748B; color:#CBD5E1; }
     .iss-trail { font-size:10.5px; color:var(--text-secondary); line-height:1.5; }
     .iss-fix-row { display:none; gap:6px; align-items:center; }
@@ -433,9 +525,9 @@
     .iss-summary b { color:var(--text-primary); }
     .src-badge { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600; white-space:nowrap; }
     .src-measured { background:rgba(52,211,153,.18); color:#6EE7B7; }
-    .src-user_provided { background:rgba(56,189,248,.16); color:#7DD3FC; }
+    .src-user_provided { background:rgba(56,189,248,.16); color:var(--text-primary); }
     .src-design_assumption { background:rgba(148,163,184,.18); color:#CBD5E1; }
-    .src-unknown { background:rgba(234,179,8,.18); color:#FDE047; }
+    .src-unknown { background:rgba(234,179,8,.18); color:var(--text-primary); }
     .src-select { background:rgba(255,255,255,.07); border:1px solid var(--border-hairline); color:var(--text-primary); border-radius:6px; font-size:11px; padding:2px 4px; }
     #pin-popover .pop-row { display:flex; gap:6px; align-items:center; margin-bottom:8px; font-size:11px; color:var(--text-secondary); }
     #pin-popover .seg { display:flex; gap:4px; }
@@ -966,12 +1058,12 @@
     </div>
     <div id="compare-divider"><span id="compare-divider-knob">⇄ 拖动分隔核对墙线</span></div>
     <div id="compare-toolbar">
-      <span style="color:#7DD3FC;font-weight:700;">Compare 叠图核对</span>
+      <span style="color:var(--text-primary);font-weight:700;">Compare 叠图核对</span>
       <label>位置 <input type="range" id="compare-split-range" min="0" max="100" value="52" style="width:76px;accent-color:#38BDF8;" /></label>
       <label>透明 <input type="range" id="compare-alpha-range" min="25" max="100" value="85" style="width:58px;accent-color:#D4AF63;" /></label>
       <label>X <input type="range" id="compare-sx-range" min="65" max="145" value="100" style="width:54px;accent-color:#38BDF8;" /></label>
       <label>Y <input type="range" id="compare-sy-range" min="65" max="145" value="100" style="width:54px;accent-color:#38BDF8;" /></label>
-      <span id="compare-scale-readout" style="font-family:var(--font-mono);color:#7DD3FC;font-size:10.5px;">1.00×1.00</span>
+      <span id="compare-scale-readout" style="font-family:var(--font-mono);color:var(--text-primary);font-size:10.5px;">1.00×1.00</span>
       <button type="button" class="mini-btn" id="compare-skew-btn" title="信数不信像素：按 745:670 等畸变草图做 X/Y 独立消偏">消偏 745:670</button>
       <button type="button" class="mini-btn" id="compare-rot-btn">旋转90°</button>
       <button type="button" class="mini-btn danger" id="compare-close-btn">关闭对比</button>
@@ -979,35 +1071,42 @@
   </div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Left HUD Stack: Residence Brief Card -> Floor & View Card directly beneath -->
+  <!-- Left HUD Stack: Compact Studio Masthead + Inline Floor Pills + Presets -->
   <div id="left-hud-stack">
     <section id="minimal-brief-card" aria-label="空间概览">
-      <div class="brief-brand-line">
-        <span class="brief-brand-title">筑境 4D · ArchiSpace</span>
-        <span class="plan-badge-free" id="brief-plan-badge">免费初级版 · 免注册</span>
-      </div>
-      <div class="brief-row">
-        <span class="brief-k">身份</span>
-        <div class="brief-v">
-          <span class="dot" id="brief-user-dot" style="background:#34D399;"></span>
-          <strong class="brief-ellipsis" id="brief-user-name">免费体验访客</strong>
-          <span class="brief-role-tag" id="brief-user-role">免注册畅用</span>
-          <span class="brief-online-badge" id="brief-online-count" style="margin-left:auto;">在线</span>
-        </div>
-        <button type="button" class="brief-link-btn" id="brief-switch-btn">切换</button>
-      </div>
-      <div class="brief-row">
-        <span class="brief-k">目标</span>
-        <div class="brief-v">
-          <span class="brief-ellipsis" id="brief-goal-text">B1夹层1.9m · 双楼梯稳固衔接 · 定制柜与原样平铺</span>
-        </div>
-        <button type="button" class="brief-link-btn" id="brief-goal-expand-btn" aria-expanded="false">详情</button>
-      </div>
-      <div class="brief-row">
-        <span class="brief-k">状态</span>
-        <div class="brief-v">
+      <div class="studio-masthead-row">
+        <span class="brief-brand-title">筑境 4D</span>
+        <div class="studio-status-inline">
           <span class="dot" id="brief-status-dot"></span>
-          <span class="brief-ellipsis" id="brief-house-status">正在加载 4 层 3D 模型...</span>
+          <span class="brief-ellipsis" id="brief-house-status">加载模型中</span>
+        </div>
+        <button type="button" class="brief-link-btn" id="btn-toggle-brief-drawer" aria-expanded="false">概况</button>
+      </div>
+      <div class="quick-floor-strip" aria-label="楼层快速切换">
+        <button type="button" class="quick-floor-pill active" data-quick-floor="2F">2F</button>
+        <button type="button" class="quick-floor-pill active" data-quick-floor="1F">1F</button>
+        <button type="button" class="quick-floor-pill active" data-quick-floor="B1">B1</button>
+        <button type="button" class="quick-floor-pill active" data-quick-floor="B2">B2</button>
+        <span style="flex:1;"></span>
+        <span class="plan-badge-free" id="brief-plan-badge" style="font-size:10px;color:var(--text-tertiary);">Studio</span>
+      </div>
+      <div id="brief-drawer-body">
+        <div class="brief-row">
+          <span class="brief-k">身份</span>
+          <div class="brief-v">
+            <span class="dot" id="brief-user-dot" style="background:#34D399;"></span>
+            <strong class="brief-ellipsis" id="brief-user-name">免费体验访客</strong>
+            <span class="brief-role-tag" id="brief-user-role">免注册畅用</span>
+            <span class="brief-online-badge" id="brief-online-count" style="margin-left:auto;">在线</span>
+          </div>
+          <button type="button" class="brief-link-btn" id="brief-switch-btn">切换</button>
+        </div>
+        <div class="brief-row">
+          <span class="brief-k">目标</span>
+          <div class="brief-v">
+            <span class="brief-ellipsis" id="brief-goal-text">B1夹层1.9m · 双楼梯稳固衔接 · 定制柜与原样平铺</span>
+          </div>
+          <button type="button" class="brief-link-btn" id="brief-goal-expand-btn" aria-expanded="false">详情</button>
         </div>
       </div>
     </section>
@@ -1054,10 +1153,10 @@
           <label class="check-item check-full" style="border-top:none;padding-top:0;"><input type="checkbox" id="toggle-lod-lite" /> 轻量植物/雕花 LOD</label>
           <div class="check-item check-full" id="stage-slider-row" style="border-top:1px solid var(--border-hairline);margin-top:4px;padding-top:7px;flex-direction:column;align-items:stretch;gap:5px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">施工拼装进度 <span id="build-stage-label" style="color:var(--text-primary);">6/6 全阶段</span></span>
-              <button type="button" class="mini-btn" id="btn-play-assembly">▶ 拼装</button>
+              <span style="font-size:11px;font-weight:600;color:var(--text-primary);">施工拼装进度 <span id="build-stage-label" style="color:var(--accent-gold-hover);">6/6 全阶段</span></span>
+              <button type="button" class="mini-btn" id="btn-play-assembly">拼装演示</button>
             </div>
-            <input type="range" id="build-stage-range" min="1" max="6" step="1" value="6" style="width:100%;accent-color:#C9A24B;" />
+            <input type="range" id="build-stage-range" min="1" max="6" step="1" value="6" style="width:100%;accent-color:#C8A96E;" />
           </div>
         </div>
       </div>
@@ -1065,41 +1164,45 @@
         <div class="section-title">房间视角预设</div>
         <div class="preset-list" id="preset-list"></div>
       </div>
+      <div class="popover-footer-meta">
+        <div id="language-control" style="display:flex;align-items:center;gap:6px;">
+          <label class="sr-only" for="language-select">语言</label>
+          <select id="language-select" aria-label="Language" title="Language" class="clean-input" style="padding:3px 8px;font-size:11px;"></select>
+        </div>
+        <button type="button" class="mini-btn" id="btn-pricing-modal" title="查看版本说明">
+          <span>版本权益</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Top-Right Minimal Action (Pricing + Virtual Tour + Garden toggle + Start Collaboration) -->
+  <!-- Top-Right Unified Viewport Capsule + Singular Primary CTA (Stitch DESIGN.md) -->
   <div id="minimal-actions">
-    <div id="language-control">
-      <label class="sr-only" for="language-select">语言</label>
-      <select id="language-select" aria-label="Language" title="Language"></select>
+    <div class="hud-viewport-capsule" role="toolbar" aria-label="视图与光影模式">
+      <button type="button" class="hud-seg-btn" id="btn-guided-tour" aria-pressed="false" title="沿真实门洞与楼梯自动漫游全屋">
+        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span id="btn-guided-tour-txt">实景导览</span>
+      </button>
+      <span class="hud-cap-sep" aria-hidden="true"></span>
+      <button type="button" class="hud-seg-btn active" id="btn-shade-pbr" aria-pressed="true" title="真实物理贴图与光影渲染">
+        <span>实景</span>
+      </button>
+      <button type="button" class="hud-seg-btn" id="btn-toggle-matcap" aria-pressed="false" title="启用 nidorx/matcaps 免 UV 球面材质捕获渲染">
+        <span id="btn-toggle-matcap-txt">材质球</span>
+      </button>
+      <button type="button" class="hud-seg-btn" id="btn-toggle-clay" aria-pressed="false" title="白陶素模体块审阅">
+        <span id="btn-toggle-clay-txt">白陶</span>
+      </button>
+      <span class="hud-cap-sep" aria-hidden="true"></span>
+      <button type="button" class="hud-seg-btn" id="btn-toggle-ambience" aria-pressed="false" title="切换日景与傍晚亮灯氛围">
+        <span id="btn-toggle-ambience-txt">日景</span>
+      </button>
+      <button type="button" class="hud-seg-btn" id="btn-toggle-garden" aria-pressed="true" title="显示或隐藏庭院与下沉花园">
+        <span id="btn-toggle-garden-txt">隐藏花园</span>
+      </button>
     </div>
-    <button type="button" class="hud-pill-btn" id="btn-pricing-modal" title="查看免费版与专业协作版功能对比">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-      <span>版本权益</span>
-    </button>
-    <button type="button" class="hud-pill-btn" id="btn-guided-tour" aria-pressed="false" title="沿真实门洞与楼梯自动漫游全屋">
-      <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      <span id="btn-guided-tour-txt">实景导览</span>
-    </button>
-    <button type="button" class="hud-pill-btn" id="btn-toggle-garden" aria-pressed="true" title="显示或隐藏前院/后院/下沉花园">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22v-8"/><path d="M12 14c-4.5 0-7-3-7-7 4 0 7 2.5 7 7Z"/><path d="M12 14c4.5 0 7-3 7-7-4 0-7 2.5-7 7Z"/></svg>
-      <span id="btn-toggle-garden-txt">隐藏花园</span>
-    </button>
-    <button type="button" class="hud-pill-btn" id="btn-toggle-ambience" aria-pressed="false" title="留住同一机位，一键对比白天日光与傍晚亮灯氛围">
-      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
-      <span id="btn-toggle-ambience-txt">日景</span>
-    </button>
-    <button type="button" class="hud-pill-btn" id="btn-toggle-matcap" aria-pressed="false" title="启用 GitHub nidorx/matcaps 免 UV 球面材质捕获渲染，彻底消除拉伸与白模">
-      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9.5" cy="9.5" r="2.5"/></svg>
-      <span id="btn-toggle-matcap-txt">材质球</span>
-    </button>
-    <button type="button" class="hud-pill-btn" id="btn-toggle-clay" aria-pressed="false" title="白陶/白模净形审阅 vs 实景 PBR 材质一键对比">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12 4 7.5"/></svg>
-      <span id="btn-toggle-clay-txt">实景</span>
-    </button>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
       <span id="btn-enter-collab-txt">开始协作</span>
     </button>
   </div>
@@ -1160,33 +1263,40 @@
     <div class="workspace-heading">
       <div class="workspace-heading-copy">
         <span class="workspace-eyebrow">4D 设计协同</span>
-        <strong class="workspace-title">项目工作台</strong>
-        <span class="workspace-flow">需求 → 设计 → 造价 → 交付</span>
+        <strong class="workspace-title">空间设计工作台</strong>
+        <span class="workspace-flow">DESIGN.md</span>
       </div>
-      <span class="workspace-live">实时</span>
+      <span class="workspace-live">4F Studio</span>
     </div>
-    <div class="tab-bar">
-      <button type="button" class="tab-btn active" data-tab="home" title="需求">需求</button>
-      <button type="button" class="tab-btn" data-tab="chat" title="群聊">群聊(<span id="cnt-chat">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="create" title="造物">造物</button>
-      <button type="button" class="tab-btn" data-tab="versions" title="版本">版本(<span id="cnt-ver">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="bom" title="造价">造价</button>
-      <button type="button" class="tab-btn" data-tab="pins" title="标注">标注(<span id="cnt-pins">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="measures" title="量尺">量尺(<span id="cnt-measures">0</span>)</button>
-      <button type="button" class="tab-btn" data-tab="analytics" title="体检">体检</button>
-      <button type="button" class="tab-btn" data-tab="lifecycle" title="全链路">全链路(<span id="cnt-lc">12</span>)</button>
-      <button type="button" class="tab-btn" data-tab="studio" title="工作室">工作室</button>
-      <button type="button" class="tab-btn" data-tab="smarthome" title="智控">智控</button>
+    <div class="primary-domain-bar" role="tablist" aria-label="工作台核心分组">
+      <button type="button" class="domain-btn active" data-domain="design" data-default-tab="create">材质·导出</button>
+      <button type="button" class="domain-btn" data-domain="inspect" data-default-tab="analytics">审阅·量尺</button>
+      <button type="button" class="domain-btn" data-domain="collab" data-default-tab="home">需求·协同</button>
+      <button type="button" class="domain-btn" data-domain="delivery" data-default-tab="bom">造价·交付</button>
+      <button type="button" class="domain-btn" data-domain="twin" data-default-tab="smarthome">数字孪生</button>
+    </div>
+    <div class="sub-tab-bar" id="sub-tab-bar">
+      <button type="button" class="tab-btn active" data-tab="create" data-parent-domain="design">材质球与造物</button>
+      <button type="button" class="tab-btn" data-tab="studio" data-parent-domain="design">彩模与图纸导出</button>
+      <button type="button" class="tab-btn" data-tab="analytics" data-parent-domain="inspect" hidden>空间体检</button>
+      <button type="button" class="tab-btn" data-tab="pins" data-parent-domain="inspect" hidden>标注 (<span id="cnt-pins">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="measures" data-parent-domain="inspect" hidden>量尺 (<span id="cnt-measures">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="home" data-parent-domain="collab" hidden>需求待办</button>
+      <button type="button" class="tab-btn" data-tab="chat" data-parent-domain="collab" hidden>群聊 (<span id="cnt-chat">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="versions" data-parent-domain="collab" hidden>版本 (<span id="cnt-ver">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="bom" data-parent-domain="delivery" hidden>BOM 造价</button>
+      <button type="button" class="tab-btn" data-tab="lifecycle" data-parent-domain="delivery" hidden>全链路 (<span id="cnt-lc">12</span>)</button>
+      <button type="button" class="tab-btn" data-tab="smarthome" data-parent-domain="twin" hidden>空间智控</button>
     </div>
 
-    <div class="tab-body active" id="tab-home">
+    <div class="tab-body" id="tab-home">
       <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">客户最新需求清单</div>
       <div id="req-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       <div style="display:flex;gap:5px;">
         <input type="text" id="new-req-input" class="clean-input" placeholder="新增客户需求..." style="flex:1;" />
         <button type="button" class="mini-btn" id="add-req-btn">添加</button>
       </div>
-      <div style="font-size:11px;font-weight:700;color:#FDE047;margin-top:8px;">供应商细节待办与确认事项</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-top:8px;">供应商细节待办与确认事项</div>
       <div id="sup-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       <div style="display:flex;gap:5px;">
         <input type="text" id="new-sup-input" class="clean-input" placeholder="供应商提交待确认细节..." style="flex:1;" />
@@ -1198,7 +1308,7 @@
       <div class="empty-hint" id="chat-empty">登录后可群聊（输入 @ 可提醒群里成员），或点选任意构件添加修改标注。</div>
     </div>
 
-    <div class="tab-body" id="tab-create">
+    <div class="tab-body active" id="tab-create">
       <div style="font-size:11.5px;font-weight:700;color:var(--accent-gold-hover);">图生 3D 物件 / 纹理原样平铺</div>
       <div id="apply-tex-target" style="font-size:11px;color:var(--text-secondary);">未选中构件（点击模型任意处即可选定贴图表面）</div>
       <label style="font-size:11px;color:var(--text-secondary);" for="asset-img-input">上传参考图片或材质纹理：</label>
@@ -1225,11 +1335,11 @@
         <button type="button" class="send-btn" id="gen-blender-btn" style="flex:1;">Blender 精模生成 (.glb)</button>
         <button type="button" class="mini-btn" id="gen-3d-btn">轻量体块</button>
         <button type="button" class="mini-btn" id="apply-tex-btn">原样平铺到选中面</button>
-        <button type="button" class="mini-btn" id="pix2matcap-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">单图生法线+材质球</button>
+        <button type="button" class="mini-btn" id="pix2matcap-btn" style="border-color:var(--border-gold);color:var(--accent-gold-hover);">单图生法线+材质球</button>
       </div>
       <div id="pix2matcap-box" class="list-card" style="gap:5px;border-color:rgba(56,189,248,0.35);padding:7px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-          <strong style="font-size:10.5px;color:#7DD3FC;">Pix2Normal &amp; MatCap 单图反演引擎</strong>
+          <strong style="font-size:10.5px;color:var(--text-primary);">Pix2Normal &amp; MatCap 单图反演引擎</strong>
           <span style="font-size:9.5px;color:var(--text-secondary);">免UV零拉伸</span>
         </div>
         <div style="font-size:10px;color:var(--text-secondary);line-height:1.4;">注：`Pix2NPHM` 原库用于单图 3D 人头几何重建；已提炼其「单图法线推演+球面着色」核心：上传任意实拍图点「单图生法线+材质球」即可反演出 3D 法线凹凸与专属材质球。</div>
@@ -1295,7 +1405,7 @@
 
     <div class="tab-body" id="tab-analytics">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span style="font-size:11px;font-weight:700;color:#7DD3FC;">BFO 2.0 本体内核 &amp; 五维空间体检</span>
+        <span style="font-size:11px;font-weight:700;color:var(--text-primary);">BFO 2.0 本体内核 &amp; 五维空间体检</span>
         <button type="button" class="mini-btn" id="refresh-analytics-btn">实时重算</button>
       </div>
       <div id="analytics-ont-summary" style="font-size:11px;padding:8px 9px;border-radius:8px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.28);color:var(--text-primary);line-height:1.5;"></div>
@@ -1357,7 +1467,7 @@
 
       <div class="list-card" style="gap:6px;border-color:rgba(56,189,248,0.42);">
         <div class="list-card-top">
-          <strong style="color:#7DD3FC;">量房草图校核 · 卷帘叠图 · DXF/GLB 导出</strong>
+          <strong style="color:var(--text-primary);">量房草图校核 · 卷帘叠图 · DXF/GLB 导出</strong>
           <span class="studio-badge ok" id="sv-status-badge">红线待核验</span>
         </div>
         <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">对齐 DesignToolbox 闭环：① 锁死 4 项竖向/洞口毫米数防止 `2800→280` 漏零；② 上传量房草图开启顶视分隔线 Compare；③ 导出当前修改后的 DXF / GLB。</div>
@@ -1380,7 +1490,7 @@
           <button type="button" class="mini-btn" id="exp-dxf-btn">导出 AIA 图层 DXF</button>
           <button type="button" class="mini-btn" id="exp-a3-pack-btn">导出 A3 成套图纸</button>
           <button type="button" class="mini-btn" id="exp-area-csv-btn">精确面积表 CSV</button>
-          <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">导出苹果彩模 USDZ (Mac空格直开)</button>
+          <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:var(--border-gold);color:var(--accent-gold-hover);">导出苹果彩模 USDZ (Mac空格直开)</button>
           <button type="button" class="mini-btn" id="exp-glb-btn" style="border-color:rgba(212,175,99,0.55);color:var(--accent-gold-hover);">导出带贴图彩模 GLB</button>
           <button type="button" class="mini-btn" id="exp-obj-btn">导出带材质 OBJ+MTL (.zip)</button>
         </div>
@@ -1389,7 +1499,7 @@
 
       <div class="list-card" style="gap:6px;border-color:rgba(167,139,250,0.42);">
         <div class="list-card-top">
-          <strong style="color:#DDD6FE;">木匠 5 轴零差异清单 · 穿模/盲墙自检</strong>
+          <strong style="color:var(--text-primary);">木匠 5 轴零差异清单 · 穿模/盲墙自检</strong>
           <span class="studio-badge ok" id="zd-score-badge">0/5 待核对</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:var(--text-primary);">
@@ -1480,7 +1590,7 @@
     <div class="tab-body" id="tab-smarthome">
       <div class="list-card" style="gap:6px;border-color:rgba(45,212,191,0.38);">
         <div class="list-card-top">
-          <strong style="color:#5EEAD4;">3D 智能家居数字孪生 · 空间智控</strong>
+          <strong style="color:var(--text-primary);">3D 智能家居数字孪生 · 空间智控</strong>
           <span class="studio-badge ok" id="sh-conn-badge">离线孪生沙盘</span>
         </div>
         <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">房间实体绑定 + 中文规则默认「先观察后授权」+「发现→下发→回查验证」审计，支持装修弱电/传感器点位校核与 HA 实时同步。</div>
@@ -1501,7 +1611,7 @@
       </div>
       <div id="sh-rooms-list" style="display:flex;flex-direction:column;gap:7px;"></div>
 
-      <div style="font-size:11px;font-weight:700;color:#FDE047;margin-top:4px;">中文自然语言自动化规则 (先观察 · 再授权)</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-top:4px;">中文自然语言自动化规则 (先观察 · 再授权)</div>
       <div class="list-card" style="gap:6px;">
         <div style="display:grid;grid-template-columns:1fr auto;gap:5px;">
           <input type="text" id="sh-rule-input" class="clean-input" placeholder="例：1F 客厅有人且光线低于 90 lx 就打开波浪灯" />
@@ -1515,7 +1625,7 @@
       <div id="sh-timeline-list" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
 
-    <div style="position:relative;">
+    <div id="collab-chat-footer">
       <div id="mention-popup" style="display:none;position:absolute;bottom:52px;left:12px;right:12px;background:var(--surface-elevated);border:1px solid var(--border-gold);border-radius:8px;padding:4px;z-index:20;max-height:130px;overflow-y:auto;"></div>
       <form class="chat-input-bar" id="chat-form">
         <input type="text" id="chat-input" placeholder="输入群聊消息，@ 可提醒小伙伴..." autocomplete="off" maxlength="500" />
@@ -1816,7 +1926,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261202_opt83';
+    const VIEWER_BUILD = '20261202_opt84';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2204,10 +2314,29 @@
       document.querySelectorAll('input[data-floor]').forEach((cb) => {
         const key = cb.getAttribute('data-floor');
         if (floorGroups[key]) floorGroups[key].visible = cb.checked;
+        const pill = document.querySelector(`.quick-floor-pill[data-quick-floor="${key}"]`);
+        if (pill) pill.classList.toggle('active', cb.checked);
       });
       refreshShadows();
       markDirty(4);
     }
+    document.querySelectorAll('.quick-floor-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const fk = pill.getAttribute('data-quick-floor');
+        const cb = document.querySelector(`input[data-floor="${fk}"]`);
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        applyFloorCheckboxes();
+      });
+    });
+    document.getElementById('btn-toggle-brief-drawer')?.addEventListener('click', () => {
+      const drw = document.getElementById('brief-drawer-body');
+      const btn = document.getElementById('btn-toggle-brief-drawer');
+      if (!drw || !btn) return;
+      const open = drw.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '收起' : '概况';
+    });
     function setFloors(activeFloors) {
       document.querySelectorAll('input[data-floor]').forEach((cb) => {
         cb.checked = activeFloors.includes(cb.getAttribute('data-floor'));
@@ -2379,7 +2508,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261202_opt83';
+    const ASSET_VERSION = '20261202_opt84';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -2844,7 +2973,21 @@
     document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setToolMode(b.dataset.mode)));
 
     function activateTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      const domain = targetBtn?.dataset?.parentDomain || 'design';
+      document.body.dataset.activeTab = tabName;
+      document.querySelectorAll('.domain-btn').forEach((db) => {
+        db.classList.toggle('active', db.dataset.domain === domain);
+      });
+      let visibleSubCount = 0;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const inDomain = b.dataset.parentDomain === domain;
+        b.hidden = !inDomain;
+        b.classList.toggle('active', b.dataset.tab === tabName);
+        if (inDomain) visibleSubCount += 1;
+      });
+      const subBar = document.getElementById('sub-tab-bar');
+      if (subBar) subBar.classList.toggle('single-hidden', visibleSubCount <= 1);
       document.querySelectorAll('.tab-body').forEach((b) => b.classList.toggle('active', b.id === `tab-${tabName}`));
       if (tabName === 'analytics') renderAnalyticsTab();
       else if (tabName === 'lifecycle') renderLifecycleTab();
@@ -2854,7 +2997,14 @@
         if (typeof renderSmartHomeTab === 'function') renderSmartHomeTab();
       }
     }
+    document.querySelectorAll('.domain-btn').forEach((db) => {
+      db.addEventListener('click', () => {
+        const defTab = db.dataset.defaultTab || 'create';
+        activateTab(defTab);
+      });
+    });
     document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+    document.body.dataset.activeTab = 'create';
 
     function renderRoster() {
       const el = document.getElementById('user-roster');
@@ -3704,7 +3854,7 @@
         const confirmed = t.status === '已确认';
         div.innerHTML = `
           <div class="list-card-top">
-            <strong style="color:#FDE047;">${escapeHtml(t.supplier)}</strong>
+            <strong style="color:var(--text-primary);">${escapeHtml(t.supplier)}</strong>
             <span class="status-pill ${confirmed ? 'resolved' : ''}">${escapeHtml(t.status)}</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-primary);font-weight:600;">${escapeHtml(t.title)}</div>
@@ -3797,7 +3947,7 @@
             <div style="font-size:11.5px;color:#6EE7B7;font-weight:600;font-family:var(--font-mono);margin-top:2px;">
               单价 ¥${item.unitPrice} · 人工 ¥${item.laborFee} · 预估总价 ¥${item.totalPrice}
             </div>` : `
-            <div style="font-size:10.5px;color:#FDE047;margin-top:2px;">价格已加密隐藏（仅客户及总监可见）</div>`}
+            <div style="font-size:10.5px;color:var(--text-primary);margin-top:2px;">价格已加密隐藏（仅客户及总监可见）</div>`}
           <div class="card-actions">
             ${links.taobao ? `<a href="${escapeHtml(links.taobao)}" target="_blank" rel="noopener" class="mini-btn">淘宝搜同款</a>` : ''}
             ${links.jd ? `<a href="${escapeHtml(links.jd)}" target="_blank" rel="noopener" class="mini-btn">京东搜同款</a>` : ''}
@@ -3932,7 +4082,7 @@
             <strong style="color:var(--text-primary);">[${escapeHtml(it.floor)}] ${escapeHtml(it.name)}</strong>
             <span class="status-pill ${it.stage === '验收交付' || it.stage === '现场安装' ? 'resolved' : ''}">${escapeHtml(it.code || '')}</span>
           </div>
-          <div style="font-size:10.5px;color:#7DD3FC;">${escapeHtml(it.ontologyClass || 'CustomMillworkElement')} · ${escapeHtml(it.room || '')} · ${escapeHtml(it.dimensionsMm || '')}</div>
+          <div style="font-size:10.5px;color:var(--text-primary);">${escapeHtml(it.ontologyClass || 'CustomMillworkElement')} · ${escapeHtml(it.room || '')} · ${escapeHtml(it.dimensionsMm || '')}</div>
           <div style="font-size:11px;color:var(--text-secondary);">材质：${escapeHtml(it.material || '')} · 责任：${escapeHtml(it.ownerRole || '')} (${escapeHtml(it.assignee || '')})</div>
           ${it.notes ? `<div style="font-size:10.5px;color:var(--text-secondary);">备注：${escapeHtml(it.notes)}</div>` : ''}
           <div class="card-actions" style="align-items:center;justify-content:space-between;">
@@ -4079,7 +4229,7 @@
       }
       if (cadList) {
         cadList.innerHTML = cadFilesList.length
-          ? cadFilesList.map((f) => `<div style="font-size:10.5px;color:var(--text-primary);display:flex;justify-content:space-between;"><span>[${escapeHtml(f.floor)}] ${escapeHtml(f.fileName)}</span><span style="color:#7DD3FC;">${Math.round((f.bytes || 0) / 1024)} KB</span></div>`).join('')
+          ? cadFilesList.map((f) => `<div style="font-size:10.5px;color:var(--text-primary);display:flex;justify-content:space-between;"><span>[${escapeHtml(f.floor)}] ${escapeHtml(f.fileName)}</span><span style="color:var(--text-primary);">${Math.round((f.bytes || 0) / 1024)} KB</span></div>`).join('')
           : '<div style="font-size:10.5px;color:var(--text-secondary);">暂无 CAD 图纸上传，支持 .dwg / .dxf / .svg</div>';
       }
       if (vidList) {
@@ -4256,7 +4406,7 @@
           || (smarthomeState.devices || []).find((d) => d.roomId === r.id);
         const lit = lightDev && (lightDev.state === 'on' || lightDev.state === 'open');
         const chipLbl = lightDev ? (lit ? '开启' : '关闭') : '传感';
-        entry.el.innerHTML = `<span class="sh-occ ${r.occupancy === 'occupied' ? 'on' : ''}"></span><span>${escapeHtml(r.name)}</span><span style="color:#7DD3FC;font-family:var(--font-mono);">${r.tempC}°C · ${r.lux}lx</span><span class="sh-light-chip ${lit ? 'on' : ''}">${chipLbl}</span>`;
+        entry.el.innerHTML = `<span class="sh-occ ${r.occupancy === 'occupied' ? 'on' : ''}"></span><span>${escapeHtml(r.name)}</span><span style="color:var(--text-primary);font-family:var(--font-mono);">${r.tempC}°C · ${r.lux}lx</span><span class="sh-light-chip ${lit ? 'on' : ''}">${chipLbl}</span>`;
       }
     }
 
@@ -4549,14 +4699,14 @@
             : '<span class="studio-badge">无人</span>';
           const devsHtml = rDevs.map((d) => {
             const active = d.state === 'on' || d.state === 'open';
-            return `<button type="button" class="mini-btn" data-sh-toggle="${escapeHtml(d.entityId)}" style="${active ? 'border-color:rgba(212,175,99,0.65);color:#FDE047;' : ''}">${active ? '●' : '○'} ${escapeHtml(d.name.replace(r.floor + ' ', ''))} (${escapeHtml(d.state)})</button>`;
+            return `<button type="button" class="mini-btn" data-sh-toggle="${escapeHtml(d.entityId)}" style="${active ? 'border-color:rgba(212,175,99,0.65);color:var(--text-primary);' : ''}">${active ? '●' : '○'} ${escapeHtml(d.name.replace(r.floor + ' ', ''))} (${escapeHtml(d.state)})</button>`;
           }).join('');
           return `<div class="list-card" style="gap:5px;">
             <div class="list-card-top">
               <strong style="color:var(--text-primary);">${escapeHtml(r.name)}</strong>
               <span style="display:flex;gap:4px;align-items:center;">${occBadge}<button type="button" class="mini-btn" data-sh-focus="${escapeHtml(r.presetId || 'overview')}">定位</button></span>
             </div>
-            <div style="font-size:10.5px;color:#7DD3FC;font-family:var(--font-mono);">${r.tempC}°C · 湿度 ${r.humidity}% · ${r.lux} lx</div>
+            <div style="font-size:10.5px;color:var(--text-primary);font-family:var(--font-mono);">${r.tempC}°C · 湿度 ${r.humidity}% · ${r.lux} lx</div>
             <div style="font-size:10px;color:var(--text-secondary);">预留点位：${escapeHtml(r.prewire || '')}</div>
             <div class="card-actions">${devsHtml}</div>
           </div>`;
@@ -5687,7 +5837,7 @@
         prev.style.display = 'flex';
         prev.innerHTML = `
           <div style="text-align:center;font-size:9px;color:var(--text-secondary);"><img src="${res.albedoUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />原图肌理</div>
-          <div style="text-align:center;font-size:9px;color:#7DD3FC;"><img src="${res.normalUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />3D法线图</div>
+          <div style="text-align:center;font-size:9px;color:var(--text-primary);"><img src="${res.normalUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />3D法线图</div>
           <div style="text-align:center;font-size:9px;color:var(--accent-gold-hover);"><img src="${res.matcapUrl}" style="width:42px;height:42px;border-radius:50%;display:block;margin-bottom:2px;" />合成材质球</div>
         `;
       }
@@ -7579,17 +7729,29 @@
     const clayEmissiveMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd28a, emissiveIntensity: 0.65, roughness: 0.45 });
 
     function applySceneShadingMode() {
+      const btnPbr = document.getElementById('btn-shade-pbr');
       const btnClay = document.getElementById('btn-toggle-clay');
       const txtClay = document.getElementById('btn-toggle-clay-txt');
       const cbClay = document.getElementById('toggle-clay');
       const btnMc = document.getElementById('btn-toggle-matcap');
       const txtMc = document.getElementById('btn-toggle-matcap-txt');
       const cbMc = document.getElementById('toggle-matcap');
-      if (btnClay) btnClay.setAttribute('aria-pressed', String(clayMode));
-      if (txtClay) txtClay.textContent = clayMode ? '白陶' : '实景';
+      const isPbr = !clayMode && !matcapMode;
+      if (btnPbr) {
+        btnPbr.setAttribute('aria-pressed', String(isPbr));
+        btnPbr.classList.toggle('active', isPbr);
+      }
+      if (btnClay) {
+        btnClay.setAttribute('aria-pressed', String(clayMode));
+        btnClay.classList.toggle('active', clayMode);
+      }
+      if (txtClay) txtClay.textContent = '白陶';
       if (cbClay) cbClay.checked = clayMode;
-      if (btnMc) btnMc.setAttribute('aria-pressed', String(matcapMode));
-      if (txtMc) txtMc.textContent = matcapMode ? '材质球✓' : '材质球';
+      if (btnMc) {
+        btnMc.setAttribute('aria-pressed', String(matcapMode));
+        btnMc.classList.toggle('active', matcapMode);
+      }
+      if (txtMc) txtMc.textContent = '材质球';
       if (cbMc) cbMc.checked = matcapMode;
 
       Object.values(floorGroups).forEach((grp) => {
@@ -7673,6 +7835,12 @@
       showToast(lodLiteMode ? '已启用轻量植物/雕花 LOD（漫游更流畅）' : '已恢复全精度植物与雕花细节');
     }
 
+    document.getElementById('btn-shade-pbr')?.addEventListener('click', () => {
+      clayMode = false;
+      matcapMode = false;
+      applySceneShadingMode();
+      showToast('已切回全实景 PBR 材质');
+    });
     document.getElementById('btn-toggle-matcap')?.addEventListener('click', () => {
       setMatcapMode(!matcapMode);
       showToast(matcapMode ? '已启用 nidorx/matcaps 免 UV 材质球渲染（零拉伸高光）' : '已切回全实景 PBR 材质');
