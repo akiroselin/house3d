@@ -1928,7 +1928,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261202_opt85';
+    const VIEWER_BUILD = '20261202_opt87';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2510,7 +2510,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261202_opt85';
+    const ASSET_VERSION = '20261202_opt87';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -5557,16 +5557,63 @@
       { id: 'sandstone_matte', name: '白麻砂岩', file: './matcaps/sandstone_matte.png', hex: '#a69a96', rough: 0.72, metal: 0.02 },
       { id: 'clay_studio', name: '素白泥模', file: './matcaps/clay_studio.png', hex: '#c4bbc0', rough: 0.74, metal: 0.02 },
     ];
+    const STUDIO_NEUTRAL_FILES = {
+      studio_matte: './matcaps/studio_matte.png',
+      studio_satin: './matcaps/studio_satin.png',
+      studio_gloss: './matcaps/studio_gloss.png',
+      studio_metal: './matcaps/studio_metal.png',
+    };
     const matcapTexCache = new Map();
     const matcapMatCache = new Map();
+    const faithfulSubMatCache = new Map();
 
     function getMatcapTexture(mcId) {
+      if (STUDIO_NEUTRAL_FILES[mcId]) {
+        if (matcapTexCache.has(mcId)) return matcapTexCache.get(mcId);
+        const tex = new THREE.TextureLoader().load(`${STUDIO_NEUTRAL_FILES[mcId]}?v=${ASSET_VERSION}`, () => markDirty(4));
+        tex.colorSpace = THREE.SRGBColorSpace;
+        matcapTexCache.set(mcId, tex);
+        return tex;
+      }
       const item = NIDORX_MATCAPS.find((x) => x.id === mcId) || NIDORX_MATCAPS[0];
       if (matcapTexCache.has(item.id)) return matcapTexCache.get(item.id);
       const tex = new THREE.TextureLoader().load(`${item.file}?v=${ASSET_VERSION}`, () => markDirty(4));
       tex.colorSpace = THREE.SRGBColorSpace;
       matcapTexCache.set(item.id, tex);
       return tex;
+    }
+
+    function convertSubMatToFaithfulMatcap(subMat, meshName = '') {
+      if (!subMat) return clayOpaqueMat;
+      const mName = subMat.name || '';
+      const isGlassOrWater = Boolean(subMat.transparent && (subMat.opacity ?? 1) < 0.88) || /water_trough|glass/i.test(`${meshName} ${mName}`);
+      const isGlow = Boolean(subMat.emissive && subMat.emissive.getHex() > 0 && /led|glow|lamp|sconce|flame/i.test(`${meshName} ${mName}`));
+      if (isGlassOrWater || isGlow) return subMat;
+
+      const metal = subMat.metalness ?? 0;
+      const rough = subMat.roughness ?? 0.55;
+      const tier = metal >= 0.45 ? 'studio_metal' : (rough <= 0.30 ? 'studio_gloss' : (rough <= 0.64 ? 'studio_satin' : 'studio_matte'));
+      const cacheKey = `${subMat.uuid}__${tier}`;
+      if (faithfulSubMatCache.has(cacheKey)) return faithfulSubMatCache.get(cacheKey);
+
+      const mcMat = new THREE.MeshMatcapMaterial({
+        name: `StudioMatCap_${mName || tier}`,
+        color: subMat.color ? subMat.color.clone() : new THREE.Color(0xffffff),
+        map: subMat.map || null,
+        matcap: getMatcapTexture(tier),
+        normalMap: subMat.normalMap || null,
+        side: subMat.side ?? THREE.FrontSide,
+      });
+      faithfulSubMatCache.set(cacheKey, mcMat);
+      return mcMat;
+    }
+
+    function buildColorFaithfulMatcapForMesh(mesh) {
+      const orig = mesh.userData.origMaterial || mesh.material;
+      if (Array.isArray(orig)) {
+        return orig.map((m) => convertSubMatToFaithfulMatcap(m, mesh.name || ''));
+      }
+      return convertSubMatToFaithfulMatcap(orig, mesh.name || '');
     }
 
     function ensureMeshBoxUV(mesh, scale = 0.85) {
@@ -5656,7 +5703,7 @@
       delete mesh.userData.pix2MatcapDataUrl;
       if (mesh.userData.origMaterial) {
         mesh.material = matcapMode
-          ? buildMatcapMaterialForMesh(mesh, inferNidorxMatcapId(mesh, mesh.userData.origMaterial))
+          ? buildColorFaithfulMatcapForMesh(mesh)
           : (clayMode ? clayOpaqueMat : mesh.userData.origMaterial);
       }
       syncSelectedMatcapUI();
@@ -7760,26 +7807,21 @@
         grp.traverse((child) => {
           if (!child.isMesh) return;
           if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
-          const mats = Array.isArray(child.userData.origMaterial) ? child.userData.origMaterial : [child.userData.origMaterial];
-          const firstM = mats[0];
-          const isGlassOrWater = Boolean(firstM && firstM.transparent && (firstM.opacity ?? 1) < 0.88) || /water_trough|glass/i.test(child.name || '');
-          const isGlow = Boolean(firstM && firstM.emissive && firstM.emissive.getHex() > 0 && /led|glow|lamp|sconce|flame/i.test(child.name || ''));
+          const orig = child.userData.origMaterial;
 
           if (clayMode) {
-            if (isGlassOrWater) child.material = clayGlassMat;
-            else if (isGlow) child.material = clayEmissiveMat;
-            else child.material = clayOpaqueMat;
-          } else if (matcapMode) {
-            if (isGlassOrWater || isGlow) {
-              child.material = child.userData.origMaterial;
-            } else {
-              const mcId = inferNidorxMatcapId(child, firstM);
-              child.material = buildMatcapMaterialForMesh(child, mcId);
-            }
+            const toClay = (m) => {
+              const isGW = Boolean(m && m.transparent && (m.opacity ?? 1) < 0.88) || /water_trough|glass/i.test(`${child.name || ''} ${m?.name || ''}`);
+              const isGl = Boolean(m && m.emissive && m.emissive.getHex() > 0 && /led|glow|lamp|sconce|flame/i.test(`${child.name || ''} ${m?.name || ''}`));
+              return isGW ? clayGlassMat : (isGl ? clayEmissiveMat : clayOpaqueMat);
+            };
+            child.material = Array.isArray(orig) ? orig.map(toClay) : toClay(orig);
           } else if (child.userData.customMatcapId) {
             child.material = buildMatcapMaterialForMesh(child, child.userData.customMatcapId);
-          } else if (child.userData.origMaterial) {
-            child.material = child.userData.origMaterial;
+          } else if (matcapMode) {
+            child.material = buildColorFaithfulMatcapForMesh(child);
+          } else if (orig) {
+            child.material = orig;
           }
         });
       });
