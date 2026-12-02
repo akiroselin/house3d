@@ -44,10 +44,15 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
 button:active:not(:disabled){transform:translateY(1px) scale(0.985)}
 a{color:var(--gold);text-decoration:none}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(18,19,23,0.92);backdrop-filter:blur(16px);position:sticky;top:0;z-index:30}
-.brand{font-weight:600;font-size:14.5px;letter-spacing:-0.015em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:50px;border-bottom:1px solid var(--line);background:rgba(18,19,23,0.95);backdrop-filter:blur(16px);position:sticky;top:0;z-index:40}
+.head-left{display:flex;align-items:center;gap:12px;min-width:0}
+.back-home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:var(--gold);color:#121316;border:1px solid var(--gold);font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.32)}
+.back-home-btn:hover{background:var(--gold-hover);border-color:var(--gold-hover);color:#121316}
+.brand{font-weight:600;font-size:14.5px;letter-spacing:-0.015em;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink)}
+.brand:hover{color:var(--gold-hover)}
 .brand small{color:var(--dim);font-family:var(--font-mono);font-size:11px;font-weight:500}
-.rooms{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1;min-width:260px}
+.room-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:#14161b;position:sticky;top:50px;z-index:35}
+.rooms{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1}
 .rooms .fl{font:600 10.5px/1 var(--font-mono);color:var(--gold);padding:3px 6px;border-radius:5px;background:rgba(200,169,110,0.12);margin-left:4px}
 .chip{border:1px solid var(--line);background:rgba(255,255,255,0.035);padding:5px 11px;border-radius:999px;font-size:12.5px;color:var(--mute);white-space:nowrap}
 .chip:hover{color:var(--ink);background:rgba(255,255,255,0.075)}
@@ -176,14 +181,19 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
 </head>
 <body>
 <header>
-  <div class="brand">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C8A96E" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17" cy="7" r="4"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
-    <span>材料温度板</span>
-    <small>4D 实景联动</small>
+  <div class="head-left">
+    <a class="back-home-btn" id="back3d" href="./index.html" title="返回筑境 4D 全屋三维主页">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span>返回 3D 主页</span>
+    </a>
+    <a class="brand" href="./index.html" title="点击返回主页">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C8A96E" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17" cy="7" r="4"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+      <span>筑境 4D · 材料温度板</span>
+      <small>1:1 实景联动</small>
+    </a>
   </div>
-  <div class="rooms" id="rooms" role="tablist" aria-label="全屋真实房间列表"></div>
-  <button class="chip" id="addRoom" title="新建房间温度板">+ 房间</button>
   <div class="who">
+    <a class="btn" id="back3dRoom" href="./index.html" title="在全屋 3D 主场景中直接飞抵当前所选房间">带当前房间回 3D ↗</a>
     <select id="role" aria-label="身份">
       <option value="客户/业主">业主</option>
       <option value="设计师">设计师</option>
@@ -193,10 +203,13 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
       <option value="全屋定制供应商">全屋定制</option>
     </select>
     <input id="name" placeholder="姓名" aria-label="名字">
+    <span class="sync" id="sync">实景同步</span>
   </div>
-  <span class="sync" id="sync">实景同步</span>
-  <a class="btn gold" id="back3d" href="index.html">回到全屋 3D</a>
 </header>
+<nav class="room-bar" aria-label="楼层与房间切换栏">
+  <div class="rooms" id="rooms" role="tablist" aria-label="全屋真实房间列表"></div>
+  <button class="chip" id="addRoom" title="新建房间温度板">+ 房间</button>
+</nav>
 
 <main>
   <section class="stage">
@@ -749,7 +762,10 @@ async function syncRoom3DViewport(b, viewIdx = 0) {
   document.getElementById('r3dFloor').textContent = b.floor || '全屋';
   document.getElementById('r3dName').textContent = b.name || '空间';
   const jumpEl = document.getElementById('r3dJumpLink');
-  jumpEl.href = `index.html?preset=${encodeURIComponent(b.presetId || 'overview')}`;
+  const roomUrl = `./index.html?preset=${encodeURIComponent(b.presetId || 'overview')}`;
+  jumpEl.href = roomUrl;
+  const backRoomEl = document.getElementById('back3dRoom');
+  if (backRoomEl) backRoomEl.href = roomUrl;
 
   const views = (b.views && b.views.length) ? b.views : [
     { label: '标准视角', floors: [b.floor || '1F'], cam: [2.72, 1.34, 0.15], target: [2.72, 1.32, 5.51] }
