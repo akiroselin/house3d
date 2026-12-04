@@ -1417,15 +1417,24 @@
           <span class="studio-badge ok">实时 3D 模拟</span>
         </div>
         <select id="pascal-sim-preset" class="clean-input" style="padding:4px;font-size:11px;">
-          <option value="1f_living_table">1F 客厅茶几 + 入户门 (测过道与开门冲突)</option>
-          <option value="1f_dining_table">1F 餐厅餐桌 + 厨房通道</option>
-          <option value="2f_second_bed_cab">2F 次卧 40cm 床尾柜 + 卧室门</option>
+          <option value="2f_parent_room_door">2F 次卧实木房门 (2F_Door_ParentRoom_Leaf · 75cm)</option>
+          <option value="1f_toilet_door">1F 客卫隐形门 (1F_Toilet_HiddenDoor_Leaf · 83cm)</option>
+          <option value="1f_main_entry_door">1F 西侧入户大门 (1F_Main_Entry_Door_Leaf · 135cm)</option>
+          <option value="2f_parent_bath_door">2F 次卫磨砂门 (2F_Door_ParentBath_Leaf · 68cm)</option>
+          <option value="2f_master_bed_door">2F 主卧套房门 (2F_Door_MasterBed_Leaf · 73cm)</option>
+          <option value="2f_child_room_door">2F 儿童房门 (2F_Door_ChildRoom_Leaf · 72cm)</option>
+          <option value="2f_child_wic_door">2F 儿童衣帽间门 (2F_Door_ChildWIC_Leaf · 61cm)</option>
+          <option value="b2_west_door">B2 西侧门 (B2_West_DarkDoor_Leaf · 78cm)</option>
+          <option value="selected_mesh">当前 3D 选中的门/柜门构件 (先点选任意门扇)</option>
         </select>
+        <label style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-secondary);cursor:pointer;">
+          <input type="checkbox" id="pascal-sim-add-furn" /> 叠加模拟障碍家具块 (不勾选则仅按真实门扇与实景构件检测)
+        </label>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
-          <div><span style="font-size:9.5px;color:var(--text-secondary);">长 W cm</span><input id="pascal-sim-w" class="clean-input" type="number" value="200" min="40" max="400" style="width:100%;padding:3px 5px;" /></div>
-          <div><span style="font-size:9.5px;color:var(--text-secondary);">深 D cm</span><input id="pascal-sim-d" class="clean-input" type="number" value="150" min="30" max="300" style="width:100%;padding:3px 5px;" /></div>
-          <div><span style="font-size:9.5px;color:var(--text-secondary);">偏移 X cm</span><input id="pascal-sim-x" class="clean-input" type="number" value="0" min="-180" max="180" style="width:100%;padding:3px 5px;" /></div>
-          <div><span style="font-size:9.5px;color:var(--text-secondary);">门宽 cm</span><input id="pascal-sim-door" class="clean-input" type="number" value="90" min="60" max="140" style="width:100%;padding:3px 5px;" /></div>
+          <div><span style="font-size:9.5px;color:var(--text-secondary);">测试物宽 cm</span><input id="pascal-sim-w" class="clean-input" type="number" value="120" min="40" max="400" style="width:100%;padding:3px 5px;" /></div>
+          <div><span style="font-size:9.5px;color:var(--text-secondary);">测试物深 cm</span><input id="pascal-sim-d" class="clean-input" type="number" value="45" min="30" max="300" style="width:100%;padding:3px 5px;" /></div>
+          <div><span style="font-size:9.5px;color:var(--text-secondary);">沿门偏移 cm</span><input id="pascal-sim-x" class="clean-input" type="number" value="0" min="-180" max="180" style="width:100%;padding:3px 5px;" /></div>
+          <div><span style="font-size:9.5px;color:var(--text-secondary);">门宽 cm</span><input id="pascal-sim-door" class="clean-input" type="number" value="75" min="50" max="150" style="width:100%;padding:3px 5px;" /></div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button type="button" class="send-btn" id="pascal-sim-run" style="padding:4px 9px;font-size:11px;">渲染 3D 门扇扫掠</button>
@@ -1928,7 +1937,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt88';
+    const VIEWER_BUILD = '20261204_opt89';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2510,7 +2519,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt88';
+    const ASSET_VERSION = '20261204_opt89';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4909,56 +4918,271 @@
     refreshToolsStatus().then(() => { renderLifecycleTab(); renderAnalyticsTab(); renderStudioTab(); });
 
     // -----------------------------------------------------------------------
-    // Pascal Editor MCP & Live 3D Furniture / Door-Swing Clearance Simulator
+    // Pascal Editor MCP & Real-Mesh 3D Door-Swing Clearance Simulator
     // -----------------------------------------------------------------------
-    const CLEARANCE_PRESETS = {
-      '1f_living_table': { floor: '1F', origin: [2.35, 0.05, 1.55], doorHinge: [0.90, 0.05, 1.20], defaults: { w: 200, d: 150, x: 0, door: 90 } },
-      '1f_dining_table': { floor: '1F', origin: [-2.65, 0.05, 1.65], doorHinge: [-3.50, 0.05, 2.25], defaults: { w: 180, d: 95, x: 0, door: 90 } },
-      '2f_second_bed_cab': { floor: '2F', origin: [4.25, 3.60, -0.35], doorHinge: [3.05, 3.60, 0.85], defaults: { w: 220, d: 40, x: 0, door: 90 } },
+    const REAL_DOOR_SWEEP_PRESETS = {
+      '2f_parent_room_door': { floor: '2F', meshName: '2F_Door_ParentRoom_Leaf', label: '2F 次卧实木房门', hingeEnd: 'min', swingSign: 1, defaultW: 120, defaultD: 45 },
+      '1f_toilet_door':      { floor: '1F', meshName: '1F_Toilet_HiddenDoor_Leaf', label: '1F 客卫隐形门', hingeEnd: 'min', swingSign: 1, defaultW: 80, defaultD: 50 },
+      '1f_main_entry_door':  { floor: '1F', meshName: '1F_Main_Entry_Door_Leaf', label: '1F 西侧入户大门', hingeEnd: 'min', swingSign: 1, defaultW: 120, defaultD: 45 },
+      '2f_parent_bath_door': { floor: '2F', meshName: '2F_Door_ParentBath_Leaf', label: '2F 次卫磨砂门', hingeEnd: 'min', swingSign: -1, defaultW: 80, defaultD: 50 },
+      '2f_master_bed_door':  { floor: '2F', meshName: '2F_Door_MasterBed_Leaf', label: '2F 主卧套房门', hingeEnd: 'min', swingSign: 1, defaultW: 120, defaultD: 45 },
+      '2f_child_room_door':  { floor: '2F', meshName: '2F_Door_ChildRoom_Leaf', label: '2F 儿童房门', hingeEnd: 'max', swingSign: -1, defaultW: 120, defaultD: 45 },
+      '2f_child_wic_door':   { floor: '2F', meshName: '2F_Door_ChildWIC_Leaf', label: '2F 儿童衣帽间门', hingeEnd: 'min', swingSign: 1, defaultW: 100, defaultD: 45 },
+      'b2_west_door':        { floor: 'B2', meshName: 'B2_West_DarkDoor_Leaf', label: 'B2 西侧门', hingeEnd: 'min', swingSign: 1, defaultW: 120, defaultD: 50 },
     };
 
-    function evaluateClearanceLocal(preset, w, d, shiftX, doorW) {
-      let minPassage = 82;
-      let collDeg = 0;
-      let suggestedShiftX = 0;
-      if (preset === '1f_dining_table') {
-        minPassage = Math.round(Math.max(0, 260 - d - 45) * 10) / 10;
-        const doorClearX = -85 + doorW;
-        const tableLeft = -w / 2 + shiftX;
-        if (tableLeft < doorClearX) {
-          collDeg = Math.max(12, Math.min(88, Math.round(90 - Math.min(78, (doorClearX - tableLeft) * 0.9))));
-          suggestedShiftX = 40;
-        } else if (minPassage < 75) suggestedShiftX = 40;
-      } else if (preset === '2f_second_bed_cab') {
-        minPassage = Math.round(Math.max(0, 327.3 - 205 - d) * 10) / 10;
-        const doorClearX = -120 + doorW;
-        const cabLeft = -w / 2 + shiftX;
-        if (cabLeft < doorClearX && d > 55) collDeg = 32;
-        if (minPassage < 65) suggestedShiftX = 20;
-      } else {
-        const tableLeft = -w / 2 + shiftX;
-        const tableRight = w / 2 + shiftX;
-        minPassage = Math.round(Math.max(0, Math.min(195 - tableRight, 220)) * 10) / 10;
-        const doorHx = -145; const doorHz = -35;
-        const dx = Math.max(tableLeft - doorHx, 0, doorHx - tableRight);
-        const dz = Math.max(-d / 2 - doorHz, 0, doorHz - d / 2);
-        const distDoor = Math.hypot(dx, dz);
-        if (distDoor < doorW) {
-          const ratio = Math.max(0.15, Math.min(0.95, distDoor / Math.max(doorW, 1)));
-          collDeg = Math.max(14, Math.min(86, Math.round(90 * (1 - ratio) * 0.45 + 14)));
+    function findMeshFloorKey(mesh) {
+      let cur = mesh;
+      while (cur) {
+        for (const [fk, grp] of Object.entries(floorGroups)) {
+          if (cur === grp) return fk;
         }
-        if (collDeg > 0 || minPassage < 75) suggestedShiftX = 40;
+        cur = cur.parent;
       }
-      const passClearance = collDeg === 0 && minPassage >= 65;
+      const m = (mesh?.name || '').match(/^(B1|B2|1F|2F)_/i);
+      return m ? m[1].toUpperCase() : '1F';
+    }
+
+    function findMeshInFloor(floorKey, meshName) {
+      if (!meshName) return null;
+      const targets = floorKey && floorGroups[floorKey] ? [floorGroups[floorKey]] : Object.values(floorGroups);
+      let found = null;
+      for (const grp of targets) {
+        if (!grp) continue;
+        grp.traverse((ch) => {
+          if (!found && ch.isMesh && ch.name === meshName) found = ch;
+        });
+        if (found) return found;
+      }
+      for (const grp of Object.values(floorGroups)) {
+        if (!grp) continue;
+        grp.traverse((ch) => {
+          if (!found && ch.isMesh && ch.name === meshName) found = ch;
+        });
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function computeRealDoorGeometry(mesh, cfg) {
+      mesh.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      if (box.isEmpty()) return null;
+      const sz = box.getSize(new THREE.Vector3());
+      const axis = sz.x >= sz.z ? 'x' : 'z';
+      const doorW = Math.max(sz.x, sz.z);
+      const doorH = Math.max(sz.y, 1.8);
+      const doorT = Math.max(0.03, Math.min(sz.x, sz.z));
+      const floorY = box.min.y;
+      const hingeEnd = cfg?.hingeEnd || 'min';
+      const swingSign = (cfg?.swingSign === -1) ? -1 : 1;
+
+      let hx, hz, closedVec, openVec;
+      if (axis === 'x') {
+        hz = (box.min.z + box.max.z) / 2;
+        if (hingeEnd === 'max') {
+          hx = box.max.x;
+          closedVec = [-1, 0];
+        } else {
+          hx = box.min.x;
+          closedVec = [1, 0];
+        }
+        openVec = [0, swingSign];
+      } else {
+        hx = (box.min.x + box.max.x) / 2;
+        if (hingeEnd === 'max') {
+          hz = box.max.z;
+          closedVec = [0, -1];
+        } else {
+          hz = box.min.z;
+          closedVec = [0, 1];
+        }
+        openVec = [swingSign, 0];
+      }
       return {
-        passClearance,
-        doorSwingCollisionDeg: collDeg,
-        minPassageCm: minPassage,
-        suggestedShiftXCm: suggestedShiftX,
-        summary: passClearance
-          ? `通过：${doorW}cm 门扇 90° 全开无遮挡，最窄动线 ${minPassage} cm`
-          : `冲突：门扇推开约 ${collDeg || 18}° 碰触边界或过道仅 ${minPassage} cm（建议横移 +${suggestedShiftX || 40} cm）`,
+        box,
+        axis,
+        doorW,
+        doorH,
+        doorT,
+        floorY,
+        hinge: [hx, floorY, hz],
+        closedVec,
+        openVec,
       };
+    }
+
+    function collectRealObstaclesForDoor(floorKey, doorMesh, doorMeta, extraFurnBox = null) {
+      const grp = floorGroups[floorKey];
+      const meshes = [];
+      const [hx, floorY, hz] = doorMeta.hinge;
+      const R = Math.max(doorMeta.doorW, 1.4);
+      const sweepBounds = new THREE.Box3(
+        new THREE.Vector3(hx - R - 0.5, floorY + 0.20, hz - R - 0.5),
+        new THREE.Vector3(hx + R + 0.5, floorY + doorMeta.doorH - 0.12, hz + R + 0.5)
+      );
+      const b = new THREE.Box3();
+      if (grp) {
+        grp.updateMatrixWorld(true);
+        grp.traverse((ch) => {
+          if (!ch.isMesh || !ch.visible || ch.userData.isCeiling || ch === doorMesh) return;
+          const nl = (ch.name || '').toLowerCase();
+          if (/(rug|carpet|led|glow|lamp|light|ceiling|floor|slab|roof|frame|jamb|handle|pull|knob|lintel|header|track|thresh|sill|hinge|trim|casing|_door_.*leaf|_hiddendoor_leaf|_entry_door_leaf|_darkdoor_leaf)/i.test(nl)) return;
+          b.setFromObject(ch);
+          if (b.isEmpty()) return;
+          if (!b.intersectsBox(sweepBounds)) return;
+          meshes.push(ch);
+        });
+      }
+      return { meshes, extraFurnBox };
+    }
+
+    function evaluateRealDoorSweep(doorMeta, obstaclePack, sweepRadius) {
+      const [hx, floorY, hz] = doorMeta.hinge;
+      const [cx, cz] = doorMeta.closedVec;
+      const [ox, oz] = doorMeta.openVec;
+      const meshes = obstaclePack?.meshes || [];
+      const extraFurnBox = obstaclePack?.extraFurnBox || null;
+
+      const rc = new THREE.Raycaster();
+      const scanYs = [floorY + 0.55, floorY + Math.min(1.35, doorMeta.doorH - 0.35)];
+      const startOffset = 0.14;
+      const maxRayLen = Math.max(0.12, sweepRadius - startOffset - 0.02);
+      const tmpPt = new THREE.Vector3();
+      const origin = new THREE.Vector3();
+      const dir = new THREE.Vector3();
+
+      let collDeg = 0;
+      let hitName = '';
+      for (let deg = 12; deg <= 90; deg += 6) {
+        const rad = (deg * Math.PI) / 180;
+        const ux = Math.cos(rad) * cx + Math.sin(rad) * ox;
+        const uz = Math.cos(rad) * cz + Math.sin(rad) * oz;
+        dir.set(ux, 0, uz);
+        for (const sy of scanYs) {
+          origin.set(hx + ux * startOffset, sy, hz + uz * startOffset);
+          rc.set(origin, dir);
+          rc.near = 0;
+          rc.far = maxRayLen;
+          if (extraFurnBox && rc.ray.intersectBox(extraFurnBox, tmpPt)) {
+            if (tmpPt.distanceTo(origin) <= maxRayLen) {
+              collDeg = deg;
+              hitName = '模拟障碍家具块';
+              break;
+            }
+          }
+          if (meshes.length > 0) {
+            const hits = rc.intersectObjects(meshes, false);
+            if (hits.length > 0) {
+              collDeg = deg;
+              hitName = hits[0].object?.name || '实景构件';
+              break;
+            }
+          }
+        }
+        if (collDeg > 0) break;
+      }
+
+      let minDist = 1.5;
+      const probeFar = Math.max(0.2, sweepRadius - startOffset + 1.50);
+      const arcSpan = Math.max(0.05, sweepRadius - startOffset);
+      const syProbe = floorY + 0.85;
+      for (const deg of [20, 45, 70]) {
+        const rad = (deg * Math.PI) / 180;
+        const ux = Math.cos(rad) * cx + Math.sin(rad) * ox;
+        const uz = Math.cos(rad) * cz + Math.sin(rad) * oz;
+        origin.set(hx + ux * startOffset, syProbe, hz + uz * startOffset);
+        dir.set(ux, 0, uz);
+        rc.set(origin, dir);
+        rc.near = 0;
+        rc.far = probeFar;
+        if (extraFurnBox && rc.ray.intersectBox(extraFurnBox, tmpPt)) {
+          const d = Math.max(0, tmpPt.distanceTo(origin) - arcSpan);
+          if (d < minDist) minDist = d;
+        }
+        if (meshes.length > 0) {
+          const hits = rc.intersectObjects(meshes, false);
+          if (hits.length > 0) {
+            const d = Math.max(0, hits[0].distance - arcSpan);
+            if (d < minDist) minDist = d;
+          }
+        }
+      }
+
+      return {
+        collDeg,
+        hitName,
+        minClearanceCm: Math.round(minDist * 100),
+        passClearance: collDeg === 0,
+      };
+    }
+
+    function buildDoorSweepVisual(doorMeta, sweepRadius, collDeg, hasCollision, doorMesh = null) {
+      const grp = new THREE.Group();
+      const [hx, floorY, hz] = doorMeta.hinge;
+      const [cx, cz] = doorMeta.closedVec;
+      const [ox, oz] = doorMeta.openVec;
+      const maxRad = ((hasCollision && collDeg > 0 ? collDeg : 90) * Math.PI) / 180;
+      const segs = 28;
+      const yArc = floorY + 0.04;
+      const colHex = hasCollision ? 0xfb7185 : 0x34d399;
+
+      // Explicit XZ triangle fan built directly from real closedVec -> openVec basis
+      const verts = [];
+      const arcPts = [new THREE.Vector3(hx, yArc + 0.01, hz)];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (maxRad * i) / segs;
+        const a1 = (maxRad * (i + 1)) / segs;
+        const p0x = hx + sweepRadius * (Math.cos(a0) * cx + Math.sin(a0) * ox);
+        const p0z = hz + sweepRadius * (Math.cos(a0) * cz + Math.sin(a0) * oz);
+        const p1x = hx + sweepRadius * (Math.cos(a1) * cx + Math.sin(a1) * ox);
+        const p1z = hz + sweepRadius * (Math.cos(a1) * cz + Math.sin(a1) * oz);
+        verts.push(hx, yArc, hz, p0x, yArc, p0z, p1x, yArc, p1z);
+        if (i === 0) arcPts.push(new THREE.Vector3(p0x, yArc + 0.01, p0z));
+        arcPts.push(new THREE.Vector3(p1x, yArc + 0.01, p1z));
+      }
+      arcPts.push(new THREE.Vector3(hx, yArc + 0.01, hz));
+      const secGeo = new THREE.BufferGeometry();
+      secGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      const secMesh = new THREE.Mesh(
+        secGeo,
+        new THREE.MeshBasicMaterial({ color: hasCollision ? 0xfb7185 : 0x38bdf8, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false })
+      );
+      secMesh.renderOrder = 2;
+      grp.add(secMesh);
+
+      const outline = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(arcPts),
+        new THREE.LineBasicMaterial({ color: colHex })
+      );
+      outline.renderOrder = 3;
+      grp.add(outline);
+
+      // Gold hinge pin on real door edge
+      const pinMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.025, 0.025, doorMeta.doorH, 12),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85 })
+      );
+      pinMesh.position.set(hx, floorY + doorMeta.doorH / 2, hz);
+      grp.add(pinMesh);
+
+      // Ghost open door leaf at maxRad
+      const ux = Math.cos(maxRad) * cx + Math.sin(maxRad) * ox;
+      const uz = Math.cos(maxRad) * cz + Math.sin(maxRad) * oz;
+      const leafGeo = new THREE.BoxGeometry(sweepRadius, Math.min(doorMeta.doorH, 2.05), doorMeta.doorT);
+      const leafMesh = new THREE.Mesh(
+        leafGeo,
+        new THREE.MeshBasicMaterial({ color: hasCollision ? 0xf43f5e : 0x34d399, transparent: true, opacity: 0.40, depthWrite: false })
+      );
+      leafMesh.position.set(hx + (ux * sweepRadius) / 2, floorY + Math.min(doorMeta.doorH, 2.05) / 2, hz + (uz * sweepRadius) / 2);
+      leafMesh.rotation.y = Math.atan2(-uz, ux);
+      grp.add(leafMesh);
+
+      if (doorMesh) {
+        const helper = new THREE.Box3Helper(doorMeta.box, 0xd4af63);
+        grp.add(helper);
+      }
+      return grp;
     }
 
     function clearClearance3D() {
@@ -4969,80 +5193,139 @@
       markDirty(4);
     }
 
-    async function renderClearanceIn3D() {
-      const preset = document.getElementById('pascal-sim-preset')?.value || '1f_living_table';
-      const w = Number(document.getElementById('pascal-sim-w')?.value || 200);
-      const d = Number(document.getElementById('pascal-sim-d')?.value || 150);
+    function renderClearanceIn3D() {
+      const presetKey = document.getElementById('pascal-sim-preset')?.value || '2f_parent_room_door';
+      const w = Number(document.getElementById('pascal-sim-w')?.value || 120);
+      const d = Number(document.getElementById('pascal-sim-d')?.value || 45);
       const shiftX = Number(document.getElementById('pascal-sim-x')?.value || 0);
-      const doorW = Number(document.getElementById('pascal-sim-door')?.value || 90);
+      const addFurn = Boolean(document.getElementById('pascal-sim-add-furn')?.checked);
+      const doorInput = document.getElementById('pascal-sim-door');
 
-      let res = evaluateClearanceLocal(preset, w, d, shiftX, doorW);
-      try {
-        const apiR = await fetch(`${API_BASE}/api/clearance/check`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ preset, widthCm: w, depthCm: d, shiftXCm: shiftX, doorWidthCm: doorW }),
-        });
-        if (apiR.ok) res = await apiR.json();
-      } catch (_) {}
+      let doorMesh = null;
+      let floorKey = '2F';
+      let cfg = REAL_DOOR_SWEEP_PRESETS[presetKey] || null;
+      let label = cfg?.label || '';
 
-      const cfg = CLEARANCE_PRESETS[preset] || CLEARANCE_PRESETS['1f_living_table'];
+      if (presetKey === 'selected_mesh') {
+        if (!selectedMesh || !selectedMesh.isMesh) {
+          showToast('请先在 3D 画面中点选任意真实门扇/柜门构件');
+          return;
+        }
+        doorMesh = selectedMesh;
+        floorKey = findMeshFloorKey(doorMesh);
+        label = doorMesh.name || '选中构件';
+        const nl = label.toLowerCase();
+        cfg = { floor: floorKey, hingeEnd: /right|_r|west/i.test(nl) ? 'max' : 'min', swingSign: 1 };
+      } else if (cfg) {
+        floorKey = cfg.floor;
+        ensureFloorVisible(floorKey);
+        doorMesh = findMeshInFloor(floorKey, cfg.meshName);
+      }
+
+      if (!doorMesh) {
+        showToast(`${floorKey} 模型尚未加载完成或未找到真实门扇 ${cfg?.meshName || ''}，请等待楼层加载后重试`);
+        return;
+      }
+
+      const doorMeta = computeRealDoorGeometry(doorMesh, cfg);
+      if (!doorMeta) {
+        showToast('无法读取该门扇的 3D 包围盒');
+        return;
+      }
+
+      const realDoorCm = Math.round(doorMeta.doorW * 100);
+      if (doorInput && doorInput.dataset.presetKey !== presetKey) {
+        doorInput.value = String(realDoorCm);
+        doorInput.dataset.presetKey = presetKey;
+      }
+      const userDoorCm = Number(doorInput?.value || realDoorCm);
+      const sweepRadius = Math.max(0.45, (Number.isFinite(userDoorCm) && userDoorCm > 0 ? userDoorCm : realDoorCm) / 100);
+
+      let extraFurnBox = null;
+      const [hx, floorY, hz] = doorMeta.hinge;
+      const [cx, cz] = doorMeta.closedVec;
+      const [ox, oz] = doorMeta.openVec;
+      if (addFurn) {
+        const fw = w / 100;
+        const fd = d / 100;
+        const sShift = shiftX / 100;
+        const centerX = hx + cx * (sweepRadius * 0.55 + sShift) + ox * (sweepRadius + fd * 0.5 - 0.18);
+        const centerZ = hz + cz * (sweepRadius * 0.55 + sShift) + oz * (sweepRadius + fd * 0.5 - 0.18);
+        const hxHalf = doorMeta.axis === 'x' ? fw / 2 : fd / 2;
+        const hzHalf = doorMeta.axis === 'x' ? fd / 2 : fw / 2;
+        extraFurnBox = new THREE.Box3(
+          new THREE.Vector3(centerX - hxHalf, floorY + 0.02, centerZ - hzHalf),
+          new THREE.Vector3(centerX + hxHalf, floorY + 0.78, centerZ + hzHalf)
+        );
+      }
+
+      const obstacles = collectRealObstaclesForDoor(floorKey, doorMesh, doorMeta, extraFurnBox);
+      const res = evaluateRealDoorSweep(doorMeta, obstacles, sweepRadius);
+
       clearClearance3D();
+      const sweepVisual = buildDoorSweepVisual(doorMeta, sweepRadius, res.collDeg, !res.passClearance, doorMesh);
+      clearancePreviewGroup.add(sweepVisual);
 
-      const colHex = res.passClearance ? 0x34d399 : 0xfb7185;
-      const boxMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w / 100, 0.45, d / 100),
-        new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.34, depthWrite: false })
-      );
-      boxMesh.position.set(cfg.origin[0] + shiftX / 100, cfg.origin[1] + 0.23, cfg.origin[2]);
-      const edge = new THREE.LineSegments(
-        new THREE.EdgesGeometry(boxMesh.geometry),
-        new THREE.LineBasicMaterial({ color: colHex })
-      );
-      boxMesh.add(edge);
-      clearancePreviewGroup.add(boxMesh);
+      if (extraFurnBox) {
+        const fSz = extraFurnBox.getSize(new THREE.Vector3());
+        const fCtr = extraFurnBox.getCenter(new THREE.Vector3());
+        const fCol = res.passClearance ? 0x34d399 : 0xfb7185;
+        const boxMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(fSz.x, fSz.y, fSz.z),
+          new THREE.MeshBasicMaterial({ color: fCol, transparent: true, opacity: 0.34, depthWrite: false })
+        );
+        boxMesh.position.copy(fCtr);
+        boxMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxMesh.geometry), new THREE.LineBasicMaterial({ color: fCol })));
+        clearancePreviewGroup.add(boxMesh);
+      }
 
-      const swingAngle = (res.doorSwingCollisionDeg > 0 ? res.doorSwingCollisionDeg : 90) * (Math.PI / 180);
-      const sectorGeo = new THREE.CircleGeometry(doorW / 100, 28, 0, swingAngle);
-      sectorGeo.rotateX(-Math.PI / 2);
-      const sectorMesh = new THREE.Mesh(
-        sectorGeo,
-        new THREE.MeshBasicMaterial({ color: res.doorSwingCollisionDeg > 0 ? 0xfb7185 : 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
-      );
-      sectorMesh.position.set(cfg.doorHinge[0], cfg.doorHinge[1] + 0.04, cfg.doorHinge[2]);
-      clearancePreviewGroup.add(sectorMesh);
+      ensureFloorVisible(floorKey);
+      const focusX = hx + (cx + ox) * sweepRadius * 0.45;
+      const focusZ = hz + (cz + oz) * sweepRadius * 0.45;
+      flyCamera([focusX + ox * 2.2 + 0.6, floorY + 2.8, focusZ + oz * 2.2 + 2.4], [focusX, floorY + 0.85, focusZ], floorKey);
 
-      const leafGeo = new THREE.BoxGeometry(doorW / 100, 1.9, 0.04);
-      leafGeo.translate(doorW / 200, 0.95, 0);
-      const leafMesh = new THREE.Mesh(
-        leafGeo,
-        new THREE.MeshBasicMaterial({ color: res.doorSwingCollisionDeg > 0 ? 0xf43f5e : 0x34d399, transparent: true, opacity: 0.45 })
-      );
-      leafMesh.position.set(...cfg.doorHinge);
-      leafMesh.rotation.y = -swingAngle;
-      clearancePreviewGroup.add(leafMesh);
-
-      ensureFloorVisible(cfg.floor);
-      flyCamera([cfg.origin[0] + 0.3, cfg.origin[1] + 2.8, cfg.origin[2] + 3.2], [cfg.origin[0], cfg.origin[1] + 0.4, cfg.origin[2]], cfg.floor);
+      const summary = res.passClearance
+        ? `通过 [${label} · 实测门宽 ${realDoorCm}cm]：基于真实构件 ${doorMesh.name}，90° 全开无碰撞（最近障碍距弧线 ${res.minClearanceCm} cm）`
+        : `干涉 [${label} · 实测门宽 ${realDoorCm}cm]：基于真实构件 ${doorMesh.name}，扫掠至 ${res.collDeg}° 碰触「${res.hitName}」`;
 
       const outEl = document.getElementById('pascal-sim-result');
       if (outEl) {
         outEl.style.color = res.passClearance ? '#6EE7B7' : '#FDA4AF';
-        outEl.textContent = res.summary;
+        outEl.textContent = summary;
       }
-      showToast(res.passClearance ? '门扇 90° 全开通过校验' : `注意：${res.summary}`);
+      showToast(summary);
       markDirty(8);
     }
 
     document.getElementById('pascal-sim-preset')?.addEventListener('change', (e) => {
-      const cfg = CLEARANCE_PRESETS[e.target.value];
-      if (!cfg) return;
-      document.getElementById('pascal-sim-w').value = String(cfg.defaults.w);
-      document.getElementById('pascal-sim-d').value = String(cfg.defaults.d);
-      document.getElementById('pascal-sim-x').value = String(cfg.defaults.x);
-      document.getElementById('pascal-sim-door').value = String(cfg.defaults.door);
+      const key = e.target.value;
+      const cfg = REAL_DOOR_SWEEP_PRESETS[key];
+      const doorEl = document.getElementById('pascal-sim-door');
+      if (doorEl) delete doorEl.dataset.presetKey;
+      if (cfg) {
+        document.getElementById('pascal-sim-w').value = String(cfg.defaultW);
+        document.getElementById('pascal-sim-d').value = String(cfg.defaultD);
+        document.getElementById('pascal-sim-x').value = '0';
+        const m = findMeshInFloor(cfg.floor, cfg.meshName);
+        if (m) {
+          const meta = computeRealDoorGeometry(m, cfg);
+          if (meta && doorEl) {
+            doorEl.value = String(Math.round(meta.doorW * 100));
+            doorEl.dataset.presetKey = key;
+          }
+        }
+      } else if (key === 'selected_mesh' && selectedMesh && doorEl) {
+        const meta = computeRealDoorGeometry(selectedMesh, { hingeEnd: 'min', swingSign: 1 });
+        if (meta) {
+          doorEl.value = String(Math.round(meta.doorW * 100));
+          doorEl.dataset.presetKey = key;
+        }
+      }
     });
     document.getElementById('pascal-sim-run')?.addEventListener('click', renderClearanceIn3D);
     document.getElementById('pascal-sim-fix')?.addEventListener('click', () => {
+      const addCb = document.getElementById('pascal-sim-add-furn');
+      if (addCb && !addCb.checked) addCb.checked = true;
       const xEl = document.getElementById('pascal-sim-x');
       if (xEl) xEl.value = String((Number(xEl.value) || 0) + 40);
       renderClearanceIn3D();
@@ -5052,7 +5335,7 @@
       const outEl = document.getElementById('pascal-sim-result');
       if (outEl) {
         outEl.style.color = 'var(--text-secondary)';
-        outEl.textContent = '已清除 3D 摆位与门扇扫掠辅助体。';
+        outEl.textContent = '已清除 3D 门扇扫掠辅助体。';
       }
     });
     document.getElementById('pascal-copy-mcp-btn')?.addEventListener('click', async () => {
@@ -5879,11 +6162,52 @@
       };
     }
 
+    let lastPix2MatcapResult = null;
+
+    function applyPix2MatcapToMesh(target, res) {
+      if (!res) {
+        showToast('请先点击「单图生法线+材质球」生成材质预览');
+        return false;
+      }
+      if (!target || !target.isMesh) {
+        showToast('请先在 3D 画面中点选目标构件，再点击套用');
+        return false;
+      }
+      if (!target.userData.origMaterial) target.userData.origMaterial = target.material;
+      ensureMeshBoxUV(target);
+      const loaderTex = new THREE.TextureLoader();
+      const mcTex = loaderTex.load(res.matcapUrl, () => markDirty(4));
+      mcTex.colorSpace = THREE.SRGBColorSpace;
+      const nrmTex = loaderTex.load(res.normalUrl, () => markDirty(4));
+      nrmTex.wrapS = THREE.RepeatWrapping; nrmTex.wrapT = THREE.RepeatWrapping;
+      nrmTex.repeat.set(2, 2);
+      target.material = new THREE.MeshMatcapMaterial({
+        name: `Pix2MatCap_${target.name}`,
+        matcap: mcTex,
+        normalMap: nrmTex,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+      });
+      target.userData.pix2MatcapDataUrl = res.matcapUrl;
+      draftAsset = {
+        action: 'apply_texture',
+        description: `Pix2Normal+MatCap -> ${target.name}`,
+        spec: { widthMm: 0, depthMm: 0, heightMm: 0 },
+        meshName: target.name,
+        targetMesh: target,
+        imageUrl: res.albedoUrl,
+      };
+      showDraftBox();
+      markDirty(6);
+      showToast(`已将反演的 3D 法线+材质球套用到 ${target.name}`);
+      return true;
+    }
+
     document.getElementById('pix2matcap-btn')?.addEventListener('click', async () => {
       const imgDataUrl = await readSelectedImageDataUrl();
       const desc = document.getElementById('asset-desc-input')?.value?.trim() || '自然木石肌理';
-      const target = selectedMesh || allStageNodes.find((m) => m.visible && /OppCab|Sofa|Cabinet|Wall_Panel/i.test(m.name));
+      const target = selectedMesh && selectedMesh.isMesh ? selectedMesh : null;
       const res = await synthesizePix2NormalAndMatcap(imgDataUrl, desc);
+      lastPix2MatcapResult = res;
       const prev = document.getElementById('pix2matcap-preview');
       if (prev) {
         prev.style.display = 'flex';
@@ -5891,30 +6215,16 @@
           <div style="text-align:center;font-size:9px;color:var(--text-secondary);"><img src="${res.albedoUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />原图肌理</div>
           <div style="text-align:center;font-size:9px;color:var(--text-primary);"><img src="${res.normalUrl}" style="width:42px;height:42px;border-radius:6px;display:block;margin-bottom:2px;" />3D法线图</div>
           <div style="text-align:center;font-size:9px;color:var(--accent-gold-hover);"><img src="${res.matcapUrl}" style="width:42px;height:42px;border-radius:50%;display:block;margin-bottom:2px;" />合成材质球</div>
+          <button type="button" class="mini-btn" id="pix2matcap-apply-btn" style="margin-left:auto;padding:4px 8px;font-size:10px;">套用到选中构件</button>
         `;
+        document.getElementById('pix2matcap-apply-btn')?.addEventListener('click', () => {
+          applyPix2MatcapToMesh(selectedMesh, lastPix2MatcapResult);
+        });
       }
       if (target) {
-        if (!target.userData.origMaterial) target.userData.origMaterial = target.material;
-        ensureMeshBoxUV(target);
-        const loaderTex = new THREE.TextureLoader();
-        const mcTex = loaderTex.load(res.matcapUrl, () => markDirty(4));
-        mcTex.colorSpace = THREE.SRGBColorSpace;
-        const nrmTex = loaderTex.load(res.normalUrl, () => markDirty(4));
-        nrmTex.wrapS = THREE.RepeatWrapping; nrmTex.wrapT = THREE.RepeatWrapping;
-        nrmTex.repeat.set(2, 2);
-        target.material = new THREE.MeshMatcapMaterial({
-          name: `Pix2MatCap_${target.name}`,
-          matcap: mcTex,
-          normalMap: nrmTex,
-          normalScale: new THREE.Vector2(0.85, 0.85),
-        });
-        target.userData.pix2MatcapDataUrl = res.matcapUrl;
-        draftAsset = { action: 'apply_texture', description: `Pix2Normal+MatCap -> ${target.name}`, spec: { widthMm: 0, depthMm: 0, heightMm: 0 }, meshName: target.name, imageUrl: res.albedoUrl };
-        showDraftBox();
-        markDirty(6);
-        showToast(`已反演出 3D 法线凹凸+专属材质球并套用到 ${target.name}`);
+        applyPix2MatcapToMesh(target, res);
       } else {
-        showToast('已由单图反演出 3D 法线图与球面 MatCap（点击任意构件即可套用）');
+        showToast('已生成 3D 法线与材质球预览（未改动 3D 场景）；请先点选目标构件再点「套用到选中构件」');
       }
     });
 
@@ -6099,7 +6409,7 @@
         } catch (_) {}
       }
       applyTiledTextureToMesh(selectedMesh, imageUrl);
-      draftAsset = { action: 'apply_texture', description: `纹理平铺 -> ${selectedMesh.name}`, spec: { widthMm: 0, depthMm: 0, heightMm: 0 }, meshName: selectedMesh.name, imageUrl };
+      draftAsset = { action: 'apply_texture', description: `纹理平铺 -> ${selectedMesh.name}`, spec: { widthMm: 0, depthMm: 0, heightMm: 0 }, meshName: selectedMesh.name, targetMesh: selectedMesh, imageUrl };
       showDraftBox();
       markDirty(8);
       showToast(`已将贴图平铺到 ${selectedMesh.name}`);
@@ -6124,8 +6434,18 @@
 
     document.getElementById('draft-cancel-btn')?.addEventListener('click', () => {
       if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
+      if (draftAsset && (draftAsset.action === 'apply_texture' || draftAsset.action === 'apply_matcap')) {
+        const m = draftAsset.targetMesh || allStageNodes.find((x) => x.name === draftAsset.meshName);
+        if (m && m.userData?.origMaterial) {
+          m.material = m.userData.origMaterial;
+          delete m.userData.customMatcapId;
+          delete m.userData.pix2MatcapDataUrl;
+          markDirty(4);
+        }
+      }
       draftAsset = null;
       showDraftBox();
+      showToast('已取消草稿并还原材质');
     });
 
     document.getElementById('draft-submit-btn')?.addEventListener('click', () => {
@@ -7504,59 +7824,50 @@
     function scanAllDoorSwingsInFloor(floorKey) {
       clearClearance3D();
       const grp = floorGroups[floorKey];
-      if (!grp) return;
+      if (!grp) {
+        showToast(`${floorKey} 模型尚未加载完成`);
+        return;
+      }
       ensureFloorVisible(floorKey);
       grp.updateMatrixWorld(true);
-      const furnBoxes = [];
-      const b = new THREE.Box3();
+      const presetByMesh = new Map();
+      Object.values(REAL_DOOR_SWEEP_PRESETS).forEach((p) => {
+        if (p.floor === floorKey) presetByMesh.set(p.meshName, p);
+      });
+      const doorMeshes = [];
+      const seen = new Set();
       grp.traverse((ch) => {
         if (!ch.isMesh || ch.userData.isCeiling) return;
-        const nl = (ch.name || '').toLowerCase();
-        if (/(rug|carpet|led|glow|lamp|light|ceiling|floor|slab)/.test(nl)) return;
-        if (/(bed|sofa|couch|table|desk|chair|bench|vanity|piano)/.test(nl)) {
-          b.setFromObject(ch);
-          if (!b.isEmpty()) {
-            const pad = /dining|table/.test(nl) ? 0.25 : 0.0;
-            furnBoxes.push([b.min.x - pad, b.max.x + pad, b.min.z - pad, b.max.z + pad]);
-          }
+        const nm = ch.name || '';
+        const nl = nm.toLowerCase();
+        if (seen.has(nm)) return;
+        if (presetByMesh.has(nm)) {
+          seen.add(nm);
+          doorMeshes.push({ mesh: ch, cfg: presetByMesh.get(nm) });
+          return;
         }
+        // Only match actual room-entry hinged door leaves (exclude cabinets, wardrobes, sliding doors, and trims)
+        if (!/(_Door_.*Leaf|_HiddenDoor_Leaf|_Entry_Door_Leaf|_DarkDoor_Leaf)/i.test(nm)) return;
+        if (/(front_entry|wic_bath|balcony|laundryentry|wardrobe|cab|cupboard|mirror|fold|tall|wire)/i.test(nl)) return;
+        seen.add(nm);
+        doorMeshes.push({ mesh: ch, cfg: { floor: floorKey, hingeEnd: 'min', swingSign: 1 } });
       });
+
       let doorCnt = 0, clashCnt = 0;
-      grp.traverse((ch) => {
-        if (!ch.isMesh || ch.userData.isCeiling) return;
-        const nl = (ch.name || '').toLowerCase();
-        if (!/(door|leaf)/.test(nl) || /(handle|pull|knob|lintel|header|track|thresh|frame|sill|jamb)/.test(nl)) return;
-        b.setFromObject(ch);
-        const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, dy = b.max.y - b.min.y;
-        const w = Math.max(dx, dz), th = Math.min(dx, dz);
-        if (w < 0.55 || w > 1.25 || th > 0.14 || dy < 1.5) return;
+      doorMeshes.forEach(({ mesh, cfg }) => {
+        const doorMeta = computeRealDoorGeometry(mesh, cfg);
+        if (!doorMeta || doorMeta.doorW < 0.50 || doorMeta.doorW > 1.45) return;
         doorCnt += 1;
-        const cx = dx >= dz ? b.min.x : (b.min.x + b.max.x) / 2;
-        const cz = dx >= dz ? (b.min.z + b.max.z) / 2 : b.min.z;
-        let hitsFurn = false;
-        for (const rScale of [0.45, 0.72, 0.95]) {
-          for (const deg of [20, 45, 70]) {
-            const rad = (deg * Math.PI) / 180;
-            const px = cx + Math.cos(rad) * w * rScale;
-            const pz = cz + Math.sin(rad) * w * rScale;
-            if (furnBoxes.some(([fx0, fx1, fz0, fz1]) => px > fx0 && px < fx1 && pz > fz0 && pz < fz1)) {
-              hitsFurn = true;
-            }
-          }
-        }
-        if (hitsFurn) clashCnt += 1;
-        const arc = new THREE.Mesh(
-          new THREE.RingGeometry(0.06, w, 20, 1, 0, Math.PI / 2),
-          new THREE.MeshBasicMaterial({ color: hitsFurn ? 0xf43f5e : 0x34d399, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
-        );
-        arc.rotation.x = -Math.PI / 2;
-        arc.renderOrder = 2;
-        arc.position.set(cx, b.min.y + 0.05, cz);
-        clearancePreviewGroup.add(arc);
+        const obstacles = collectRealObstaclesForDoor(floorKey, mesh, doorMeta, null);
+        const evalRes = evaluateRealDoorSweep(doorMeta, obstacles, doorMeta.doorW);
+        if (!evalRes.passClearance) clashCnt += 1;
+        const vis = buildDoorSweepVisual(doorMeta, doorMeta.doorW, evalRes.collDeg, !evalRes.passClearance, mesh);
+        clearancePreviewGroup.add(vis);
       });
+
       ensureFloorVisible(floorKey);
       const outEl = document.getElementById('pascal-sim-result');
-      const msg = `${floorKey} 全层门扇扫掠扫描：共 ${doorCnt} 扇铰链门 · 绿色净空 ${doorCnt - clashCnt} 扇 · 家具扫掠干涉 ${clashCnt} 扇`;
+      const msg = `${floorKey} 全层真实门扇扫掠扫描：共 ${doorCnt} 扇实体房间门 · 绿色净空 ${doorCnt - clashCnt} 扇 · 实景碰撞 ${clashCnt} 扇`;
       if (outEl) {
         outEl.style.color = clashCnt > 0 ? '#FDA4AF' : '#6EE7B7';
         outEl.textContent = msg;
@@ -7565,12 +7876,19 @@
       markDirty(8);
     }
 
+    function resolveActivePascalFloor() {
+      const presetKey = document.getElementById('pascal-sim-preset')?.value || '';
+      if (REAL_DOOR_SWEEP_PRESETS[presetKey]) return REAL_DOOR_SWEEP_PRESETS[presetKey].floor;
+      if (presetKey === 'selected_mesh' && selectedMesh) return findMeshFloorKey(selectedMesh);
+      return document.getElementById('exp-floor-sel')?.value || '2F';
+    }
+
     document.getElementById('exp-area-csv-btn')?.addEventListener('click', exportAreaScheduleCsv);
     document.getElementById('exp-a3-pack-btn')?.addEventListener('click', () => exportA3SheetBundle(document.getElementById('exp-floor-sel')?.value || '1F'));
     document.getElementById('exp-floor-sel')?.addEventListener('change', (e) => renderAreaScheduleBox(e.target.value));
     document.getElementById('zd-reach-btn')?.addEventListener('click', () => runFloor5cmReachabilityAudit(document.getElementById('exp-floor-sel')?.value || '1F'));
-    document.getElementById('pascal-scan-reach-btn')?.addEventListener('click', () => runFloor5cmReachabilityAudit(document.getElementById('pascal-sim-preset')?.value === 'b1_door' ? 'B1' : (document.getElementById('exp-floor-sel')?.value || '2F')));
-    document.getElementById('pascal-scan-all-swings-btn')?.addEventListener('click', () => scanAllDoorSwingsInFloor(document.getElementById('exp-floor-sel')?.value || '2F'));
+    document.getElementById('pascal-scan-reach-btn')?.addEventListener('click', () => runFloor5cmReachabilityAudit(resolveActivePascalFloor()));
+    document.getElementById('pascal-scan-all-swings-btn')?.addEventListener('click', () => scanAllDoorSwingsInFloor(resolveActivePascalFloor()));
     setTimeout(() => renderAreaScheduleBox(document.getElementById('exp-floor-sel')?.value || '1F'), 400);
 
     function resolveRichPbrMaterial(mesh) {
