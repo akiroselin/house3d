@@ -562,6 +562,20 @@
     }
     #bottom-dock > * { pointer-events: auto; }
 
+    /* Quick Universal Object Interact Bar (visible in interact mode) */
+    #interact-quick-bar {
+      width: 100%;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.38); border-radius: var(--radius-lg);
+      padding: 7px 10px; box-shadow: var(--shadow-glass);
+      display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    #interact-quick-bar.open { display: flex; }
+    .iq-label {
+      font-size: 11px; font-weight: 700; color: #7DD3FC; margin-right: 2px; white-space: nowrap;
+    }
+
     /* Contextual Object Action Bar (shown ONLY when clicking a 3D object) */
     #object-context-bar {
       width: 100%;
@@ -1243,9 +1257,9 @@
         <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
         <span>拖动透视</span>
       </button>
-      <button type="button" class="mode-btn" data-mode="interact" title="点击柜门/抽屉原地开合 (3)">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 12h.01"/></svg>
-        <span>开关柜门</span>
+      <button type="button" class="mode-btn" data-mode="interact" title="物件互动：点击水龙头、灯具、壁炉、电视、家电或柜门/抽屉实时操作 (3)">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>物件互动</span>
       </button>
       <button type="button" class="mode-btn" data-mode="pin" title="点击模型任意处添加修改标注 (4)">
         <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -1670,6 +1684,16 @@
 
   <!-- Unified Bottom Dock: Contextual Object Bar + Smart House Q&A -->
   <div id="bottom-dock">
+    <!-- Quick Universal Interact Pill Bar (Shown when interact mode is active) -->
+    <div id="interact-quick-bar" role="region" aria-label="快捷物件互动栏">
+      <span class="iq-label">快捷互动：</span>
+      <button type="button" class="ctx-btn" id="iq-faucet" aria-pressed="false"><span>水龙头出水 (主卫)</span></button>
+      <button type="button" class="ctx-btn" id="iq-light" aria-pressed="false"><span>客厅主灯开关</span></button>
+      <button type="button" class="ctx-btn" id="iq-fireplace" aria-pressed="false"><span>壁炉点火</span></button>
+      <button type="button" class="ctx-btn" id="iq-tv" aria-pressed="false"><span>B2 电视开关</span></button>
+      <button type="button" class="ctx-btn" id="iq-reset" style="margin-left:auto;border-color:rgba(244,63,94,0.45);color:#FDA4AF;"><span>全部复位</span></button>
+    </div>
+
     <!-- Contextual Object Action Bar (Hidden until user clicks a 3D mesh) -->
     <div id="object-context-bar" role="region" aria-label="构件操作栏">
       <div class="ctx-top">
@@ -1688,7 +1712,7 @@
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-interact" aria-pressed="false">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 12h.01"/></svg>
-          <span id="ctx-btn-interact-txt">开关柜门</span>
+          <span id="ctx-btn-interact-txt">物件互动</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-pin">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -1972,7 +1996,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt90';
+    const VIEWER_BUILD = '20261204_opt91';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2132,8 +2156,11 @@
     const previewGroup = new THREE.Group();
     const customAssetsGroup = new THREE.Group();
     const moveAssistGroup = new THREE.Group();
+    const interactFxGroup = new THREE.Group();
     const clearancePreviewGroup = new THREE.Group();
-    scene.add(remoteCursorGroup, pinsGroup, measuresGroup, previewGroup, customAssetsGroup, moveAssistGroup, clearancePreviewGroup);
+    scene.add(remoteCursorGroup, pinsGroup, measuresGroup, previewGroup, customAssetsGroup, moveAssistGroup, interactFxGroup, clearancePreviewGroup);
+    const activeInteractFx = new Map();
+    let lastFxRenderMs = 0;
 
     function _mkBomLinks(kw) {
       const q = encodeURIComponent(kw || '');
@@ -2555,7 +2582,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt90';
+    const ASSET_VERSION = '20261204_opt91';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3003,10 +3030,14 @@
         refreshCtxDimInputs();
       }
 
-      const opened = !!selectedMesh.userData._opened;
+      const interactInfo = typeof classifyMeshInteraction === 'function'
+        ? classifyMeshInteraction(selectedMesh, lastClickedHit)
+        : { kind: 'door', labelOff: '打开柜门', labelOn: '闭合复位' };
+      const isFxKind = ['light', 'water', 'fireplace', 'tv', 'appliance'].includes(interactInfo.kind);
+      const isActive = isFxKind ? !!selectedMesh.userData._interactOn : !!selectedMesh.userData._opened;
       const interactBtn = document.getElementById('ctx-btn-interact');
-      interactBtn.setAttribute('aria-pressed', String(opened));
-      document.getElementById('ctx-btn-interact-txt').textContent = opened ? '闭合复位' : '开关柜门';
+      interactBtn.setAttribute('aria-pressed', String(isActive));
+      document.getElementById('ctx-btn-interact-txt').textContent = isActive ? interactInfo.labelOn : interactInfo.labelOff;
       document.getElementById('ctx-btn-peek').setAttribute('aria-pressed', String(toolMode === 'peek'));
       bar.classList.add('open');
     }
@@ -3022,6 +3053,8 @@
           b.classList.add(m === 'pin' ? 'pin-active' : m === 'measure' ? 'measure-active' : 'active');
         }
       });
+      const iqBar = document.getElementById('interact-quick-bar');
+      if (iqBar) iqBar.classList.toggle('open', m === 'interact');
       renderer.domElement.classList.toggle('tool-crosshair', m === 'pin' || m === 'measure');
       renderer.domElement.style.cursor = m === 'peek' ? 'grab' : m === 'interact' ? 'pointer' : '';
       if (m !== 'measure') cancelMeasureDraft();
@@ -3029,7 +3062,7 @@
       hoverDot.visible = false;
       updateObjectContextBarUI();
       if (m === 'peek') showToast('拖动透视已开启：按住任意构件拖开查看，松手自动回原位');
-      else if (m === 'interact') showToast('开关柜门模式：单击柜门、抽屉或家具原地开合');
+      else if (m === 'interact') showToast('物件互动模式：单击灯具开关灯、水龙头/卫浴出水、壁炉点火、电视/家电启停、柜门/抽屉开合');
       else if (m === 'pin') showToast('标注模式：单击模型任意位置添加修改点');
       else if (m === 'measure') showToast('量尺模式：单击起点与终点测距（按 Shift 锁定正交）');
     }
@@ -7078,16 +7111,300 @@
       }
     }
 
-    function toggleMeshInteract(mesh) {
+    function getMeshMaterialNames(mesh, hit = null) {
+      const names = [];
+      const addM = (m) => {
+        if (m && m.name) names.push(m.name);
+      };
+      if (mesh?.material) {
+        if (Array.isArray(mesh.material)) {
+          if (hit?.face && typeof hit.face.materialIndex === 'number' && mesh.material[hit.face.materialIndex]) {
+            addM(mesh.material[hit.face.materialIndex]);
+          } else {
+            mesh.material.forEach(addM);
+          }
+        } else {
+          addM(mesh.material);
+        }
+      }
+      if (mesh?.userData?.origMaterial) {
+        if (Array.isArray(mesh.userData.origMaterial)) mesh.userData.origMaterial.forEach(addM);
+        else addM(mesh.userData.origMaterial);
+      }
+      return names.join(' ').toLowerCase();
+    }
+
+    function classifyMeshInteraction(mesh, hit = null) {
+      if (!mesh) return { kind: 'structural', labelOff: '结构构件', labelOn: '结构构件' };
+      const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(mesh) : null;
+      if (placedRoot?.userData?.spec?.archetype === 'lamp') {
+        return { kind: 'light', labelOff: '开灯', labelOn: '关灯' };
+      }
+      const nm = (mesh.name || '').toLowerCase();
+      const matStr = getMeshMaterialNames(mesh, hit);
+      const combo = `${nm} ${matStr}`;
+
+      if (/(drw|drawer)/i.test(nm)) {
+        return { kind: 'drawer', labelOff: '拉开抽屉', labelOn: '推回抽屉' };
+      }
+      if (/(washerdoor|dryerdoor)/i.test(nm)) {
+        return { kind: 'appliance', labelOff: '启动洗衣/烘干', labelOn: '停止运行' };
+      }
+      if (/(_door_|_leaf|folddoor|outerdoor|shoedoor|tall_door|upper_door|frontdoor|wardrobe_door|hiddendoor_leaf|entry_door_leaf|darkdoor_leaf)/i.test(nm)) {
+        return { kind: 'door', labelOff: '打开门扇', labelOn: '闭合复位' };
+      }
+      if (/(fireplace_flame|fireplace_ember|fireplace_glow|b2_fireplace)/i.test(combo) && !/(wallpaper|moongate|plaster)/i.test(combo)) {
+        return { kind: 'fireplace', labelOff: '点燃壁炉', labelOn: '熄灭壁炉' };
+      }
+      if (/(b2_tv_screen|b2_tv_waterripple|tv_screen|monitor|projector)/i.test(combo)) {
+        return { kind: 'tv', labelOff: '打开电视', labelOn: '关闭电视' };
+      }
+      if (/(chandelier|bulb_glow|warm_led|coolwhite_led|dining_warm_led|flowwave_backglow|flowwave_aquaglow|rock_egg_glow|bird_led|handle_amber_glow|ceilingled|pendant|sconce|lamp|backlight)/i.test(combo)) {
+        return { kind: 'light', labelOff: '开灯', labelOn: '关灯' };
+      }
+      if (/(faucet|tap|sink|basin|shower|tub|laundry_trough_water|fishpond_water|fishpond_aqua|garden_water|waterfall|spout)/i.test(combo)
+        || (/(bath|toilet|kitchen|laundry)/i.test(nm) && /(chrome_silver|gold_brass|sanitary_white|water)/i.test(matStr))) {
+        return { kind: 'water', labelOff: '开启水流', labelOn: '关闭水龙头' };
+      }
+      if (/(oven|stove|hob|hood|washer|dryer|fridge|coffee_machine)/i.test(combo)) {
+        return { kind: 'appliance', labelOff: '开启家电', labelOn: '关闭家电' };
+      }
+      if (!isStructuralMesh(mesh)) {
+        return { kind: 'door', labelOff: '打开柜门', labelOn: '闭合复位' };
+      }
+      return { kind: 'structural', labelOff: '结构构件', labelOn: '结构构件' };
+    }
+
+    function applyMeshEmissiveState(mesh, turnOn, glowHex, glowIntensity) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        if (!m || !m.emissive) continue;
+        m.userData = m.userData || {};
+        if (m.userData._origEmissiveHex === undefined) {
+          m.userData._origEmissiveHex = m.emissive.getHex();
+          m.userData._origEmissiveInt = typeof m.emissiveIntensity === 'number' ? m.emissiveIntensity : 1;
+        }
+        if (turnOn) {
+          m.emissive.setHex(glowHex);
+          m.emissiveIntensity = glowIntensity;
+        } else {
+          m.emissive.setHex(m.userData._origEmissiveHex);
+          m.emissiveIntensity = Math.min(0.04, m.userData._origEmissiveInt);
+        }
+        m.needsUpdate = true;
+      }
+    }
+
+    function removeInteractFxForMesh(mesh) {
+      const existing = activeInteractFx.get(mesh);
+      if (existing) {
+        if (existing.group && existing.group.parent === interactFxGroup) {
+          interactFxGroup.remove(existing.group);
+        }
+        activeInteractFx.delete(mesh);
+      }
+      mesh.userData._interactOn = false;
+    }
+
+    function resetAllInteractEffects() {
+      for (const [m, fx] of Array.from(activeInteractFx.entries())) {
+        if (fx.group && fx.group.parent === interactFxGroup) {
+          interactFxGroup.remove(fx.group);
+        }
+        m.userData._interactOn = false;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const mat of mats) {
+          if (mat?.emissive && mat.userData?._origEmissiveHex !== undefined) {
+            mat.emissive.setHex(mat.userData._origEmissiveHex);
+            mat.emissiveIntensity = mat.userData._origEmissiveInt;
+            mat.needsUpdate = true;
+          }
+        }
+        activeInteractFx.delete(m);
+      }
+      while (interactFxGroup.children.length > 0) {
+        interactFxGroup.remove(interactFxGroup.children[0]);
+      }
+      Object.values(floorGroups).forEach((grp) => {
+        grp?.traverse((ch) => {
+          if (!ch.isMesh) return;
+          if (ch.userData._opened) toggleMeshInteract(ch, null);
+        });
+      });
+      ['iq-faucet', 'iq-light', 'iq-fireplace', 'iq-tv'].forEach((id) => {
+        document.getElementById(id)?.setAttribute('aria-pressed', 'false');
+      });
+      updateObjectContextBarUI();
+      markDirty(8);
+      showToast('已复位全部水龙头、灯光、壁炉、电视与柜门状态');
+    }
+
+    function toggleMeshInteract(mesh, hit = null) {
       if (!mesh) return;
-      if (isStructuralMesh(mesh)) {
-        showToast('建筑墙体/楼板无需开合，请使用「拖动透视」临时移开查看内部');
+      const info = classifyMeshInteraction(mesh, hit);
+      if (info.kind === 'structural') {
+        showToast('建筑墙体/楼板无需操作；请点击水龙头、灯具、壁炉、电视、家电或柜门/抽屉');
         return;
       }
       mesh.updateMatrixWorld(true);
-      const n = (mesh.name || '').toLowerCase();
-      const isDrawer = n.includes('drw') || n.includes('drawer');
-      const isDoor = n.includes('door') || n.includes('leaf') || n.includes('slant');
+      const wboxAnchor = new THREE.Box3().setFromObject(mesh);
+      const anchor = hit?.point ? hit.point.clone() : wboxAnchor.getCenter(new THREE.Vector3());
+
+      if (info.kind === 'light') {
+        const turnOn = !mesh.userData._interactOn;
+        removeInteractFxForMesh(mesh);
+        mesh.userData._interactOn = turnOn;
+        applyMeshEmissiveState(mesh, turnOn, 0xffd27d, 1.65);
+        if (turnOn) {
+          const grp = new THREE.Group();
+          grp.position.copy(anchor);
+          const pt = new THREE.PointLight(0xffe0a3, 2.2, 5.5, 1.8);
+          const halo = new THREE.Mesh(
+            new THREE.SphereGeometry(0.11, 14, 14),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, depthWrite: false })
+          );
+          grp.add(pt, halo);
+          interactFxGroup.add(grp);
+          activeInteractFx.set(mesh, { kind: 'light', group: grp, mesh, light: pt });
+        }
+        const fk = detectFloor(mesh);
+        if (typeof smarthomeState !== 'undefined' && Array.isArray(smarthomeState?.devices)) {
+          const shLight = smarthomeState.devices.find((d) => d.domain === 'light' && d.floor === fk);
+          if (shLight) {
+            shLight.state = turnOn ? 'on' : 'off';
+            shLight.value = turnOn ? '亮度 85% · 3500K' : '待机';
+            if (typeof renderSmartHomeTab === 'function') renderSmartHomeTab();
+          }
+        }
+        updateObjectContextBarUI();
+        markDirty(8);
+        showToast(`${turnOn ? '已开灯' : '已关灯'}：${mesh.name || '灯具'}`);
+        return;
+      }
+
+      if (info.kind === 'water') {
+        const turnOn = !mesh.userData._interactOn;
+        removeInteractFxForMesh(mesh);
+        mesh.userData._interactOn = turnOn;
+        if (turnOn) {
+          const grp = new THREE.Group();
+          grp.position.copy(anchor);
+          const streamH = 0.36;
+          const streamMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.010, 0.020, streamH, 12),
+            new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.62, depthWrite: false })
+          );
+          streamMesh.position.y = -streamH * 0.5;
+          grp.add(streamMesh);
+          const droplets = [];
+          for (let i = 0; i < 3; i++) {
+            const drop = new THREE.Mesh(
+              new THREE.SphereGeometry(0.012, 8, 8),
+              new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 })
+            );
+            drop.position.set((i - 1) * 0.008, -streamH * (i / 3), 0);
+            grp.add(drop);
+            droplets.push({ mesh: drop, phase: i / 3 });
+          }
+          const ripples = [];
+          for (let i = 0; i < 2; i++) {
+            const rip = new THREE.Mesh(
+              new THREE.RingGeometry(0.02, 0.045, 20),
+              new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
+            );
+            rip.rotation.x = -Math.PI / 2;
+            rip.position.y = -streamH + 0.01;
+            grp.add(rip);
+            ripples.push({ mesh: rip, phase: i * 0.5 });
+          }
+          const aquaLight = new THREE.PointLight(0x38bdf8, 0.8, 1.8, 1.6);
+          aquaLight.position.y = -streamH * 0.5;
+          grp.add(aquaLight);
+          interactFxGroup.add(grp);
+          activeInteractFx.set(mesh, { kind: 'water', group: grp, mesh, streamH, streamMesh, droplets, ripples });
+        }
+        updateObjectContextBarUI();
+        markDirty(8);
+        showToast(`${turnOn ? '已开启水流' : '已关闭水龙头'}：${mesh.name || '卫浴洁具'}`);
+        return;
+      }
+
+      if (info.kind === 'fireplace') {
+        const turnOn = !mesh.userData._interactOn;
+        removeInteractFxForMesh(mesh);
+        mesh.userData._interactOn = turnOn;
+        applyMeshEmissiveState(mesh, turnOn, 0xff6b1a, 1.4);
+        if (turnOn) {
+          const grp = new THREE.Group();
+          grp.position.copy(anchor);
+          const flames = [];
+          const outer = new THREE.Mesh(
+            new THREE.ConeGeometry(0.11, 0.34, 12),
+            new THREE.MeshBasicMaterial({ color: 0xff6b1a, transparent: true, opacity: 0.78, depthWrite: false })
+          );
+          outer.position.y = 0.14;
+          const inner = new THREE.Mesh(
+            new THREE.ConeGeometry(0.06, 0.22, 10),
+            new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.90, depthWrite: false })
+          );
+          inner.position.y = 0.10;
+          flames.push(outer, inner);
+          const fireLight = new THREE.PointLight(0xff7b29, 2.8, 6.0, 1.6);
+          fireLight.position.y = 0.24;
+          grp.add(outer, inner, fireLight);
+          interactFxGroup.add(grp);
+          activeInteractFx.set(mesh, { kind: 'fireplace', group: grp, mesh, flames, light: fireLight });
+        }
+        updateObjectContextBarUI();
+        markDirty(8);
+        showToast(`${turnOn ? '已点燃壁炉' : '已熄灭壁炉'}：${mesh.name || '壁炉'}`);
+        return;
+      }
+
+      if (info.kind === 'tv') {
+        const turnOn = !mesh.userData._interactOn;
+        removeInteractFxForMesh(mesh);
+        mesh.userData._interactOn = turnOn;
+        applyMeshEmissiveState(mesh, turnOn, 0x38bdf8, 0.75);
+        if (turnOn) {
+          const grp = new THREE.Group();
+          grp.position.copy(anchor);
+          const screenLight = new THREE.PointLight(0x7dd3fc, 1.4, 4.0, 1.6);
+          grp.add(screenLight);
+          interactFxGroup.add(grp);
+          activeInteractFx.set(mesh, { kind: 'tv', group: grp, mesh, light: screenLight });
+        }
+        updateObjectContextBarUI();
+        markDirty(8);
+        showToast(`${turnOn ? '已打开电视' : '已关闭电视'}：${mesh.name || '电视'}`);
+        return;
+      }
+
+      if (info.kind === 'appliance') {
+        const turnOn = !mesh.userData._interactOn;
+        removeInteractFxForMesh(mesh);
+        mesh.userData._interactOn = turnOn;
+        applyMeshEmissiveState(mesh, turnOn, 0x38bdf8, 0.85);
+        if (turnOn) {
+          const grp = new THREE.Group();
+          grp.position.copy(anchor);
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.11, 0.145, 24),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
+          );
+          const pt = new THREE.PointLight(0x38bdf8, 1.1, 2.5, 1.6);
+          grp.add(ring, pt);
+          interactFxGroup.add(grp);
+          activeInteractFx.set(mesh, { kind: 'appliance', group: grp, mesh, ring, light: pt });
+        }
+        updateObjectContextBarUI();
+        markDirty(8);
+        showToast(`${turnOn ? '已开启家电' : '已关闭家电'}：${mesh.name || '电器'}`);
+        return;
+      }
+
+      const isDrawer = info.kind === 'drawer';
+      const isDoor = info.kind === 'door';
 
       // Ensure immutable true closed rest transform
       if (!mesh.userData._interactBasePos) {
@@ -7519,7 +7836,7 @@
       markDirty(4);
 
       if (toolMode === 'interact') {
-        toggleMeshInteract(hit.object);
+        toggleMeshInteract(hit.object, hit);
       } else if (toolMode === 'pin') {
         openPinPopover(e.clientX, e.clientY, hit);
       } else if (toolMode === 'measure') {
@@ -7566,8 +7883,42 @@
       setToolMode(toolMode === 'peek' ? 'orbit' : 'peek');
     });
     document.getElementById('ctx-btn-interact').addEventListener('click', () => {
-      if (selectedMesh) toggleMeshInteract(selectedMesh);
+      if (selectedMesh) toggleMeshInteract(selectedMesh, lastClickedHit);
     });
+    function runQuickInteractPreset(btnId, floorKey, candidateNames, camOffset) {
+      ensureFloorVisible(floorKey);
+      let mesh = null;
+      for (const nm of candidateNames) {
+        mesh = findMeshInFloor(floorKey, nm);
+        if (mesh) break;
+      }
+      if (!mesh) {
+        showToast(`${floorKey} 模型尚未加载完成，请稍后再试`);
+        return;
+      }
+      const box = new THREE.Box3().setFromObject(mesh);
+      const c = new THREE.Vector3();
+      box.getCenter(c);
+      selectedMesh = mesh;
+      lastClickedHit = { object: mesh, point: c.clone() };
+      flyCamera([c.x + camOffset[0], c.y + camOffset[1], c.z + camOffset[2]], [c.x, c.y, c.z], floorKey);
+      toggleMeshInteract(mesh, lastClickedHit);
+      const isOn = !!mesh.userData._interactOn;
+      document.getElementById(btnId)?.setAttribute('aria-pressed', String(isOn));
+    }
+    document.getElementById('iq-faucet')?.addEventListener('click', () => {
+      runQuickInteractPreset('iq-faucet', '2F', ['2F_MasterBath_Batch_M18', '2F_MasterBath_Batch_M6'], [1.2, 0.8, 1.4]);
+    });
+    document.getElementById('iq-light')?.addEventListener('click', () => {
+      runQuickInteractPreset('iq-light', '1F', ['1F_Living_Batch_M56', '2F_NorthBed_OppCab_CeilingLEDBatch_M22'], [2.0, 0.9, 2.2]);
+    });
+    document.getElementById('iq-fireplace')?.addEventListener('click', () => {
+      runQuickInteractPreset('iq-fireplace', '1F', ['1F_Living_Batch_M21', '1F_Living_Batch_M19'], [1.5, 0.8, -1.8]);
+    });
+    document.getElementById('iq-tv')?.addEventListener('click', () => {
+      runQuickInteractPreset('iq-tv', 'B2', ['B2_TV_Batch_M14', 'B2_TV_Batch_M11'], [2.4, 0.6, 2.2]);
+    });
+    document.getElementById('iq-reset')?.addEventListener('click', resetAllInteractEffects);
     document.getElementById('ctx-btn-pin').addEventListener('click', () => {
       if (!selectedMesh || !lastClickedHit) return;
       openPinPopover(window.innerWidth * 0.5 - 140, window.innerHeight - 310, lastClickedHit);
@@ -9262,8 +9613,8 @@
       }
 
       const actions = ['「改尺寸(mm)」实测微调', '「材质球」免UV换肤', '「标注修改」记录意见'];
-      if (ont.cls === 'ArticulableCabinetLeaf' || /door|drw|drawer|fold/i.test(name)) {
-        actions.unshift('「开关柜门」原地开合测试');
+      if (ont.cls === 'ArticulableCabinetLeaf' || /door|drw|drawer|fold|lamp|light|faucet|bath|tv|fireplace/i.test(name)) {
+        actions.unshift('「物件互动」实时操作（水/灯/炉/视/门）');
       }
       lines.push(`· 支持操作：${actions.join('、')}。`);
 
@@ -9796,7 +10147,7 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const hasKeyMotion = keys.size > 0 && !isTyping();
         const hasHardAnim = Boolean(
-          camAnim || (tourState && tourState.playing) || hasKeyMotion || springAnimations.length > 0 || doorAnimations.length > 0 || peekDrag || rightOrbitDrag
+          camAnim || (tourState && tourState.playing) || hasKeyMotion || springAnimations.length > 0 || doorAnimations.length > 0 || peekDrag || rightOrbitDrag || activeInteractFx.size > 0
         );
 
         if (IS_MOBILE && autoRotateEnabled && !hasHardAnim && dirtyFrames <= 0 && (nowMs - lastRenderMs < 32)) {
@@ -9897,6 +10248,40 @@
         }
         const camDelta = camera.position.distanceToSquared(_prevCamPos) + controls.target.distanceToSquared(_prevCamTgt);
         const camMoved = camDelta > 1e-10;
+        if (activeInteractFx.size > 0) {
+          const fxT = nowMs * 0.001;
+          activeInteractFx.forEach((fx) => {
+            if (fx.kind === 'water') {
+              if (fx.streamMesh?.material) {
+                fx.streamMesh.material.opacity = 0.54 + 0.16 * Math.sin(fxT * 12.0);
+              }
+              fx.droplets.forEach((d) => {
+                const cyc = (fxT * 1.85 + d.phase) % 1;
+                d.mesh.position.y = -fx.streamH * cyc;
+                d.mesh.material.opacity = 0.9 * (1 - cyc * 0.35);
+              });
+              fx.ripples.forEach((r) => {
+                const cyc = (fxT * 1.45 + r.phase) % 1;
+                const sc = 0.4 + cyc * 1.8;
+                r.mesh.scale.set(sc, sc, 1);
+                r.mesh.material.opacity = 0.65 * (1 - cyc);
+              });
+            } else if (fx.kind === 'fireplace') {
+              const flk = 1.0 + 0.18 * Math.sin(fxT * 11.3) + 0.10 * Math.sin(fxT * 23.7);
+              fx.flames.forEach((fm, idx) => {
+                fm.scale.set(0.92 + 0.08 * flk, flk * (idx === 0 ? 1 : 0.95), 0.92 + 0.08 * flk);
+              });
+              if (fx.light) fx.light.intensity = 2.6 * flk;
+            } else if (fx.kind === 'appliance' && fx.ring) {
+              const pls = 0.55 + 0.35 * Math.sin(fxT * 4.5);
+              fx.ring.material.opacity = pls;
+            }
+          });
+          if (nowMs - lastFxRenderMs >= 33) {
+            lastFxRenderMs = nowMs;
+            dirtyFrames = Math.max(dirtyFrames, 1);
+          }
+        }
         const waterFlowActive = animatedWaterTextures.size > 0 && showGarden && Boolean(floorGroups.B1?.visible) && !clayMode;
         if (waterFlowActive) {
           animatedWaterTextures.forEach((tx) => {
