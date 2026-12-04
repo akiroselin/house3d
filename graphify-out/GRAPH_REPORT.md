@@ -1,7 +1,7 @@
 # House 4D Graphify Knowledge Graph Report
 
-- **Schema**: `graphify-house4d-1.0`
-- **Generated**: 2026-12-04T17:14:15Z
+- **Schema**: `graphify-house4d-1.1`
+- **Generated**: 2026-12-04T17:39:16Z
 - **Components Mapped (7 Facets)**: `1031/1031` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
 - **Total Nodes**: `1960` | **Total Edges**: `9938`
 - **Edge Confidence**: EXTRACTED `5681` | INFERRED `4257`
@@ -21,6 +21,14 @@
 - `concept:ArticulableCabinetLeaf` (concept): **可开合门扇/柜门/抽屉** — degree `346`
 - `concept:door_swing_clearance` (concept): **90cm门扇扫掠净空校验规范** — degree `254`
 - `person:wang` (person): **王队 (土建/门窗施工)** — degree `200`
+
+## Supplier 1:N Bundles
+
+- `supplier:custom_millwork` **全屋定制供应商**: `638` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:doors_windows` **门窗幕墙供应商**: `130` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:lighting_decor` **灯光/软装供应商**: `105` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:construction` **施工方（土建/水电）**: `86` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:bath_hardware` **卫浴洁具五金供应商**: `72` components -> `整屋打包 88折` (rate `0.88`)
 
 ## Floor Communities
 

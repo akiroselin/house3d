@@ -411,6 +411,28 @@
     }
     .dlv-kpi strong { display: block; font-size: 12px; font-family: var(--font-mono); color: var(--text-primary); }
     .dlv-kpi span { font-size: 9.5px; color: var(--text-secondary); }
+    .dlv-dp-box {
+      padding: 6px 8px; border-radius: 7px; margin-top: 4px;
+      border: 1px dashed rgba(125, 211, 252, 0.35);
+      background: rgba(56, 189, 248, 0.06);
+      font-size: 10px; color: #BAE6FD; line-height: 1.45;
+    }
+    .dlv-chip-row {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; align-items: center;
+    }
+    .dlv-sib-chip {
+      padding: 2px 7px; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(200, 169, 110, 0.4);
+      background: rgba(200, 169, 110, 0.08);
+      color: var(--text-primary); font-size: 9.5px; font-family: var(--font-mono);
+      transition: all 0.12s ease;
+    }
+    .dlv-sib-chip:hover { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.24); }
+    .dlv-discount-badge {
+      display: inline-block; padding: 1px 6px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6EE7B7; font-size: 9.5px; font-weight: 700; margin-left: 4px;
+    }
     #design-selected-card {
       margin: 8px 12px 2px; padding: 9px 10px; border-radius: 9px;
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -1390,6 +1412,7 @@
         </div>
         <div class="dlv-stage-strip" id="dlv-stages-strip"></div>
         <div id="dlv-stage-detail" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;"></div>
+        <div id="dlv-decision-path" class="dlv-dp-box"></div>
       </div>
 
       <div class="dlv-card" id="dlv-cost-card">
@@ -1409,9 +1432,11 @@
 
       <div class="dlv-card">
         <div class="dlv-card-head">
-          <span>可选供应商及报价</span>
+          <span>可选供应商 · 1:N 集采折扣</span>
+          <span id="dlv-bundle-badge" style="color:#6EE7B7;font-size:10px;font-family:var(--font-mono);">-</span>
         </div>
         <div class="dlv-opt-grid" id="dlv-supplier-options"></div>
+        <div id="dlv-supplier-siblings" class="dlv-chip-row"></div>
       </div>
 
       <div class="dlv-card">
@@ -1446,7 +1471,7 @@
     <div id="design-selected-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <strong style="font-size:11.5px;color:#7DD3FC;" id="des-title">设计阶段档案（点击任意构件联动）</strong>
-        <a href="graphify.html" id="des-graph-link" style="font-size:10px;color:var(--accent-gold-hover);text-decoration:none;">图谱7维 →</a>
+        <a href="graphify.html" id="des-graph-link" style="font-size:10px;color:var(--accent-gold-hover);text-decoration:none;">图谱9维 →</a>
       </div>
       <div id="des-summary" style="font-size:10.5px;color:var(--text-primary);line-height:1.45;"></div>
       <div id="des-soft-options" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
@@ -2177,7 +2202,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt93';
+    const VIEWER_BUILD = '20261204_opt94';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2801,7 +2826,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt93';
+    const ASSET_VERSION = '20261204_opt94';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -6591,6 +6616,7 @@
 
     function tagPlacedTree(group, meta) {
       if (!group) return;
+      if (!group.name) group.name = meta.id;
       group.userData = group.userData || {};
       group.userData.isPlacedAsset = true;
       group.userData.placedId = meta.id;
@@ -6598,8 +6624,10 @@
       group.userData.spec = meta.spec || null;
       group.userData.floor = meta.floor || '1F';
       group.traverse((ch) => {
+        if (ch.isMesh && !ch.name) ch.name = meta.id;
         ch.userData = ch.userData || {};
         ch.userData.placedRoot = group;
+        ch.userData.placedId = meta.id;
       });
     }
 
@@ -6843,6 +6871,7 @@
       };
       tagPlacedTree(group, asset);
       placedAssets.unshift(asset);
+      if (typeof upsertComponentIntoGraphDB === 'function') upsertComponentIntoGraphDB(asset);
       if (recordUndo) pushPlacementUndo({ kind: 'add', asset });
       renderPlacedAssetsList();
       refreshShadows();
@@ -6947,6 +6976,7 @@
       if (asset) {
         const idx = placedAssets.indexOf(asset);
         if (idx >= 0) placedAssets.splice(idx, 1);
+        if (typeof removeComponentFromGraphDB === 'function') removeComponentFromGraphDB(asset.id);
         if (recordUndo) pushPlacementUndo({ kind: 'delete', asset });
       }
       if (draftAsset?.group === grp) {
@@ -6982,6 +7012,7 @@
         a.group.rotation.y = a.rotY || 0;
         if (!placedAssets.includes(a)) placedAssets.unshift(a);
         tagPlacedTree(a.group, a);
+        if (typeof upsertComponentIntoGraphDB === 'function') upsertComponentIntoGraphDB(a);
         selectPlacedAsset(a);
         showToast(`已恢复已删除的「${a.title}」`);
       } else if (act.kind === 'move') {
@@ -7021,6 +7052,7 @@
           a.group.rotation.y = a.rotY || 0;
           if (!placedAssets.includes(a)) placedAssets.push(a);
           tagPlacedTree(a.group, a);
+          if (typeof upsertComponentIntoGraphDB === 'function') upsertComponentIntoGraphDB(a);
         }
         showToast(`已恢复清空的 ${act.items.length} 件构件`);
       }
@@ -7048,7 +7080,10 @@
       }
       if (moveSession) finishMovePlacedAsset(false);
       const snapshot = [...placedAssets];
-      snapshot.forEach((a) => customAssetsGroup.remove(a.group));
+      snapshot.forEach((a) => {
+        customAssetsGroup.remove(a.group);
+        if (typeof removeComponentFromGraphDB === 'function') removeComponentFromGraphDB(a.id);
+      });
       placedAssets.length = 0;
       draftAsset = null;
       showDraftBox();
@@ -9902,6 +9937,14 @@
       if (!mesh) {
         const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
         const sumTotal = (bomItemsList || []).reduce((acc, x) => acc + (Number(x.totalPrice) || 0), 0) || 197050;
+        const defaultSuppliers = [
+          { id: 's_a', supplierId: 'supplier:custom_millwork', name: '全屋定制认证首选厂', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年质保', person: '张工 / 王队' },
+          { id: 's_b', supplierId: 'supplier:doors_windows', name: '门窗幕墙直供体系', priceFactor: 0.90, prodDaysDelta: -3, warranty: '5 年质保', person: '王队 / 陈工' },
+          { id: 's_c', supplierId: 'supplier:lighting_decor', name: '灯光软装与高端工艺坊', priceFactor: 1.12, prodDaysDelta: 5, warranty: '8 年质保', person: '林软装 / 李工' },
+        ].map((s) => {
+          const bd = typeof getSupplierBundleInfo === 'function' ? getSupplierBundleInfo(s.supplierId) : { componentCount: 638, discountRate: 0.88, discountLabel: '整屋打包 88折', components: [] };
+          return { ...s, bundleCount: bd.componentCount, discountRate: bd.discountRate, discountLabel: bd.discountLabel, siblings: bd.components.slice(0, 8) };
+        });
         return {
           scopeBadge: '全屋总览',
           name: '全屋 4 层精装整案',
@@ -9909,7 +9952,13 @@
           dimsMm: '4层全屋 1,031 构件',
           curStageIdx: 1,
           stages: stagesAll,
-          stageDetail: '点击 3D 中任意门扇/柜体/灯具/洁具，左侧即显示该构件全部阶段的造价、可选工艺、供应商报价与纹路、工期及班组。',
+          stageDetail: '点击 3D 中任意构件或实时摆放物体，左右双翼即联动呈现 9 维决策链路、供应商 1:N 捆绑折扣与施工班组。',
+          decisionPath: '业主审美定调 → 主案深化图纸 → 1:N 集采锁价(整屋88折) → 工厂分段生产 → 现场装配验收',
+          materialWarmthScore: 86,
+          materialWarmthText: '日景 4000K 通透自然光 · 傍晚 3000K 宋韵暖橡洗墙氛围',
+          functionalQualityGrade: 'A+ 全屋高定交付体系',
+          functionalQualitySpec: 'E0环保基材 · 82cm厨房过道 · 90cm门扇外开净距校验通过',
+          artStyle: '当代宋韵中式 · 暖橡与低饱和青瓷玉克制金边',
           showPrice,
           baseCost: sumTotal,
           selectedCraftIdx: 0,
@@ -9920,11 +9969,7 @@
             { id: 'c_up', label: '宋代极简平墙升级', spec: '三维隐形合页+无框密拼护墙+24V线性铝槽', priceDelta: 18500, prodDays: 30, installDays: 21 },
             { id: 'c_lite', label: '轻改快装优选方案', spec: '模块化板式快装+通用标准缓冲合页', priceDelta: -12000, prodDays: 16, installDays: 12 },
           ],
-          suppliers: [
-            { id: 's_a', name: '全屋定制认证首选厂', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年质保', person: '张工 / 王队' },
-            { id: 's_b', name: '本地产业带工厂直供', priceFactor: 0.90, prodDaysDelta: -3, warranty: '3 年质保', person: '陈工 / 李工' },
-            { id: 's_c', name: '进口五金+高端木作坊', priceFactor: 1.18, prodDaysDelta: 7, warranty: '10 年质保', person: '张工 / 项目总监' },
-          ],
+          suppliers: defaultSuppliers,
           textures: [
             { id: 't_oak', name: '北美白橡原木纹', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 0 },
             { id: 't_cream', name: '暖奶白肤感哑光', hex: '#eae4d8', matcapId: 'mc_warm_plaster', priceDelta: 0 },
@@ -9936,10 +9981,12 @@
           crewCount: 7,
           design: {
             title: '全屋设计阶段控制台（右侧设计工作室）',
-            functionNote: '动线净空、82cm厨房过道、1.9m夹层净高、90cm门扇防碰撞检测',
+            decisionPath: '业主定调 → 主案平面与立面校验 → 温度板材质互锁 → 1:N 供应商入库',
+            functionNote: '动线净空、82cm厨房过道、1.9m夹层净高、门扇向外开启防撞检测',
             artNote: '当代宋韵中式 · 暖橡+哑白+低饱和青瓷玉 · 克制香槟金边点缀',
-            warmthNote: '日景 4000K 通透自然光 / 傍晚 3000K 线性洗墙氛围光',
-            drawingRef: 'BUILD 4 层 GLB + AIA DXF + 温度板',
+            warmthNote: '日景 4000K 通透自然光 / 傍晚 3000K 线性洗墙 · 材料温度 86/100',
+            functionalQuality: 'A+ 全屋高定交付体系（E0环保 · 静音阻尼 · 全屋尺寸合规）',
+            drawingRef: 'BUILD 4 层 GLB + AIA DXF + 温度板 + SQLite 图谱',
             softPairings: [
               { label: '宋式温润原木系', note: '白橡木+棉麻素布+暖白3000K' },
               { label: '水墨石材冷冽系', note: '鱼肚白+深青石+3500K中性光' },
@@ -9950,20 +9997,22 @@
       }
 
       mesh.updateMatrixWorld(true);
-      const fk = detectFloor(mesh) || '1F';
-      const name = mesh.name || '构件';
+      const fk = detectFloor(mesh) || mesh.userData?.floor || mesh.userData?.placedRoot?.userData?.floor || '1F';
+      const placedId = mesh.userData?.placedId || mesh.userData?.placedRoot?.userData?.placedId || '';
+      const lookupName = placedId || mesh.name || '构件';
+      const name = mesh.userData?.placedRoot?.userData?.placedTitle || mesh.name || lookupName;
       const box = new THREE.Box3().setFromObject(mesh);
       const sz = new THREE.Vector3();
       box.getSize(sz);
       const dimsMm = `${Math.round(sz.x * 1000)} × ${Math.round(sz.z * 1000)} × ${Math.round(sz.y * 1000)} mm`;
       const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
-      const sg = typeof queryGraphifyComponentSubgraph === 'function' ? queryGraphifyComponentSubgraph(name) : null;
+      const sg = typeof queryGraphifyComponentSubgraph === 'function' ? queryGraphifyComponentSubgraph(lookupName) : null;
       const { lc, bom } = matchExactLifecycleOrBomForMesh(name, fk);
       const info = inferComponentDisplayAndPreset(name, fk);
       const stageName = lc?.stage || BUILD_STAGE_NAMES[mesh.userData?.buildStageIdx] || '已定稿';
       const curStageIdx = Math.max(0, stagesAll.indexOf(stageName) >= 0 ? stagesAll.indexOf(stageName) : 1);
 
-      const nl = name.toLowerCase();
+      const nl = `${name} ${lookupName}`.toLowerCase();
       const matStr = (sg?.compNode?.meta?.m || []).join(' ').toLowerCase();
       const isGlassDoor = /(glass|laundryentry|GlassDoor|Sidelight)/i.test(name) || matStr.includes('glass');
       const isDoor = /(door|leaf|folddoor|outerdoor|shoedoor|drw|drawer)/i.test(nl);
@@ -9972,7 +10021,14 @@
       const isWallFloor = /(wall|slab|floor|ceiling|stair|skylight|manifold)/i.test(nl);
 
       let baseCost = bom?.totalPrice ? Number(bom.totalPrice) : (isGlassDoor ? 3100 : isDoor ? 2600 : isLamp ? 1680 : isBath ? 3400 : isWallFloor ? 4800 : 3800);
-      let crafts, suppliers, textures, workers, foreman, crewCount, design;
+      let crafts, rawSuppliers, textures, workers, foreman, crewCount, design;
+
+      const gm = sg?.compNode?.meta || {};
+      const graphDp = gm.dp || '';
+      const graphMw = gm.mw || null;
+      const graphFq = gm.fq || null;
+      const graphAs = gm.as || '';
+      const linkedSupId = sg?.buckets?.supplier?.[0]?.node?.id || '';
 
       if (isGlassDoor) {
         crafts = [
@@ -9980,10 +10036,10 @@
           { id: 'gd_hid', label: '改装方案：平墙无框防潮隐形门', spec: '拆框水泥板补齐 + 三维隐藏合页 + 45mm防潮烤漆门芯 + 4000K筒灯', priceDelta: 1400, prodDays: 14, installDays: 2 },
           { id: 'gd_recess', label: '长虹油砂隐私玻璃升级门', spec: '双层超白长虹夹油砂玻（透光不透影）+ 静音磁吸锁', priceDelta: 750, prodDays: 12, installDays: 1 },
         ];
-        suppliers = [
-          { id: 'sup_win', name: '门窗幕墙供应商（认证首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年五金+玻璃质保', person: '王队' },
-          { id: 'sup_cw', name: '全屋定制配套木作门厂（做隐形门推荐）', priceFactor: 1.08, prodDaysDelta: 3, warranty: '8年防潮变形质保', person: '张工' },
-          { id: 'sup_dir', name: '本地铝门加工直供厂', priceFactor: 0.88, prodDaysDelta: -2, warranty: '3年基础质保', person: '王队' },
+        rawSuppliers = [
+          { id: 'sup_win', supplierId: 'supplier:doors_windows', name: '门窗幕墙供应商（认证首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年五金+玻璃质保', person: '王队' },
+          { id: 'sup_cw', supplierId: 'supplier:custom_millwork', name: '全屋定制配套木作门厂（做隐形门推荐）', priceFactor: 1.08, prodDaysDelta: 3, warranty: '8年防潮变形质保', person: '张工' },
+          { id: 'sup_dir', supplierId: 'supplier:construction', name: '本地铝门及拆改联合承包商', priceFactor: 0.92, prodDaysDelta: -2, warranty: '3年基础质保', person: '王队' },
         ];
         textures = [
           { id: 'tx_clear', name: '超白清玻+极窄黑框', hex: '#9dc4d8', matcapId: 'mc_frosted_glass', priceDelta: 0 },
@@ -9995,10 +10051,12 @@
         foreman = '王队 (门窗施工)';
         crewCount = 3;
         design = {
+          decisionPath: graphDp || '业主透光/隐形需求 → 主案外开防撞校核 → 王队预埋暗框/补墙 → 门窗厂 45mm 成品交付',
           functionNote: '动线净宽校验 + 湿区防潮/透光与隐私权衡（改全封闭隐形门需补室内感应灯）',
-          artNote: '极窄黑框金属线脚或平墙无框隐形融墙效果',
-          warmthNote: '透光保留走廊漫射日景；封闭方案配 4000K 防潮顶灯',
-          drawingRef: `${fk}.glb · build脚本${sg?.compNode?.meta?.ln ? ` L${sg.compNode.meta.ln}` : ''} · 90cm 扫掠校验`,
+          artNote: graphAs || '极窄黑框金属线脚或平墙无框隐形融墙效果',
+          warmthNote: graphMw ? `${graphMw.t}（温度 ${graphMw.s}/100）` : '透光保留走廊漫射日景；封闭方案配 4000K 防潮顶灯',
+          functionalQuality: graphFq ? `${graphFq.g} · ${graphFq.q}` : 'A级静音防潮 · 三维隐藏合页承重≥60kg',
+          drawingRef: `${fk}.glb · build脚本${gm.ln ? ` L${gm.ln}` : ''} · 90cm 扫掠校验`,
           softPairings: [
             { label: '透光极窄黑框', note: '走廊自然采光不断档' },
             { label: '纯白隐形融墙', note: '立面整洁一体不杂乱' },
@@ -10011,10 +10069,10 @@
           { id: 'dr_flute', label: 'CNC 波浪格栅 / 斜切免拉手工艺', spec: '45°内斜隐形扣手 + 高光/肤感双面烤漆', priceDelta: 950, prodDays: 18, installDays: 2 },
           { id: 'dr_glass', label: '香槟金细框夹丝玻璃门替换', spec: '16mm拉丝香槟金框 + 金丝夹胶通透展现', priceDelta: 1600, prodDays: 16, installDays: 2 },
         ];
-        suppliers = [
-          { id: 'sup_ml', name: '全屋定制供应商（主案配套）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年整门质保', person: '张工' },
-          { id: 'sup_ind', name: '佛山定制板厂直发', priceFactor: 0.87, prodDaysDelta: -3, warranty: '3年五金质保', person: '张工' },
-          { id: 'sup_hi', name: '海蒂诗/百隆精工高端线', priceFactor: 1.22, prodDaysDelta: 5, warranty: '10年铰链质保', person: '陈工' },
+        rawSuppliers = [
+          { id: 'sup_ml', supplierId: linkedSupId || 'supplier:custom_millwork', name: '全屋定制供应商（主案配套）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年整门质保', person: '张工' },
+          { id: 'sup_ind', supplierId: 'supplier:doors_windows', name: '门窗幕墙极窄框联合供货', priceFactor: 0.94, prodDaysDelta: -2, warranty: '5年五金质保', person: '王队' },
+          { id: 'sup_hi', supplierId: 'supplier:bath_hardware', name: '进口精密五金配套商', priceFactor: 1.15, prodDaysDelta: 4, warranty: '10年铰链质保', person: '陈工' },
         ];
         textures = [
           { id: 'tx_wht', name: '极简纯白哑光烤漆', hex: '#efede8', matcapId: 'mc_warm_plaster', priceDelta: 0 },
@@ -10026,9 +10084,11 @@
         foreman = '张工 (全屋定制)';
         crewCount = 2;
         design = {
+          decisionPath: graphDp || '主案向外安全开合角度标定 → 全屋定制深复尺 → CNC烤漆+阻尼铰链预装',
           functionNote: '向外开启至安全角（自动避让柜内层板与相邻家具），单手省力回弹',
-          artNote: '门缝 ≤2mm 齐平立面节奏，配同色极窄线条或隐形扣手',
-          warmthNote: '与房间主墙面色温统一，哑光漫反射无刺眼反光',
+          artNote: graphAs || '门缝 ≤2mm 齐平立面节奏，配同色极窄线条或隐形扣手',
+          warmthNote: graphMw ? `${graphMw.t}（温度 ${graphMw.s}/100）` : '与房间主墙面色温统一，哑光漫反射无刺眼反光',
+          functionalQuality: graphFq ? `${graphFq.g} · ${graphFq.q}` : '百隆级阻尼铰链≥5万次 · 防潮不打架',
           drawingRef: `${fk}.glb · 门扇扫掠校验通过`,
           softPairings: [
             { label: '纯白隐框统一', note: '视觉放大空间显干净' },
@@ -10041,10 +10101,10 @@
           { id: 'lm_dali', label: 'DALI / 米家双色温无级调光', spec: '2700K–5000K 随场景日暮联动切换', priceDelta: 880, prodDays: 10, installDays: 1 },
           { id: 'lm_art', label: '手工铜艺/景德镇玉瓷主灯定制', spec: '防眩深藏杯 + 暖釉漫透光工艺', priceDelta: 1900, prodDays: 18, installDays: 1 },
         ];
-        suppliers = [
-          { id: 'sup_lt', name: '灯光/软装供应商（认证）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '3年整灯质保', person: '林软装 / 李工' },
-          { id: 'sup_z', name: '中山灯饰基地直供', priceFactor: 0.85, prodDaysDelta: -2, warranty: '2年质保', person: '李工' },
-          { id: 'sup_pro', name: '博物馆级光学定制', priceFactor: 1.28, prodDaysDelta: 6, warranty: '5年驱动质保', person: '林软装' },
+        rawSuppliers = [
+          { id: 'sup_lt', supplierId: 'supplier:lighting_decor', name: '灯光/软装供应商（认证首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '3年整灯质保', person: '林软装 / 李工' },
+          { id: 'sup_z', supplierId: 'supplier:construction', name: '水电联合照明直供渠道', priceFactor: 0.88, prodDaysDelta: -2, warranty: '2年质保', person: '李工' },
+          { id: 'sup_pro', supplierId: 'supplier:custom_millwork', name: '嵌入柜体一体化灯光联采', priceFactor: 1.12, prodDaysDelta: 4, warranty: '5年驱动质保', person: '张工 / 林软装' },
         ];
         textures = [
           { id: 'tx_3000k', name: '3000K 琥珀暖光', hex: '#f59e0b', matcapId: 'mc_champagne_gold', priceDelta: 0 },
@@ -10056,9 +10116,11 @@
         foreman = '李工 / 林软装';
         crewCount = 2;
         design = {
+          decisionPath: graphDp || '全屋照度色温仿真 → 铝型材预埋走线 → 隐藏电源盒+日暮智能调光调试',
           functionNote: '见光不见灯无眩光，支持「物件互动」点击即时开关与「日/暮光影」联动',
-          artNote: '强调空间重点壁画、水波纹质感与层次阴影',
-          warmthNote: '日景 4000K 清透 + 傍晚 3000K 暖光包裹感',
+          artNote: graphAs || '强调空间重点壁画、水波纹质感与层次阴影',
+          warmthNote: graphMw ? `${graphMw.t}（温度 ${graphMw.s}/100）` : '日景 4000K 清透 + 傍晚 3000K 暖光包裹感',
+          functionalQuality: graphFq ? `${graphFq.g} · ${graphFq.q}` : 'Ra≥95高显色 · UGR<16防眩频闪控制',
           drawingRef: `${fk} 照明回路与智能传感点位图`,
           softPairings: [
             { label: '3000K 宋韵暖光', note: '木作与金箔最显质感' },
@@ -10066,15 +10128,16 @@
           ],
         };
       } else {
+        const defaultSupId = linkedSupId || (isBath ? 'supplier:bath_hardware' : isWallFloor ? 'supplier:construction' : 'supplier:custom_millwork');
         crafts = [
           { id: 'gn_std', label: bom?.craft ? `现行定稿工艺：${bom.craft}` : '标准精细木作 / 岩板工艺', spec: bom?.hardware || 'E0 级基材 + 进口缓冲五金 + 现场精密收口', priceDelta: 0, prodDays: 18, installDays: 3 },
           { id: 'gn_up', label: '加厚强化 + 嵌入式灯槽升级', spec: '板厚升级+隐藏铝型材灯带+倒圆安全倒角', priceDelta: 1800, prodDays: 22, installDays: 4 },
           { id: 'gn_eco', label: '标准模块快装省心版', spec: '工厂全预制模块直装 · 缩减现场裁切周期', priceDelta: -600, prodDays: 12, installDays: 2 },
         ];
-        suppliers = [
-          { id: 'sup_1', name: sg?.buckets?.supplier?.[0]?.node?.label || '全屋定制供应商（首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年售后质保', person: (sg?.buckets?.person?.[0]?.node?.label || '张工').split(' ')[0] },
-          { id: 'sup_2', name: '产业带工厂源头直采', priceFactor: 0.89, prodDaysDelta: -3, warranty: '3 年质保', person: '项目经理统筹' },
-          { id: 'sup_3', name: '高端精工手作定制坊', priceFactor: 1.24, prodDaysDelta: 6, warranty: '10 年质保', person: '项目总监核验' },
+        rawSuppliers = [
+          { id: 'sup_1', supplierId: defaultSupId, name: sg?.buckets?.supplier?.[0]?.node?.label || '全屋定制供应商（首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年售后质保', person: (sg?.buckets?.person?.[0]?.node?.label || '张工').split(' ')[0] },
+          { id: 'sup_2', supplierId: defaultSupId === 'supplier:construction' ? 'supplier:custom_millwork' : 'supplier:construction', name: defaultSupId === 'supplier:construction' ? '全屋定制联合配套厂' : '土建/水电协同总包方', priceFactor: 0.91, prodDaysDelta: -3, warranty: '3 年质保', person: '王队 / 张工' },
+          { id: 'sup_3', supplierId: defaultSupId === 'supplier:lighting_decor' ? 'supplier:custom_millwork' : 'supplier:lighting_decor', name: '灯光软装/高端饰面联营坊', priceFactor: 1.18, prodDaysDelta: 5, warranty: '8 年质保', person: '林软装' },
         ];
         textures = [
           { id: 'tx_nat', name: '原木白橡肤感', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 0 },
@@ -10086,10 +10149,12 @@
         foreman = (sg?.buckets?.person?.[0]?.node?.label || '张工 / 王队').split(' ')[0];
         crewCount = 3;
         design = {
+          decisionPath: graphDp || '业主功能诉求 → 主案尺寸定位(480/820mm等核验) → 供应商图谱入库 → 厂产+现场验收',
           functionNote: info.title ? `${info.title} 实用尺度与收纳/通行核验（${dimsMm}）` : `空间功能尺寸 ${dimsMm}`,
-          artNote: sg?.buckets?.concept?.map((c) => c.node.label).slice(0, 2).join(' · ') || '宋代极简比例与立面线条',
-          warmthNote: '支持在左侧直接切换供应商纹路实时预览 3D 质感，或切至「温度板」看全屋协调度',
-          drawingRef: `${sg?.buckets?.file?.map((f) => f.node.label).join('、') || `${fk}.glb`}${sg?.compNode?.meta?.ln ? ` (L${sg.compNode.meta.ln})` : ''}`,
+          artNote: graphAs || sg?.buckets?.concept?.map((c) => c.node.label).slice(0, 2).join(' · ') || '宋代极简比例与立面线条',
+          warmthNote: graphMw ? `${graphMw.t}（温度 ${graphMw.s}/100）` : '支持左侧切换供应商纹路实时预览 3D 质感，或切至「温度板」看全屋协调',
+          functionalQuality: graphFq ? `${graphFq.g} · ${graphFq.q}` : 'E0环保基材 · 现场防撞收口达标',
+          drawingRef: `${sg?.buckets?.file?.map((f) => f.node.label).join('、') || `${fk}.glb`}${gm.ln ? ` (L${gm.ln})` : ''}`,
           softPairings: [
             { label: '温润木色搭配', note: '配哑白护墙+暖铜拉手' },
             { label: '清雅玉石搭配', note: '配鱼肚白台面+4000K光' },
@@ -10097,15 +10162,36 @@
         };
       }
 
-      const saved = componentDeliverySelections.get(name) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
+      const suppliers = rawSuppliers.map((s) => {
+        const bd = typeof getSupplierBundleInfo === 'function'
+          ? getSupplierBundleInfo(s.supplierId)
+          : { componentCount: 0, discountRate: 0.98, discountLabel: '会员首单 98折', components: [] };
+        const sibList = (bd.components || []).filter((cn) => cn !== lookupName && cn !== name).slice(0, 8);
+        return {
+          ...s,
+          bundleCount: bd.componentCount,
+          discountRate: bd.discountRate,
+          discountLabel: bd.discountLabel,
+          siblings: sibList,
+        };
+      });
+
+      const saved = componentDeliverySelections.get(lookupName) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
       return {
-        scopeBadge: `${fk} · ${sg?.compNode?.meta?.r || info.title}`,
+        scopeBadge: `${fk} · ${gm.r || info.title}`,
         name,
+        lookupName,
         floor: fk,
         dimsMm,
         curStageIdx,
         stages: stagesAll,
-        stageDetail: lc ? `${lc.code}「${lc.name}」· ${lc.notes || lc.material}` : `${sg?.compNode?.meta?.r || fk} 构件当前处于【${stageName}】阶段`,
+        stageDetail: lc ? `${lc.code}「${lc.name}」· ${lc.notes || lc.material}` : `${gm.r || fk} 构件当前处于【${stageName}】阶段`,
+        decisionPath: design.decisionPath,
+        materialWarmthScore: graphMw?.s ?? 84,
+        materialWarmthText: design.warmthNote,
+        functionalQualityGrade: graphFq?.g || 'E0级标准优等品',
+        functionalQualitySpec: design.functionalQuality,
+        artStyle: design.artNote,
         showPrice,
         baseCost,
         selectedCraftIdx: Math.min(saved.craftIdx, crafts.length - 1),
@@ -10124,17 +10210,20 @@
 
     function renderDualStagePanels(mesh) {
       const prof = buildComponentStageProfile(mesh);
-      const key = mesh?.name || '__house_overview__';
+      const key = prof.lookupName || mesh?.name || '__house_overview__';
       const saveState = componentDeliverySelections.get(key) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
 
       const badgeEl = document.getElementById('dlv-scope-badge');
       const curStageBadgeEl = document.getElementById('dlv-cur-stage-badge');
       const stagesEl = document.getElementById('dlv-stages-strip');
       const stageDetEl = document.getElementById('dlv-stage-detail');
+      const dpEl = document.getElementById('dlv-decision-path');
       const costTotEl = document.getElementById('dlv-cost-total');
       const costBrkEl = document.getElementById('dlv-cost-breakdown');
       const craftEl = document.getElementById('dlv-craft-options');
       const supEl = document.getElementById('dlv-supplier-options');
+      const bundleBadgeEl = document.getElementById('dlv-bundle-badge');
+      const sibEl = document.getElementById('dlv-supplier-siblings');
       const texEl = document.getElementById('dlv-texture-options');
       const kpiEl = document.getElementById('dlv-kpi-grid');
       const crewEl = document.getElementById('dlv-crew-detail');
@@ -10145,7 +10234,10 @@
       const curCraft = prof.crafts[prof.selectedCraftIdx];
       const curSup = prof.suppliers[prof.selectedSupplierIdx];
       const curTex = prof.textures[prof.selectedTexIdx];
-      const finalTotal = Math.max(0, Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * curSup.priceFactor));
+      const rawTotal = Math.max(0, Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * curSup.priceFactor));
+      const discRate = curSup.discountRate || 1.0;
+      const discountedTotal = Math.max(0, Math.round(rawTotal * discRate));
+      const savings = Math.max(0, rawTotal - discountedTotal);
       const prodDays = Math.max(1, curCraft.prodDays + curSup.prodDaysDelta);
       const installDays = curCraft.installDays;
 
@@ -10158,17 +10250,18 @@
         }).join('');
       }
       if (stageDetEl) stageDetEl.textContent = prof.stageDetail;
+      if (dpEl) {
+        dpEl.innerHTML = `<strong>决策路径：</strong>${escapeHtml(prof.decisionPath)}<br/><span style="color:#6EE7B7;">质量等级：${escapeHtml(prof.functionalQualityGrade)} ｜ 温度值：${prof.materialWarmthScore}/100</span>`;
+      }
 
       if (costTotEl) {
-        costTotEl.textContent = prof.showPrice ? `¥${finalTotal.toLocaleString()}` : '已隐藏报价';
+        costTotEl.textContent = prof.showPrice ? `¥${discountedTotal.toLocaleString()}` : '已隐藏报价';
       }
       if (costBrkEl) {
         if (prof.showPrice) {
-          const deltaVal = finalTotal - prof.baseCost;
-          const deltaTxt = deltaVal === 0 ? '基准方案' : (deltaVal > 0 ? `+¥${deltaVal.toLocaleString()} 增项` : `-¥${Math.abs(deltaVal).toLocaleString()} 节省`);
-          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div>基准 ¥${prof.baseCost.toLocaleString()} → 选配 <strong>¥${finalTotal.toLocaleString()}</strong> <span style="color:${deltaVal > 0 ? '#FDA4AF' : '#6EE7B7'};">(${deltaTxt})</span></div>`;
+          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div>折前 ¥${rawTotal.toLocaleString()} <span class="dlv-discount-badge">${escapeHtml(curSup.discountLabel)}</span> → <strong>¥${discountedTotal.toLocaleString()}</strong> <span style="color:#6EE7B7;">(省 ¥${savings.toLocaleString()})</span></div>`;
         } else {
-          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div style="color:var(--text-secondary);">供应商视角已隐藏单价与总成本；仍可比对可选工艺、纹路与工期。</div>`;
+          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div style="color:var(--text-secondary);">供应商视角已隐藏单价、总成本与折扣金额；仍可核对 1:N 联供件数、工艺与工期。</div>`;
         }
       }
 
@@ -10189,22 +10282,49 @@
         });
       }
 
+      if (bundleBadgeEl) {
+        bundleBadgeEl.textContent = prof.showPrice
+          ? `${curSup.bundleCount}件 · ${curSup.discountLabel}`
+          : `${curSup.bundleCount}件同厂联供`;
+      }
+
       if (supEl) {
         supEl.innerHTML = prof.suppliers.map((s, idx) => {
-          const sTotal = Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * s.priceFactor);
-          const qTxt = prof.showPrice ? `¥${sTotal.toLocaleString()}` : `${s.warranty}`;
+          const sRaw = Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * s.priceFactor);
+          const sNet = Math.round(sRaw * (s.discountRate || 1.0));
+          const qTxt = prof.showPrice ? `¥${sNet.toLocaleString()} (${s.discountLabel})` : `${s.bundleCount}件 · ${s.warranty}`;
           return `<button type="button" class="dlv-opt-card ${idx === prof.selectedSupplierIdx ? 'active' : ''}" data-dlv-sup="${idx}">
             <div class="dlv-opt-top"><span>${escapeHtml(s.name)}</span><span style="color:#6EE7B7;font-family:var(--font-mono);">${escapeHtml(qTxt)}</span></div>
-            <div class="dlv-opt-sub">${escapeHtml(s.warranty)} · 对接 ${escapeHtml(s.person)} · 产期 ${s.prodDaysDelta >= 0 ? '+' : ''}${s.prodDaysDelta}天</div>
+            <div class="dlv-opt-sub">1:N关联 ${s.bundleCount} 件 · ${escapeHtml(s.warranty)} · 对接 ${escapeHtml(s.person)} · 产期 ${s.prodDaysDelta >= 0 ? '+' : ''}${s.prodDaysDelta}天</div>
           </button>`;
         }).join('');
         supEl.querySelectorAll('[data-dlv-sup]').forEach((b) => {
           b.addEventListener('click', () => {
-            saveState.supplierIdx = Number(b.dataset.dlvSup);
+            const nextIdx = Number(b.dataset.dlvSup);
+            saveState.supplierIdx = nextIdx;
             componentDeliverySelections.set(key, { ...saveState });
+            const chosen = prof.suppliers[nextIdx];
+            if (mesh && chosen?.supplierId && typeof rewireComponentSupplierInGraph === 'function') {
+              rewireComponentSupplierInGraph(key, chosen.supplierId);
+            }
             renderDualStagePanels(mesh);
           });
         });
+      }
+
+      if (sibEl) {
+        const sibs = curSup.siblings || [];
+        if (sibs.length) {
+          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">同厂关联构件 (点击定位):</span>`
+            + sibs.map((sn) => `<button type="button" class="dlv-sib-chip" data-dlv-sib="${escapeHtml(sn)}" title="点击跳转并查看 ${escapeHtml(sn)}">${escapeHtml(sn.length > 22 ? sn.slice(0, 21) + '…' : sn)}</button>`).join('');
+          sibEl.querySelectorAll('[data-dlv-sib]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (typeof selectAndFocusMeshByName === 'function') selectAndFocusMeshByName(btn.dataset.dlvSib);
+            });
+          });
+        } else {
+          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">当前供应商已绑定 ${curSup.bundleCount} 件构件。</span>`;
+        }
       }
 
       if (texEl) {
@@ -10244,7 +10364,7 @@
         lockBtn.textContent = saveState.locked ? '已锁定此落地选配方案 ✓' : '锁定当前落地选配方案';
       }
 
-      // Sync Right-side Design Studio card simultaneously
+      // Sync Right-side Design Studio card simultaneously with all 9 facets
       const desTitle = document.getElementById('des-title');
       const desSummary = document.getElementById('des-summary');
       const desSoft = document.getElementById('des-soft-options');
@@ -10252,24 +10372,28 @@
       if (desTitle) desTitle.textContent = mesh ? `设计档案：${prof.scopeBadge}` : prof.design.title;
       if (desGraph) {
         const gq = new URLSearchParams();
-        if (mesh?.name) gq.set('focus', mesh.name);
+        if (key && key !== '__house_overview__') gq.set('focus', key);
+        if (typeof currentUser !== 'undefined' && currentUser?.role) gq.set('role', currentUser.role);
         desGraph.href = `graphify.html?${gq.toString()}`;
       }
       if (desSummary) {
         desSummary.innerHTML = `
-          <div><strong>功能设计：</strong>${escapeHtml(prof.design.functionNote)}</div>
-          <div><strong>艺术与温度：</strong>${escapeHtml(prof.design.artNote)} · ${escapeHtml(prof.design.warmthNote)}</div>
-          <div><strong>图纸与档案：</strong><span style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(prof.design.drawingRef)}</span></div>
+          <div><strong>决策路径：</strong>${escapeHtml(prof.decisionPath)}</div>
+          <div><strong>功能质量：</strong>${escapeHtml(prof.design.functionalQuality || prof.functionalQualitySpec)}</div>
+          <div><strong>材料温度：</strong>${escapeHtml(prof.design.warmthNote)}</div>
+          <div><strong>艺术风格：</strong>${escapeHtml(prof.design.artNote)}</div>
+          <div><strong>图纸档案：</strong><span style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(prof.design.drawingRef)}</span></div>
         `;
       }
       if (desSoft) {
         desSoft.innerHTML = (prof.design.softPairings || []).map((sp) => `<span class="qa-chip" title="${escapeHtml(sp.note)}">软装搭配<strong>${escapeHtml(sp.label)}</strong></span>`).join('')
+          + `<a href="materials.html" class="mini-btn" style="padding:2px 7px;font-size:10px;text-decoration:none;">温度板</a>`
           + `<button type="button" class="mini-btn" id="des-goto-create" style="padding:2px 7px;font-size:10px;">造物/纹理</button>`
           + `<button type="button" class="mini-btn" id="des-goto-studio" style="padding:2px 7px;font-size:10px;">图纸/导出</button>`;
         document.getElementById('des-goto-create')?.addEventListener('click', () => activateTab('create'));
         document.getElementById('des-goto-studio')?.addEventListener('click', () => activateTab('studio'));
       }
-      return prof;
+      return { ...prof, rawTotal, discountedTotal, savings };
     }
 
     document.getElementById('dlv-reset-finish-btn')?.addEventListener('click', () => {
@@ -10293,13 +10417,321 @@
     setTimeout(() => { renderDualStagePanels(selectedMesh); }, 350);
 
     // -----------------------------------------------------------------------
-    // Graphify Built-In 7-Facet Knowledge Graph Engine (graphify-out/graph.json)
-    // Connects every component to: file, person, concept, dimension, craft, cost, supplier
+    // Graphify Built-In 9-Facet + 1:N Write-On-Place Knowledge Graph Engine
+    // Connects every component to: file, person, concept, dimension, craft, cost, supplier, dp/mw/fq/as
     // -----------------------------------------------------------------------
     let graphifyKB = null;
     const kbNodes = new Map();
     const kbOutEdges = new Map();
+    const kbInEdges = new Map();
     const kbByCompName = new Map();
+    const PLACED_GRAPH_STORAGE_KEY = 'house4d_placed_graph_v1';
+    const SUPPLIER_LABEL_MAP = {
+      'supplier:custom_millwork': '全屋定制供应商',
+      'supplier:doors_windows': '门窗幕墙供应商',
+      'supplier:construction': '施工方（土建/水电）',
+      'supplier:lighting_decor': '灯光/软装供应商',
+      'supplier:bath_hardware': '卫浴洁具五金供应商',
+    };
+
+    function computeDiscountForSupplierCount(cnt) {
+      if (cnt >= 30) return { rate: 0.88, label: '整屋打包 88折' };
+      if (cnt >= 15) return { rate: 0.92, label: '批量集采 92折' };
+      if (cnt >= 5) return { rate: 0.95, label: '多件联购 95折' };
+      return { rate: 0.98, label: '会员首单 98折' };
+    }
+
+    function _rebuildInEdgesIndex() {
+      kbInEdges.clear();
+      for (const list of kbOutEdges.values()) {
+        for (const e of list) {
+          if (!kbInEdges.has(e.target)) kbInEdges.set(e.target, []);
+          kbInEdges.get(e.target).push(e);
+        }
+      }
+    }
+
+    function _refreshSupplierNodeMeta(supplierId) {
+      if (!supplierId) return;
+      const inList = (kbInEdges.get(supplierId) || []).filter((e) => e.relation === 'SUPPLIED_BY');
+      const seen = new Set();
+      const compLabels = [];
+      for (const e of inList) {
+        if (seen.has(e.source)) continue;
+        seen.add(e.source);
+        const nd = kbNodes.get(e.source);
+        compLabels.push(nd?.label || e.source.replace(/^comp:/, ''));
+      }
+      const cnt = inList.length;
+      const disc = computeDiscountForSupplierCount(cnt);
+      const sNode = kbNodes.get(supplierId) || {
+        id: supplierId,
+        kind: 'supplier',
+        label: SUPPLIER_LABEL_MAP[supplierId] || supplierId,
+        community: 'kb_suppliers',
+        meta: {},
+      };
+      sNode.meta = {
+        ...(sNode.meta || {}),
+        component_count: cnt,
+        discount_rate: disc.rate,
+        discount_label: disc.label,
+        sample_components: compLabels.slice(0, 10),
+      };
+      kbNodes.set(supplierId, sNode);
+      return { supplierId, label: sNode.label, componentCount: cnt, discountRate: disc.rate, discountLabel: disc.label, components: compLabels };
+    }
+
+    function getSupplierBundleInfo(supplierId) {
+      if (!supplierId) return { supplierId: '', label: '未指定', componentCount: 0, discountRate: 0.98, discountLabel: '会员首单 98折', components: [] };
+      if (kbInEdges.size > 0) {
+        const inList = (kbInEdges.get(supplierId) || []).filter((e) => e.relation === 'SUPPLIED_BY');
+        const seen = new Set();
+        const comps = [];
+        for (const e of inList) {
+          if (seen.has(e.source)) continue;
+          seen.add(e.source);
+          const nd = kbNodes.get(e.source);
+          comps.push(nd?.label || e.source.replace(/^comp:/, ''));
+        }
+        const sNode = kbNodes.get(supplierId);
+        const disc = computeDiscountForSupplierCount(inList.length);
+        return {
+          supplierId,
+          label: sNode?.label || SUPPLIER_LABEL_MAP[supplierId] || supplierId,
+          componentCount: inList.length,
+          discountRate: disc.rate,
+          discountLabel: disc.label,
+          components: comps,
+        };
+      }
+      const fb = graphifyKB?.supplier_bundles?.[supplierId];
+      if (fb) {
+        return {
+          supplierId,
+          label: fb.label || SUPPLIER_LABEL_MAP[supplierId] || supplierId,
+          componentCount: fb.component_count || 0,
+          discountRate: fb.discount_rate || 0.98,
+          discountLabel: fb.discount_label || '会员首单 98折',
+          components: fb.sample_components || [],
+        };
+      }
+      return { supplierId, label: SUPPLIER_LABEL_MAP[supplierId] || supplierId, componentCount: 0, discountRate: 0.98, discountLabel: '会员首单 98折', components: [] };
+    }
+
+    function _savePlacedGraphToLocalStorage() {
+      if (typeof localStorage === 'undefined') return;
+      try {
+        const items = [];
+        for (const nd of kbNodes.values()) {
+          if (nd.kind === 'component' && nd.meta?.placed) {
+            const supEdge = (kbOutEdges.get(nd.id) || []).find((e) => e.relation === 'SUPPLIED_BY');
+            items.push({
+              id: nd.id.replace(/^comp:/, ''),
+              label: nd.label,
+              community: nd.community,
+              meta: nd.meta,
+              supplierId: supEdge?.target || 'supplier:custom_millwork',
+            });
+          }
+        }
+        localStorage.setItem(PLACED_GRAPH_STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function upsertComponentIntoGraphDB(asset, opts = {}) {
+      if (!asset || !asset.id) return null;
+      const shortId = String(asset.id).replace(/^comp:/, '');
+      const compId = `comp:${shortId}`;
+      const dimId = `dim:${shortId}`;
+      const floor = asset.floor || '1F';
+      const title = asset.title || shortId;
+      const spec = asset.spec || {};
+      const dimsMm = [
+        Number(spec.widthMm) || 600,
+        Number(spec.depthMm) || 600,
+        Number(spec.heightMm) || 800,
+      ];
+      const posY = Array.isArray(asset.pos) ? Number(asset.pos[1] || 0) : 0;
+      const elevM = [Number(posY.toFixed(2)), Number((posY + dimsMm[2] / 1000).toFixed(2))];
+
+      const tl = `${title} ${shortId}`.toLowerCase();
+      let supplierId = opts.supplierId || asset.supplierId || 'supplier:custom_millwork';
+      let personId = opts.personId || 'person:zhang';
+      let craftId = opts.craftId || 'craft:millwork_lacquer';
+      let costId = opts.costId || 'cost:general_millwork';
+      let conceptId = opts.conceptId || 'concept:CustomMillworkElement';
+      if (!opts.supplierId && !asset.supplierId) {
+        if (/(lamp|light|led|sconce|chandelier|灯)/.test(tl)) {
+          supplierId = 'supplier:lighting_decor'; personId = 'person:lin'; craftId = 'craft:mep_lighting'; costId = 'cost:lighting_mep';
+        } else if (/(door|glass|window|门|窗)/.test(tl)) {
+          supplierId = 'supplier:doors_windows'; personId = 'person:wang'; craftId = 'craft:slim_glass_door'; costId = 'cost:slim_glass_door'; conceptId = 'concept:ArticulableCabinetLeaf';
+        } else if (/(faucet|bath|toilet|sink|水|卫)/.test(tl)) {
+          supplierId = 'supplier:bath_hardware'; personId = 'person:chen'; craftId = 'craft:wet_zone_waterproof'; costId = 'cost:bath_sanitary';
+        } else if (/(sofa|chair|table|bed|桌|椅|床|沙发)/.test(tl)) {
+          supplierId = 'supplier:lighting_decor'; personId = 'person:lin'; craftId = 'craft:soft_furnishing'; costId = 'cost:soft_furnishing';
+        }
+      }
+      asset.supplierId = supplierId;
+
+      const meta = {
+        f: floor,
+        r: `${floor} 实时放置区`,
+        o: conceptId.replace(/^concept:/, ''),
+        m: [spec.material || 'PlacedCustomMaterial'],
+        d: dimsMm,
+        e: elevM,
+        ln: 0,
+        placed: true,
+        dp: `空间实时摆放「${title}」 → 自动贴地/贴墙网格 → 写入图谱并关联 ${SUPPLIER_LABEL_MAP[supplierId] || supplierId}`,
+        mw: { s: 85, t: '3500K 温润自然 · 实时摆放协调检验' },
+        fq: { g: 'E0定制优等', q: `${dimsMm.join('×')}mm · 地面/墙面防撞吸附归位` },
+        as: '当代宋韵极简 · 实时空间选配融入',
+      };
+
+      const prevEdges = kbOutEdges.get(compId) || [];
+      const prevSup = prevEdges.find((e) => e.relation === 'SUPPLIED_BY')?.target;
+
+      kbNodes.set(compId, { id: compId, kind: 'component', label: title, community: `${floor}_Placed`, meta });
+      kbByCompName.set(shortId, kbNodes.get(compId));
+      kbByCompName.set(title, kbNodes.get(compId));
+      kbNodes.set(dimId, {
+        id: dimId,
+        kind: 'dimension',
+        label: `${dimsMm[0]}×${dimsMm[1]}×${dimsMm[2]}mm (标高${elevM[0].toFixed(2)}..${elevM[1].toFixed(2)}m)`,
+        community: `${floor}_Placed`,
+        meta: { d: dimsMm, e: elevM },
+      });
+
+      const newEdges = [
+        { source: compId, target: `file:${floor}.glb`, relation: 'DEFINED_IN_FILE', confidence: 'EXTRACTED' },
+        { source: compId, target: dimId, relation: 'HAS_DIMENSION', confidence: 'EXTRACTED' },
+        { source: compId, target: conceptId, relation: 'HAS_CONCEPT', confidence: 'EXTRACTED' },
+        { source: compId, target: personId, relation: 'OWNED_BY_PERSON', confidence: 'EXTRACTED' },
+        { source: compId, target: 'person:designer', relation: 'OWNED_BY_PERSON', confidence: 'INFERRED' },
+        { source: compId, target: craftId, relation: 'USES_CRAFT', confidence: 'EXTRACTED' },
+        { source: compId, target: costId, relation: 'ESTIMATED_COST', confidence: 'EXTRACTED' },
+        { source: compId, target: supplierId, relation: 'SUPPLIED_BY', confidence: 'EXTRACTED' },
+      ];
+      kbOutEdges.set(compId, newEdges);
+      _rebuildInEdgesIndex();
+      if (prevSup && prevSup !== supplierId) _refreshSupplierNodeMeta(prevSup);
+      const bundle = _refreshSupplierNodeMeta(supplierId);
+      if (!opts.skipStorage) _savePlacedGraphToLocalStorage();
+
+      if (!opts.skipServer && typeof fetch === 'function' && typeof API_BASE !== 'undefined') {
+        try {
+          fetch(`${API_BASE}/api/graph/place`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: shortId,
+              label: title,
+              floor,
+              supplierId,
+              personId,
+              craftId,
+              costId,
+              conceptId,
+              dimsMm,
+              elevM,
+              materials: meta.m,
+              dp: meta.dp,
+              mw: meta.mw,
+              fq: meta.fq,
+              as: meta.as,
+            }),
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      if (!opts.skipRender && typeof renderDualStagePanels === 'function') {
+        renderDualStagePanels(selectedMesh);
+      }
+      return { compId, supplierId, bundle, edgeCount: newEdges.length };
+    }
+
+    function removeComponentFromGraphDB(assetId, opts = {}) {
+      if (!assetId) return { deleted: false };
+      const shortId = String(assetId).replace(/^comp:/, '');
+      const compId = `comp:${shortId}`;
+      const dimId = `dim:${shortId}`;
+      const prevNode = kbNodes.get(compId);
+      const prevSup = (kbOutEdges.get(compId) || []).find((e) => e.relation === 'SUPPLIED_BY')?.target;
+      const existed = kbNodes.delete(compId);
+      kbNodes.delete(dimId);
+      kbOutEdges.delete(compId);
+      kbByCompName.delete(shortId);
+      if (prevNode?.label) kbByCompName.delete(prevNode.label);
+      _rebuildInEdgesIndex();
+      if (prevSup) _refreshSupplierNodeMeta(prevSup);
+      if (!opts.skipStorage) _savePlacedGraphToLocalStorage();
+
+      if (!opts.skipServer && typeof fetch === 'function' && typeof API_BASE !== 'undefined') {
+        try {
+          fetch(`${API_BASE}/api/graph/component/${encodeURIComponent(shortId)}`, { method: 'DELETE' }).catch(() => {});
+        } catch (_) {}
+      }
+      if (!opts.skipRender && typeof renderDualStagePanels === 'function') {
+        renderDualStagePanels(selectedMesh);
+      }
+      return { deleted: existed, compId, supplierBundle: prevSup ? getSupplierBundleInfo(prevSup) : null };
+    }
+
+    function rewireComponentSupplierInGraph(meshKey, newSupplierId) {
+      if (!meshKey || !newSupplierId) return null;
+      const compNode = kbByCompName.get(meshKey) || kbNodes.get(`comp:${meshKey}`);
+      if (!compNode) return null;
+      const outs = kbOutEdges.get(compNode.id) || [];
+      let prevSup = '';
+      let replaced = false;
+      for (const e of outs) {
+        if (e.relation === 'SUPPLIED_BY') {
+          prevSup = e.target;
+          e.target = newSupplierId;
+          replaced = true;
+        }
+      }
+      if (!replaced) outs.push({ source: compNode.id, target: newSupplierId, relation: 'SUPPLIED_BY', confidence: 'INFERRED' });
+      kbOutEdges.set(compNode.id, outs);
+      _rebuildInEdgesIndex();
+      if (prevSup && prevSup !== newSupplierId) _refreshSupplierNodeMeta(prevSup);
+      const bd = _refreshSupplierNodeMeta(newSupplierId);
+      if (compNode.meta?.placed) _savePlacedGraphToLocalStorage();
+      return bd;
+    }
+
+    function selectAndFocusMeshByName(meshName) {
+      if (!meshName) return false;
+      let target = typeof findMeshInFloor === 'function' ? findMeshInFloor(null, meshName) : null;
+      if (!target && typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+        customAssetsGroup.traverse((ch) => {
+          if (!target && ch.isMesh && (ch.name === meshName || ch.userData?.placedId === meshName || ch.userData?.placedRoot?.userData?.placedTitle === meshName)) {
+            target = ch;
+          }
+        });
+      }
+      if (!target) {
+        if (typeof showToast === 'function') showToast(`未在当前模型中定位到「${meshName}」`);
+        return false;
+      }
+      const fk = typeof detectFloor === 'function' ? detectFloor(target) : (target.userData?.floor || '1F');
+      if (typeof ensureFloorVisible === 'function') ensureFloorVisible(fk);
+      selectedMesh = target;
+      lastClickedHit = null;
+      target.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(target);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      if (typeof flyCamera === 'function') {
+        flyCamera([ctr.x + 1.85, ctr.y + 1.35, ctr.z + 2.05], [ctr.x, ctr.y, ctr.z], fk);
+      }
+      if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+      if (typeof renderDualStagePanels === 'function') renderDualStagePanels(target);
+      if (typeof markDirty === 'function') markDirty(6);
+      if (typeof showToast === 'function') showToast(`已跳转至同厂构件：${target.name}`);
+      return true;
+    }
 
     async function initGraphifyKB() {
       if (graphifyKB) return graphifyKB;
@@ -10320,6 +10752,7 @@
       graphifyKB = data;
       kbNodes.clear();
       kbOutEdges.clear();
+      kbInEdges.clear();
       kbByCompName.clear();
       for (const n of data.nodes) {
         kbNodes.set(n.id, n);
@@ -10329,11 +10762,31 @@
         if (!kbOutEdges.has(e.source)) kbOutEdges.set(e.source, []);
         kbOutEdges.get(e.source).push(e);
       }
+      _rebuildInEdgesIndex();
+      // Hydrate any locally saved placed components into live Graph index
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PLACED_GRAPH_STORAGE_KEY) || '[]');
+          if (Array.isArray(saved)) {
+            for (const p of saved) {
+              if (p?.id) {
+                upsertComponentIntoGraphDB(
+                  { id: p.id, title: p.label, floor: p.meta?.f || '1F', spec: { widthMm: p.meta?.d?.[0], depthMm: p.meta?.d?.[1], heightMm: p.meta?.d?.[2], material: p.meta?.m?.[0] }, supplierId: p.supplierId },
+                  { skipServer: true, skipStorage: true, skipRender: true }
+                );
+              }
+            }
+          }
+        } catch (_) {}
+      }
     }
 
-    function queryGraphifyComponentSubgraph(meshName) {
-      if (!meshName || !kbByCompName.size) return null;
-      const compNode = kbByCompName.get(meshName) || kbNodes.get(`comp:${meshName}`);
+    function queryGraphifyComponentSubgraph(meshOrName) {
+      const lookup = typeof meshOrName === 'string'
+        ? meshOrName
+        : (meshOrName?.userData?.placedId || meshOrName?.userData?.placedRoot?.userData?.placedId || meshOrName?.name || '');
+      if (!lookup || !kbByCompName.size) return null;
+      const compNode = kbByCompName.get(lookup) || kbNodes.get(`comp:${lookup}`);
       if (!compNode) return null;
       const buckets = {
         file: [],
@@ -10483,10 +10936,13 @@
       const info = inferComponentDisplayAndPreset(name, fk);
       const showPrice = canUserSeePrice();
       const { lc, bom } = matchExactLifecycleOrBomForMesh(name, fk);
-      const sg = queryGraphifyComponentSubgraph(name);
+      const sg = queryGraphifyComponentSubgraph(mesh);
       const b = sg?.buckets;
+      const gm = sg?.compNode?.meta || {};
+      const supNode = b?.supplier?.[0]?.node;
+      const supBundle = supNode ? getSupplierBundleInfo(supNode.id) : null;
 
-      const lines = [`【Graphify 构件 7 维知识档案 · ${sg?.compNode?.meta?.r || info.title}】`];
+      const lines = [`【Graphify 构件 9 维知识档案 · ${gm.r || info.title}】`];
       lines.push(`· ① 构件/概念：${name}（${ont.label}${b?.concept?.length ? ` · ${b.concept.map((x) => x.node.label).join('、')}` : ''}）`);
       if (dimModifiedMeshes.has(mesh) && mesh.userData?._origBoxSize) {
         const ob = mesh.userData._origBoxSize;
@@ -10494,17 +10950,19 @@
       } else {
         lines.push(`· ② 实测尺寸 [EXTRACTED]：${b?.dimension?.[0]?.node?.label || `${wMm}×${dMm}×${hMm}mm (标高${box.min.y.toFixed(2)}..${box.max.y.toFixed(2)}m)`}`);
       }
-      lines.push(`· ③ 关联文件：${b?.file?.length ? b.file.map((x) => x.node.label).join('、') : `${fk}.glb`}${sg?.compNode?.meta?.ln ? `（build 脚本 L${sg.compNode.meta.ln}）` : ''}`);
+      lines.push(`· ③ 关联文件：${b?.file?.length ? b.file.map((x) => x.node.label).join('、') : `${fk}.glb`}${gm.ln ? `（build 脚本 L${gm.ln}）` : ''}`);
       lines.push(`· ④ 表面材质与工艺：${matSummary}${b?.craft?.length ? ` ｜ 工艺：${b.craft[0].node.label}` : ''}${triCount ? `（${triCount.toLocaleString()} tris · ${stageName}）` : ''}`);
-      lines.push(`· ⑤ 人员与供货商：${b?.person?.length ? b.person.map((x) => x.node.label).join('、') : '室内主案设计师'} ｜ 供货商：${b?.supplier?.length ? b.supplier.map((x) => x.node.label).join('、') : '全屋定制供应商'}`);
+      lines.push(`· ⑤ 施工人员与供应商：${b?.person?.length ? b.person.map((x) => x.node.label).join('、') : '室内主案设计师'} ｜ 供应商：${supNode ? `${supNode.label}（1:N联供 ${supBundle?.componentCount || 0} 件）` : '全屋定制供应商'}`);
+      lines.push(`· ⑥ 决策路径与质量：${gm.dp || '主案平面校核 → 供应链入库'} ｜ 质量 ${gm.fq?.g || 'E0优等'} · 材料温度 ${gm.mw?.s ?? 85}/100（${gm.mw?.t || '温润哑光'}）｜ 风格：${gm.as || '宋代极简美学'}`);
 
       if (showPrice) {
         const costTxt = bom?.totalPrice
           ? `¥${Number(bom.totalPrice).toLocaleString()}（${bom.name}）`
           : (b?.cost?.length ? b.cost[0].node.label : '按深化清单核算');
-        lines.push(`· ⑥ 关联造价：${costTxt}`);
+        const discTxt = supBundle ? ` ｜ 1:N集采折扣：${supBundle.discountLabel}` : '';
+        lines.push(`· ⑦ 关联造价与折扣：${costTxt}${discTxt}`);
       } else {
-        lines.push('· ⑥ 关联造价：已按当前供应商权限隐藏价格字段');
+        lines.push('· ⑦ 关联造价与折扣：已按当前供应商权限隐藏价格与折扣字段');
       }
       if (b?.retrofit?.length) {
         const rcCost = b.retrofit.find((x) => x.node.kind === 'cost')?.node;

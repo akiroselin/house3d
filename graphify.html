@@ -230,7 +230,7 @@
   <header>
     <a class="back-btn" id="back-3d-btn" href="index.html">← 返回 3D 主页</a>
     <div class="title-wrap">
-      <h1>Graphify 全屋知识图谱（文件 · 人员 · 概念 · 尺寸 · 工艺 · 造价 · 供货商）</h1>
+      <h1>Graphify 全屋知识图谱（9 维关联 · 1:N 供应商折扣与实时摆放图库）</h1>
       <div class="title-sub" id="kb-stats-line">正在加载 graphify-out/graph.json ...</div>
     </div>
     <div class="search-box">
@@ -266,7 +266,7 @@
         <div style="font-size:13.5px;font-weight:700;word-break:break-all;" id="det-title">-</div>
         <div style="font-size:11px;color:var(--muted);font-family:var(--mono);" id="det-meta">-</div>
       </div>
-      <div class="sec-title">7 维关联子图（点击可跳钻邻接节点）</div>
+      <div class="sec-title">9 维关联子图 · 1:N 联供（点击可跳钻邻接节点）</div>
       <div id="det-facets" style="display:flex;flex-direction:column;gap:7px;"></div>
     </aside>
   </div>
@@ -299,7 +299,9 @@
       legendEl.appendChild(span);
     });
 
-    const resp = await fetch('./graphify-out/graph.json?v=20261204_opt92');
+    const curRoleParam = String(params.get('role') || '');
+    const isSupplierView = /供应商|supplier/i.test(curRoleParam);
+    const resp = await fetch('./graphify-out/graph.json?v=20261204_opt94');
     const graph = await resp.json();
     const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
     const outEdges = new Map();
@@ -311,8 +313,48 @@
       inEdges.get(e.target).push(e);
     }
 
+    // Merge placed components recorded via localStorage into the graph explorer
+    try {
+      const placedSaved = JSON.parse(localStorage.getItem('house4d_placed_graph_v1') || '[]');
+      if (Array.isArray(placedSaved)) {
+        for (const p of placedSaved) {
+          if (!p?.id) continue;
+          const cid = `comp:${p.id}`;
+          const did = `dim:${p.id}`;
+          const sid = p.supplierId || 'supplier:custom_millwork';
+          const cNode = { id: cid, kind: 'component', label: p.label || p.id, community: p.community || `${p.meta?.f || '1F'}_Placed`, meta: p.meta || {} };
+          if (!nodeById.has(cid)) graph.nodes.push(cNode);
+          nodeById.set(cid, cNode);
+          const dims = p.meta?.d || [600, 600, 800];
+          const el = p.meta?.e || [0, 0.8];
+          const dNode = { id: did, kind: 'dimension', label: `${dims[0]}×${dims[1]}×${dims[2]}mm (标高${Number(el[0]).toFixed(2)}..${Number(el[1]).toFixed(2)}m)`, community: cNode.community, meta: { d: dims, e: el } };
+          nodeById.set(did, dNode);
+          const addedEdges = [
+            { source: cid, target: did, relation: 'HAS_DIMENSION', confidence: 'EXTRACTED' },
+            { source: cid, target: sid, relation: 'SUPPLIED_BY', confidence: 'EXTRACTED' },
+            { source: cid, target: `file:${p.meta?.f || '1F'}.glb`, relation: 'DEFINED_IN_FILE', confidence: 'EXTRACTED' },
+            { source: cid, target: 'person:zhang', relation: 'OWNED_BY_PERSON', confidence: 'EXTRACTED' },
+            { source: cid, target: 'craft:millwork_lacquer', relation: 'USES_CRAFT', confidence: 'EXTRACTED' },
+          ];
+          outEdges.set(cid, addedEdges);
+          for (const ae of addedEdges) {
+            if (!inEdges.has(ae.target)) inEdges.set(ae.target, []);
+            inEdges.get(ae.target).push(ae);
+          }
+        }
+      }
+    } catch (_) {}
+
+    function computeSupBundle(sid) {
+      const ins = (inEdges.get(sid) || []).filter((e) => e.relation === 'SUPPLIED_BY');
+      const uniqueIds = Array.from(new Set(ins.map((e) => e.source)));
+      const cnt = ins.length || nodeById.get(sid)?.meta?.component_count || 0;
+      const dLabel = cnt >= 30 ? '整屋打包 88折' : cnt >= 15 ? '批量集采 92折' : cnt >= 5 ? '多件联购 95折' : '会员首单 98折';
+      return { cnt, dLabel, uniqueIds };
+    }
+
     document.getElementById('kb-stats-line').textContent =
-      `Schema ${graph.schema_version} · 构件覆盖 ${graph.stats.coverage_7facets} · ${graph.stats.total_nodes} 节点 / ${graph.stats.total_edges} 关系 (${graph.stats.communities} 空间社区)`;
+      `Schema ${graph.schema_version} · 构件覆盖 ${graph.stats.coverage_7facets} (${graph.stats.schema_facets || 9}维) · ${nodeById.size} 节点 / ${graph.stats.total_edges} 关系 (${graph.stats.communities} 空间社区)`;
 
     document.getElementById('kb-stat-grid').innerHTML = [
       ['构件全覆盖', graph.stats.coverage_7facets],
@@ -476,24 +518,70 @@
 
       const rels = [
         ...(outEdges.get(nid) || []).map((e) => ({ edge: e, node: nodeById.get(e.target) })),
-        ...(inEdges.get(nid) || []).slice(0, 20).map((e) => ({ edge: e, node: nodeById.get(e.source) })),
+        ...(inEdges.get(nid) || []).slice(0, node.kind === 'supplier' ? 40 : 20).map((e) => ({ edge: e, node: nodeById.get(e.source) })),
       ].filter((x) => x.node);
 
       const facetsEl = document.getElementById('det-facets');
       facetsEl.innerHTML = '';
+
+      if (node.kind === 'component' && (m.dp || m.mw || m.fq || m.as)) {
+        const supEdge = (outEdges.get(nid) || []).find((e) => e.relation === 'SUPPLIED_BY');
+        const supBd = supEdge ? computeSupBundle(supEdge.target) : null;
+        const c9 = document.createElement('div');
+        c9.className = 'facet-card';
+        c9.style.borderColor = 'rgba(125, 211, 252, 0.45)';
+        c9.innerHTML = `
+          <div class="facet-head">
+            <span style="color:#7DD3FC;">9 维全景档案 (设计 + 温度 + 质量 + 折扣)</span>
+            <span class="badge ext">${m.placed ? 'LIVE PLACED' : 'SCHEMA v1.1'}</span>
+          </div>
+          <div class="facet-val" style="font-size:11.5px;">
+            ${m.dp ? `<div><strong>决策路径：</strong>${m.dp}</div>` : ''}
+            ${m.mw ? `<div><strong>材料温度：</strong>${m.mw.s}/100 · ${m.mw.t}</div>` : ''}
+            ${m.fq ? `<div><strong>功能质量：</strong>${m.fq.g} · ${m.fq.q}</div>` : ''}
+            ${m.as ? `<div><strong>艺术风格：</strong>${m.as}</div>` : ''}
+            ${supBd ? `<div><strong>1:N 联供：</strong>共 ${supBd.cnt} 件${isSupplierView ? '（价格折扣按权限隐藏）' : ` · ${supBd.dLabel}`}</div>` : ''}
+          </div>
+        `;
+        facetsEl.appendChild(c9);
+      }
+
+      if (node.kind === 'supplier') {
+        const bd = computeSupBundle(nid);
+        const supCard = document.createElement('div');
+        supCard.className = 'facet-card';
+        supCard.style.borderColor = 'rgba(45, 212, 191, 0.55)';
+        supCard.innerHTML = `
+          <div class="facet-head">
+            <span style="color:#2DD4BF;">1:N 供应商联供统计</span>
+            <span class="badge ext">${bd.cnt} COMPONENTS</span>
+          </div>
+          <div class="facet-val" style="font-size:11.5px;">
+            <div><strong>对应构件总数：</strong>${bd.cnt} 件（下面展示前 ${Math.min(40, bd.cnt)} 件可点选跳钻）</div>
+            <div><strong>集采折扣档位：</strong>${isSupplierView ? '已按供应商视角隐藏折扣数值' : bd.dLabel}</div>
+          </div>
+        `;
+        facetsEl.appendChild(supCard);
+      }
+
       for (const item of rels) {
+        if (isSupplierView && item.node.kind === 'cost') continue;
         const nkm = KIND_META[item.node.kind] || KIND_META.concept;
         const card = document.createElement('div');
         card.className = 'facet-card';
         const isExt = item.edge.confidence === 'EXTRACTED';
         const extra = item.node.meta?.steps ? `<div style="font-size:11px;color:#CBD5E1;margin-top:4px;line-height:1.5;">${item.node.meta.steps.join('<br/>')}</div>` : '';
-        const brk = item.node.meta?.breakdown ? `<div style="font-size:11px;color:#CBD5E1;margin-top:3px;">${item.node.meta.breakdown}</div>` : '';
+        const brk = (!isSupplierView && item.node.meta?.breakdown) ? `<div style="font-size:11px;color:#CBD5E1;margin-top:3px;">${item.node.meta.breakdown}</div>` : '';
+        const supExtra = item.node.kind === 'supplier' ? (() => {
+          const sbd = computeSupBundle(item.node.id);
+          return `<div style="font-size:10.5px;color:#6EE7B7;margin-top:2px;">1:N 联供 ${sbd.cnt} 件${isSupplierView ? '' : ` · ${sbd.dLabel}`}</div>`;
+        })() : '';
         card.innerHTML = `
           <div class="facet-head">
             <span style="color:${nkm.color};">${nkm.label} · ${item.edge.relation}</span>
             <span class="badge ${isExt ? 'ext' : 'inf'}">${item.edge.confidence}</span>
           </div>
-          <div class="facet-val"><button type="button" data-jump="${item.node.id}">${item.node.label}</button>${extra}${brk}</div>
+          <div class="facet-val"><button type="button" data-jump="${item.node.id}">${item.node.label}</button>${supExtra}${extra}${brk}</div>
         `;
         card.querySelector('[data-jump]')?.addEventListener('click', () => selectNode(item.node.id));
         facetsEl.appendChild(card);
