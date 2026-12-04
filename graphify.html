@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graphify 全屋知识图谱工作台 · 筑境 4D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0B0D12;
+      --surface: rgba(15, 19, 28, 0.92);
+      --surface-soft: rgba(255, 255, 255, 0.035);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-gold: rgba(200, 169, 110, 0.45);
+      --gold: #C8A96E;
+      --gold-bright: #E4C78D;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --font: 'Outfit', -apple-system, 'PingFang SC', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: rgba(11, 13, 18, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111317;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .back-btn:hover { background: var(--gold-bright); transform: translateY(-1px); }
+    .title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .title-wrap h1 { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+    .title-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+    }
+    input, select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: var(--font);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 370px;
+      min-height: calc(100vh - 58px);
+    }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 58px);
+    }
+    aside.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--gold);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stat-card {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .stat-card .v { font-size: 15px; font-weight: 700; font-family: var(--mono); color: var(--text); }
+    .stat-card .k { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: rgba(200, 169, 110, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+    .node-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      text-align: left;
+      color: var(--text);
+    }
+    .node-item:hover, .node-item.active {
+      border-color: var(--gold);
+      background: rgba(200, 169, 110, 0.14);
+    }
+    .node-item .sub { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+    main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 45%, rgba(200, 169, 110, 0.08), transparent 62%), var(--bg-base);
+    }
+    #kb-canvas { width: 100%; height: 100%; min-height: 460px; display: block; cursor: pointer; }
+    .legend {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(11, 13, 18, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+    }
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+    .lg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .facet-card {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .facet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 9.5px;
+      font-family: var(--mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ext { border-color: rgba(52, 211, 153, 0.5); color: #6EE7B7; }
+    .badge.inf { border-color: rgba(56, 189, 248, 0.5); color: #7DD3FC; }
+    .facet-val { font-size: 12px; color: var(--text); line-height: 1.45; }
+    .facet-val button {
+      background: none;
+      border: none;
+      color: var(--gold-bright);
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back-btn" id="back-3d-btn" href="index.html">← 返回 3D 主页</a>
+    <div class="title-wrap">
+      <h1>Graphify 全屋知识图谱（文件 · 人员 · 概念 · 尺寸 · 工艺 · 造价 · 供货商）</h1>
+      <div class="title-sub" id="kb-stats-line">正在加载 graphify-out/graph.json ...</div>
+    </div>
+    <div class="search-box">
+      <input id="kb-search" type="search" placeholder="搜索构件名、玻璃门、隐形门、陈工、造价..." style="flex:1;" />
+      <select id="kb-floor-filter">
+        <option value="ALL">全部楼层</option>
+        <option value="1F">1F 一层</option>
+        <option value="2F">2F 二层</option>
+        <option value="B1">B1 夹层</option>
+        <option value="B2">B2 地下室</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="sec-title">图谱全量审计</div>
+      <div class="stat-grid" id="kb-stat-grid"></div>
+      <div class="sec-title">节点类别筛选</div>
+      <div class="filter-row" id="kb-kind-filters"></div>
+      <div class="sec-title">节点清单 (<span id="kb-list-cnt">0</span>)</div>
+      <div class="node-list" id="kb-node-list"></div>
+    </aside>
+
+    <main>
+      <canvas id="kb-canvas"></canvas>
+      <div class="legend" id="kb-legend"></div>
+    </main>
+
+    <aside class="right">
+      <div class="sec-title">当前聚焦节点</div>
+      <div class="facet-card" style="border-color: var(--border-gold);">
+        <div style="font-size:13.5px;font-weight:700;word-break:break-all;" id="det-title">-</div>
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono);" id="det-meta">-</div>
+      </div>
+      <div class="sec-title">7 维关联子图（点击可跳钻邻接节点）</div>
+      <div id="det-facets" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </aside>
+  </div>
+
+  <script type="module">
+    const KIND_META = {
+      component: { label: '3D构件', color: '#E4C78D' },
+      file:      { label: '文件',   color: '#60A5FA' },
+      person:    { label: '人员',   color: '#34D399' },
+      concept:   { label: '概念',   color: '#A78BFA' },
+      dimension: { label: '尺寸',   color: '#FBBF24' },
+      craft:     { label: '工艺',   color: '#FB923C' },
+      cost:      { label: '造价',   color: '#F472B6' },
+      supplier:  { label: '供货商', color: '#2DD4BF' },
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const backBtn = document.getElementById('back-3d-btn');
+    if (backBtn) {
+      const carry = new URLSearchParams();
+      ['role', 'name', 'apiBase'].forEach((k) => { if (params.get(k)) carry.set(k, params.get(k)); });
+      if (carry.toString()) backBtn.href = `index.html?${carry.toString()}`;
+    }
+
+    const legendEl = document.getElementById('kb-legend');
+    Object.entries(KIND_META).forEach(([k, v]) => {
+      const span = document.createElement('span');
+      span.className = 'lg-item';
+      span.innerHTML = `<i class="lg-dot" style="background:${v.color}"></i>${v.label}`;
+      legendEl.appendChild(span);
+    });
+
+    const resp = await fetch('./graphify-out/graph.json?v=20261204_opt92');
+    const graph = await resp.json();
+    const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
+    const outEdges = new Map();
+    const inEdges = new Map();
+    for (const e of graph.edges) {
+      if (!outEdges.has(e.source)) outEdges.set(e.source, []);
+      outEdges.get(e.source).push(e);
+      if (!inEdges.has(e.target)) inEdges.set(e.target, []);
+      inEdges.get(e.target).push(e);
+    }
+
+    document.getElementById('kb-stats-line').textContent =
+      `Schema ${graph.schema_version} · 构件覆盖 ${graph.stats.coverage_7facets} · ${graph.stats.total_nodes} 节点 / ${graph.stats.total_edges} 关系 (${graph.stats.communities} 空间社区)`;
+
+    document.getElementById('kb-stat-grid').innerHTML = [
+      ['构件全覆盖', graph.stats.coverage_7facets],
+      ['图谱总边数', graph.stats.total_edges],
+      ['EXTRACTED', graph.stats.extracted_edges],
+      ['INFERRED', graph.stats.inferred_edges],
+    ].map(([k, v]) => `<div class="stat-card"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+
+    let activeKind = 'component';
+    let activeFloor = 'ALL';
+    let searchQ = '';
+    let focusedId = 'comp:2F_Door_SW_LaundryEntry_Leaf_Glass';
+
+    const focusParam = params.get('focus');
+    if (focusParam) {
+      const c1 = nodeById.has(focusParam) ? focusParam : `comp:${focusParam}`;
+      if (nodeById.has(c1)) focusedId = c1;
+    } else if (!nodeById.has(focusedId) && graph.nodes.length) {
+      focusedId = graph.nodes[0].id;
+    }
+
+    const kindRow = document.getElementById('kb-kind-filters');
+    [['ALL', '全部'], ...Object.entries(KIND_META).map(([k, v]) => [k, v.label])].forEach(([k, lbl]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (k === activeKind ? ' active' : '');
+      b.textContent = lbl;
+      b.addEventListener('click', () => {
+        activeKind = k;
+        kindRow.querySelectorAll('.pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderNodeList();
+      });
+      kindRow.appendChild(b);
+    });
+
+    function renderNodeList() {
+      const q = searchQ.trim().toLowerCase();
+      const hits = graph.nodes.filter((n) => {
+        if (activeKind !== 'ALL' && n.kind !== activeKind) return false;
+        if (activeFloor !== 'ALL') {
+          const nf = n.meta?.f || (n.id.startsWith('comp:') ? n.id.slice(5, 7) : '');
+          if (n.kind === 'component' && nf !== activeFloor) return false;
+        }
+        if (q) {
+          const hay = `${n.id} ${n.label} ${n.meta?.r || ''} ${(n.meta?.m || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('kb-list-cnt').textContent = String(hits.length);
+      const box = document.getElementById('kb-node-list');
+      box.innerHTML = '';
+      for (const n of hits.slice(0, 120)) {
+        const km = KIND_META[n.kind] || KIND_META.component;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'node-item' + (n.id === focusedId ? ' active' : '');
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i class="lg-dot" style="background:${km.color};margin-right:6px;"></i>${n.label}</span><span class="sub">${n.meta?.f || km.label}</span>`;
+        btn.addEventListener('click', () => selectNode(n.id));
+        box.appendChild(btn);
+      }
+    }
+
+    let canvasHits = [];
+    function drawSubgraphCanvas(centerNode, neighbors) {
+      const canvas = document.getElementById('kb-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(420, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      const R = Math.min(W, H) * 0.34;
+      canvasHits = [];
+
+      const count = neighbors.length;
+      neighbors.forEach((nb, idx) => {
+        const ang = (Math.PI * 2 * idx) / Math.max(1, count) - Math.PI / 2;
+        const nx = cx + Math.cos(ang) * R;
+        const ny = cy + Math.sin(ang) * R;
+        const km = KIND_META[nb.node.kind] || KIND_META.concept;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(nx, ny);
+        ctx.strokeStyle = nb.edge.confidence === 'EXTRACTED' ? 'rgba(52, 211, 153, 0.55)' : 'rgba(56, 189, 248, 0.45)';
+        ctx.setLineDash(nb.edge.confidence === 'EXTRACTED' ? [] : [4, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Edge relation label
+        const mx = (cx + nx) * 0.5;
+        const my = (cy + ny) * 0.5;
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(nb.edge.relation.replace(/_/g, ' '), mx, my - 3);
+
+        // Neighbor circle
+        ctx.beginPath();
+        ctx.arc(nx, ny, 14, 0, Math.PI * 2);
+        ctx.fillStyle = km.color;
+        ctx.fill();
+        ctx.strokeStyle = '#0B0D12';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Node text
+        const shortLbl = nb.node.label.length > 18 ? nb.node.label.slice(0, 17) + '…' : nb.node.label;
+        ctx.fillStyle = '#F1F5F9';
+        ctx.font = '600 11px "Outfit", sans-serif';
+        ctx.textAlign = Math.cos(ang) > 0.25 ? 'left' : (Math.cos(ang) < -0.25 ? 'right' : 'center');
+        const tx = nx + Math.cos(ang) * 20;
+        const ty = ny + Math.sin(ang) * 20 + 4;
+        ctx.fillText(`[${km.label}] ${shortLbl}`, tx, ty);
+
+        canvasHits.push({ id: nb.node.id, x: nx, y: ny, r: 18 });
+      });
+
+      // Center node
+      const cm = KIND_META[centerNode.kind] || KIND_META.component;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = cm.color;
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 12.5px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(centerNode.label, cx, cy + 40);
+    }
+
+    function selectNode(nid) {
+      const node = nodeById.get(nid);
+      if (!node) return;
+      focusedId = nid;
+      const km = KIND_META[node.kind] || KIND_META.component;
+
+      document.getElementById('det-title').textContent = `[${km.label}] ${node.label}`;
+      const m = node.meta || {};
+      const parts = [];
+      if (m.f) parts.push(`楼层 ${m.f}`);
+      if (m.r) parts.push(m.r);
+      if (m.o) parts.push(`BFO:${m.o}`);
+      if (m.ln) parts.push(`建模脚本 L${m.ln}`);
+      if (m.m?.length) parts.push(`材质: ${m.m.join(', ')}`);
+      if (m.role) parts.push(m.role);
+      if (m.scope) parts.push(m.scope);
+      if (m.summary) parts.push(m.summary);
+      document.getElementById('det-meta').textContent = parts.join(' · ') || node.id;
+
+      const rels = [
+        ...(outEdges.get(nid) || []).map((e) => ({ edge: e, node: nodeById.get(e.target) })),
+        ...(inEdges.get(nid) || []).slice(0, 20).map((e) => ({ edge: e, node: nodeById.get(e.source) })),
+      ].filter((x) => x.node);
+
+      const facetsEl = document.getElementById('det-facets');
+      facetsEl.innerHTML = '';
+      for (const item of rels) {
+        const nkm = KIND_META[item.node.kind] || KIND_META.concept;
+        const card = document.createElement('div');
+        card.className = 'facet-card';
+        const isExt = item.edge.confidence === 'EXTRACTED';
+        const extra = item.node.meta?.steps ? `<div style="font-size:11px;color:#CBD5E1;margin-top:4px;line-height:1.5;">${item.node.meta.steps.join('<br/>')}</div>` : '';
+        const brk = item.node.meta?.breakdown ? `<div style="font-size:11px;color:#CBD5E1;margin-top:3px;">${item.node.meta.breakdown}</div>` : '';
+        card.innerHTML = `
+          <div class="facet-head">
+            <span style="color:${nkm.color};">${nkm.label} · ${item.edge.relation}</span>
+            <span class="badge ${isExt ? 'ext' : 'inf'}">${item.edge.confidence}</span>
+          </div>
+          <div class="facet-val"><button type="button" data-jump="${item.node.id}">${item.node.label}</button>${extra}${brk}</div>
+        `;
+        card.querySelector('[data-jump]')?.addEventListener('click', () => selectNode(item.node.id));
+        facetsEl.appendChild(card);
+      }
+
+      drawSubgraphCanvas(node, rels.slice(0, 16));
+      renderNodeList();
+    }
+
+    document.getElementById('kb-canvas').addEventListener('click', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = canvasHits.find((h) => Math.hypot(h.x - x, h.y - y) <= h.r);
+      if (hit) selectNode(hit.id);
+    });
+    document.getElementById('kb-search').addEventListener('input', (e) => {
+      searchQ = e.target.value;
+      if (searchQ.trim()) activeKind = 'ALL';
+      renderNodeList();
+    });
+    document.getElementById('kb-floor-filter').addEventListener('change', (e) => {
+      activeFloor = e.target.value;
+      renderNodeList();
+    });
+    window.addEventListener('resize', () => selectNode(focusedId));
+
+    selectNode(focusedId);
+  </script>
+</body>
+</html>

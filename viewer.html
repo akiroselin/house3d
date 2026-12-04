@@ -1216,6 +1216,7 @@
       </button>
       <span class="hud-cap-sep" aria-hidden="true"></span>
       <a class="hud-seg-btn" href="materials.html" title="打开分房间材料温度板与 3D 实景联动">温度板</a>
+      <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" title="打开 Graphify 全屋 7 维知识图谱（文件/人员/概念/尺寸/工艺/造价/供货商）">知识图谱</a>
     </div>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
       <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
@@ -1763,10 +1764,16 @@
       <div class="qa-chips" id="qa-highlights"></div>
       <div class="qa-footer">
         <span style="font-size:11px;color:var(--text-secondary);" id="qa-privacy-note"></span>
-        <button type="button" class="qa-jump-btn" id="qa-jump-btn" style="display:none;">
-          <span id="qa-jump-txt">定位到该空间</span>
-          <span>→</span>
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a class="qa-jump-btn" id="qa-graph-btn" href="graphify.html" style="display:none;text-decoration:none;border-color:rgba(56,189,248,0.45);color:#7DD3FC;">
+            <span>查看知识图谱</span>
+            <span>→</span>
+          </a>
+          <button type="button" class="qa-jump-btn" id="qa-jump-btn" style="display:none;">
+            <span id="qa-jump-txt">定位到该空间</span>
+            <span>→</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1996,7 +2003,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt91';
+    const VIEWER_BUILD = '20261204_opt92';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2582,7 +2589,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt91';
+    const ASSET_VERSION = '20261204_opt92';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -7928,8 +7935,9 @@
       activateTab('create');
       showToast('请在右侧上传图片后点击「原样平铺到选中面」');
     });
-    document.getElementById('ctx-btn-ask').addEventListener('click', () => {
+    document.getElementById('ctx-btn-ask').addEventListener('click', async () => {
       if (!selectedMesh) return;
+      await initGraphifyKB();
       const fk = detectFloor(selectedMesh);
       const label = `查询构件：${fk ? fk + ' ' : ''}${selectedMesh.name || '当前构件'}`;
       document.getElementById('house-qa-input').value = label;
@@ -9559,6 +9567,164 @@
       return { lc: null, bom: null };
     }
 
+    // -----------------------------------------------------------------------
+    // Graphify Built-In 7-Facet Knowledge Graph Engine (graphify-out/graph.json)
+    // Connects every component to: file, person, concept, dimension, craft, cost, supplier
+    // -----------------------------------------------------------------------
+    let graphifyKB = null;
+    const kbNodes = new Map();
+    const kbOutEdges = new Map();
+    const kbByCompName = new Map();
+
+    async function initGraphifyKB() {
+      if (graphifyKB) return graphifyKB;
+      try {
+        const res = await fetch(`./graphify-out/graph.json?v=${ASSET_VERSION}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        ingestGraphifyData(data);
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function ingestGraphifyData(data) {
+      if (!data || !Array.isArray(data.nodes)) return;
+      graphifyKB = data;
+      kbNodes.clear();
+      kbOutEdges.clear();
+      kbByCompName.clear();
+      for (const n of data.nodes) {
+        kbNodes.set(n.id, n);
+        if (n.kind === 'component' && n.label) kbByCompName.set(n.label, n);
+      }
+      for (const e of (data.edges || [])) {
+        if (!kbOutEdges.has(e.source)) kbOutEdges.set(e.source, []);
+        kbOutEdges.get(e.source).push(e);
+      }
+    }
+
+    function queryGraphifyComponentSubgraph(meshName) {
+      if (!meshName || !kbByCompName.size) return null;
+      const compNode = kbByCompName.get(meshName) || kbNodes.get(`comp:${meshName}`);
+      if (!compNode) return null;
+      const buckets = {
+        file: [],
+        person: [],
+        concept: [],
+        dimension: [],
+        craft: [],
+        cost: [],
+        supplier: [],
+        retrofit: [],
+      };
+      for (const e of (kbOutEdges.get(compNode.id) || [])) {
+        const tn = kbNodes.get(e.target);
+        if (!tn) continue;
+        const item = { node: tn, relation: e.relation, confidence: e.confidence };
+        if (e.relation === 'CAN_CONVERT_TO') {
+          buckets.retrofit.push(item);
+        } else if (buckets[tn.kind]) {
+          buckets[tn.kind].push(item);
+        }
+      }
+      return { compNode, buckets };
+    }
+
+    function extractExplicitFloorFromQuestion(q) {
+      const ql = String(q || '').toLowerCase();
+      if (/(1f|一楼|一层|1层)/.test(ql)) return '1F';
+      if (/(2f|二楼|二层|2层)/.test(ql)) return '2F';
+      if (/(b1|负一|夹层)/.test(ql)) return 'B1';
+      if (/(b2|负二|地下室)/.test(ql)) return 'B2';
+      return '';
+    }
+
+    function answerQuestionWithGraphify(q, mesh, fk) {
+      if (!mesh) return null;
+      const name = mesh.name || '(未命名构件)';
+      const floor = fk || detectFloor(mesh) || '2F';
+      const ql = String(q || '').toLowerCase();
+      const showPrice = canUserSeePrice();
+      const info = inferComponentDisplayAndPreset(name, floor);
+      const sg = queryGraphifyComponentSubgraph(name);
+
+      mesh.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      const liveDimStr = `${Math.round(sz.x * 1000)} × ${Math.round(sz.z * 1000)} × ${Math.round(sz.y * 1000)} mm`;
+
+      const wantHiddenDoor = /(隐形门|平墙门|无框门|暗门)/.test(ql);
+      const wantGlassOrReplace = /(换|改|替换|拆|施工|工艺|做法|怎么改)/.test(ql);
+      const isGlassDoorTarget = /(glass|laundryentry|GlassDoor|Sidelight)/i.test(name) || getMeshMaterialNames(mesh).includes('glass');
+
+      const lines = [];
+      const roomLabel = sg?.compNode?.meta?.r || `${floor} ${info.title}`;
+      const b = sg?.buckets;
+
+      if ((wantHiddenDoor || wantGlassOrReplace) && (isGlassDoorTarget || /(door|leaf)/i.test(name))) {
+        lines.push(`【Graphify 构件精准改造方案 · ${roomLabel}】`);
+        lines.push(`· 当前聚焦构件：${floor} · ${name}（现况：${isGlassDoorTarget ? '玻璃门扇' : '成品门扇'}，实测 ${b?.dimension?.[0]?.node?.label || liveDimStr} [EXTRACTED]）`);
+
+        const retroCraft = b?.retrofit?.find((x) => x.node.kind === 'craft')?.node || kbNodes.get('craft:hidden_door_retrofit');
+        const retroSpec = b?.retrofit?.find((x) => x.node.kind === 'concept')?.node || kbNodes.get('concept:hidden_door_spec');
+        const retroCost = b?.retrofit?.find((x) => x.node.kind === 'cost')?.node || kbNodes.get('cost:hidden_door_retrofit');
+
+        if (wantHiddenDoor && retroCraft) {
+          lines.push(`· 改造核心规范 [INFERRED]：${retroSpec?.meta?.summary || '拆框封墙找平+三维隐形合页+同色平墙门扇'}`);
+          if (Array.isArray(retroCraft.meta?.steps)) {
+            lines.push(`· ${retroCraft.label}：`);
+            retroCraft.meta.steps.forEach((st) => lines.push(`  ${st}`));
+          }
+          if (/laundry|bath|toilet|wet/i.test(name)) {
+            lines.push(`· ${floor} 湿区专注意项：原玻璃门承担了走廊与${roomLabel}间的双向采光；改全封闭隐形门后，门底需留 8–10mm 防潮缝 + 过门石挡水，并建议室内侧增设 4000K 人体感应防潮筒灯。`);
+          }
+        } else if (b?.craft?.length) {
+          lines.push(`· 现行工艺 [EXTRACTED]：${b.craft[0].node.label}`);
+          if (b.craft[0].node.meta?.steps) lines.push(`  ${b.craft[0].node.meta.steps.join(' ')}`);
+        }
+
+        if (b?.file?.length) {
+          const lineRef = sg?.compNode?.meta?.ln ? `（L${sg.compNode.meta.ln}）` : '';
+          lines.push(`· 关联文件 [EXTRACTED]：${b.file.map((x) => x.node.label).join('、')}${lineRef}`);
+        }
+        if (b?.person?.length || b?.supplier?.length) {
+          const ppl = (b?.person || []).map((x) => `${x.node.label}[${x.confidence}]`).join('、');
+          const sups = (b?.supplier || []).map((x) => x.node.label).join('、');
+          lines.push(`· 责任人员与供货商：${ppl || '王队/设计师'} ｜ 供货商：${sups || '门窗幕墙/全屋定制供应商'}`);
+        }
+        if (showPrice) {
+          const cst = wantHiddenDoor && retroCost ? retroCost : b?.cost?.[0]?.node;
+          if (cst) {
+            lines.push(`· 改造/专项造价：${cst.label}${cst.meta?.breakdown ? `（${cst.meta.breakdown}）` : ''}`);
+          }
+        } else {
+          lines.push('· 造价说明：当前身份为供应商，成本造价金额已按权限隐藏。');
+        }
+
+        return {
+          ok: true,
+          answer: lines.join('\n'),
+          highlights: [
+            { label: '目标楼层/空间', value: roomLabel },
+            { label: '实测门扇尺寸', value: liveDimStr },
+            { label: '改造工期', value: wantHiddenDoor ? '12–15 天' : '按排期' },
+            { label: '责任施工/定制', value: (b?.person?.[0]?.node?.label || '王队').split(' ')[0] },
+          ],
+          presetId: info.presetId,
+          presetName: info.presetName,
+          graphFocus: name,
+          priceHidden: !showPrice,
+        };
+      }
+
+      // General question while a component is selected: answer using THIS component's Graphify report + targeted facet note
+      const baseRep = buildSelectedMeshReport(mesh);
+      return baseRep;
+    }
+
     function buildSelectedMeshReport(mesh) {
       if (!mesh) return localHouseAnswer('', '', '');
       mesh.updateMatrixWorld(true);
@@ -9591,25 +9757,38 @@
       const info = inferComponentDisplayAndPreset(name, fk);
       const showPrice = canUserSeePrice();
       const { lc, bom } = matchExactLifecycleOrBomForMesh(name, fk);
+      const sg = queryGraphifyComponentSubgraph(name);
+      const b = sg?.buckets;
 
-      const lines = [`【构件实测档案 · ${info.title}】`];
-      lines.push(`· 构件标识：${name}（${ont.label}）`);
+      const lines = [`【Graphify 构件 7 维知识档案 · ${sg?.compNode?.meta?.r || info.title}】`];
+      lines.push(`· ① 构件/概念：${name}（${ont.label}${b?.concept?.length ? ` · ${b.concept.map((x) => x.node.label).join('、')}` : ''}）`);
       if (dimModifiedMeshes.has(mesh) && mesh.userData?._origBoxSize) {
         const ob = mesh.userData._origBoxSize;
-        lines.push(`· 实测包围盒：当前 ${dimStr}（原始 ${Math.round(ob[0] * 1000)} × ${Math.round(ob[2] * 1000)} × ${Math.round(ob[1] * 1000)} mm，点「还原」可恢复）`);
+        lines.push(`· ② 实测尺寸 [EXTRACTED]：当前 ${dimStr}（原始 ${Math.round(ob[0] * 1000)} × ${Math.round(ob[2] * 1000)} × ${Math.round(ob[1] * 1000)} mm，点「还原」可恢复）`);
       } else {
-        lines.push(`· 实测包围盒：宽 ${wMm} × 深 ${dMm} × 高 ${hMm} mm（底标高 ${box.min.y.toFixed(2)}m ～ 顶 ${box.max.y.toFixed(2)}m）`);
+        lines.push(`· ② 实测尺寸 [EXTRACTED]：${b?.dimension?.[0]?.node?.label || `${wMm}×${dMm}×${hMm}mm (标高${box.min.y.toFixed(2)}..${box.max.y.toFixed(2)}m)`}`);
       }
-      lines.push(`· 表面材质：${matSummary}`);
-      lines.push(`· 施工阶段：${stageName}${triCount ? ` · 几何面数 ${triCount.toLocaleString()} tris` : ''}`);
+      lines.push(`· ③ 关联文件：${b?.file?.length ? b.file.map((x) => x.node.label).join('、') : `${fk}.glb`}${sg?.compNode?.meta?.ln ? `（build 脚本 L${sg.compNode.meta.ln}）` : ''}`);
+      lines.push(`· ④ 表面材质与工艺：${matSummary}${b?.craft?.length ? ` ｜ 工艺：${b.craft[0].node.label}` : ''}${triCount ? `（${triCount.toLocaleString()} tris · ${stageName}）` : ''}`);
+      lines.push(`· ⑤ 人员与供货商：${b?.person?.length ? b.person.map((x) => x.node.label).join('、') : '室内主案设计师'} ｜ 供货商：${b?.supplier?.length ? b.supplier.map((x) => x.node.label).join('、') : '全屋定制供应商'}`);
 
+      if (showPrice) {
+        const costTxt = bom?.totalPrice
+          ? `¥${Number(bom.totalPrice).toLocaleString()}（${bom.name}）`
+          : (b?.cost?.length ? b.cost[0].node.label : '按深化清单核算');
+        lines.push(`· ⑥ 关联造价：${costTxt}`);
+      } else {
+        lines.push('· ⑥ 关联造价：已按当前供应商权限隐藏价格字段');
+      }
+      if (b?.retrofit?.length) {
+        const rcCost = b.retrofit.find((x) => x.node.kind === 'cost')?.node;
+        lines.push(`· ⑦ 可改造路径 [INFERRED]：支持改平墙无框隐形门${showPrice && rcCost ? `（预算 ${rcCost.label}）` : ''}，直接对话「把玻璃门换成隐形门」可出本门专案。`);
+      }
       if (lc) {
         lines.push(`· 生产追踪：${lc.code}「${lc.name}」当前进度【${lc.stage}】${lc.notes ? `（${lc.notes}）` : ''}`);
       }
       if (bom) {
-        let bomLine = `· 对应工艺与五金：${bom.hardware}｜${bom.craft}`;
-        if (showPrice && bom.totalPrice) bomLine += `｜专项预算 ¥${Number(bom.totalPrice).toLocaleString()}`;
-        lines.push(bomLine);
+        lines.push(`· 对应五金工艺：${bom.hardware}｜${bom.craft}`);
       }
 
       const actions = ['「改尺寸(mm)」实测微调', '「材质球」免UV换肤', '「标注修改」记录意见'];
@@ -9624,17 +9803,20 @@
         highlights: [
           { label: '所在楼层', value: fk },
           { label: '实测尺寸', value: dimStr },
-          { label: '构件分类', value: ont.label.replace('BFO:Object · ', '') },
+          { label: '责任人员', value: (b?.person?.[0]?.node?.label || '设计师').split(' ')[0] },
           { label: '主体材质', value: zhMats[0] || '默认材质' },
         ],
         presetId: info.presetId,
         presetName: info.presetName,
+        graphFocus: name,
         priceHidden: !showPrice,
       };
     }
 
     function localHouseAnswer(q, selName = '', fk = '') {
-      const ql = `${q} ${fk} ${selName}`.toLowerCase();
+      const explicitFloor = extractExplicitFloorFromQuestion(q);
+      const anchorFloor = explicitFloor || fk || '';
+      const ql = `${q} ${anchorFloor} ${selName}`.toLowerCase();
       const showPrice = canUserSeePrice();
       let presetId = 'overview';
       let presetName = '全屋鸟瞰';
@@ -9674,7 +9856,7 @@
         blocks.push('【B2 地下室】灰白鱼肚白 800×800 瓷砖；电视墙突出 15 cm 且底部弧弯空心、上方水光灯照射；十字鞋柜离地减半至 175 mm 配石狮子；铝管搭建红酒架；茶座区改放麻将桌、原区仅放置 1 台红色健身动感单车配防滑垫，空间通透不拥挤。');
         hl.push({ label: 'B2 健身区', value: '单台红色健身自行车' });
       }
-      if (/(1f|一层|一楼|餐边柜|门檐|1\.2|藻井|客卫|隐形门|灶台|台面|48|厨房)/.test(ql)) {
+      if ((!anchorFloor || anchorFloor === '1F') && /(1f|一层|一楼|餐边柜|门檐|1\.2|藻井|客卫|隐形门|灶台|台面|48|厨房)/.test(ql)) {
         presetId = '1f_dining'; presetName = '1F 餐厅餐边柜 & 夹丝玻璃';
         blocks.push('【1F 一层】飞檐斗拱餐边柜门檐下净宽 1.20 m，门檐下 4 扇玻璃拉门及两侧通顶夹丝玻璃门（1.034–2.456 m）四周统一拉丝香槟金边，玻璃门下方地柜配同款纯白平开柜门（0.051–1.030 m）封闭，卡座沙发凳坐高 455 mm 与周围宋氏餐椅齐平，配立体盘凤藻井；厨房灶台台面深度收窄至 480 mm（48 cm），显著拓宽中岛过道至 82.3 cm；已去掉多余横梁并改纯白帕斯卡隐形门。');
         hl.push({ label: '灶台台面深', value: '48 cm (过道 82.3 cm)' });
@@ -9694,9 +9876,9 @@
         }
       }
       if (blocks.length === 0) {
-        blocks.push(`这是 4 层当代中式精装宅邸（Base v${baseVersion}），默认开启去墙去吊顶全景透视并缓慢自转，支持鼠标右键按住任意构件位置旋转视角。支持询问 B1 韵律灯带书柜、48 cm 灶台深度、90° 垂直楼梯、B2 红色健身单车或全屋造价。`);
+        blocks.push(`这是 4 层当代中式精装宅邸（Base v${baseVersion}），已内置 Graphify 7 维知识图谱（1031 个构件均关联文件/人员/概念/尺寸/工艺/造价/供货商）。点选任意构件后可直接追问替换做法、造价或工期。`);
       }
-      return { ok: true, answer: blocks.join('\n\n'), highlights: hl, presetId, presetName, priceHidden: !showPrice };
+      return { ok: true, answer: blocks.join('\n\n'), highlights: hl, presetId, presetName, graphFocus: selName || '', priceHidden: !showPrice };
     }
 
     function renderQaResult(question, data) {
@@ -9712,6 +9894,17 @@
       }
       const privEl = document.getElementById('qa-privacy-note');
       privEl.textContent = data.priceHidden ? '价格已按当前角色隐私保护' : `当前视角：${currentUser?.role || '客户/业主'}`;
+
+      const graphBtn = document.getElementById('qa-graph-btn');
+      if (graphBtn) {
+        const gf = data.graphFocus || selectedMesh?.name || '';
+        const gq = new URLSearchParams();
+        if (gf) gq.set('focus', gf);
+        const curP = new URLSearchParams(location.search);
+        ['role', 'name', 'apiBase'].forEach((k) => { if (curP.get(k)) gq.set(k, curP.get(k)); });
+        graphBtn.href = `graphify.html?${gq.toString()}`;
+        graphBtn.style.display = gf ? 'inline-flex' : 'none';
+      }
 
       const jumpBtn = document.getElementById('qa-jump-btn');
       if (data.presetId && data.presetId !== 'overview') {
@@ -9730,12 +9923,25 @@
       if (!q) return;
       qaSugg.classList.remove('open');
       if (selectedMesh && (meshOverride || /(此构件|这个构件|当前构件|选中的|介绍.*_)/i.test(q))) {
+        await initGraphifyKB();
         renderQaResult(q, buildSelectedMeshReport(selectedMesh));
         return;
       }
       const role = currentUser?.role || '客户/业主';
       const selName = meshOverride || selectedMesh?.name || '';
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
+      const explicitFloor = extractExplicitFloorFromQuestion(q);
+
+      // Anchor to focused component's Graphify subgraph whenever a mesh is selected
+      // and the user has NOT explicitly named a different floor!
+      if (selectedMesh && (!explicitFloor || explicitFloor === fk)) {
+        await initGraphifyKB();
+        const gfAns = answerQuestionWithGraphify(q, selectedMesh, fk);
+        if (gfAns) {
+          renderQaResult(q, gfAns);
+          return;
+        }
+      }
       const isSmartQuery = /(智能|传感器|温度|湿度|光照|亮不亮|开了吗|灯带|空调|除湿|花房|窗帘|联动|规则|ha)/i.test(q);
       if (isSmartQuery && !shApiReachable) {
         renderQaResult(q, localHouseAnswer(q, selName, fk));
@@ -10314,6 +10520,7 @@
       }
     }
     markDirty(14);
+    setTimeout(() => { initGraphifyKB(); }, 600);
   </script>
 
 <!-- role guide entry + ?tab= deep link (added 2026-11-29) -->
@@ -10326,6 +10533,7 @@
   var q = new URLSearchParams(location.search), role = q.get('role'), tab = q.get('tab');
   var a = document.getElementById('zj-guide-link'); if (a && role) a.href = 'guide.html?role=' + encodeURIComponent(role);
   var mb = document.getElementById('zj-mood-link'); if (mb) { var mq = new URLSearchParams(); ['role','name','apiBase'].forEach(function(k){ if (q.get(k)) mq.set(k, q.get(k)); }); if (mq.toString()) mb.href = 'materials.html?' + mq.toString(); }
+  var gb = document.getElementById('btn-open-graphify'); if (gb) { var gq = new URLSearchParams(); ['role','name','apiBase'].forEach(function(k){ if (q.get(k)) gq.set(k, q.get(k)); }); if (gq.toString()) gb.href = 'graphify.html?' + gq.toString(); }
   if (!tab) return; var n = 0;
   (function tryTab(){ var b = document.querySelector('[data-tab="' + tab.replace(/[^a-z]/g, '') + '"]');
     if (b) { b.click(); return; } if (n++ < 40) setTimeout(tryTab, 250); })();
