@@ -1361,13 +1361,36 @@
       <div id="draft-asset-box" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--border-gold);border-radius:10px;padding:9px;">
         <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);margin-bottom:4px;">当前预览草稿（未同步基础版）</div>
         <div id="draft-asset-info" style="font-size:11px;color:var(--text-primary);margin-bottom:6px;"></div>
-        <div style="display:flex;gap:5px;margin-bottom:6px;">
+        <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="draft-move-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">拖拽移动</button>
           <button type="button" class="mini-btn" id="draft-resize-btn">更新尺寸</button>
           <button type="button" class="mini-btn" id="draft-rot-btn">旋转45°</button>
+          <button type="button" class="mini-btn" id="draft-undo-btn">撤销</button>
           <button type="button" class="mini-btn danger" id="draft-cancel-btn">一键取消</button>
         </div>
         <input type="text" id="draft-reason-input" class="clean-input" placeholder="必填：请填写修改/放置原因..." style="width:100%;margin-bottom:6px;" />
         <button type="button" class="send-btn" id="draft-submit-btn" style="width:100%;">保存个人版本并提交总监审批</button>
+      </div>
+      <div id="placed-assets-box" class="list-card" style="gap:6px;border-color:rgba(56,189,248,0.38);padding:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:11px;color:var(--text-primary);">已放置构件 · 吸附 / 删除 / 撤销 (<span id="placed-assets-count">0</span>)</strong>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="mini-btn" id="placed-undo-btn" style="padding:2px 7px;font-size:10px;" disabled>撤销 (⌘Z)</button>
+            <button type="button" class="mini-btn danger" id="placed-clear-btn" style="padding:2px 7px;font-size:10px;">清空全部</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:10.5px;color:var(--text-secondary);">
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="snap-floor-chk" checked /> 贴地吸附</label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="snap-wall-chk" checked /> 贴墙吸附</label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="snap-grid-chk" checked /> 5cm网格</label>
+        </div>
+        <div id="placed-move-banner" style="display:none;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:7px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.42);font-size:10.5px;color:#BAE6FD;">
+          <span>吸附移动中：移动鼠标贴合地面/墙面，左键确认，右键或 Esc 取消</span>
+          <button type="button" class="mini-btn danger" id="placed-move-cancel-btn" style="padding:2px 7px;font-size:10px;flex-shrink:0;">取消移动</button>
+        </div>
+        <div id="placed-assets-list" style="display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:10.5px;color:var(--text-secondary);">暂无已放置构件；生成后自动贴地，点击构件或右侧列表即可移动、贴墙吸附、删除与撤销。</div>
+        </div>
       </div>
     </div>
 
@@ -1683,6 +1706,18 @@
           <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>问AI此构件</span>
         </button>
+        <button type="button" class="ctx-btn" id="ctx-placed-move" style="display:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">
+          <span>移动/吸附</span>
+        </button>
+        <button type="button" class="ctx-btn" id="ctx-placed-rot" style="display:none;">
+          <span>旋转45°</span>
+        </button>
+        <button type="button" class="ctx-btn" id="ctx-placed-del" style="display:none;border-color:rgba(244,63,94,0.55);color:#FDA4AF;">
+          <span>删除构件</span>
+        </button>
+        <button type="button" class="ctx-btn" id="ctx-placed-undo" style="display:none;">
+          <span>撤销</span>
+        </button>
       </div>
       <div class="ctx-matcap-strip" id="ctx-matcap-strip" title="nidorx/matcaps 免 UV 材质球一键换肤"></div>
       <div id="ctx-dim-panel">
@@ -1937,7 +1972,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt89';
+    const VIEWER_BUILD = '20261204_opt90';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2096,8 +2131,9 @@
     const measuresGroup = new THREE.Group();
     const previewGroup = new THREE.Group();
     const customAssetsGroup = new THREE.Group();
+    const moveAssistGroup = new THREE.Group();
     const clearancePreviewGroup = new THREE.Group();
-    scene.add(remoteCursorGroup, pinsGroup, measuresGroup, previewGroup, customAssetsGroup, clearancePreviewGroup);
+    scene.add(remoteCursorGroup, pinsGroup, measuresGroup, previewGroup, customAssetsGroup, moveAssistGroup, clearancePreviewGroup);
 
     function _mkBomLinks(kw) {
       const q = encodeURIComponent(kw || '');
@@ -2519,7 +2555,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt89';
+    const ASSET_VERSION = '20261204_opt90';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -2924,30 +2960,43 @@
     function updateObjectContextBarUI() {
       const bar = document.getElementById('object-context-bar');
       const texTarget = document.getElementById('apply-tex-target');
+      const placedActionIds = ['ctx-placed-move', 'ctx-placed-rot', 'ctx-placed-del', 'ctx-placed-undo'];
       if (!selectedMesh) {
         bar.classList.remove('open');
         const dp = document.getElementById('ctx-dim-panel');
         if (dp) dp.classList.remove('open');
         const db = document.getElementById('ctx-btn-dim');
         if (db) db.setAttribute('aria-pressed', 'false');
+        placedActionIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
         if (texTarget) texTarget.textContent = '未选中构件（点击模型任意处即可选定贴图表面）';
         return;
       }
-      const fk = detectFloor(selectedMesh) || '建筑';
-      const box = new THREE.Box3().setFromObject(selectedMesh);
+      const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(selectedMesh) : null;
+      const placedRec = placedRoot && typeof findPlacedRecord === 'function' ? findPlacedRecord(placedRoot) : null;
+      const fk = placedRec?.floor || detectFloor(selectedMesh) || '建筑';
+      const box = new THREE.Box3().setFromObject(placedRoot || selectedMesh);
       const sz = new THREE.Vector3();
       box.getSize(sz);
-      const name = selectedMesh.name || '(未命名构件)';
+      const name = placedRec?.title || placedRoot?.userData?.placedTitle || selectedMesh.name || '(未命名构件)';
       const dims = `${Math.round(sz.x * 1000)} × ${Math.round(sz.z * 1000)} × ${Math.round(sz.y * 1000)} mm`;
       const ont = classifyMeshOntology(name);
       document.getElementById('ctx-obj-floor').textContent = fk;
       const ontEl = document.getElementById('ctx-obj-ont');
       if (ontEl) {
-        ontEl.textContent = `${ont.label} · ${kernelInfo.live ? '内核 ' + kernelInfo.version.split('_')[0] : '本地规则'}`;
-        ontEl.title = kernelInfo.live ? `由本体内核运行清单实时识别（${kernelInfo.version}）` : '协作服务器未连接，使用页面内置规则';
+        ontEl.textContent = placedRoot
+          ? `已放置构件 · 可移动吸附/删除`
+          : `${ont.label} · ${kernelInfo.live ? '内核 ' + kernelInfo.version.split('_')[0] : '本地规则'}`;
+        ontEl.title = placedRoot ? '支持拖拽吸附地面/墙面、旋转、删除与撤销 (⌘Z)' : (kernelInfo.live ? `由本体内核运行清单实时识别（${kernelInfo.version}）` : '协作服务器未连接，使用页面内置规则');
       }
       document.getElementById('ctx-obj-name').textContent = name;
       document.getElementById('ctx-obj-dims').textContent = dims;
+      placedActionIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = placedRoot ? '' : 'none';
+      });
       if (texTarget) texTarget.textContent = `已选定贴图目标：${fk} · ${name} (${ont.cls})`;
       if (typeof syncSelectedMatcapUI === 'function') syncSelectedMatcapUI();
       if (document.getElementById('ctx-dim-panel')?.classList.contains('open') && typeof refreshCtxDimInputs === 'function') {
@@ -3644,7 +3693,8 @@
         };
         versionHistoryList.push(verObj);
         if (verObj.action === 'add_3d_asset' && verObj.payload?.spec) {
-          customAssetsGroup.add(buildAssetGroupFromSpec(verObj.payload.spec, verObj.payload.pos, verObj.payload.rotY || 0));
+          const grp = buildAssetGroupFromSpec(verObj.payload.spec, verObj.payload.pos, verObj.payload.rotY || 0);
+          registerPlacedAsset(grp, { title: verObj.reason || verObj.payload.spec.description || '协同构件', floor: '1F', spec: verObj.payload.spec, recordUndo: false, autoSnap: false });
         }
         renderVersionsTab();
       } else if (kind === 'approve_change') {
@@ -4179,9 +4229,9 @@
       const preset = PRESETS.find((p) => p.floors && p.floors.includes(floorKey)) || PRESETS[0];
       const pos = preset?.target ? new THREE.Vector3(...preset.target) : new THREE.Vector3(0, 0.5, 0);
       const spec = { archetype: 'cabinet', color: '#38bdf8', widthMm: 900, depthMm: 600, heightMm: 1100, imageUrl: previewImgDataUrl || null };
-      const grp = buildAssetGroupFromSpec(spec, pos, 0);
+      const grp = buildAssetGroupFromSpec(spec, [pos.x, pos.y, pos.z], 0);
       grp.name = `ScanAnchor_${floorKey}_${title.slice(0, 16)}`;
-      customAssetsGroup.add(grp);
+      registerPlacedAsset(grp, { title: `扫描锚点: ${title.slice(0, 16)}`, floor: floorKey, spec, recordUndo: true, autoSnap: true });
       ensureFloorVisible(floorKey);
       flyCamera([pos.x + 1.8, pos.y + 1.4, pos.z + 2.0], [pos.x, pos.y, pos.z], floorKey);
       markDirty(8);
@@ -4223,11 +4273,13 @@
             const url = btn.dataset.blSpawn;
             const fl = btn.dataset.blFloor || '1F';
             const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
-            const grp = buildAssetGroupFromSpec({ glbUrl: url, widthMm: 600, depthMm: 500, heightMm: 800 }, pos, 0);
-            customAssetsGroup.add(grp);
+            const spec = { glbUrl: url, widthMm: 600, depthMm: 500, heightMm: 800 };
+            const grp = buildAssetGroupFromSpec(spec, pos, 0);
+            const asset = registerPlacedAsset(grp, { title: 'Blender 精模构件', floor: fl, spec, recordUndo: true, autoSnap: true });
             ensureFloorVisible(fl);
             markDirty(8);
-            showToast('已将 Blender GLB 精模载入场景');
+            showToast('已将 Blender GLB 精模吸附载入场景（可点击移动/删除/撤销）');
+            if (asset) startMovePlacedAsset(asset);
           });
         });
       }
@@ -4817,9 +4869,16 @@
       if (/\.glb|\.gltf/i.test(file.name)) {
         const blobUrl = URL.createObjectURL(file);
         loader.load(blobUrl, (gltf) => {
-          customAssetsGroup.add(gltf.scene);
+          const recAsset = registerPlacedAsset(gltf.scene, {
+            title: file.name,
+            floor: rec.floor,
+            spec: { widthMm: 800, depthMm: 600, heightMm: 900 },
+            recordUndo: true,
+            autoSnap: true,
+          });
           markDirty(8);
-          showToast(`已直接将 ${file.name} 置入当前 4D 场景`);
+          showToast(`已将 ${file.name} 吸附置入当前 4D 场景（可移动/删除/撤销）`);
+          if (recAsset) selectPlacedAsset(recAsset);
         });
       }
       sketchFilesList.unshift(rec);
@@ -6253,11 +6312,517 @@
       });
     }
 
+    // Placed Asset Registry, Magnetic Floor/Wall/Grid Snap, Interactive Move, Delete & Undo
+    const placedAssets = [];
+    const placementUndoStack = [];
+    let moveSession = null;
+    const SNAP_FLOOR_LEVELS = [-4.55, -2.07, 0.0, 3.31];
+    let placedSeq = 1;
+
+    function getPlacedRoot(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.userData?.isPlacedAsset) return cur;
+        if (cur.parent === customAssetsGroup) return cur;
+        cur = cur.parent;
+      }
+      return null;
+    }
+
+    function findPlacedRecord(target) {
+      if (!target) return null;
+      if (typeof target === 'string') return placedAssets.find((a) => a.id === target) || null;
+      return placedAssets.find((a) => a === target || a.group === target) || null;
+    }
+
+    function tagPlacedTree(group, meta) {
+      if (!group) return;
+      group.userData = group.userData || {};
+      group.userData.isPlacedAsset = true;
+      group.userData.placedId = meta.id;
+      group.userData.placedTitle = meta.title;
+      group.userData.spec = meta.spec || null;
+      group.userData.floor = meta.floor || '1F';
+      group.traverse((ch) => {
+        ch.userData = ch.userData || {};
+        ch.userData.placedRoot = group;
+      });
+    }
+
+    function selectPlacedAsset(assetOrGroup) {
+      const rec = findPlacedRecord(assetOrGroup);
+      const grp = rec ? rec.group : assetOrGroup;
+      if (!grp) return;
+      let pick = null;
+      grp.traverse((ch) => {
+        if (!pick && ch.isMesh) pick = ch;
+      });
+      if (pick) {
+        selectedMesh = pick;
+        lastClickedHit = null;
+        updateObjectContextBarUI();
+        markDirty(4);
+      }
+    }
+
+    function updateUndoButtonsUI() {
+      const n = placementUndoStack.length;
+      const label = n > 0 ? `撤销 (${n})` : '撤销 (⌘Z)';
+      const b1 = document.getElementById('placed-undo-btn');
+      const b2 = document.getElementById('draft-undo-btn');
+      const b3 = document.getElementById('ctx-placed-undo');
+      if (b1) { b1.disabled = n === 0; b1.textContent = label; }
+      if (b2) { b2.disabled = n === 0; b2.textContent = n > 0 ? `撤销(${n})` : '撤销'; }
+      if (b3) { b3.disabled = n === 0; }
+    }
+
+    function pushPlacementUndo(entry) {
+      if (!entry) return;
+      placementUndoStack.push(entry);
+      if (placementUndoStack.length > 50) placementUndoStack.shift();
+      updateUndoButtonsUI();
+    }
+
+    function getSnapConfig() {
+      return {
+        floor: document.getElementById('snap-floor-chk')?.checked ?? true,
+        wall: document.getElementById('snap-wall-chk')?.checked ?? true,
+        grid: document.getElementById('snap-grid-chk')?.checked ?? true,
+      };
+    }
+
+    function measureGroupBottomAndHalfXZ(group) {
+      if (!group) return { bottomOffsetY: 0, halfX: 0.3, halfZ: 0.25, height: 0.8 };
+      group.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(group);
+      if (box.isEmpty()) return { bottomOffsetY: 0, halfX: 0.3, halfZ: 0.25, height: 0.8 };
+      return {
+        bottomOffsetY: box.min.y - group.position.y,
+        halfX: Math.max(0.08, (box.max.x - box.min.x) / 2),
+        halfZ: Math.max(0.08, (box.max.z - box.min.z) / 2),
+        height: Math.max(0.1, box.max.y - box.min.y),
+      };
+    }
+
+    function collectVisibleStructureMeshes() {
+      const out = [];
+      Object.values(floorGroups).forEach((grp) => {
+        if (!grp || !grp.visible) return;
+        grp.traverse((ch) => {
+          if (!ch.isMesh || !ch.visible || ch.userData?.isCeiling) return;
+          const nl = (ch.name || '').toLowerCase();
+          if (/(ceiling|roof)/.test(nl)) return;
+          out.push(ch);
+        });
+      });
+      return out;
+    }
+
+    function computeFloorYAt(x, z, refY) {
+      const meshes = collectVisibleStructureMeshes();
+      const rc = new THREE.Raycaster(
+        new THREE.Vector3(x, refY + 1.6, z),
+        new THREE.Vector3(0, -1, 0),
+        0,
+        4.2
+      );
+      if (meshes.length > 0) {
+        const hits = rc.intersectObjects(meshes, false);
+        const valid = hits.find((h) => h.point.y <= refY + 0.65 && (!h.face || Math.abs(h.face.normal.y) > 0.45));
+        if (valid) return valid.point.y;
+      }
+      let best = SNAP_FLOOR_LEVELS[0];
+      let bestDist = Infinity;
+      for (const lv of SNAP_FLOOR_LEVELS) {
+        const d = Math.abs(lv - refY);
+        if (d < bestDist) { bestDist = d; best = lv; }
+      }
+      return best;
+    }
+
+    function snapPositionToFloorAndWall(group, rawPos, surfaceNormal = null, snapOpts = getSnapConfig()) {
+      const target = rawPos.clone ? rawPos.clone() : new THREE.Vector3(...rawPos);
+      const { bottomOffsetY, halfX, halfZ, height } = measureGroupBottomAndHalfXZ(group);
+
+      if (surfaceNormal && Math.abs(surfaceNormal.y) <= 0.6) {
+        const nx = surfaceNormal.x || 0;
+        const nz = surfaceNormal.z || 0;
+        const nLen = Math.hypot(nx, nz) || 1;
+        const pushOut = (Math.abs(nx) * halfX + Math.abs(nz) * halfZ) / nLen + 0.012;
+        target.x += (nx / nLen) * pushOut;
+        target.z += (nz / nLen) * pushOut;
+      }
+
+      if (snapOpts.grid) {
+        target.x = Math.round(target.x / 0.05) * 0.05;
+        target.z = Math.round(target.z / 0.05) * 0.05;
+      }
+
+      if (snapOpts.floor) {
+        if (surfaceNormal && surfaceNormal.y > 0.65) {
+          target.y = target.y - bottomOffsetY;
+        } else {
+          const flY = computeFloorYAt(target.x, target.z, target.y);
+          target.y = flY - bottomOffsetY;
+        }
+      }
+
+      let snappedWall = false;
+      if (snapOpts.wall) {
+        const wallCandidates = collectVisibleStructureMeshes().filter((ch) => !/(floor|slab|rug|carpet|lamp|light|led|glow)/.test((ch.name || '').toLowerCase()));
+        if (wallCandidates.length > 0) {
+          const probeY = target.y + bottomOffsetY + Math.min(0.65, height * 0.5);
+          const rc = new THREE.Raycaster();
+          const maxHalf = Math.max(halfX, halfZ);
+          const dirs = [
+            [1, 0, halfX],
+            [-1, 0, halfX],
+            [0, 1, halfZ],
+            [0, -1, halfZ],
+          ];
+          let bestXDelta = 0, bestXDist = Infinity;
+          let bestZDelta = 0, bestZDist = Infinity;
+          for (const [dx, dz, halfAxis] of dirs) {
+            rc.set(new THREE.Vector3(target.x, probeY, target.z), new THREE.Vector3(dx, 0, dz));
+            rc.near = 0;
+            rc.far = maxHalf + 0.35;
+            const hits = rc.intersectObjects(wallCandidates, false);
+            if (hits.length > 0) {
+              const dist = hits[0].distance;
+              if (dist <= halfAxis + 0.35 && dist >= halfAxis - 0.15) {
+                if (dx !== 0 && dist < bestXDist) {
+                  bestXDist = dist;
+                  bestXDelta = (hits[0].point.x - dx * (halfX + 0.012)) - target.x;
+                }
+                if (dz !== 0 && dist < bestZDist) {
+                  bestZDist = dist;
+                  bestZDelta = (hits[0].point.z - dz * (halfZ + 0.012)) - target.z;
+                }
+              }
+            }
+          }
+          if (bestXDist < Infinity) { target.x += bestXDelta; snappedWall = true; }
+          if (bestZDist < Infinity) { target.z += bestZDelta; snappedWall = true; }
+        }
+      }
+
+      return { pos: target, snappedFloor: snapOpts.floor, snappedWall, snappedGrid: snapOpts.grid };
+    }
+
+    function computeSmartSpawnPos(group) {
+      let basePt = controls.target.clone();
+      let baseNormal = null;
+      if (lastClickedHit && !getPlacedRoot(lastClickedHit.object)) {
+        basePt = lastClickedHit.point.clone();
+        if (lastClickedHit.face) {
+          baseNormal = lastClickedHit.face.normal.clone().transformDirection(lastClickedHit.object.matrixWorld).normalize();
+        }
+      }
+      return snapPositionToFloorAndWall(group, basePt, baseNormal);
+    }
+
+    function renderPlacedAssetsList() {
+      const cntEl = document.getElementById('placed-assets-count');
+      const listEl = document.getElementById('placed-assets-list');
+      if (cntEl) cntEl.textContent = String(placedAssets.length);
+      updateUndoButtonsUI();
+      if (!listEl) return;
+      if (placedAssets.length === 0) {
+        listEl.innerHTML = '<div style="font-size:10.5px;color:var(--text-secondary);">暂无已放置构件；生成后自动贴地，点击构件或右侧列表即可移动、贴墙吸附、删除与撤销。</div>';
+        return;
+      }
+      listEl.innerHTML = placedAssets.map((a) => {
+        const s = a.spec || {};
+        const dimTxt = s.widthMm ? `${s.widthMm}×${s.depthMm}×${s.heightMm}mm` : '自定义模型';
+        const isMoving = moveSession?.asset?.id === a.id;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid ${isMoving ? 'rgba(56,189,248,0.65)' : 'var(--border-hairline)'};">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:11px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${escapeHtml(a.floor || '1F')}] ${escapeHtml(a.title)}</div>
+            <div style="font-size:9.5px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;">${escapeHtml(dimTxt)}</div>
+          </div>
+          <div style="display:flex;gap:3px;flex-shrink:0;">
+            <button type="button" class="mini-btn" data-pa-act="focus" data-pa-id="${escapeHtml(a.id)}" style="padding:2px 6px;font-size:9.5px;">定位</button>
+            <button type="button" class="mini-btn" data-pa-act="move" data-pa-id="${escapeHtml(a.id)}" style="padding:2px 6px;font-size:9.5px;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">${isMoving ? '放置' : '移动'}</button>
+            <button type="button" class="mini-btn" data-pa-act="rot" data-pa-id="${escapeHtml(a.id)}" style="padding:2px 6px;font-size:9.5px;">转45°</button>
+            <button type="button" class="mini-btn danger" data-pa-act="del" data-pa-id="${escapeHtml(a.id)}" style="padding:2px 6px;font-size:9.5px;">删</button>
+          </div>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-pa-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rec = findPlacedRecord(btn.dataset.paId);
+          if (!rec) return;
+          const act = btn.dataset.paAct;
+          if (act === 'focus') {
+            selectPlacedAsset(rec);
+            const c = new THREE.Vector3();
+            new THREE.Box3().setFromObject(rec.group).getCenter(c);
+            flyCamera([c.x + 2.0, c.y + 1.5, c.z + 2.2], [c.x, c.y, c.z], rec.floor);
+          } else if (act === 'move') {
+            if (moveSession?.asset?.id === rec.id) finishMovePlacedAsset(true);
+            else startMovePlacedAsset(rec);
+          } else if (act === 'rot') {
+            rotatePlacedAsset(rec);
+          } else if (act === 'del') {
+            deletePlacedAsset(rec, true);
+          }
+        });
+      });
+    }
+
+    function registerPlacedAsset(group, { title = '新建构件', floor = '1F', spec = null, recordUndo = true, autoSnap = true } = {}) {
+      if (!group) return null;
+      if (group.parent !== customAssetsGroup) customAssetsGroup.add(group);
+      if (autoSnap) {
+        const snapped = computeSmartSpawnPos(group);
+        group.position.copy(snapped.pos);
+      }
+      const id = `pa_${Date.now().toString(36)}_${placedSeq++}`;
+      const asset = {
+        id,
+        title,
+        floor: floor || '1F',
+        spec: spec ? { ...spec } : null,
+        group,
+        pos: [group.position.x, group.position.y, group.position.z],
+        rotY: group.rotation.y || 0,
+      };
+      tagPlacedTree(group, asset);
+      placedAssets.unshift(asset);
+      if (recordUndo) pushPlacementUndo({ kind: 'add', asset });
+      renderPlacedAssetsList();
+      refreshShadows();
+      markDirty(8);
+      return asset;
+    }
+
+    function clearMoveAssistVisuals() {
+      while (moveAssistGroup.children.length > 0) {
+        const ch = moveAssistGroup.children.pop();
+        moveAssistGroup.remove(ch);
+      }
+    }
+
+    function startMovePlacedAsset(assetOrGroup) {
+      if (moveSession) finishMovePlacedAsset(false);
+      let asset = findPlacedRecord(assetOrGroup);
+      if (!asset && assetOrGroup) {
+        const root = getPlacedRoot(assetOrGroup) || assetOrGroup;
+        asset = findPlacedRecord(root) || registerPlacedAsset(root, { title: root.name || '场景构件', floor: '1F', recordUndo: false, autoSnap: false });
+      }
+      if (!asset || !asset.group) return;
+      const box = new THREE.Box3().setFromObject(asset.group);
+      const helper = new THREE.Box3Helper(box, 0x38bdf8);
+      const rad = Math.max(0.28, Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) * 0.55);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(rad * 0.78, rad, 28),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      ring.position.set(ctr.x, box.min.y + 0.02, ctr.z);
+      clearMoveAssistVisuals();
+      moveAssistGroup.add(helper, ring);
+      moveSession = {
+        asset,
+        prevPos: asset.group.position.clone(),
+        prevRotY: asset.group.rotation.y || 0,
+        helper,
+        ring,
+      };
+      const banner = document.getElementById('placed-move-banner');
+      if (banner) banner.style.display = 'flex';
+      renderer.domElement.style.cursor = 'crosshair';
+      renderPlacedAssetsList();
+      markDirty(6);
+      showToast('吸附移动中：移动鼠标贴合地面/墙面，左键确认，右键或 Esc 取消');
+    }
+
+    function finishMovePlacedAsset(commit = true) {
+      if (!moveSession) return;
+      const { asset, prevPos, prevRotY } = moveSession;
+      moveSession = null;
+      clearMoveAssistVisuals();
+      const banner = document.getElementById('placed-move-banner');
+      if (banner) banner.style.display = 'none';
+      renderer.domElement.style.cursor = toolMode === 'peek' ? 'grab' : toolMode === 'interact' ? 'pointer' : '';
+      if (commit) {
+        const nextPos = asset.group.position.clone();
+        const nextRotY = asset.group.rotation.y || 0;
+        asset.pos = [nextPos.x, nextPos.y, nextPos.z];
+        asset.rotY = nextRotY;
+        if (draftAsset?.group === asset.group) draftAsset.pos = [...asset.pos];
+        if (prevPos.distanceToSquared(nextPos) > 1e-6 || Math.abs(prevRotY - nextRotY) > 1e-5) {
+          pushPlacementUndo({ kind: 'move', asset, prevPos, prevRotY, nextPos, nextRotY });
+        }
+        showToast('已吸附放置（可按 ⌘Z / Ctrl+Z 或点「撤销」撤回）');
+      } else {
+        asset.group.position.copy(prevPos);
+        asset.group.rotation.y = prevRotY;
+        showToast('已取消移动并还原位置');
+      }
+      updateObjectContextBarUI();
+      renderPlacedAssetsList();
+      refreshShadows();
+      markDirty(8);
+    }
+
+    function rotatePlacedAsset(assetOrGroup, deltaRad = Math.PI / 4, recordUndo = true) {
+      const asset = findPlacedRecord(assetOrGroup);
+      const grp = asset ? asset.group : (getPlacedRoot(assetOrGroup) || assetOrGroup);
+      if (!grp) return;
+      const prevRotY = grp.rotation.y || 0;
+      const nextRotY = prevRotY + deltaRad;
+      grp.rotation.y = nextRotY;
+      if (asset) {
+        asset.rotY = nextRotY;
+        if (recordUndo) pushPlacementUndo({ kind: 'rotate', asset, prevRotY, nextRotY });
+      }
+      if (draftAsset?.group === grp) draftAsset.rotY = nextRotY;
+      updateObjectContextBarUI();
+      markDirty(6);
+    }
+
+    function deletePlacedAsset(assetOrGroup, recordUndo = true) {
+      let asset = findPlacedRecord(assetOrGroup);
+      const grp = asset ? asset.group : (getPlacedRoot(assetOrGroup) || assetOrGroup);
+      if (!grp) return;
+      if (moveSession?.asset?.group === grp) finishMovePlacedAsset(false);
+      customAssetsGroup.remove(grp);
+      if (asset) {
+        const idx = placedAssets.indexOf(asset);
+        if (idx >= 0) placedAssets.splice(idx, 1);
+        if (recordUndo) pushPlacementUndo({ kind: 'delete', asset });
+      }
+      if (draftAsset?.group === grp) {
+        draftAsset = null;
+        showDraftBox();
+      }
+      if (selectedMesh && (selectedMesh === grp || getPlacedRoot(selectedMesh) === grp)) {
+        selectedMesh = null;
+        lastClickedHit = null;
+        updateObjectContextBarUI();
+      }
+      renderPlacedAssetsList();
+      refreshShadows();
+      markDirty(8);
+      if (recordUndo) showToast(`已删除「${asset?.title || grp.name || '构件'}」（可按 ⌘Z 撤销）`);
+    }
+
+    function undoLastPlacementAction() {
+      if (moveSession) finishMovePlacedAsset(false);
+      const act = placementUndoStack.pop();
+      updateUndoButtonsUI();
+      if (!act) {
+        showToast('暂无可撤销的放置操作');
+        return false;
+      }
+      if (act.kind === 'add') {
+        deletePlacedAsset(act.asset, false);
+        showToast(`已撤销新增「${act.asset.title}」`);
+      } else if (act.kind === 'delete') {
+        const a = act.asset;
+        customAssetsGroup.add(a.group);
+        a.group.position.set(...a.pos);
+        a.group.rotation.y = a.rotY || 0;
+        if (!placedAssets.includes(a)) placedAssets.unshift(a);
+        tagPlacedTree(a.group, a);
+        selectPlacedAsset(a);
+        showToast(`已恢复已删除的「${a.title}」`);
+      } else if (act.kind === 'move') {
+        const a = act.asset;
+        a.group.position.copy(act.prevPos);
+        a.group.rotation.y = act.prevRotY;
+        a.pos = [act.prevPos.x, act.prevPos.y, act.prevPos.z];
+        a.rotY = act.prevRotY;
+        if (draftAsset?.group === a.group) { draftAsset.pos = [...a.pos]; draftAsset.rotY = a.rotY; }
+        selectPlacedAsset(a);
+        showToast(`已撤销移动「${a.title}」`);
+      } else if (act.kind === 'rotate') {
+        const a = act.asset;
+        a.group.rotation.y = act.prevRotY;
+        a.rotY = act.prevRotY;
+        if (draftAsset?.group === a.group) draftAsset.rotY = act.prevRotY;
+        selectPlacedAsset(a);
+        showToast(`已撤销旋转「${a.title}」`);
+      } else if (act.kind === 'resize') {
+        const a = act.asset;
+        customAssetsGroup.remove(a.group);
+        customAssetsGroup.add(act.prevGroup);
+        a.group = act.prevGroup;
+        a.spec = { ...act.prevSpec };
+        tagPlacedTree(a.group, a);
+        if (draftAsset && (draftAsset.group === act.nextGroup || draftAsset.group === act.prevGroup)) {
+          draftAsset.group = a.group;
+          draftAsset.spec = { ...a.spec };
+          showDraftBox();
+        }
+        selectPlacedAsset(a);
+        showToast(`已撤销尺寸调整「${a.title}」`);
+      } else if (act.kind === 'clear_all') {
+        for (const a of act.items) {
+          customAssetsGroup.add(a.group);
+          a.group.position.set(...a.pos);
+          a.group.rotation.y = a.rotY || 0;
+          if (!placedAssets.includes(a)) placedAssets.push(a);
+          tagPlacedTree(a.group, a);
+        }
+        showToast(`已恢复清空的 ${act.items.length} 件构件`);
+      }
+      renderPlacedAssetsList();
+      updateObjectContextBarUI();
+      refreshShadows();
+      markDirty(8);
+      return true;
+    }
+
+    document.getElementById('placed-undo-btn')?.addEventListener('click', undoLastPlacementAction);
+    document.getElementById('placed-move-cancel-btn')?.addEventListener('click', () => finishMovePlacedAsset(false));
+    document.getElementById('placed-clear-btn')?.addEventListener('click', () => {
+      if (placedAssets.length === 0) {
+        if (customAssetsGroup.children.length > 0) {
+          customAssetsGroup.clear();
+          draftAsset = null;
+          showDraftBox();
+          markDirty(6);
+          showToast('已清空残留辅助模型');
+        } else {
+          showToast('当前没有已放置构件');
+        }
+        return;
+      }
+      if (moveSession) finishMovePlacedAsset(false);
+      const snapshot = [...placedAssets];
+      snapshot.forEach((a) => customAssetsGroup.remove(a.group));
+      placedAssets.length = 0;
+      draftAsset = null;
+      showDraftBox();
+      if (selectedMesh && getPlacedRoot(selectedMesh)) {
+        selectedMesh = null;
+        lastClickedHit = null;
+        updateObjectContextBarUI();
+      }
+      pushPlacementUndo({ kind: 'clear_all', items: snapshot });
+      renderPlacedAssetsList();
+      refreshShadows();
+      markDirty(8);
+      showToast(`已清空 ${snapshot.length} 件放置构件（可点击撤销全部恢复）`);
+    });
+
     function syncBasePatchesToScene() {
       customAssetsGroup.clear();
+      placedAssets.length = 0;
       for (const p of basePatches) {
         if (p.action === 'add_3d_asset' && p.payload?.spec) {
-          customAssetsGroup.add(buildAssetGroupFromSpec(p.payload.spec, p.payload.pos, p.payload.rotY || 0));
+          const grp = buildAssetGroupFromSpec(p.payload.spec, p.payload.pos, p.payload.rotY || 0);
+          registerPlacedAsset(grp, {
+            title: p.payload.spec.description || p.reason || '已同步构件',
+            floor: '1F',
+            spec: p.payload.spec,
+            recordUndo: false,
+            autoSnap: false,
+          });
         } else if (p.action === 'apply_texture' && p.payload?.meshName && p.payload?.imageUrl) {
           scene.traverse((obj) => {
             if (obj.isMesh && obj.name === p.payload.meshName) {
@@ -6272,7 +6837,10 @@
           });
         }
       }
-      if (draftAsset?.group) customAssetsGroup.add(draftAsset.group);
+      if (draftAsset?.group) {
+        customAssetsGroup.add(draftAsset.group);
+      }
+      renderPlacedAssetsList();
       refreshShadows();
       markDirty(4);
     }
@@ -6308,6 +6876,7 @@
       const h = Number(document.getElementById('asset-h').value) || 800;
       const archetype = document.getElementById('asset-archetype')?.value || '';
       const imgDataUrl = await readSelectedImageDataUrl();
+      const targetFloor = (selectedMesh ? detectFloor(selectedMesh) : '') || '1F';
       if (btn) { btn.disabled = true; btn.textContent = 'Blender 建模中...'; }
       try {
         const res = await fetch(`${API_BASE}/api/blender/generate_glb`, {
@@ -6315,24 +6884,30 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             description: desc, widthMm: w, depthMm: d, heightMm: h, archetype,
-            floor: (selectedMesh ? detectFloor(selectedMesh) : '') || '1F',
+            floor: targetFloor,
             author: currentUser?.name || '设计师',
             imageDataUrl: imgDataUrl,
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
         const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
         const group = buildAssetGroupFromSpec(data.spec, pos, 0);
-        customAssetsGroup.add(group);
-        draftAsset = { action: 'add_3d_asset', description: `${desc} (Blender GLB)`, spec: data.spec, pos, rotY: 0, group };
+        const asset = registerPlacedAsset(group, {
+          title: `${desc} (Blender GLB)`,
+          floor: targetFloor,
+          spec: data.spec,
+          recordUndo: true,
+          autoSnap: true,
+        });
+        draftAsset = { action: 'add_3d_asset', description: `${desc} (Blender GLB)`, spec: data.spec, pos: asset.pos, rotY: 0, group, assetId: asset.id };
         showDraftBox();
+        selectPlacedAsset(asset);
         if (data.job && !blenderJobsList.some((j) => j.id === data.job.id)) {
           blenderJobsList.unshift(data.job);
           renderStudioTab();
         }
-        showToast(`Blender 4.3 已生成精模 (${data.job?.vertices || 0} 顶点 / ${data.job?.elapsedMs || 0} ms)`);
+        showToast(`Blender 4.3 已生成并吸附贴地 (${data.job?.vertices || 0} 顶点)，可移动/删除/撤销`);
       } catch (_) {
         showToast('云端暂未开启 Blender 无头服务，已切换轻量 3D 体块预览');
         document.getElementById('gen-3d-btn')?.click();
@@ -6365,6 +6940,7 @@
       const h = Number(document.getElementById('asset-h').value) || 800;
       const archetype = document.getElementById('asset-archetype')?.value || '';
       const imgDataUrl = await readSelectedImageDataUrl();
+      const targetFloor = (selectedMesh ? detectFloor(selectedMesh) : '') || '1F';
       let spec = null;
       if (offlineApiFailures < 2) {
         try {
@@ -6380,14 +6956,20 @@
         } catch (_) {}
       }
       if (!spec) spec = buildLocalAssetSpec(desc, w, d, h, archetype, imgDataUrl);
-      if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
       const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
       const group = buildAssetGroupFromSpec(spec, pos, 0);
-      customAssetsGroup.add(group);
-      draftAsset = { action: 'add_3d_asset', description: desc, spec, pos, rotY: 0, group };
+      const asset = registerPlacedAsset(group, {
+        title: desc,
+        floor: targetFloor,
+        spec,
+        recordUndo: true,
+        autoSnap: true,
+      });
+      draftAsset = { action: 'add_3d_asset', description: desc, spec, pos: asset.pos, rotY: 0, group, assetId: asset.id };
       showDraftBox();
+      selectPlacedAsset(asset);
       markDirty(8);
-      showToast(`已在场景中心生成「${desc}」(${w}×${d}×${h}mm)，可微调旋转或提交审批`);
+      showToast(`已生成并贴地吸附「${desc}」(${w}×${d}×${h}mm)，点「拖拽移动」可贴墙摆位或按 ⌘Z 撤销`);
     });
 
     document.getElementById('apply-tex-btn')?.addEventListener('click', async () => {
@@ -6415,25 +6997,46 @@
       showToast(`已将贴图平铺到 ${selectedMesh.name}`);
     });
 
+    document.getElementById('draft-move-btn')?.addEventListener('click', () => {
+      if (!draftAsset?.group) {
+        showToast('当前草稿无独立 3D 实体，请在下方已放置列表中选择构件移动');
+        return;
+      }
+      startMovePlacedAsset(draftAsset.group);
+    });
+
+    document.getElementById('draft-undo-btn')?.addEventListener('click', undoLastPlacementAction);
+
     document.getElementById('draft-resize-btn')?.addEventListener('click', () => {
       if (!draftAsset || draftAsset.action !== 'add_3d_asset') return;
+      const oldGroup = draftAsset.group;
+      const prevSpec = { ...draftAsset.spec };
       draftAsset.spec.widthMm = Number(document.getElementById('asset-w').value) || draftAsset.spec.widthMm;
       draftAsset.spec.depthMm = Number(document.getElementById('asset-d').value) || draftAsset.spec.depthMm;
       draftAsset.spec.heightMm = Number(document.getElementById('asset-h').value) || draftAsset.spec.heightMm;
-      if (draftAsset.group) customAssetsGroup.remove(draftAsset.group);
-      draftAsset.group = buildAssetGroupFromSpec(draftAsset.spec, draftAsset.pos, draftAsset.rotY);
-      customAssetsGroup.add(draftAsset.group);
+      const newGroup = buildAssetGroupFromSpec(draftAsset.spec, draftAsset.pos, draftAsset.rotY);
+      if (oldGroup) customAssetsGroup.remove(oldGroup);
+      customAssetsGroup.add(newGroup);
+      const asset = findPlacedRecord(oldGroup);
+      if (asset) {
+        asset.group = newGroup;
+        asset.spec = { ...draftAsset.spec };
+        tagPlacedTree(newGroup, asset);
+        pushPlacementUndo({ kind: 'resize', asset, prevGroup: oldGroup, nextGroup: newGroup, prevSpec });
+      }
+      draftAsset.group = newGroup;
       showDraftBox();
+      selectPlacedAsset(newGroup);
+      renderPlacedAssetsList();
     });
 
     document.getElementById('draft-rot-btn')?.addEventListener('click', () => {
       if (!draftAsset || !draftAsset.group) return;
-      draftAsset.rotY += Math.PI / 4;
-      draftAsset.group.rotation.y = draftAsset.rotY;
+      rotatePlacedAsset(draftAsset.group, Math.PI / 4, true);
     });
 
     document.getElementById('draft-cancel-btn')?.addEventListener('click', () => {
-      if (draftAsset?.group) customAssetsGroup.remove(draftAsset.group);
+      if (draftAsset?.group) deletePlacedAsset(draftAsset.group, false);
       if (draftAsset && (draftAsset.action === 'apply_texture' || draftAsset.action === 'apply_matcap')) {
         const m = draftAsset.targetMesh || allStageNodes.find((x) => x.name === draftAsset.meshName);
         if (m && m.userData?.origMaterial) {
@@ -6445,7 +7048,7 @@
       }
       draftAsset = null;
       showDraftBox();
-      showToast('已取消草稿并还原材质');
+      showToast('已取消草稿并清理');
     });
 
     document.getElementById('draft-submit-btn')?.addEventListener('click', () => {
@@ -6457,9 +7060,9 @@
         : (draftAsset.action === 'apply_matcap'
           ? { meshName: draftAsset.meshName, matcapId: draftAsset.matcapId }
           : { meshName: draftAsset.meshName, imageUrl: draftAsset.imageUrl });
+      if (draftAsset.group) deletePlacedAsset(draftAsset.group, false);
       sendCollabEvent({ type: 'submit_change', action: draftAsset.action, reason, payload });
       document.getElementById('draft-reason-input').value = '';
-      if (draftAsset.group) customAssetsGroup.remove(draftAsset.group);
       draftAsset = null;
       showDraftBox();
       activateTab('versions');
@@ -6595,11 +7198,27 @@
     const _roCandTgt = new THREE.Vector3();
     const _roCandLook = new THREE.Vector3();
 
-    function raycastModel(clientX, clientY) {
+    function isChildOfGroup(obj, rootGrp) {
+      let cur = obj;
+      while (cur) {
+        if (cur === rootGrp) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }
+
+    function raycastModel(clientX, clientY, options = {}) {
       const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
       const targets = Object.values(floorGroups).filter((g) => g.visible);
-      return raycaster.intersectObjects(targets, true).filter((h) => h.object.visible);
+      if (options.includePlaced !== false && customAssetsGroup && customAssetsGroup.visible) {
+        targets.push(customAssetsGroup);
+      }
+      return raycaster.intersectObjects(targets, true).filter((h) => {
+        if (!h.object.visible) return false;
+        if (options.excludeGroup && isChildOfGroup(h.object, options.excludeGroup)) return false;
+        return true;
+      });
     }
 
     function finishPeekDrag() {
@@ -6747,6 +7366,27 @@
         return;
       }
 
+      if (moveSession && e.target === renderer.domElement && !peekDrag && !rightOrbitDrag) {
+        const hits = raycastModel(e.clientX, e.clientY, { includePlaced: false, excludeGroup: moveSession.asset.group });
+        if (hits.length > 0) {
+          const hit = hits[0];
+          const wNorm = hit.face
+            ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
+            : null;
+          const snapped = snapPositionToFloorAndWall(moveSession.asset.group, hit.point, wNorm);
+          moveSession.asset.group.position.copy(snapped.pos);
+          moveSession.asset.group.updateMatrixWorld(true);
+          const bx = new THREE.Box3().setFromObject(moveSession.asset.group);
+          moveSession.helper.box.copy(bx);
+          const ctr = new THREE.Vector3();
+          bx.getCenter(ctr);
+          moveSession.ring.position.set(ctr.x, bx.min.y + 0.02, ctr.z);
+          moveSession.ring.material.color.setHex(snapped.snappedWall ? 0x38bdf8 : 0x34d399);
+          markDirty(4);
+        }
+        return;
+      }
+
       if (e.target !== renderer.domElement) return;
       const needHoverRaycast = toolMode === 'measure' || toolMode === 'pin' || (!!currentUser && !IS_MOBILE);
       if (!needHoverRaycast || e.buttons !== 0) {
@@ -6837,19 +7477,29 @@
 
     window.addEventListener('pointerup', (e) => {
       if (rightOrbitDrag) {
+        const wasRightTap = !rightOrbitDrag.moved;
         finishRightOrbitDrag();
+        if (wasRightTap && moveSession) {
+          finishMovePlacedAsset(false);
+        }
         return;
       }
       if (peekDrag) {
         finishPeekDrag();
         return;
       }
+
       if (e.target !== renderer.domElement) return;
       if (e.button === 2 && toolMode === 'measure' && measureStart) { cancelMeasureDraft(); return; }
       if (e.button !== 0) return;
       const tapThresh = e.pointerType === 'touch' ? 12 : 6;
       const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
       if (dist > tapThresh) return;
+
+      if (moveSession) {
+        finishMovePlacedAsset(true);
+        return;
+      }
 
       const hits = raycastModel(e.clientX, e.clientY);
       if (hits.length === 0) {
@@ -6933,6 +7583,44 @@
       const label = `查询构件：${fk ? fk + ' ' : ''}${selectedMesh.name || '当前构件'}`;
       document.getElementById('house-qa-input').value = label;
       renderQaResult(label, buildSelectedMeshReport(selectedMesh));
+    });
+    document.getElementById('ctx-placed-move')?.addEventListener('click', () => {
+      const root = selectedMesh ? getPlacedRoot(selectedMesh) : null;
+      if (!root) { showToast('当前仅可对空间中新增/放置的构件进行吸附移动'); return; }
+      if (moveSession?.asset?.group === root) finishMovePlacedAsset(true);
+      else startMovePlacedAsset(root);
+    });
+    document.getElementById('ctx-placed-rot')?.addEventListener('click', () => {
+      const root = selectedMesh ? getPlacedRoot(selectedMesh) : null;
+      if (root) rotatePlacedAsset(root, Math.PI / 4, true);
+    });
+    document.getElementById('ctx-placed-del')?.addEventListener('click', () => {
+      const root = selectedMesh ? getPlacedRoot(selectedMesh) : null;
+      if (root) deletePlacedAsset(root, true);
+    });
+    document.getElementById('ctx-placed-undo')?.addEventListener('click', undoLastPlacementAction);
+
+    window.addEventListener('keydown', (e) => {
+      const ae = document.activeElement;
+      const inEditable = ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable);
+      if (inEditable) return;
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoLastPlacementAction();
+        return;
+      }
+      if (e.key === 'Escape' && moveSession) {
+        e.preventDefault();
+        finishMovePlacedAsset(false);
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedMesh) {
+        const root = getPlacedRoot(selectedMesh);
+        if (root) {
+          e.preventDefault();
+          deletePlacedAsset(root, true);
+        }
+      }
     });
 
     // =======================================================================
