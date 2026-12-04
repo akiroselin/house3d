@@ -329,10 +329,99 @@
     }
     .top-btn:hover { background: var(--surface-hover); }
 
+    /* Left Delivery & Execution Panel (Paired with Right Design Studio Panel) */
+    #delivery-panel {
+      position: fixed; top: 64px; left: 16px; bottom: 112px;
+      width: min(352px, calc(100vw - 32px));
+      display: flex; flex-direction: column;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      z-index: 28; overflow: hidden;
+      opacity: 0; pointer-events: none; visibility: hidden; transform: translateX(-24px);
+      transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out), visibility 0.24s;
+    }
+    body.collab-open:not(.delivery-collapsed) #delivery-panel,
+    body.delivery-open #delivery-panel {
+      opacity: 1; pointer-events: auto; visibility: visible; transform: translateX(0);
+    }
+    @media (max-width: 979px) {
+      #delivery-panel { display: none; }
+      body.delivery-open #delivery-panel { display: flex; z-index: 38; }
+    }
+    #dlv-reopen-btn {
+      position: fixed; top: 66px; left: 16px; z-index: 29;
+      display: none; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px;
+      background: var(--surface-elevated); border: 1px solid var(--border-gold);
+      color: var(--accent-gold-hover); font-size: 11.5px; font-weight: 600;
+      box-shadow: var(--shadow-glass); cursor: pointer;
+    }
+    body.collab-open.delivery-collapsed:not(.delivery-open) #dlv-reopen-btn { display: inline-flex; }
+    #dlv-body {
+      flex: 1; overflow-y: auto; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .dlv-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .dlv-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; color: var(--accent-gold-hover);
+    }
+    .dlv-stage-strip {
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .dlv-stage-pill {
+      font-size: 10px; padding: 3px 7px; border-radius: 999px;
+      border: 1px solid var(--border-hairline); color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .dlv-stage-pill.done { border-color: rgba(52, 211, 153, 0.45); color: #6EE7B7; }
+    .dlv-stage-pill.cur { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.22); color: #FEF08A; font-weight: 700; }
+    .dlv-opt-grid { display: flex; flex-direction: column; gap: 5px; }
+    .dlv-opt-card {
+      width: 100%; text-align: left; cursor: pointer;
+      padding: 6px 8px; border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text-primary); transition: all 0.14s ease;
+    }
+    .dlv-opt-card:hover { border-color: rgba(200, 169, 110, 0.55); background: rgba(255, 255, 255, 0.05); }
+    .dlv-opt-card.active { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.16); }
+    .dlv-opt-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
+    .dlv-opt-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+    .dlv-swatch-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .dlv-swatch {
+      display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer;
+      padding: 5px 7px; border-radius: 7px;
+      border: 1px solid var(--border-hairline); background: rgba(255, 255, 255, 0.025);
+      color: var(--text-primary); font-size: 10.5px;
+    }
+    .dlv-swatch.active { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.18); }
+    .dlv-swatch-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.28); }
+    .dlv-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .dlv-kpi {
+      padding: 6px; border-radius: 7px; text-align: center;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-hairline);
+    }
+    .dlv-kpi strong { display: block; font-size: 12px; font-family: var(--font-mono); color: var(--text-primary); }
+    .dlv-kpi span { font-size: 9.5px; color: var(--text-secondary); }
+    #design-selected-card {
+      margin: 8px 12px 2px; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.06);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
     /* Right Collaboration Panel */
     #collab-panel {
       position: fixed; top: 64px; right: 16px; bottom: 16px;
-      width: min(408px, calc(100vw - 32px));
+      width: min(388px, calc(100vw - 32px));
       display: flex; flex-direction: column;
       background: var(--surface-glass);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -558,6 +647,12 @@
       body.collab-open #bottom-dock {
         left: calc(50% - 190px);
         width: min(600px, calc(100vw - 412px));
+      }
+    }
+    @media (min-width: 1220px) {
+      body.collab-open:not(.delivery-collapsed) #bottom-dock {
+        left: calc(50% - 18px);
+        width: min(560px, calc(100vw - 790px));
       }
     }
     #bottom-dock > * { pointer-events: auto; }
@@ -1217,6 +1312,7 @@
       <span class="hud-cap-sep" aria-hidden="true"></span>
       <a class="hud-seg-btn" href="materials.html" title="打开分房间材料温度板与 3D 实景联动">温度板</a>
       <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" title="打开 Graphify 全屋 7 维知识图谱（文件/人员/概念/尺寸/工艺/造价/供货商）">知识图谱</a>
+      <button type="button" class="hud-seg-btn" id="btn-toggle-delivery" aria-pressed="false" title="展开/收起左侧施工落地卡片（造价/可选工艺/供应商/纹路/工期）">落地·造价</button>
     </div>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
       <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
@@ -1275,15 +1371,85 @@
     <button type="button" class="top-btn" id="switch-user-btn">切换身份</button>
   </header>
 
-  <!-- Right Collaborative Workspace Panel (Visible ONLY in Collab Mode) -->
+  <button type="button" id="dlv-reopen-btn">展开左侧落地/造价卡 →</button>
+
+  <!-- Left Delivery & Execution Panel (Cost, Craft Options, Suppliers, Finishes, Schedule & Crew) -->
+  <aside id="delivery-panel" aria-label="施工落地与供应链面板">
+    <div class="workspace-heading">
+      <div class="workspace-heading-copy">
+        <strong class="workspace-title">施工落地与供应链</strong>
+        <span class="workspace-flow" id="dlv-scope-badge">全屋总览</span>
+      </div>
+      <button type="button" class="mini-btn" id="dlv-collapse-btn" style="padding:3px 8px;font-size:10.5px;">收起</button>
+    </div>
+    <div id="dlv-body">
+      <div class="dlv-card">
+        <div class="dlv-card-head">
+          <span>全阶段进度 (设计 → 拆单 → 生产 → 施工 → 验收)</span>
+          <span id="dlv-cur-stage-badge" style="color:#6EE7B7;">已定稿</span>
+        </div>
+        <div class="dlv-stage-strip" id="dlv-stages-strip"></div>
+        <div id="dlv-stage-detail" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;"></div>
+      </div>
+
+      <div class="dlv-card" id="dlv-cost-card">
+        <div class="dlv-card-head">
+          <span>造价 · 成本构成</span>
+          <span id="dlv-cost-total" style="font-family:var(--font-mono);color:#FEF08A;">-</span>
+        </div>
+        <div id="dlv-cost-breakdown" style="font-size:11px;color:var(--text-primary);line-height:1.5;"></div>
+      </div>
+
+      <div class="dlv-card">
+        <div class="dlv-card-head">
+          <span>可选工艺对比 (点选切换即时重算造价与工期)</span>
+        </div>
+        <div class="dlv-opt-grid" id="dlv-craft-options"></div>
+      </div>
+
+      <div class="dlv-card">
+        <div class="dlv-card-head">
+          <span>可选供应商及报价</span>
+        </div>
+        <div class="dlv-opt-grid" id="dlv-supplier-options"></div>
+      </div>
+
+      <div class="dlv-card">
+        <div class="dlv-card-head">
+          <span>可选供应商纹路/饰面 (点击实时换肤)</span>
+          <button type="button" class="mini-btn" id="dlv-reset-finish-btn" style="padding:1px 6px;font-size:9.5px;">还原</button>
+        </div>
+        <div class="dlv-swatch-row" id="dlv-texture-options"></div>
+      </div>
+
+      <div class="dlv-card" id="dlv-schedule-workers">
+        <div class="dlv-card-head">
+          <span>生产时长 · 施工时长 · 施工工人</span>
+        </div>
+        <div class="dlv-kpi-grid" id="dlv-kpi-grid"></div>
+        <div id="dlv-crew-detail" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;"></div>
+        <button type="button" class="send-btn" id="dlv-lock-btn" style="width:100%;padding:6px;font-size:11px;">锁定当前落地选配方案</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Collaborative Workspace Panel (Design Studio: Function, Art, Temperature, Drawings, Creation, Textures, Soft Decor) -->
   <aside id="collab-panel" aria-label="团队协作面板">
     <div class="workspace-heading">
       <div class="workspace-heading-copy">
         <span class="workspace-eyebrow">4D 设计协同</span>
-        <strong class="workspace-title">空间设计工作台</strong>
-        <span class="workspace-flow">DESIGN.md</span>
+        <strong class="workspace-title">空间设计工作室</strong>
+        <span class="workspace-flow">功能·艺术·温度·材质·软装</span>
       </div>
-      <span class="workspace-live">4F Studio</span>
+      <span class="workspace-live">Design Studio</span>
+    </div>
+    <div id="design-selected-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong style="font-size:11.5px;color:#7DD3FC;" id="des-title">设计阶段档案（点击任意构件联动）</strong>
+        <a href="graphify.html" id="des-graph-link" style="font-size:10px;color:var(--accent-gold-hover);text-decoration:none;">图谱7维 →</a>
+      </div>
+      <div id="des-summary" style="font-size:10.5px;color:var(--text-primary);line-height:1.45;"></div>
+      <div id="des-soft-options" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
     </div>
     <div class="primary-domain-bar" role="tablist" aria-label="工作台核心分组">
       <button type="button" class="domain-btn active" data-domain="design" data-default-tab="create">材质·导出</button>
@@ -1422,6 +1588,10 @@
     </div>
 
     <div class="tab-body" id="tab-bom">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.35);font-size:10.5px;color:#BAE6FD;">
+        <span>单构件造价、可选工艺/供应商及纹路已前置到左侧「施工落地与供应链」卡片</span>
+        <button type="button" class="mini-btn" id="btn-focus-left-dlv-bom" style="padding:2px 7px;font-size:10px;flex-shrink:0;">打开左侧卡片</button>
+      </div>
       <div class="pro-tier-banner">
         <span>专业版模块：全屋 BOM 材料规格免费开放查看，单价/人工及电商寻源供专业版解锁。</span>
         <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
@@ -1487,6 +1657,10 @@
     </div>
 
     <div class="tab-body" id="tab-lifecycle">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.35);font-size:10.5px;color:#BAE6FD;">
+        <span>当前选定构件的生产/施工时长与施工工人详见左侧「施工落地与供应链」卡片</span>
+        <button type="button" class="mini-btn" id="btn-focus-left-dlv-lc" style="padding:2px 7px;font-size:10px;flex-shrink:0;">打开左侧卡片</button>
+      </div>
       <div class="pro-tier-banner">
         <span>专业版模块：当前免注册可试排 Kept 追踪状态，团队协同与批量 ERP 交付供专业版开放。</span>
         <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
@@ -2003,7 +2177,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt92';
+    const VIEWER_BUILD = '20261204_opt93';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2554,16 +2728,33 @@
     });
     document.getElementById('goal-pop-close').addEventListener('click', closeGoalPopover);
 
+    function setDeliveryPanelOpen(open) {
+      document.body.classList.toggle('delivery-open', !!open);
+      if (open) document.body.classList.remove('delivery-collapsed');
+      const dBtn = document.getElementById('btn-toggle-delivery');
+      if (dBtn) dBtn.setAttribute('aria-pressed', String(document.body.classList.contains('delivery-open') || (document.body.classList.contains('collab-open') && !document.body.classList.contains('delivery-collapsed'))));
+      if (open && typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
+      markDirty(4);
+    }
+
     function setCollabOpen(open) {
       document.body.classList.toggle('collab-open', open);
+      if (open) {
+        document.body.classList.remove('delivery-collapsed');
+      } else {
+        document.body.classList.remove('delivery-open');
+      }
       const btn = document.getElementById('btn-enter-collab');
       const txt = document.getElementById('btn-enter-collab-txt');
       btn.setAttribute('aria-pressed', String(open));
       txt.textContent = open ? '收起协作' : '开始协作';
+      const dBtn = document.getElementById('btn-toggle-delivery');
+      if (dBtn) dBtn.setAttribute('aria-pressed', String(open));
       if (open) {
         closeGoalPopover();
         closeViewPopover();
         pauseAutoRotate();
+        if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
       }
       requestAnimationFrame(syncMobileCollabLayout);
       markDirty(4);
@@ -2571,6 +2762,27 @@
     document.getElementById('btn-enter-collab').addEventListener('click', () => {
       setCollabOpen(!document.body.classList.contains('collab-open'));
     });
+    document.getElementById('btn-toggle-delivery')?.addEventListener('click', () => {
+      if (document.body.classList.contains('collab-open')) {
+        document.body.classList.toggle('delivery-collapsed');
+        const vis = !document.body.classList.contains('delivery-collapsed');
+        document.getElementById('btn-toggle-delivery')?.setAttribute('aria-pressed', String(vis));
+        if (vis && typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
+      } else {
+        setDeliveryPanelOpen(!document.body.classList.contains('delivery-open'));
+      }
+    });
+    document.getElementById('dlv-collapse-btn')?.addEventListener('click', () => {
+      if (document.body.classList.contains('collab-open')) {
+        document.body.classList.add('delivery-collapsed');
+        document.getElementById('btn-toggle-delivery')?.setAttribute('aria-pressed', 'false');
+      } else {
+        setDeliveryPanelOpen(false);
+      }
+    });
+    document.getElementById('dlv-reopen-btn')?.addEventListener('click', () => setDeliveryPanelOpen(true));
+    document.getElementById('btn-focus-left-dlv-bom')?.addEventListener('click', () => setDeliveryPanelOpen(true));
+    document.getElementById('btn-focus-left-dlv-lc')?.addEventListener('click', () => setDeliveryPanelOpen(true));
 
     document.addEventListener('pointerdown', (e) => {
       if (viewPopEl.classList.contains('open') && !viewPopEl.contains(e.target) && !viewBtnEl.contains(e.target)) {
@@ -2589,7 +2801,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt92';
+    const ASSET_VERSION = '20261204_opt93';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3006,6 +3218,7 @@
           if (el) el.style.display = 'none';
         });
         if (texTarget) texTarget.textContent = '未选中构件（点击模型任意处即可选定贴图表面）';
+        if (typeof renderDualStagePanels === 'function') renderDualStagePanels(null);
         return;
       }
       const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(selectedMesh) : null;
@@ -3047,6 +3260,7 @@
       document.getElementById('ctx-btn-interact-txt').textContent = isActive ? interactInfo.labelOn : interactInfo.labelOff;
       document.getElementById('ctx-btn-peek').setAttribute('aria-pressed', String(toolMode === 'peek'));
       bar.classList.add('open');
+      if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
     }
 
     // Mode Switching
@@ -7246,6 +7460,114 @@
       showToast('已复位全部水龙头、灯光、壁炉、电视与柜门状态');
     }
 
+    function computeSafeOutwardDoorHinge(mesh, wbox, wsz, wctr, customObstacles = null) {
+      const nm = mesh?.name || '';
+      const isXSpan = wsz.x >= wsz.z;
+      const leafW = Math.max(wsz.x, wsz.z, 0.25);
+      const isRightPair = /(_R\b|DoorR|OuterDoor_R|ShoeDoor_R|_R\d|\bRight|_2$|_4$|_6$|_8$|_Door_S2|_Door_S3|_Door_E2)/i.test(nm);
+      let hingeWorld, closedVec, candPerp;
+      if (isXSpan) {
+        if (isRightPair) {
+          hingeWorld = new THREE.Vector3(wbox.max.x, wctr.y, wctr.z);
+          closedVec = [-1, 0];
+        } else {
+          hingeWorld = new THREE.Vector3(wbox.min.x, wctr.y, wctr.z);
+          closedVec = [1, 0];
+        }
+        candPerp = [[0, 1], [0, -1]];
+      } else {
+        if (isRightPair || /North|_N\b/i.test(nm)) {
+          hingeWorld = new THREE.Vector3(wctr.x, wctr.y, wbox.max.z);
+          closedVec = [0, -1];
+        } else {
+          hingeWorld = new THREE.Vector3(wctr.x, wctr.y, wbox.min.z);
+          closedVec = [0, 1];
+        }
+        candPerp = [[1, 0], [-1, 0]];
+      }
+
+      let obstacles = customObstacles;
+      if (!obstacles) {
+        obstacles = [];
+        const fk = detectFloor(mesh);
+        const grp = (fk && floorGroups[fk]) ? floorGroups[fk] : null;
+        if (grp) {
+          grp.traverse((ch) => {
+            if (!ch.isMesh || !ch.visible || ch === mesh || ch.userData?.isCeiling) return;
+            const nl = (ch.name || '').toLowerCase();
+            if (/(ceiling|roof|floor|slab|rug|carpet|handle|pull|knob|trim|hinge|led|glow)/.test(nl)) return;
+            obstacles.push(ch);
+          });
+        }
+      }
+
+      const rc = new THREE.Raycaster();
+      const yProbes = [
+        wbox.min.y + wsz.y * 0.28,
+        wbox.min.y + wsz.y * 0.50,
+        wbox.min.y + wsz.y * 0.72,
+      ];
+      let bestSide = candPerp[0];
+      let bestClear = -1;
+      for (const [dx, dz] of candPerp) {
+        let minD = 2.6;
+        for (const sy of yProbes) {
+          rc.set(new THREE.Vector3(wctr.x + dx * 0.04, sy, wctr.z + dz * 0.04), new THREE.Vector3(dx, 0, dz));
+          rc.near = 0;
+          rc.far = 2.6;
+          if (obstacles.length > 0) {
+            const hits = rc.intersectObjects(obstacles, false);
+            if (hits.length > 0 && hits[0].distance < minD) minD = hits[0].distance;
+          }
+        }
+        if (minD > bestClear) {
+          bestClear = minD;
+          bestSide = [dx, dz];
+        }
+      }
+
+      const [ox, oz] = bestSide;
+      const rotSign = (closedVec[1] * ox - closedVec[0] * oz) >= 0 ? 1 : -1;
+
+      let safeDeg = 76;
+      let blockedBy = '';
+      if (obstacles.length > 0) {
+        const arcRayLen = Math.max(0.15, leafW - 0.12);
+        const arcYs = [wbox.min.y + wsz.y * 0.35, wbox.min.y + wsz.y * 0.65];
+        for (let deg = 18; deg <= 78; deg += 6) {
+          const rad = (deg * Math.PI) / 180;
+          const ux = Math.cos(rad) * closedVec[0] + Math.sin(rad) * ox;
+          const uz = Math.cos(rad) * closedVec[1] + Math.sin(rad) * oz;
+          let hitObj = null;
+          for (const sy of arcYs) {
+            rc.set(new THREE.Vector3(hingeWorld.x + ux * 0.10, sy, hingeWorld.z + uz * 0.10), new THREE.Vector3(ux, 0, uz));
+            rc.near = 0;
+            rc.far = arcRayLen;
+            const hits = rc.intersectObjects(obstacles, false);
+            if (hits.length > 0) {
+              hitObj = hits[0].object?.name || '相邻构件';
+              break;
+            }
+          }
+          if (hitObj) {
+            safeDeg = Math.max(20, deg - 6);
+            blockedBy = hitObj;
+            break;
+          }
+        }
+      }
+
+      return {
+        hingeWorld,
+        closedVec,
+        openVec: [ox, oz],
+        rotSign,
+        safeDeg,
+        targetAngle: rotSign * ((safeDeg * Math.PI) / 180),
+        blockedBy,
+      };
+    }
+
     function toggleMeshInteract(mesh, hit = null) {
       if (!mesh) return;
       const info = classifyMeshInteraction(mesh, hit);
@@ -7468,12 +7790,9 @@
           duration: 0.34,
         });
       } else {
-        if (!mesh.userData._hingePivotParent || !mesh.userData._hingeAxisParent) {
-          // Determine hinge edge strictly in world space around the mesh's own edge, then convert to parent space
-          const hingeWorld = wsz.x >= wsz.z
-            ? new THREE.Vector3(wbox.min.x, wctr.y, wctr.z)
-            : new THREE.Vector3(wctr.x, wctr.y, wbox.min.z);
-          const pivotParent = parent ? parent.worldToLocal(hingeWorld.clone()) : hingeWorld.clone();
+        if (!mesh.userData._hingePivotParent || !mesh.userData._hingeAxisParent || mesh.userData._hingeSafeAngle === undefined) {
+          const safeInfo = computeSafeOutwardDoorHinge(mesh, wbox, wsz, wctr);
+          const pivotParent = parent ? parent.worldToLocal(safeInfo.hingeWorld.clone()) : safeInfo.hingeWorld.clone();
           let axisParent = new THREE.Vector3(0, 1, 0);
           if (parent) {
             const p0 = parent.worldToLocal(wctr.clone());
@@ -7482,8 +7801,14 @@
           }
           mesh.userData._hingePivotParent = pivotParent;
           mesh.userData._hingeAxisParent = axisParent;
+          mesh.userData._hingeSafeAngle = isDoor ? safeInfo.targetAngle : (safeInfo.rotSign * Math.PI * 0.25);
+          mesh.userData._hingeSafeDeg = safeInfo.safeDeg;
+          mesh.userData._hingeBlockedBy = safeInfo.blockedBy;
         }
-        const targetAngle = opened ? (isDoor ? Math.PI * 0.42 : Math.PI * 0.25) : 0;
+        const targetAngle = opened ? mesh.userData._hingeSafeAngle : 0;
+        if (opened && isDoor && mesh.userData._hingeBlockedBy && mesh.userData._hingeSafeDeg < 75) {
+          showToast(`${mesh.name || '门扇'} 已向外开启至 ${mesh.userData._hingeSafeDeg}°（前方 ${mesh.userData._hingeBlockedBy} 限位，防碰撞）`);
+        }
         doorAnimations.push({
           mesh,
           kind: 'hinge',
@@ -9568,6 +9893,406 @@
     }
 
     // -----------------------------------------------------------------------
+    // Dual-Wing Stage Matrix: Left Delivery (Cost/Craft/Supplier/Finish/Crew) + Right Design Studio
+    // -----------------------------------------------------------------------
+    const componentDeliverySelections = new Map();
+
+    function buildComponentStageProfile(mesh) {
+      const stagesAll = ['设计中', '已定稿', '深化拆单', '工厂生产', '发货在途', '现场安装', '验收交付'];
+      if (!mesh) {
+        const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
+        const sumTotal = (bomItemsList || []).reduce((acc, x) => acc + (Number(x.totalPrice) || 0), 0) || 197050;
+        return {
+          scopeBadge: '全屋总览',
+          name: '全屋 4 层精装整案',
+          floor: '全屋',
+          dimsMm: '4层全屋 1,031 构件',
+          curStageIdx: 1,
+          stages: stagesAll,
+          stageDetail: '点击 3D 中任意门扇/柜体/灯具/洁具，左侧即显示该构件全部阶段的造价、可选工艺、供应商报价与纹路、工期及班组。',
+          showPrice,
+          baseCost: sumTotal,
+          selectedCraftIdx: 0,
+          selectedSupplierIdx: 0,
+          selectedTexIdx: 0,
+          crafts: [
+            { id: 'c_std', label: '全屋高定标准体系', spec: 'E0 多层实木+哑光清漆+品牌阻尼五金', priceDelta: 0, prodDays: 25, installDays: 18 },
+            { id: 'c_up', label: '宋代极简平墙升级', spec: '三维隐形合页+无框密拼护墙+24V线性铝槽', priceDelta: 18500, prodDays: 30, installDays: 21 },
+            { id: 'c_lite', label: '轻改快装优选方案', spec: '模块化板式快装+通用标准缓冲合页', priceDelta: -12000, prodDays: 16, installDays: 12 },
+          ],
+          suppliers: [
+            { id: 's_a', name: '全屋定制认证首选厂', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年质保', person: '张工 / 王队' },
+            { id: 's_b', name: '本地产业带工厂直供', priceFactor: 0.90, prodDaysDelta: -3, warranty: '3 年质保', person: '陈工 / 李工' },
+            { id: 's_c', name: '进口五金+高端木作坊', priceFactor: 1.18, prodDaysDelta: 7, warranty: '10 年质保', person: '张工 / 项目总监' },
+          ],
+          textures: [
+            { id: 't_oak', name: '北美白橡原木纹', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 0 },
+            { id: 't_cream', name: '暖奶白肤感哑光', hex: '#eae4d8', matcapId: 'mc_warm_plaster', priceDelta: 0 },
+            { id: 't_walnut', name: '黑胡桃格栅饰面', hex: '#4a3525', matcapId: 'mc_walnut_dark', priceDelta: 2200 },
+            { id: 't_marble', name: '青瓷鱼肚白岩板', hex: '#dcdcd4', matcapId: 'mc_celadon_marble', priceDelta: 3600 },
+          ],
+          workers: '木工 3 人 · 水电/瓦工 2 人 · 安装班组 2 人',
+          foreman: '王队 / 张工统筹',
+          crewCount: 7,
+          design: {
+            title: '全屋设计阶段控制台（右侧设计工作室）',
+            functionNote: '动线净空、82cm厨房过道、1.9m夹层净高、90cm门扇防碰撞检测',
+            artNote: '当代宋韵中式 · 暖橡+哑白+低饱和青瓷玉 · 克制香槟金边点缀',
+            warmthNote: '日景 4000K 通透自然光 / 傍晚 3000K 线性洗墙氛围光',
+            drawingRef: 'BUILD 4 层 GLB + AIA DXF + 温度板',
+            softPairings: [
+              { label: '宋式温润原木系', note: '白橡木+棉麻素布+暖白3000K' },
+              { label: '水墨石材冷冽系', note: '鱼肚白+深青石+3500K中性光' },
+              { label: '岭南金箔艺术系', note: '香槟金线脚+茶室琉璃暖光' },
+            ],
+          },
+        };
+      }
+
+      mesh.updateMatrixWorld(true);
+      const fk = detectFloor(mesh) || '1F';
+      const name = mesh.name || '构件';
+      const box = new THREE.Box3().setFromObject(mesh);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      const dimsMm = `${Math.round(sz.x * 1000)} × ${Math.round(sz.z * 1000)} × ${Math.round(sz.y * 1000)} mm`;
+      const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
+      const sg = typeof queryGraphifyComponentSubgraph === 'function' ? queryGraphifyComponentSubgraph(name) : null;
+      const { lc, bom } = matchExactLifecycleOrBomForMesh(name, fk);
+      const info = inferComponentDisplayAndPreset(name, fk);
+      const stageName = lc?.stage || BUILD_STAGE_NAMES[mesh.userData?.buildStageIdx] || '已定稿';
+      const curStageIdx = Math.max(0, stagesAll.indexOf(stageName) >= 0 ? stagesAll.indexOf(stageName) : 1);
+
+      const nl = name.toLowerCase();
+      const matStr = (sg?.compNode?.meta?.m || []).join(' ').toLowerCase();
+      const isGlassDoor = /(glass|laundryentry|GlassDoor|Sidelight)/i.test(name) || matStr.includes('glass');
+      const isDoor = /(door|leaf|folddoor|outerdoor|shoedoor|drw|drawer)/i.test(nl);
+      const isLamp = /(lamp|led|glow|chandelier|pendant|sconce|fire|flame)/i.test(`${nl} ${matStr}`);
+      const isBath = /(bath|toilet|pond|water|trough)/i.test(`${nl} ${matStr}`) && !isDoor;
+      const isWallFloor = /(wall|slab|floor|ceiling|stair|skylight|manifold)/i.test(nl);
+
+      let baseCost = bom?.totalPrice ? Number(bom.totalPrice) : (isGlassDoor ? 3100 : isDoor ? 2600 : isLamp ? 1680 : isBath ? 3400 : isWallFloor ? 4800 : 3800);
+      let crafts, suppliers, textures, workers, foreman, crewCount, design;
+
+      if (isGlassDoor) {
+        crafts = [
+          { id: 'gd_slim', label: '原方案：极窄黑框夹胶玻璃门', spec: '16mm钛镁铝黑框 + 5+5超白钢化夹胶玻 + 透光保留', priceDelta: 0, prodDays: 10, installDays: 1 },
+          { id: 'gd_hid', label: '改装方案：平墙无框防潮隐形门', spec: '拆框水泥板补齐 + 三维隐藏合页 + 45mm防潮烤漆门芯 + 4000K筒灯', priceDelta: 1400, prodDays: 14, installDays: 2 },
+          { id: 'gd_recess', label: '长虹油砂隐私玻璃升级门', spec: '双层超白长虹夹油砂玻（透光不透影）+ 静音磁吸锁', priceDelta: 750, prodDays: 12, installDays: 1 },
+        ];
+        suppliers = [
+          { id: 'sup_win', name: '门窗幕墙供应商（认证首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年五金+玻璃质保', person: '王队' },
+          { id: 'sup_cw', name: '全屋定制配套木作门厂（做隐形门推荐）', priceFactor: 1.08, prodDaysDelta: 3, warranty: '8年防潮变形质保', person: '张工' },
+          { id: 'sup_dir', name: '本地铝门加工直供厂', priceFactor: 0.88, prodDaysDelta: -2, warranty: '3年基础质保', person: '王队' },
+        ];
+        textures = [
+          { id: 'tx_clear', name: '超白清玻+极窄黑框', hex: '#9dc4d8', matcapId: 'mc_frosted_glass', priceDelta: 0 },
+          { id: 'tx_recess', name: '长虹压花丝滑油砂玻', hex: '#dbe8ef', matcapId: 'mc_frosted_glass', priceDelta: 450 },
+          { id: 'tx_hid_white', name: '同墙哑光奶油白(隐形门)', hex: '#ebe6dc', matcapId: 'mc_warm_plaster', priceDelta: 900 },
+          { id: 'tx_hid_oak', name: '浅白橡木饰面(隐形门)', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 1100 },
+        ];
+        workers = '门窗拆改工 2 人 · 泥木找平 1 人';
+        foreman = '王队 (门窗施工)';
+        crewCount = 3;
+        design = {
+          functionNote: '动线净宽校验 + 湿区防潮/透光与隐私权衡（改全封闭隐形门需补室内感应灯）',
+          artNote: '极窄黑框金属线脚或平墙无框隐形融墙效果',
+          warmthNote: '透光保留走廊漫射日景；封闭方案配 4000K 防潮顶灯',
+          drawingRef: `${fk}.glb · build脚本${sg?.compNode?.meta?.ln ? ` L${sg.compNode.meta.ln}` : ''} · 90cm 扫掠校验`,
+          softPairings: [
+            { label: '透光极窄黑框', note: '走廊自然采光不断档' },
+            { label: '纯白隐形融墙', note: '立面整洁一体不杂乱' },
+            { label: '长虹玻璃半隐', note: '透光防直视兼顾隐私' },
+          ],
+        };
+      } else if (isDoor) {
+        crafts = [
+          { id: 'dr_lac', label: '标准 E0 哑光烤漆 + 百隆 110° 缓冲铰', spec: '18mm多层门芯 + 外开防碰撞限位阻尼', priceDelta: 0, prodDays: 14, installDays: 1 },
+          { id: 'dr_flute', label: 'CNC 波浪格栅 / 斜切免拉手工艺', spec: '45°内斜隐形扣手 + 高光/肤感双面烤漆', priceDelta: 950, prodDays: 18, installDays: 2 },
+          { id: 'dr_glass', label: '香槟金细框夹丝玻璃门替换', spec: '16mm拉丝香槟金框 + 金丝夹胶通透展现', priceDelta: 1600, prodDays: 16, installDays: 2 },
+        ];
+        suppliers = [
+          { id: 'sup_ml', name: '全屋定制供应商（主案配套）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5年整门质保', person: '张工' },
+          { id: 'sup_ind', name: '佛山定制板厂直发', priceFactor: 0.87, prodDaysDelta: -3, warranty: '3年五金质保', person: '张工' },
+          { id: 'sup_hi', name: '海蒂诗/百隆精工高端线', priceFactor: 1.22, prodDaysDelta: 5, warranty: '10年铰链质保', person: '陈工' },
+        ];
+        textures = [
+          { id: 'tx_wht', name: '极简纯白哑光烤漆', hex: '#efede8', matcapId: 'mc_warm_plaster', priceDelta: 0 },
+          { id: 'tx_oak', name: '北美浅白橡实木皮', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 680 },
+          { id: 'tx_brz', name: '拉丝香槟金金属框', hex: '#c8a96e', matcapId: 'mc_champagne_gold', priceDelta: 1100 },
+          { id: 'tx_wal', name: '深胡桃烟熏木纹', hex: '#4a3525', matcapId: 'mc_walnut_dark', priceDelta: 850 },
+        ];
+        workers = '定制安装木工 2 人';
+        foreman = '张工 (全屋定制)';
+        crewCount = 2;
+        design = {
+          functionNote: '向外开启至安全角（自动避让柜内层板与相邻家具），单手省力回弹',
+          artNote: '门缝 ≤2mm 齐平立面节奏，配同色极窄线条或隐形扣手',
+          warmthNote: '与房间主墙面色温统一，哑光漫反射无刺眼反光',
+          drawingRef: `${fk}.glb · 门扇扫掠校验通过`,
+          softPairings: [
+            { label: '纯白隐框统一', note: '视觉放大空间显干净' },
+            { label: '白橡暖木温润', note: '呼应宋代美学木作家具' },
+          ],
+        };
+      } else if (isLamp) {
+        crafts = [
+          { id: 'lm_24v', label: '24V 高显指 Ra≥95 嵌入式铝槽灯带', spec: 'Ra95 防频闪驱动 + 检修口隐藏电源盒', priceDelta: 0, prodDays: 7, installDays: 1 },
+          { id: 'lm_dali', label: 'DALI / 米家双色温无级调光', spec: '2700K–5000K 随场景日暮联动切换', priceDelta: 880, prodDays: 10, installDays: 1 },
+          { id: 'lm_art', label: '手工铜艺/景德镇玉瓷主灯定制', spec: '防眩深藏杯 + 暖釉漫透光工艺', priceDelta: 1900, prodDays: 18, installDays: 1 },
+        ];
+        suppliers = [
+          { id: 'sup_lt', name: '灯光/软装供应商（认证）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '3年整灯质保', person: '林软装 / 李工' },
+          { id: 'sup_z', name: '中山灯饰基地直供', priceFactor: 0.85, prodDaysDelta: -2, warranty: '2年质保', person: '李工' },
+          { id: 'sup_pro', name: '博物馆级光学定制', priceFactor: 1.28, prodDaysDelta: 6, warranty: '5年驱动质保', person: '林软装' },
+        ];
+        textures = [
+          { id: 'tx_3000k', name: '3000K 琥珀暖光', hex: '#f59e0b', matcapId: 'mc_champagne_gold', priceDelta: 0 },
+          { id: 'tx_3500k', name: '3500K 中性暖白', hex: '#fde68a', matcapId: 'mc_warm_plaster', priceDelta: 0 },
+          { id: 'tx_4000k', name: '4000K 净亮自然光', hex: '#e0f2fe', matcapId: 'mc_celadon_marble', priceDelta: 180 },
+          { id: 'tx_brs', name: '仿古拉丝黄铜灯体', hex: '#c8a96e', matcapId: 'mc_champagne_gold', priceDelta: 420 },
+        ];
+        workers = '持证水电工 1 人 + 调试 1 人';
+        foreman = '李工 / 林软装';
+        crewCount = 2;
+        design = {
+          functionNote: '见光不见灯无眩光，支持「物件互动」点击即时开关与「日/暮光影」联动',
+          artNote: '强调空间重点壁画、水波纹质感与层次阴影',
+          warmthNote: '日景 4000K 清透 + 傍晚 3000K 暖光包裹感',
+          drawingRef: `${fk} 照明回路与智能传感点位图`,
+          softPairings: [
+            { label: '3000K 宋韵暖光', note: '木作与金箔最显质感' },
+            { label: '3500K 平衡展陈', note: '石材与清玻通透明亮' },
+          ],
+        };
+      } else {
+        crafts = [
+          { id: 'gn_std', label: bom?.craft ? `现行定稿工艺：${bom.craft}` : '标准精细木作 / 岩板工艺', spec: bom?.hardware || 'E0 级基材 + 进口缓冲五金 + 现场精密收口', priceDelta: 0, prodDays: 18, installDays: 3 },
+          { id: 'gn_up', label: '加厚强化 + 嵌入式灯槽升级', spec: '板厚升级+隐藏铝型材灯带+倒圆安全倒角', priceDelta: 1800, prodDays: 22, installDays: 4 },
+          { id: 'gn_eco', label: '标准模块快装省心版', spec: '工厂全预制模块直装 · 缩减现场裁切周期', priceDelta: -600, prodDays: 12, installDays: 2 },
+        ];
+        suppliers = [
+          { id: 'sup_1', name: sg?.buckets?.supplier?.[0]?.node?.label || '全屋定制供应商（首选）', priceFactor: 1.0, prodDaysDelta: 0, warranty: '5 年售后质保', person: (sg?.buckets?.person?.[0]?.node?.label || '张工').split(' ')[0] },
+          { id: 'sup_2', name: '产业带工厂源头直采', priceFactor: 0.89, prodDaysDelta: -3, warranty: '3 年质保', person: '项目经理统筹' },
+          { id: 'sup_3', name: '高端精工手作定制坊', priceFactor: 1.24, prodDaysDelta: 6, warranty: '10 年质保', person: '项目总监核验' },
+        ];
+        textures = [
+          { id: 'tx_nat', name: '原木白橡肤感', hex: '#cfa87a', matcapId: 'mc_oak_natural', priceDelta: 0 },
+          { id: 'tx_wht', name: '哑光奶油白', hex: '#ece9e1', matcapId: 'mc_warm_plaster', priceDelta: 0 },
+          { id: 'tx_mar', name: '青瓷鱼肚白石纹', hex: '#d8ddd8', matcapId: 'mc_celadon_marble', priceDelta: 850 },
+          { id: 'tx_wal', name: '黑胡桃/深木色', hex: '#4a3525', matcapId: 'mc_walnut_dark', priceDelta: 600 },
+        ];
+        workers = isWallFloor ? '瓦工/油工 2 人 · 放线 1 人' : '定制安装木工 2 人 · 辅助工 1 人';
+        foreman = (sg?.buckets?.person?.[0]?.node?.label || '张工 / 王队').split(' ')[0];
+        crewCount = 3;
+        design = {
+          functionNote: info.title ? `${info.title} 实用尺度与收纳/通行核验（${dimsMm}）` : `空间功能尺寸 ${dimsMm}`,
+          artNote: sg?.buckets?.concept?.map((c) => c.node.label).slice(0, 2).join(' · ') || '宋代极简比例与立面线条',
+          warmthNote: '支持在左侧直接切换供应商纹路实时预览 3D 质感，或切至「温度板」看全屋协调度',
+          drawingRef: `${sg?.buckets?.file?.map((f) => f.node.label).join('、') || `${fk}.glb`}${sg?.compNode?.meta?.ln ? ` (L${sg.compNode.meta.ln})` : ''}`,
+          softPairings: [
+            { label: '温润木色搭配', note: '配哑白护墙+暖铜拉手' },
+            { label: '清雅玉石搭配', note: '配鱼肚白台面+4000K光' },
+          ],
+        };
+      }
+
+      const saved = componentDeliverySelections.get(name) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
+      return {
+        scopeBadge: `${fk} · ${sg?.compNode?.meta?.r || info.title}`,
+        name,
+        floor: fk,
+        dimsMm,
+        curStageIdx,
+        stages: stagesAll,
+        stageDetail: lc ? `${lc.code}「${lc.name}」· ${lc.notes || lc.material}` : `${sg?.compNode?.meta?.r || fk} 构件当前处于【${stageName}】阶段`,
+        showPrice,
+        baseCost,
+        selectedCraftIdx: Math.min(saved.craftIdx, crafts.length - 1),
+        selectedSupplierIdx: Math.min(saved.supplierIdx, suppliers.length - 1),
+        selectedTexIdx: Math.min(saved.texIdx, textures.length - 1),
+        locked: !!saved.locked,
+        crafts,
+        suppliers,
+        textures,
+        workers,
+        foreman,
+        crewCount,
+        design,
+      };
+    }
+
+    function renderDualStagePanels(mesh) {
+      const prof = buildComponentStageProfile(mesh);
+      const key = mesh?.name || '__house_overview__';
+      const saveState = componentDeliverySelections.get(key) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
+
+      const badgeEl = document.getElementById('dlv-scope-badge');
+      const curStageBadgeEl = document.getElementById('dlv-cur-stage-badge');
+      const stagesEl = document.getElementById('dlv-stages-strip');
+      const stageDetEl = document.getElementById('dlv-stage-detail');
+      const costTotEl = document.getElementById('dlv-cost-total');
+      const costBrkEl = document.getElementById('dlv-cost-breakdown');
+      const craftEl = document.getElementById('dlv-craft-options');
+      const supEl = document.getElementById('dlv-supplier-options');
+      const texEl = document.getElementById('dlv-texture-options');
+      const kpiEl = document.getElementById('dlv-kpi-grid');
+      const crewEl = document.getElementById('dlv-crew-detail');
+      const lockBtn = document.getElementById('dlv-lock-btn');
+
+      if (!badgeEl) return prof;
+
+      const curCraft = prof.crafts[prof.selectedCraftIdx];
+      const curSup = prof.suppliers[prof.selectedSupplierIdx];
+      const curTex = prof.textures[prof.selectedTexIdx];
+      const finalTotal = Math.max(0, Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * curSup.priceFactor));
+      const prodDays = Math.max(1, curCraft.prodDays + curSup.prodDaysDelta);
+      const installDays = curCraft.installDays;
+
+      badgeEl.textContent = prof.scopeBadge;
+      if (curStageBadgeEl) curStageBadgeEl.textContent = prof.stages[prof.curStageIdx];
+      if (stagesEl) {
+        stagesEl.innerHTML = prof.stages.map((st, idx) => {
+          const cls = idx < prof.curStageIdx ? 'done' : (idx === prof.curStageIdx ? 'cur' : '');
+          return `<span class="dlv-stage-pill ${cls}">${st}</span>`;
+        }).join('');
+      }
+      if (stageDetEl) stageDetEl.textContent = prof.stageDetail;
+
+      if (costTotEl) {
+        costTotEl.textContent = prof.showPrice ? `¥${finalTotal.toLocaleString()}` : '已隐藏报价';
+      }
+      if (costBrkEl) {
+        if (prof.showPrice) {
+          const deltaVal = finalTotal - prof.baseCost;
+          const deltaTxt = deltaVal === 0 ? '基准方案' : (deltaVal > 0 ? `+¥${deltaVal.toLocaleString()} 增项` : `-¥${Math.abs(deltaVal).toLocaleString()} 节省`);
+          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div>基准 ¥${prof.baseCost.toLocaleString()} → 选配 <strong>¥${finalTotal.toLocaleString()}</strong> <span style="color:${deltaVal > 0 ? '#FDA4AF' : '#6EE7B7'};">(${deltaTxt})</span></div>`;
+        } else {
+          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div style="color:var(--text-secondary);">供应商视角已隐藏单价与总成本；仍可比对可选工艺、纹路与工期。</div>`;
+        }
+      }
+
+      if (craftEl) {
+        craftEl.innerHTML = prof.crafts.map((c, idx) => {
+          const pTxt = prof.showPrice ? (c.priceDelta === 0 ? '基准' : `${c.priceDelta > 0 ? '+' : '-'}¥${Math.abs(c.priceDelta).toLocaleString()}`) : `${c.prodDays}d产/${c.installDays}d装`;
+          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedCraftIdx ? 'active' : ''}" data-dlv-craft="${idx}">
+            <div class="dlv-opt-top"><span>${escapeHtml(c.label)}</span><span style="color:var(--accent-gold-hover);font-family:var(--font-mono);">${escapeHtml(pTxt)}</span></div>
+            <div class="dlv-opt-sub">${escapeHtml(c.spec)} · 产${c.prodDays}天/装${c.installDays}天</div>
+          </button>`;
+        }).join('');
+        craftEl.querySelectorAll('[data-dlv-craft]').forEach((b) => {
+          b.addEventListener('click', () => {
+            saveState.craftIdx = Number(b.dataset.dlvCraft);
+            componentDeliverySelections.set(key, { ...saveState });
+            renderDualStagePanels(mesh);
+          });
+        });
+      }
+
+      if (supEl) {
+        supEl.innerHTML = prof.suppliers.map((s, idx) => {
+          const sTotal = Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * s.priceFactor);
+          const qTxt = prof.showPrice ? `¥${sTotal.toLocaleString()}` : `${s.warranty}`;
+          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedSupplierIdx ? 'active' : ''}" data-dlv-sup="${idx}">
+            <div class="dlv-opt-top"><span>${escapeHtml(s.name)}</span><span style="color:#6EE7B7;font-family:var(--font-mono);">${escapeHtml(qTxt)}</span></div>
+            <div class="dlv-opt-sub">${escapeHtml(s.warranty)} · 对接 ${escapeHtml(s.person)} · 产期 ${s.prodDaysDelta >= 0 ? '+' : ''}${s.prodDaysDelta}天</div>
+          </button>`;
+        }).join('');
+        supEl.querySelectorAll('[data-dlv-sup]').forEach((b) => {
+          b.addEventListener('click', () => {
+            saveState.supplierIdx = Number(b.dataset.dlvSup);
+            componentDeliverySelections.set(key, { ...saveState });
+            renderDualStagePanels(mesh);
+          });
+        });
+      }
+
+      if (texEl) {
+        texEl.innerHTML = prof.textures.map((t, idx) => {
+          const dt = prof.showPrice && t.priceDelta ? ` (+¥${t.priceDelta})` : '';
+          return `<button type="button" class="dlv-swatch ${idx === prof.selectedTexIdx ? 'active' : ''}" data-dlv-tex="${idx}">
+            <span class="dlv-swatch-dot" style="background:${t.hex}"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.name + dt)}</span>
+          </button>`;
+        }).join('');
+        texEl.querySelectorAll('[data-dlv-tex]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tidx = Number(b.dataset.dlvTex);
+            const tItem = prof.textures[tidx];
+            saveState.texIdx = tidx;
+            componentDeliverySelections.set(key, { ...saveState });
+            if (mesh && tItem?.matcapId && typeof applyMatcapToMesh === 'function') {
+              applyMatcapToMesh(mesh, tItem.matcapId, false);
+              showToast(`已将供应商纹路「${tItem.name}」实时预览到 ${mesh.name}`);
+            }
+            renderDualStagePanels(mesh);
+          });
+        });
+      }
+
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="dlv-kpi"><strong>${prodDays} 天</strong><span>工厂生产时长</span></div>
+          <div class="dlv-kpi"><strong>${installDays} 天</strong><span>现场施工时长</span></div>
+          <div class="dlv-kpi"><strong>${prof.crewCount} 人</strong><span>班组人力</span></div>
+        `;
+      }
+      if (crewEl) {
+        crewEl.textContent = `施工工人：${prof.workers} ｜ 责任对接：${prof.foreman} ｜ 选定供应商：${curSup.name}`;
+      }
+      if (lockBtn) {
+        lockBtn.textContent = saveState.locked ? '已锁定此落地选配方案 ✓' : '锁定当前落地选配方案';
+      }
+
+      // Sync Right-side Design Studio card simultaneously
+      const desTitle = document.getElementById('des-title');
+      const desSummary = document.getElementById('des-summary');
+      const desSoft = document.getElementById('des-soft-options');
+      const desGraph = document.getElementById('des-graph-link');
+      if (desTitle) desTitle.textContent = mesh ? `设计档案：${prof.scopeBadge}` : prof.design.title;
+      if (desGraph) {
+        const gq = new URLSearchParams();
+        if (mesh?.name) gq.set('focus', mesh.name);
+        desGraph.href = `graphify.html?${gq.toString()}`;
+      }
+      if (desSummary) {
+        desSummary.innerHTML = `
+          <div><strong>功能设计：</strong>${escapeHtml(prof.design.functionNote)}</div>
+          <div><strong>艺术与温度：</strong>${escapeHtml(prof.design.artNote)} · ${escapeHtml(prof.design.warmthNote)}</div>
+          <div><strong>图纸与档案：</strong><span style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(prof.design.drawingRef)}</span></div>
+        `;
+      }
+      if (desSoft) {
+        desSoft.innerHTML = (prof.design.softPairings || []).map((sp) => `<span class="qa-chip" title="${escapeHtml(sp.note)}">软装搭配<strong>${escapeHtml(sp.label)}</strong></span>`).join('')
+          + `<button type="button" class="mini-btn" id="des-goto-create" style="padding:2px 7px;font-size:10px;">造物/纹理</button>`
+          + `<button type="button" class="mini-btn" id="des-goto-studio" style="padding:2px 7px;font-size:10px;">图纸/导出</button>`;
+        document.getElementById('des-goto-create')?.addEventListener('click', () => activateTab('create'));
+        document.getElementById('des-goto-studio')?.addEventListener('click', () => activateTab('studio'));
+      }
+      return prof;
+    }
+
+    document.getElementById('dlv-reset-finish-btn')?.addEventListener('click', () => {
+      if (selectedMesh && selectedMesh.userData?.origMaterial) {
+        selectedMesh.material = selectedMesh.userData.origMaterial;
+        delete selectedMesh.userData.customMatcapId;
+        markDirty(6);
+        showToast(`已还原 ${selectedMesh.name} 的原始材质`);
+      } else {
+        showToast('请先在 3D 中点击要还原的构件');
+      }
+    });
+    document.getElementById('dlv-lock-btn')?.addEventListener('click', () => {
+      const key = selectedMesh?.name || '__house_overview__';
+      const cur = componentDeliverySelections.get(key) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
+      cur.locked = true;
+      componentDeliverySelections.set(key, cur);
+      renderDualStagePanels(selectedMesh);
+      showToast(`已锁定「${key === '__house_overview__' ? '全屋方案' : key}」的工艺/供应商/纹路落地配置`);
+    });
+    setTimeout(() => { renderDualStagePanels(selectedMesh); }, 350);
+
+    // -----------------------------------------------------------------------
     // Graphify Built-In 7-Facet Knowledge Graph Engine (graphify-out/graph.json)
     // Connects every component to: file, person, concept, dimension, craft, cost, supplier
     // -----------------------------------------------------------------------
@@ -9583,6 +10308,7 @@
         if (!res.ok) return null;
         const data = await res.json();
         ingestGraphifyData(data);
+        if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
         return data;
       } catch (_) {
         return null;
