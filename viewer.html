@@ -1928,7 +1928,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261202_opt87';
+    const VIEWER_BUILD = '20261204_opt88';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2510,7 +2510,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261202_opt87';
+    const ASSET_VERSION = '20261204_opt88';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -2941,6 +2941,9 @@
       document.getElementById('ctx-obj-dims').textContent = dims;
       if (texTarget) texTarget.textContent = `已选定贴图目标：${fk} · ${name} (${ont.cls})`;
       if (typeof syncSelectedMatcapUI === 'function') syncSelectedMatcapUI();
+      if (document.getElementById('ctx-dim-panel')?.classList.contains('open') && typeof refreshCtxDimInputs === 'function') {
+        refreshCtxDimInputs();
+      }
 
       const opened = !!selectedMesh.userData._opened;
       const interactBtn = document.getElementById('ctx-btn-interact');
@@ -6607,9 +6610,9 @@
     document.getElementById('ctx-btn-ask').addEventListener('click', () => {
       if (!selectedMesh) return;
       const fk = detectFloor(selectedMesh);
-      const q = `请介绍 ${fk ? fk + ' ' : ''}${selectedMesh.name || '此构件'} 的尺寸、材料工艺及注意事项`;
-      document.getElementById('house-qa-input').value = q;
-      submitHouseQuestion(q, selectedMesh.name || '', fk);
+      const label = `查询构件：${fk ? fk + ' ' : ''}${selectedMesh.name || '当前构件'}`;
+      document.getElementById('house-qa-input').value = label;
+      renderQaResult(label, buildSelectedMeshReport(selectedMesh));
     });
 
     // =======================================================================
@@ -6863,22 +6866,45 @@
     }
     document.getElementById('sv-validate-btn')?.addEventListener('click', runSurveyMetricsValidation);
 
-    // 4. Direct Selected Object Dimension Editor (Edit plan 750 -> 600mm + live clearance)
+    // 4. Direct Selected Object Dimension Editor (Center-anchored resize + guaranteed restore)
+    const dimModifiedMeshes = new Set();
+
+    function ensureOriginalDimState(mesh) {
+      if (!mesh) return null;
+      if (!mesh.userData._origScale) {
+        mesh.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(mesh);
+        const sz = new THREE.Vector3();
+        box.getSize(sz);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        mesh.userData._origScale = mesh.scale.clone();
+        mesh.userData._origPos = mesh.position.clone();
+        mesh.userData._origBoxSize = [Math.max(0.005, sz.x), Math.max(0.005, sz.y), Math.max(0.005, sz.z)];
+        mesh.userData._origWorldCenter = center.clone();
+      }
+      return mesh.userData;
+    }
+
     function refreshCtxDimInputs() {
       const wInp = document.getElementById('ctx-dim-w');
       const dInp = document.getElementById('ctx-dim-d');
       const clrEl = document.getElementById('ctx-dim-clearance');
       if (!selectedMesh || !wInp || !dInp) return;
+      ensureOriginalDimState(selectedMesh);
       const box = new THREE.Box3().setFromObject(selectedMesh);
       const sz = new THREE.Vector3();
       box.getSize(sz);
       wInp.value = String(Math.max(10, Math.round(sz.x * 1000)));
       dInp.value = String(Math.max(10, Math.round(sz.z * 1000)));
-      if (!selectedMesh.userData._origBoxSize) {
-        selectedMesh.userData._origBoxSize = [sz.x, sz.y, sz.z];
-        selectedMesh.userData._origScale = selectedMesh.scale.clone();
+      if (clrEl) {
+        const origBox = selectedMesh.userData._origBoxSize;
+        if (dimModifiedMeshes.has(selectedMesh) && origBox) {
+          clrEl.textContent = `已修改（原 ${Math.round(origBox[0] * 1000)}×${Math.round(origBox[2] * 1000)}mm，可点还原）`;
+        } else {
+          clrEl.textContent = '';
+        }
       }
-      if (clrEl) clrEl.textContent = '';
     }
 
     document.getElementById('ctx-btn-dim')?.addEventListener('click', () => {
@@ -6893,20 +6919,35 @@
 
     document.getElementById('ctx-dim-apply')?.addEventListener('click', () => {
       if (!selectedMesh) return;
+      ensureOriginalDimState(selectedMesh);
       const newW = Number(document.getElementById('ctx-dim-w')?.value || 0);
       const newD = Number(document.getElementById('ctx-dim-d')?.value || 0);
       if (newW < 20 || newD < 10) { showToast('请输入有效的毫米尺寸'); return; }
       const prevBox = new THREE.Box3().setFromObject(selectedMesh);
       const prevSz = new THREE.Vector3();
       prevBox.getSize(prevSz);
-      const origBox = selectedMesh.userData._origBoxSize || [prevSz.x, prevSz.y, prevSz.z];
-      const origScale = selectedMesh.userData._origScale || selectedMesh.scale.clone();
+      const origBox = selectedMesh.userData._origBoxSize;
+      const origScale = selectedMesh.userData._origScale;
+      const origPos = selectedMesh.userData._origPos;
+      const origWorldCenter = selectedMesh.userData._origWorldCenter;
+      selectedMesh.position.copy(origPos);
       selectedMesh.scale.set(
         origScale.x * ((newW / 1000) / Math.max(0.01, origBox[0])),
         origScale.y,
         origScale.z * ((newD / 1000) / Math.max(0.01, origBox[2]))
       );
       selectedMesh.updateMatrixWorld(true);
+      const newCenter = new THREE.Box3().setFromObject(selectedMesh).getCenter(new THREE.Vector3());
+      const worldDelta = origWorldCenter.clone().sub(newCenter);
+      if (selectedMesh.parent) {
+        const pOrigin = selectedMesh.parent.worldToLocal(new THREE.Vector3(0, 0, 0));
+        const pTarget = selectedMesh.parent.worldToLocal(worldDelta.clone());
+        selectedMesh.position.add(pTarget.sub(pOrigin));
+      } else {
+        selectedMesh.position.add(worldDelta);
+      }
+      selectedMesh.updateMatrixWorld(true);
+      dimModifiedMeshes.add(selectedMesh);
       updateObjectContextBarUI();
       const deltaW = Math.round(prevSz.x * 1000 - newW);
       const clrMsg = deltaW >= 0 ? `已调为 ${newW}×${newD}mm · 净距释放 +${deltaW}mm` : `已调为 ${newW}×${newD}mm · 占宽增加 ${-deltaW}mm`;
@@ -6917,11 +6958,16 @@
     });
 
     document.getElementById('ctx-dim-reset')?.addEventListener('click', () => {
-      if (!selectedMesh || !selectedMesh.userData._origScale) return;
+      if (!selectedMesh) { showToast('请先在 3D 画面中选中构件'); return; }
+      if (!selectedMesh.userData._origScale) { showToast('该构件当前已是原始尺寸'); return; }
       selectedMesh.scale.copy(selectedMesh.userData._origScale);
+      if (selectedMesh.userData._origPos) selectedMesh.position.copy(selectedMesh.userData._origPos);
       selectedMesh.updateMatrixWorld(true);
+      dimModifiedMeshes.delete(selectedMesh);
       refreshCtxDimInputs();
       updateObjectContextBarUI();
+      const clrEl = document.getElementById('ctx-dim-clearance');
+      if (clrEl) clrEl.textContent = '已还原原始尺寸';
       showToast('已还原构件原始实测尺寸');
       markDirty(6);
     });
@@ -7998,6 +8044,238 @@
       if (currentQaPresetId) jumpToPresetById(currentQaPresetId);
     });
 
+    const MESH_MAT_ZH_MAP = [
+      [/Floor_Celadon_White_Marble/i, '宋式青白玉大理石'],
+      [/Slab_Wood/i, '自然暖白橡木地板'],
+      [/Slab_Tile_Bath/i, '柔光防滑石纹地砖'],
+      [/Wall_Struct/i, '原建筑承重墙体'],
+      [/Wall_New/i, '新建砌体隔墙'],
+      [/Wall_Panel_White/i, '纯白帕斯卡护墙板'],
+      [/Wall_Panel_Cream/i, '暖米灰护墙板'],
+      [/Basement_Warm_Plaster/i, '防潮暖灰微水泥'],
+      [/Fireplace_Wall_Plaster/i, '雕塑造型微水泥'],
+      [/Fireplace_Lingnan_Wallpaper/i, '岭南手工金箔梅花壁画'],
+      [/Gold_Brass/i, '拉丝香槟黄铜'],
+      [/Stair_Bronze_Iron/i, '古铜黑钢主梁/边框'],
+      [/Stair_Ink_Marble/i, '水墨山水大理石'],
+      [/Marble_Fishbelly|B2_Marble_Floor|B2_Pedestal_Marble/i, '鱼肚白大理石'],
+      [/Travertine_Stone|Travertine_Beige|Travertine_White/i, '米黄天然洞石'],
+      [/Counter_Marble/i, '岩板/理石台面'],
+      [/Cabinet_Walnut|Door_Wood/i, '北美黑胡桃木'],
+      [/Door_Frame/i, '实木门套边框'],
+      [/OLO_Cab_White|Cabinet_Cream/i, '肤感哑光白定制柜板'],
+      [/OLO_Cab_Greige/i, '暖灰褐定制柜板'],
+      [/Cabinet_Charcoal|OLO_ToeKick_Black|OLO_Black_Backsplash/i, '炭黑踢脚/哑光黑背板'],
+      [/B2_TV_WaterRipple/i, '15cm 水波纹浮雕岩板'],
+      [/B2_Backlit_Alabaster/i, '透光雪花玉石'],
+      [/Garden_Stair_Glass|Garden_Water_Trough|Garden_Water_Flow/i, '流水波纹夹胶玻璃'],
+      [/Garden_Water_Bed_Dark/i, '玄武深灰板岩池底石'],
+      [/Garden_Limestone/i, '米黄莱姆石景墙'],
+      [/Garden_Cedar_Slat/i, '红雪松防腐木格栅'],
+      [/NorthBed_WaveGrille_Lacquer/i, '暖橡弧拱木作格栅'],
+      [/Optical_Wood_Shadow|Golden_Silk_Nanmu|White_Shadow_Wood/i, '光学木影/白影木饰面'],
+      [/Bed_Linen/i, '燕麦天然亚麻床品'],
+      [/Sofa_Sage_Velvet|Bed_Throw/i, '鼠尾草绿丝绒软包'],
+      [/Living_Radial_BW_Rug|Rug_Warm/i, '编织艺术地毯'],
+      [/Caisson_Phoenix_Medallion/i, '立体金丝木雕盘凤藻井'],
+      [/Dining_WireMesh_Glass/i, '金丝夹胶艺术玻璃'],
+      [/Dining_Golden_Wave_Wood/i, '北美白橡波浪雕花'],
+      [/Toilet_Frosted_Silk_Glass/i, '丝绢磨砂长虹玻璃'],
+      [/Window_Glass|Glass_Balustrade_Clear|VentShaft_Clear_White_Glass/i, '超白钢化清玻'],
+      [/Window_Frame/i, '极窄断桥黑铝窗框'],
+      [/Warm_LED/i, '24V 暖白线性灯带'],
+    ];
+
+    function translateMatNameZh(rawMat) {
+      const mName = (rawMat?.name || '').replace(/^StudioMatCap_|^MatCap_/i, '');
+      for (const [re, zh] of MESH_MAT_ZH_MAP) {
+        if (re.test(mName)) return zh;
+      }
+      if (rawMat?.userData?.customMatcapId || /^MatCap_/i.test(rawMat?.name || '')) {
+        const found = NIDORX_MATCAPS.find((x) => rawMat.name.includes(x.id));
+        if (found) return `${found.name}（材质球）`;
+      }
+      return mName ? mName.replace(/_/g, ' ') : '默认建筑材质';
+    }
+
+    function inferComponentDisplayAndPreset(meshName, fk) {
+      const n = String(meshName || '');
+      const l = n.toLowerCase();
+      if (/b1_garden|garden_stair|water_trough|waterfall|garden_ring/i.test(l)) {
+        return { title: `${fk || 'B1'} 下沉庭院 · 流水玻璃台阶/水景构件`, presetId: 'b1_sunken_garden', presetName: '1F/B1 下沉式流水玻璃花园' };
+      }
+      if (/2f_northbed_oppcab/i.test(l)) {
+        return { title: '2F 次卧 · 弧拱水滴木作开放柜', presetId: '2f_north_cab', presetName: '2F 次卧弧拱水滴木作开放柜' };
+      }
+      if (/2f_northbed_headcove|2f_northbed_night|wavegrille/i.test(l)) {
+        return { title: '2F 次卧 · 圆弧木格栅床头与灯槽', presetId: '2f_north_grille', presetName: '2F 次卧床头 (圆弧格栅)' };
+      }
+      if (/2f_northbed_wardrobe/i.test(l)) {
+        return { title: '2F 次卧 · 撞色镜脚定制衣柜', presetId: '2f_north_wardrobe', presetName: '2F 次卧撞色镜脚衣柜(图2)' };
+      }
+      if (/2f_mbr_headwall|2f_mbr_night|2f_masterbed/i.test(l)) {
+        return { title: '2F 主卧 · 流水背景墙与宋代美学大床', presetId: '2f_mbr_headwall', presetName: '2F 主卧流水背景 & 宋代美学大床' };
+      }
+      if (/2f_mbr_vanity/i.test(l)) {
+        return { title: '2F 主卧 · 光学木影梳妆台', presetId: '2f_mbr_vanity', presetName: '2F 主卧梳妆台 (光学木影)' };
+      }
+      if (/2f_mbr_oppcab/i.test(l)) {
+        return { title: '2F 主卧 · 内凹弧形白影木床尾柜', presetId: '2f_mbr_wardrobe', presetName: '2F 主卧床尾柜 (白影木)' };
+      }
+      if (/2f_wic/i.test(l)) {
+        return { title: '2F 主卧衣帽间 · 镜面/光学木影衣柜', presetId: '2f_wic_mirror', presetName: '2F 主卧衣帽间 (三门镜面南柜)' };
+      }
+      if (/2f_childtatami|2f_childwic/i.test(l)) {
+        return { title: '2F 榻榻米房 · 定制地台/玻璃隔断', presetId: '2f_bird', presetName: '2F 俯瞰' };
+      }
+      if (/1f_living_fireplace|moonGate|lingnan/i.test(l)) {
+        return { title: '1F 客厅 · 雕塑弧面壁炉与金箔壁画', presetId: '1f_living_fireplace', presetName: '1F 客厅雕塑壁炉背景墙' };
+      }
+      if (/1f_living_sofa/i.test(l)) {
+        return { title: '1F 客厅 · 围合式羊羔绒主沙发', presetId: '1f_living_fireplace', presetName: '1F 客厅雕塑壁炉背景墙' };
+      }
+      if (/1f_living_rug/i.test(l)) {
+        return { title: '1F 客厅 · 放射状黑白几何地毯', presetId: '1f_living_rug', presetName: '1F 客厅放射状黑白地毯' };
+      }
+      if (/1f_living_ceiling/i.test(l)) {
+        return { title: '1F 客厅 · 艺术波浪造型吊顶', presetId: '1f_living_wave', presetName: '1F 客厅波浪天花' };
+      }
+      if (/1f_living_tvcab/i.test(l)) {
+        return { title: '1F 客厅 · 鱼肚白低矮电视地台', presetId: '1f_living_fireplace', presetName: '1F 客厅雕塑壁炉背景墙' };
+      }
+      if (/caisson|phoenix/i.test(l)) {
+        return { title: '1F 餐厅过道 · 立体盘凤藻井穹顶', presetId: '1f_dining_caisson', presetName: '1F 餐厅过道 (立体盘凤藻井)' };
+      }
+      if (/1f_dining/i.test(l)) {
+        return { title: '1F 餐厅 · 飞檐斗拱餐边柜/宋氏餐桌椅', presetId: '1f_dining_song', presetName: '1F 餐厅宋氏木桌椅 & 45cm卡座' };
+      }
+      if (/1f_kitchen/i.test(l)) {
+        return { title: '1F 厨房 · 48cm减薄灶台/中岛橱柜', presetId: '1f_dining', presetName: '1F 餐厅餐边柜 & 夹丝玻璃' };
+      }
+      if (/1f_toilet|1f_kaspar|1f_foyer/i.test(l)) {
+        return { title: '1F 玄关/客卫 · 帕斯卡纯白护墙与隐形门', presetId: '1f_toilet_door', presetName: '1F 客卫隐形门' };
+      }
+      if (/b1_grid|slant/i.test(l)) {
+        return { title: 'B1 夹层书房 · 北墙5.11m韵律灯带书柜', presetId: 'b1_site_room', presetName: 'B1 负一楼实景书柜(图3)' };
+      }
+      if (/b2_aluwinerack|b2_tallcab|b2_mirror/i.test(l)) {
+        return { title: 'B2 品酒区 · 香槟金铝管红酒架/高柜', presetId: 'b2_wine_tall', presetName: 'B2 酒柜/铝管酒架/镜柜/高柜' };
+      }
+      if (/b2_entry/i.test(l)) {
+        return { title: 'B2 玄关 · 十字斜切悬浮鞋柜/石狮子', presetId: 'b2_b1_lounge', presetName: 'B2+B1 挑空地下室' };
+      }
+      if (/b2_tv|b2_sofa|b2_curvedsofa|b2_coffee/i.test(l)) {
+        return { title: 'B2 挑空客厅 · 水波纹背景墙/弧形沙发', presetId: 'b2_b1_lounge', presetName: 'B2+B1 挑空地下室' };
+      }
+      if (/stair|grandstair|spiral/i.test(l)) {
+        return { title: `${fk || 'B1/B2'} · 旋转/弧形钢结构楼梯`, presetId: 'b1_to_b2_stair', presetName: 'B1 夹层下B2旋转楼梯' };
+      }
+      if (/1f_backgarden/i.test(l)) return { title: '1F 后花园 · 户外生态景观构件', presetId: 'overview', presetName: '全屋鸟瞰' };
+      if (/1f_frontgarden/i.test(l)) return { title: '1F 前院 · 玻璃花房与入口景观', presetId: 'overview', presetName: '全屋鸟瞰' };
+      return { title: `${fk || '全屋'} · ${n.replace(/_/g, ' ')}`, presetId: 'overview', presetName: '全屋鸟瞰' };
+    }
+
+    function matchExactLifecycleOrBomForMesh(meshName, fk) {
+      const n = String(meshName || '').toLowerCase();
+      const RULES = [
+        { test: (s, f) => f === 'B2' && /b2_entry/.test(s), code: 'H4D-B2-001', bomId: 'bom-3' },
+        { test: (s, f) => f === 'B2' && /b2_tv|waterripple/.test(s), code: 'H4D-B2-002', bomId: 'bom-2' },
+        { test: (s, f) => f === 'B2' && /aluwinerack/.test(s), code: 'H4D-B2-003', bomId: null },
+        { test: (s, f) => f === 'B2' && /b2_floor/.test(s), code: null, bomId: 'bom-1' },
+        { test: (s, f) => f === 'B1' && /b1_grid/.test(s), code: 'H4D-B1-001', bomId: 'bom-4' },
+        { test: (s) => /stair|grandstair/.test(s), code: 'H4D-B1-002', bomId: 'bom-6' },
+        { test: (s, f) => f === '1F' && /1f_dining/.test(s), code: 'H4D-1F-001', bomId: 'bom-7' },
+        { test: (s, f) => f === '1F' && /1f_kitchen/.test(s), code: 'H4D-1F-002', bomId: null },
+        { test: (s, f) => f === '1F' && /1f_living_fireplace/.test(s), code: 'H4D-1F-003', bomId: null },
+        { test: (s, f) => f === '1F' && /ventshaft/.test(s), code: 'H4D-1F-004', bomId: null },
+        { test: (s, f) => f === '2F' && /2f_mbr_oppcab/.test(s), code: 'H4D-2F-001', bomId: 'bom-8' },
+        { test: (s, f) => f === '2F' && /2f_northbed_oppcab|wavegrille/.test(s), code: 'H4D-2F-002', bomId: 'bom-8' },
+        { test: (s, f) => f === '2F' && /2f_childtatami/.test(s), code: 'H4D-2F-003', bomId: null },
+      ];
+      for (const r of RULES) {
+        if (r.test(n, fk)) {
+          const lc = r.code ? lifecycleItemsList.find((it) => it.code === r.code) : null;
+          const bom = r.bomId ? bomItemsList.find((it) => it.id === r.bomId) : null;
+          return { lc, bom };
+        }
+      }
+      return { lc: null, bom: null };
+    }
+
+    function buildSelectedMeshReport(mesh) {
+      if (!mesh) return localHouseAnswer('', '', '');
+      mesh.updateMatrixWorld(true);
+      const fk = detectFloor(mesh) || '全屋';
+      const name = mesh.name || '(未命名构件)';
+      const box = new THREE.Box3().setFromObject(mesh);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      const wMm = Math.round(sz.x * 1000);
+      const dMm = Math.round(sz.z * 1000);
+      const hMm = Math.round(sz.y * 1000);
+      const dimStr = `${wMm} × ${dMm} × ${hMm} mm`;
+
+      const posAttr = mesh.geometry?.attributes?.position;
+      const triCount = mesh.geometry?.index
+        ? Math.round(mesh.geometry.index.count / 3)
+        : (posAttr ? Math.round(posAttr.count / 3) : 0);
+
+      const origMatRaw = mesh.userData?.origMaterial || mesh.material;
+      const matList = (Array.isArray(origMatRaw) ? origMatRaw : [origMatRaw]).filter(Boolean);
+      const zhMats = Array.from(new Set(matList.map(translateMatNameZh))).slice(0, 5);
+      if (mesh.userData?.customMatcapId) {
+        const mc = NIDORX_MATCAPS.find((x) => x.id === mesh.userData.customMatcapId);
+        if (mc) zhMats.unshift(`材质球「${mc.name}」`);
+      }
+      const matSummary = zhMats.length ? zhMats.join(' / ') : '默认材质';
+
+      const ont = classifyMeshOntology(name);
+      const stageName = BUILD_STAGE_NAMES[mesh.userData?.buildStageIdx] || '未分阶段';
+      const info = inferComponentDisplayAndPreset(name, fk);
+      const showPrice = canUserSeePrice();
+      const { lc, bom } = matchExactLifecycleOrBomForMesh(name, fk);
+
+      const lines = [`【构件实测档案 · ${info.title}】`];
+      lines.push(`· 构件标识：${name}（${ont.label}）`);
+      if (dimModifiedMeshes.has(mesh) && mesh.userData?._origBoxSize) {
+        const ob = mesh.userData._origBoxSize;
+        lines.push(`· 实测包围盒：当前 ${dimStr}（原始 ${Math.round(ob[0] * 1000)} × ${Math.round(ob[2] * 1000)} × ${Math.round(ob[1] * 1000)} mm，点「还原」可恢复）`);
+      } else {
+        lines.push(`· 实测包围盒：宽 ${wMm} × 深 ${dMm} × 高 ${hMm} mm（底标高 ${box.min.y.toFixed(2)}m ～ 顶 ${box.max.y.toFixed(2)}m）`);
+      }
+      lines.push(`· 表面材质：${matSummary}`);
+      lines.push(`· 施工阶段：${stageName}${triCount ? ` · 几何面数 ${triCount.toLocaleString()} tris` : ''}`);
+
+      if (lc) {
+        lines.push(`· 生产追踪：${lc.code}「${lc.name}」当前进度【${lc.stage}】${lc.notes ? `（${lc.notes}）` : ''}`);
+      }
+      if (bom) {
+        let bomLine = `· 对应工艺与五金：${bom.hardware}｜${bom.craft}`;
+        if (showPrice && bom.totalPrice) bomLine += `｜专项预算 ¥${Number(bom.totalPrice).toLocaleString()}`;
+        lines.push(bomLine);
+      }
+
+      const actions = ['「改尺寸(mm)」实测微调', '「材质球」免UV换肤', '「标注修改」记录意见'];
+      if (ont.cls === 'ArticulableCabinetLeaf' || /door|drw|drawer|fold/i.test(name)) {
+        actions.unshift('「开关柜门」原地开合测试');
+      }
+      lines.push(`· 支持操作：${actions.join('、')}。`);
+
+      return {
+        ok: true,
+        answer: lines.join('\n'),
+        highlights: [
+          { label: '所在楼层', value: fk },
+          { label: '实测尺寸', value: dimStr },
+          { label: '构件分类', value: ont.label.replace('BFO:Object · ', '') },
+          { label: '主体材质', value: zhMats[0] || '默认材质' },
+        ],
+        presetId: info.presetId,
+        presetName: info.presetName,
+        priceHidden: !showPrice,
+      };
+    }
+
     function localHouseAnswer(q, selName = '', fk = '') {
       const ql = `${q} ${fk} ${selName}`.toLowerCase();
       const showPrice = canUserSeePrice();
@@ -8049,7 +8327,7 @@
         blocks.push('【2F 卧室】已按现场实测图校准：主卧净宽 4788 mm × 3450 mm（床尾柜左深 45 cm、右深 60 cm）；次卧墙到墙宽 3825 mm（扣衣柜净宽 3273 mm），次卫净宽 1886 mm，东外墙与 1F 对齐（6502..6742 mm）。');
         hl.push({ label: '主卧/次卧/次卫宽', value: '4.79m / 3.83m / 1.89m' });
       }
-      if (/(造价|价格|报价|预算|多少钱|费用|人工|材料|五金|bom)/.test(ql)) {
+      if (/(造价|价格|报价|预算|多少钱|费用|人工|bom|总价)/.test(ql)) {
         if (showPrice) {
           const sum = bomItemsList.reduce((acc, it) => acc + (Number(it.totalPrice) || 0), 0) || 197050;
           blocks.push(`【全屋造价参考】当前已录入 8 大核心定制及结构项预估合计 ¥${sum.toLocaleString()}（含材料、五金与人工费，可在「开始协作 → 造价」按项比价）。`);
@@ -8094,6 +8372,10 @@
       const q = (rawText || '').trim();
       if (!q) return;
       qaSugg.classList.remove('open');
+      if (selectedMesh && (meshOverride || /(此构件|这个构件|当前构件|选中的|介绍.*_)/i.test(q))) {
+        renderQaResult(q, buildSelectedMeshReport(selectedMesh));
+        return;
+      }
       const role = currentUser?.role || '客户/业主';
       const selName = meshOverride || selectedMesh?.name || '';
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
