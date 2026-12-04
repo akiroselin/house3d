@@ -433,6 +433,30 @@
       background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.45);
       color: #6EE7B7; font-size: 9.5px; font-weight: 700; margin-left: 4px;
     }
+    .dlv-ecom-hub {
+      margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-hairline);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .dlv-ecom-bar { display: flex; gap: 4px; align-items: center; }
+    .dlv-plat-btn {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.42); background: rgba(56, 189, 248, 0.09);
+      color: #BAE6FD; font-size: 9.5px; text-decoration: none; cursor: pointer;
+    }
+    .dlv-plat-btn:hover { border-color: var(--accent-gold); color: #FEF08A; background: rgba(200, 169, 110, 0.22); }
+    .dlv-ecom-card {
+      padding: 5px 7px; border-radius: 7px;
+      border: 1px solid var(--border-hairline); background: rgba(255, 255, 255, 0.03);
+      font-size: 10px; line-height: 1.4;
+    }
+    .dlv-ecom-form {
+      display: none; flex-direction: column; gap: 4px; padding: 6px;
+      border-radius: 7px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .ai-src-lanes {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 720px) { .ai-src-lanes { grid-template-columns: 1fr; } }
     #design-selected-card {
       margin: 8px 12px 2px; padding: 9px 10px; border-radius: 9px;
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -1437,6 +1461,35 @@
         </div>
         <div class="dlv-opt-grid" id="dlv-supplier-options"></div>
         <div id="dlv-supplier-siblings" class="dlv-chip-row"></div>
+        <div id="dlv-ecom-hub" class="dlv-ecom-hub">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span style="font-size:10px;font-weight:700;color:#7DD3FC;">全网电商直搜 · 比价寻源</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="mini-btn" id="dlv-ecom-ai-btn" style="padding:1px 6px;font-size:9.5px;border-color:var(--border-gold);color:var(--accent-gold-hover);">AI造材/寻源</button>
+              <button type="button" class="mini-btn" id="dlv-ecom-add-toggle" style="padding:1px 6px;font-size:9.5px;">+存比价</button>
+            </div>
+          </div>
+          <div class="dlv-ecom-bar">
+            <input type="text" id="dlv-ecom-query" class="clean-input" placeholder="输入关键词在淘宝/1688/京东搜..." style="flex:1;padding:3px 6px;font-size:10px;" />
+            <button type="button" class="mini-btn" id="dlv-ecom-search-btn" style="padding:3px 8px;font-size:10px;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">全网实搜</button>
+          </div>
+          <div id="dlv-ecom-platforms" class="dlv-chip-row"></div>
+          <div id="dlv-ecom-add-form" class="dlv-ecom-form">
+            <div style="display:grid;grid-template-columns:86px 1fr;gap:4px;">
+              <select id="dlv-ecom-fplat" class="clean-input" style="padding:3px;font-size:10px;">
+                <option value="淘宝">淘宝</option><option value="1688">1688</option><option value="天猫">天猫</option>
+                <option value="京东">京东</option><option value="拼多多">拼多多</option><option value="小红书">小红书</option><option value="苏宁">苏宁</option>
+              </select>
+              <input type="text" id="dlv-ecom-fshop" class="clean-input" placeholder="商家/工厂名..." style="padding:3px 6px;font-size:10px;" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 90px;gap:4px;">
+              <input type="text" id="dlv-ecom-furl" class="clean-input" placeholder="商品链接 https://..." style="padding:3px 6px;font-size:10px;" />
+              <input type="text" id="dlv-ecom-fprice" class="clean-input" placeholder="¥价格/报价" style="padding:3px 6px;font-size:10px;" />
+            </div>
+            <button type="button" class="send-btn" id="dlv-ecom-save-btn" style="padding:4px 8px;font-size:10px;">写入图谱比价库</button>
+          </div>
+          <div id="dlv-ecom-results" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
       </div>
 
       <div class="dlv-card">
@@ -1553,15 +1606,16 @@
         <div style="font-size:10px;color:var(--text-secondary);line-height:1.4;">注：`Pix2NPHM` 原库用于单图 3D 人头几何重建；已提炼其「单图法线推演+球面着色」核心：上传任意实拍图点「单图生法线+材质球」即可反演出 3D 法线凹凸与专属材质球。</div>
         <div id="pix2matcap-preview" style="display:none;gap:8px;align-items:center;padding-top:3px;"></div>
       </div>
-      <div class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.4);padding:8px;">
+      <div id="material-studio-section" class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.4);padding:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <strong style="font-size:11px;color:var(--accent-gold-hover);">GitHub nidorx/matcaps 材质球库 (20款)</strong>
-          <div style="display:flex;gap:4px;">
+          <strong style="font-size:11px;color:var(--accent-gold-hover);">材质方案设计板块 · 免UV材质球 (20+款)</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="mini-btn" id="tab-ai-source-btn" style="padding:2px 7px;font-size:10px;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">AI造材/构件寻源</button>
             <button type="button" class="mini-btn" id="matcap-global-btn" style="padding:2px 7px;font-size:10px;">全屋套用</button>
             <button type="button" class="mini-btn" id="matcap-reset-mesh-btn" style="padding:2px 7px;font-size:10px;">还原选中</button>
           </div>
         </div>
-        <div style="font-size:10px;color:var(--text-secondary);">按视空间法线直接映射真实球面高光与漫反射，无视缺失/拉伸 UV；点选 3D 构件后一键换肤：</div>
+        <div style="font-size:10px;color:var(--text-secondary);">右侧任选全部材质或定制生成材质，左侧「施工落地与供应链」卡片即时显示对应供应商报价、相似度与全网直搜：</div>
         <div class="matcap-grid" id="nidorx-matcap-grid"></div>
       </div>
       <div id="draft-asset-box" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--border-gold);border-radius:10px;padding:9px;">
@@ -1736,6 +1790,8 @@
             <option value="1F">1F 一层</option><option value="2F">2F 二层</option><option value="B1">B1 夹层</option><option value="B2">B2 地下室</option>
           </select>
           <button type="button" class="mini-btn" id="exp-dxf-btn">导出 AIA 图层 DXF</button>
+          <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.dxf" download class="mini-btn" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">2F次卧开放柜 CAD(.dxf)</a>
+          <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.svg" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">2F开放柜工程图(.svg)</a>
           <button type="button" class="mini-btn" id="exp-a3-pack-btn">导出 A3 成套图纸</button>
           <button type="button" class="mini-btn" id="exp-area-csv-btn">精确面积表 CSV</button>
           <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:var(--border-gold);color:var(--accent-gold-hover);">导出苹果彩模 USDZ (Mac空格直开)</button>
@@ -1849,7 +1905,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
           <button type="button" class="mini-btn" id="sh-sim-b1-study">模拟 B1 书房进人且暗(65 lx)</button>
           <button type="button" class="mini-btn" id="sh-sim-conservatory">模拟花房升温 29.2°C</button>
-          <button type="button" class="mini-btn" id="sh-sim-sunken">模拟下沉花园入夜(45 lx)</button>
+          <button type="button" class="mini-btn" id="sh-sim-sunken">模拟 B1 下沉温泉池入夜(45 lx)</button>
         </div>
       </div>
 
@@ -1982,7 +2038,7 @@
       <button type="button" class="qa-sugg-btn" data-q="1F到B1、B1到B2双楼梯如何衔接？扶手什么材质？">双楼梯衔接与扶手</button>
       <button type="button" class="qa-sugg-btn" data-q="全屋预估总造价、各空间材料五金分别是什么？">全屋造价与材料五金</button>
       <button type="button" class="qa-sugg-btn" data-q="当前顾客需求和供应商待确认事项进度如何？">需求与当前进度</button>
-      <button type="button" class="qa-sugg-btn" data-q="1F玻璃花房现在温度多少？B1书房和下沉花园灯带开了吗？">全屋智能传感与灯控</button>
+      <button type="button" class="qa-sugg-btn" data-q="1F玻璃花房现在温度多少？B1书房和下沉温泉池灯带开了吗？">全屋智能传感与灯控</button>
     </div>
 
     <!-- Always-Ready Bottom Smart House Q&A Bar -->
@@ -2097,6 +2153,35 @@
     </div>
   </div>
 
+  <!-- AI Material / Component Generation -> E-Commerce Supplier Sourcing Modal -->
+  <div id="ai-source-modal" style="display:none;position:fixed;inset:0;z-index:4850;background:rgba(10,14,22,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#0f172a;border:1px solid rgba(212,175,99,0.45);border-radius:14px;max-width:860px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.68);">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <strong style="font-size:13.5px;color:#FEF08A;">AI 定制生成 → 淘宝/1688/京东 全网供应商寻源（相似款 &amp; 完全定制）</strong>
+        <button type="button" class="mini-btn" id="ai-src-close-btn">关闭</button>
+      </div>
+      <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="mini-btn active" id="ai-mode-mat-btn" data-ai-mode="material" style="border-color:var(--accent-gold);">① 生成材质球 + 找供应商</button>
+          <button type="button" class="mini-btn" id="ai-mode-comp-btn" data-ai-mode="component">② 生成 3D 构件 + 入库寻源</button>
+          <span style="font-size:10.5px;color:var(--text-secondary);">先 AI 生成实时上墙/入场景，再自动在淘宝/天猫/1688/京东/拼多多/小红书/苏宁检索现货与定制厂</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="ai-src-prompt" class="clean-input" placeholder="输入想要生成的材质或构件（如：冰裂纹青瓷微水泥、宋代黑胡桃弧形茶几、香槟金竖格栅门板）..." style="flex:1;min-width:240px;" />
+          <button type="button" class="send-btn" id="ai-src-run-btn">AI 生成并全网寻源</button>
+        </div>
+        <div id="ai-src-dims-row" style="display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+          <label style="font-size:10px;color:var(--text-secondary);">宽 W (mm)<input type="number" id="ai-src-w" class="clean-input" value="1200" min="50" max="6000" style="width:100%;" /></label>
+          <label style="font-size:10px;color:var(--text-secondary);">深 D (mm)<input type="number" id="ai-src-d" class="clean-input" value="600" min="50" max="6000" style="width:100%;" /></label>
+          <label style="font-size:10px;color:var(--text-secondary);">高 H (mm)<input type="number" id="ai-src-h" class="clean-input" value="450" min="50" max="4000" style="width:100%;" /></label>
+        </div>
+        <div id="ai-src-preview" style="display:none;padding:10px;border-radius:9px;border:1px solid rgba(52,211,153,0.4);background:rgba(52,211,153,0.08);font-size:11.5px;color:var(--text-primary);"></div>
+        <div id="ai-src-plat-links" class="dlv-chip-row"></div>
+        <div id="ai-src-lanes" class="ai-src-lanes"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- DEPLOY_CONFIG_HOOK -->
   <script src="./i18n.js?v=tour1"></script>
   <script type="module">
@@ -2202,7 +2287,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261204_opt94';
+    const VIEWER_BUILD = '20261204_opt95';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2372,22 +2457,26 @@
       const q = encodeURIComponent(kw || '');
       return {
         taobao: `https://s.taobao.com/search?q=${q}`,
-        jd: `https://search.jd.com/Search?keyword=${q}`,
+        tmall: `https://list.tmall.com/search_product.htm?q=${q}`,
         '1688': `https://s.1688.com/selloffer/offer_search.htm?keywords=${q}`,
+        jd: `https://search.jd.com/Search?keyword=${q}`,
+        pdd: `https://mobile.yangkeduo.com/search_result.html?search_key=${q}`,
+        xhs: `https://www.xiaohongshu.com/search_result?keyword=${q}`,
+        suning: `https://search.suning.com/${q}/`,
       };
     }
     let requirementsList = [
-      { id: 'req-1', title: '1F 玄关帕斯卡造型改纯白（非洞石）+ 隐藏卫生间门', owner: '全屋定制供应商', status: '已完成' },
+      { id: 'req-1', title: '1F 玄关帕斯卡造型改纯白（固定装饰墙体）+ 隐藏卫生间门', owner: '全屋定制供应商', status: '已完成' },
       { id: 'req-2', title: '1F 餐边柜门檐下净宽 1.2m，两侧玻璃门从倒数第二格内沿直通柜顶', owner: '全屋定制供应商', status: '已对齐' },
-      { id: 'req-3', title: 'B1 夹层净高 1.9m、板厚 15cm；下沉花园波浪流水形玻璃台阶左右对称', owner: '施工方', status: '已完成' },
+      { id: 'req-3', title: 'B1 夹层净高 1.9m、板厚 15cm；下沉温泉池保留左右对称流水玻璃台阶', owner: '施工方', status: '已完成' },
       { id: 'req-4', title: 'B1 北墙整面闭门斜板发光书柜 + 鱼池下黑金矮柜', owner: '全屋定制供应商', status: '已对齐' },
       { id: 'req-5', title: 'B2 电视墙 15cm 突出水波纹空心下摆 + 十字鞋柜低一半 + 当代石狮子', owner: '灯光/软装供应商', status: '已对齐' },
-      { id: 'req-6', title: '2F 主卧床尾柜左 45cm / 右 60cm 内陷墙，次卧弧拱水滴背光木作开放柜', owner: '设计师', status: '已完成' },
+      { id: 'req-6', title: '2F 主卧床尾柜左 45cm / 右 60cm 内陷墙，次卧弧拱水滴木作开放柜已出 CAD 施工图', owner: '设计师', status: '已完成' },
     ];
     let supplierTasksList = [
       { id: 'sup-1', supplier: '全屋定制供应商', title: 'B1 北墙斜板柜门阻尼铰链选型与灯带散热槽深度确认', detail: '斜板倾角处预留 18mm 铝型材灯槽，百隆 110° 缓冲铰链', status: '待总监确认' },
       { id: 'sup-2', supplier: '灯光/软装供应商', title: 'B2 电视墙上方水纹灯安装距墙 180mm 角度标定', detail: '确认 AC220V 调光驱动盒藏于吊顶检修口内', status: '已确认' },
-      { id: 'sup-3', supplier: '施工方', title: 'B1→B2 悬空楼梯钢结构预埋与下沉花园防水斜流槽验收', detail: '右侧香槟金钢板护栏 12mm，下沉花园深板岩水槽与 24V 防水灯带', status: '待总监确认' },
+      { id: 'sup-3', supplier: '施工方', title: 'B1→B2 悬空楼梯钢结构预埋与下沉温泉池防水+流水玻璃台阶验收', detail: '温泉池玄武岩闭水两遍+3000K水下光，保留4环流水玻璃台阶', status: '待总监确认' },
       { id: 'sup-4', supplier: '全屋定制供应商', title: '1F 餐边柜 1.2m 飞檐斗拱木材含水率及哑光清漆色板确认', detail: '浅色北美白橡木原木色，不含深胡桃染色', status: '已确认' },
     ];
     let bomItemsList = [
@@ -2826,7 +2915,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261204_opt94';
+    const ASSET_VERSION = '20261204_opt95';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3279,9 +3368,11 @@
         ? classifyMeshInteraction(selectedMesh, lastClickedHit)
         : { kind: 'door', labelOff: '打开柜门', labelOn: '闭合复位' };
       const isFxKind = ['light', 'water', 'fireplace', 'tv', 'appliance'].includes(interactInfo.kind);
-      const isActive = isFxKind ? !!selectedMesh.userData._interactOn : !!selectedMesh.userData._opened;
+      const isNonInteract = interactInfo.kind === 'fixed' || interactInfo.kind === 'structural';
+      const isActive = isNonInteract ? false : (isFxKind ? !!selectedMesh.userData._interactOn : !!selectedMesh.userData._opened);
       const interactBtn = document.getElementById('ctx-btn-interact');
       interactBtn.setAttribute('aria-pressed', String(isActive));
+      interactBtn.style.opacity = isNonInteract ? '0.58' : '';
       document.getElementById('ctx-btn-interact-txt').textContent = isActive ? interactInfo.labelOn : interactInfo.labelOff;
       document.getElementById('ctx-btn-peek').setAttribute('aria-pressed', String(toolMode === 'peek'));
       bar.classList.add('open');
@@ -4291,10 +4382,14 @@
               单价 ¥${item.unitPrice} · 人工 ¥${item.laborFee} · 预估总价 ¥${item.totalPrice}
             </div>` : `
             <div style="font-size:10.5px;color:var(--text-primary);margin-top:2px;">价格已加密隐藏（仅客户及总监可见）</div>`}
-          <div class="card-actions">
-            ${links.taobao ? `<a href="${escapeHtml(links.taobao)}" target="_blank" rel="noopener" class="mini-btn">淘宝搜同款</a>` : ''}
-            ${links.jd ? `<a href="${escapeHtml(links.jd)}" target="_blank" rel="noopener" class="mini-btn">京东搜同款</a>` : ''}
-            ${links['1688'] ? `<a href="${escapeHtml(links['1688'])}" target="_blank" rel="noopener" class="mini-btn">1688找工厂</a>` : ''}
+          <div class="card-actions" style="flex-wrap:wrap;gap:4px;">
+            ${links.taobao ? `<a href="${escapeHtml(links.taobao)}" target="_blank" rel="noopener" class="mini-btn">淘宝</a>` : ''}
+            ${links.tmall ? `<a href="${escapeHtml(links.tmall)}" target="_blank" rel="noopener" class="mini-btn">天猫</a>` : ''}
+            ${links['1688'] ? `<a href="${escapeHtml(links['1688'])}" target="_blank" rel="noopener" class="mini-btn">1688找厂</a>` : ''}
+            ${links.jd ? `<a href="${escapeHtml(links.jd)}" target="_blank" rel="noopener" class="mini-btn">京东</a>` : ''}
+            ${links.pdd ? `<a href="${escapeHtml(links.pdd)}" target="_blank" rel="noopener" class="mini-btn">拼多多</a>` : ''}
+            ${links.xhs ? `<a href="${escapeHtml(links.xhs)}" target="_blank" rel="noopener" class="mini-btn">小红书</a>` : ''}
+            ${links.suning ? `<a href="${escapeHtml(links.suning)}" target="_blank" rel="noopener" class="mini-btn">苏宁</a>` : ''}
           </div>`;
         box.appendChild(card);
       }
@@ -6354,10 +6449,13 @@
           btn.title = `${item.name} (nidorx/matcaps 免UV球面捕获)`;
           btn.innerHTML = `<img src="${item.file}?v=${ASSET_VERSION}" alt="${escapeHtml(item.name)}" loading="lazy" /><span>${escapeHtml(item.name)}</span>`;
           btn.addEventListener('click', () => {
-            if (selectedMesh) applyMatcapToMesh(selectedMesh, item.id, true);
-            else {
+            if (selectedMesh) {
+              applyMatcapToMesh(selectedMesh, item.id, true);
+              if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
+            } else {
               setMatcapMode(true);
-              showToast(`未点选单个构件，已开启全屋 nidorx MatCap 渲染（点任意构件可单独换「${item.name}」）`);
+              if (typeof syncMaterialStudioToLeftWing === 'function') syncMaterialStudioToLeftWing(item);
+              showToast(`已开启全屋 nidorx MatCap 渲染（左侧同步显示「${item.name}」供应商与报价）`);
             }
           });
           grid.appendChild(btn);
@@ -6365,8 +6463,8 @@
       }
       const strip = document.getElementById('ctx-matcap-strip');
       if (strip) {
-        strip.innerHTML = '<span style="font-size:10px;color:var(--accent-gold-hover);white-space:nowrap;font-weight:600;">免UV材质球:</span>';
-        const quickIds = ['brass_champagne', 'oak_honey', 'walnut_dark', 'celadon_jade', 'marble_cream', 'travertine_sand', 'plaster_warm', 'porcelain_white', 'bronze_aged', 'slate_obsidian', 'aqua_glaze', 'linen_velvet'];
+        strip.innerHTML = '<span style="font-size:10px;color:var(--accent-gold-hover);white-space:nowrap;font-weight:600;">常用免UV材质:</span>';
+        const quickIds = ['plaster_warm', 'oak_honey', 'walnut_dark', 'celadon_jade', 'marble_cream', 'brass_champagne', 'slate_obsidian', 'porcelain_white'];
         for (const qid of quickIds) {
           const item = NIDORX_MATCAPS.find((x) => x.id === qid);
           if (!item) continue;
@@ -6374,11 +6472,40 @@
           dot.type = 'button';
           dot.className = 'ctx-mc-dot';
           dot.dataset.matcapId = item.id;
-          dot.title = `套用 ${item.name} (免UV)`;
+          dot.title = `套用 ${item.name} (免UV · 同步供应商报价)`;
           dot.innerHTML = `<img src="${item.file}?v=${ASSET_VERSION}" alt="${escapeHtml(item.name)}" />`;
-          dot.addEventListener('click', () => { if (selectedMesh) applyMatcapToMesh(selectedMesh, item.id, true); });
+          dot.addEventListener('click', () => {
+            if (selectedMesh) {
+              applyMatcapToMesh(selectedMesh, item.id, true);
+              if (typeof syncMaterialStudioToLeftWing === 'function') syncMaterialStudioToLeftWing(item);
+            }
+          });
           strip.appendChild(dot);
         }
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.id = 'matcap-more-btn';
+        moreBtn.className = 'mini-btn';
+        moreBtn.style.cssText = 'padding:2px 7px;font-size:10px;white-space:nowrap;border-color:rgba(56,189,248,0.55);color:#7DD3FC;';
+        moreBtn.textContent = '更多';
+        moreBtn.title = '打开右侧全部材质方案与左侧供应商价格';
+        moreBtn.addEventListener('click', () => {
+          if (typeof openMaterialStudioDualWings === 'function') openMaterialStudioDualWings();
+        });
+        strip.appendChild(moreBtn);
+
+        const aiBtn = document.createElement('button');
+        aiBtn.type = 'button';
+        aiBtn.id = 'open-ai-source-btn';
+        aiBtn.className = 'mini-btn';
+        aiBtn.style.cssText = 'padding:2px 7px;font-size:10px;white-space:nowrap;border-color:var(--border-gold);color:var(--accent-gold-hover);';
+        aiBtn.textContent = 'AI寻源';
+        aiBtn.title = 'AI 生成想要材质或构件，并全网匹配相似/定制供应商';
+        aiBtn.addEventListener('click', () => {
+          if (typeof openAiSourceModal === 'function') openAiSourceModal('material');
+        });
+        strip.appendChild(aiBtn);
+
         const rst = document.createElement('button');
         rst.type = 'button';
         rst.className = 'mini-btn';
@@ -7390,8 +7517,23 @@
       return names.join(' ').toLowerCase();
     }
 
+    const DOOR_LEAF_ALLOW_RE = /(_door_|door_?\d+|door[lr]\b|_leaf\b|folddoor|outerdoor|shoedoor|tall_door|upper_door|frontdoor|wardrobe_door|hiddendoor_leaf|entry_door_leaf|darkdoor_leaf|cab_door|glassdoor|slidingdoor|swingdoor|mirrordoor|mirror_door)/i;
+    const FIXED_PART_BLOCK_RE = /(frame|jamb|lintel|header|thresh|track|handle|pull|knob|hinge|seal|carcass|body|box|shelf|back|top|bot|toe|base|reveal|filler|soffit|wing|cheek|pillar|column|pilaster|arch|kaspar|pascal|partition|screen|mural|lion|pedestal|niche|counter|table|sofa|bed|chair|bench|piano|stair|tread|stringer|railing|curb|rock|moss|soil|bamboo|pool|onsen|steam|wall|slab|floor|ceiling|coping|spout|waterfall|plaster|travertine|wallpaper|moongate)/i;
+
+    function isGenuineDoorOrCabinetLeaf(meshName) {
+      const nm = String(meshName || '').trim();
+      if (!nm) return false;
+      if (FIXED_PART_BLOCK_RE.test(nm) && !/(_door_|door_?\d+|_leaf\b|folddoor|outerdoor|shoedoor|hiddendoor_leaf|entry_door_leaf|darkdoor_leaf|mirrordoor|mirror_door)/i.test(nm)) {
+        return false;
+      }
+      if (/(kaspar|pascal|partition|pilaster|arch|wall|slab|floor|ceiling|carcass|lion|pedestal|curb|stair|tread|stringer|coping|onsen|steam|table|sofa|bed|chair|bench|piano)/i.test(nm) && !/door_?\d+|_leaf\b/i.test(nm)) {
+        return false;
+      }
+      return DOOR_LEAF_ALLOW_RE.test(nm);
+    }
+
     function classifyMeshInteraction(mesh, hit = null) {
-      if (!mesh) return { kind: 'structural', labelOff: '结构构件', labelOn: '结构构件' };
+      if (!mesh) return { kind: 'structural', labelOff: '固定构件', labelOn: '固定构件' };
       const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(mesh) : null;
       if (placedRoot?.userData?.spec?.archetype === 'lamp') {
         return { kind: 'light', labelOff: '开灯', labelOn: '关灯' };
@@ -7400,14 +7542,14 @@
       const matStr = getMeshMaterialNames(mesh, hit);
       const combo = `${nm} ${matStr}`;
 
-      if (/(drw|drawer)/i.test(nm)) {
+      if (/(drw|drawer)/i.test(nm) && !/(carcass|frame|rail|guide|track)/i.test(nm)) {
         return { kind: 'drawer', labelOff: '拉开抽屉', labelOn: '推回抽屉' };
       }
       if (/(washerdoor|dryerdoor)/i.test(nm)) {
         return { kind: 'appliance', labelOff: '启动洗衣/烘干', labelOn: '停止运行' };
       }
-      if (/(_door_|_leaf|folddoor|outerdoor|shoedoor|tall_door|upper_door|frontdoor|wardrobe_door|hiddendoor_leaf|entry_door_leaf|darkdoor_leaf)/i.test(nm)) {
-        return { kind: 'door', labelOff: '打开门扇', labelOn: '闭合复位' };
+      if (isGenuineDoorOrCabinetLeaf(mesh.name || '')) {
+        return { kind: 'door', labelOff: /(laundry|entry|front|dark|fold)/i.test(nm) ? '打开门扇' : '打开柜门', labelOn: '闭合复位' };
       }
       if (/(fireplace_flame|fireplace_ember|fireplace_glow|b2_fireplace)/i.test(combo) && !/(wallpaper|moongate|plaster)/i.test(combo)) {
         return { kind: 'fireplace', labelOff: '点燃壁炉', labelOn: '熄灭壁炉' };
@@ -7418,17 +7560,18 @@
       if (/(chandelier|bulb_glow|warm_led|coolwhite_led|dining_warm_led|flowwave_backglow|flowwave_aquaglow|rock_egg_glow|bird_led|handle_amber_glow|ceilingled|pendant|sconce|lamp|backlight)/i.test(combo)) {
         return { kind: 'light', labelOff: '开灯', labelOn: '关灯' };
       }
-      if (/(faucet|tap|sink|basin|shower|tub|laundry_trough_water|fishpond_water|fishpond_aqua|garden_water|waterfall|spout)/i.test(combo)
+      if (/(faucet|tap|sink|basin|shower|tub|laundry_trough_water|fishpond_water|fishpond_aqua|garden_water|waterfall|spout|onsen|hotspring|hot_spring)/i.test(combo)
         || (/(bath|toilet|kitchen|laundry)/i.test(nm) && /(chrome_silver|gold_brass|sanitary_white|water)/i.test(matStr))) {
-        return { kind: 'water', labelOff: '开启水流', labelOn: '关闭水龙头' };
+        const isOnsen = /(onsen|hotspring|hot_spring)/i.test(combo);
+        return { kind: 'water', labelOff: isOnsen ? '开启温泉流水' : '开启水流', labelOn: isOnsen ? '关闭温泉水流' : '关闭水龙头' };
       }
       if (/(oven|stove|hob|hood|washer|dryer|fridge|coffee_machine)/i.test(combo)) {
         return { kind: 'appliance', labelOff: '开启家电', labelOn: '关闭家电' };
       }
-      if (!isStructuralMesh(mesh)) {
-        return { kind: 'door', labelOff: '打开柜门', labelOn: '闭合复位' };
+      if (isStructuralMesh(mesh)) {
+        return { kind: 'structural', labelOff: '固定建筑件', labelOn: '固定建筑件' };
       }
-      return { kind: 'structural', labelOff: '结构构件', labelOn: '结构构件' };
+      return { kind: 'fixed', labelOff: '固定件(不可开)', labelOn: '固定件(不可开)' };
     }
 
     function applyMeshEmissiveState(mesh, turnOn, glowHex, glowIntensity) {
@@ -7606,8 +7749,8 @@
     function toggleMeshInteract(mesh, hit = null) {
       if (!mesh) return;
       const info = classifyMeshInteraction(mesh, hit);
-      if (info.kind === 'structural') {
-        showToast('建筑墙体/楼板无需操作；请点击水龙头、灯具、壁炉、电视、家电或柜门/抽屉');
+      if (info.kind === 'structural' || info.kind === 'fixed') {
+        showToast(`「${mesh.name || '当前构件'}」为固定构件/墙饰造型，不可作门扇开合（仅房门、柜门与抽屉可打开）`);
         return;
       }
       mesh.updateMatrixWorld(true);
@@ -10386,15 +10529,411 @@
         `;
       }
       if (desSoft) {
+        const showOppCad = !mesh || /NorthBed_OppCab/i.test(prof.name || '') || /NorthBed_OppCab/i.test(key || '');
+        const cadHtml = showOppCad
+          ? `<a href="cad_files/2F_NorthBed_OpenCabinet_CAD.dxf" download class="mini-btn" style="padding:2px 7px;font-size:10px;text-decoration:none;border-color:rgba(56,189,248,0.5);color:#7DD3FC;">2F开放柜CAD(.dxf)</a>`
+            + `<a href="cad_files/2F_NorthBed_OpenCabinet_CAD.svg" target="_blank" rel="noopener" class="mini-btn" style="padding:2px 7px;font-size:10px;text-decoration:none;">工程图(.svg)</a>`
+          : '';
         desSoft.innerHTML = (prof.design.softPairings || []).map((sp) => `<span class="qa-chip" title="${escapeHtml(sp.note)}">软装搭配<strong>${escapeHtml(sp.label)}</strong></span>`).join('')
           + `<a href="materials.html" class="mini-btn" style="padding:2px 7px;font-size:10px;text-decoration:none;">温度板</a>`
+          + cadHtml
           + `<button type="button" class="mini-btn" id="des-goto-create" style="padding:2px 7px;font-size:10px;">造物/纹理</button>`
           + `<button type="button" class="mini-btn" id="des-goto-studio" style="padding:2px 7px;font-size:10px;">图纸/导出</button>`;
         document.getElementById('des-goto-create')?.addEventListener('click', () => activateTab('create'));
         document.getElementById('des-goto-studio')?.addEventListener('click', () => activateTab('studio'));
       }
+      if (typeof renderEcomSourcingHub === 'function') {
+        renderEcomSourcingHub(mesh, prof, curSup);
+      }
       return { ...prof, rawTotal, discountedTotal, savings };
     }
+
+    // -----------------------------------------------------------------------
+    // Multi-Platform E-Commerce Sourcing Hub + Material Studio + AI Generator
+    // -----------------------------------------------------------------------
+    const ECOM_LISTINGS_STORAGE_KEY = 'house4d_ecom_listings_v1';
+    const ECOM_PLATFORM_META = [
+      { key: 'taobao', label: '淘宝', makeUrl: (q) => `https://s.taobao.com/search?q=${q}` },
+      { key: 'tmall', label: '天猫', makeUrl: (q) => `https://list.tmall.com/search_product.htm?q=${q}` },
+      { key: '1688', label: '1688找厂', makeUrl: (q) => `https://s.1688.com/selloffer/offer_search.htm?keywords=${q}` },
+      { key: 'jd', label: '京东', makeUrl: (q) => `https://search.jd.com/Search?keyword=${q}` },
+      { key: 'pdd', label: '拼多多', makeUrl: (q) => `https://mobile.yangkeduo.com/search_result.html?search_key=${q}` },
+      { key: 'xhs', label: '小红书', makeUrl: (q) => `https://www.xiaohongshu.com/search_result?keyword=${q}` },
+      { key: 'suning', label: '苏宁', makeUrl: (q) => `https://search.suning.com/${q}/` },
+    ];
+    let lastLiveEcomRows = [];
+
+    function buildAllPlatformSearchUrls(keyword) {
+      const q = encodeURIComponent(String(keyword || '').trim() || '全屋定制 佛山');
+      const out = {};
+      for (const p of ECOM_PLATFORM_META) out[p.key] = p.makeUrl(q);
+      return out;
+    }
+
+    function buildComponentEcomKeyword(mesh, prof) {
+      if (!mesh) return '佛山 全屋定制 E0多层实木 烤漆门 极窄玻璃门';
+      const nm = String(mesh.name || prof?.name || '').toLowerCase();
+      if (/northbed_oppcab/.test(nm)) return '佛山 新中式 弧拱开放柜 E0多层实木 烤漆 长虹玻璃 定制';
+      if (/dining.*(cab|mod|door|dougong|eave)/.test(nm)) return '佛山 新中式 飞檐斗拱 实木餐边柜 金丝夹胶玻璃 定制';
+      if (/onsen|hotspring|hot_spring|flowglass/.test(nm)) return '下沉温泉池 玄武岩石材 流水玻璃台阶 3000K水下灯带';
+      if (/glass|laundryentry|sidelight/.test(nm)) return '佛山 极窄黑框玻璃门 无框隐形门 铝木门 定制';
+      if (/door|leaf/.test(nm)) return '佛山 极简哑光烤漆门 隐形门 百隆铰链 定制';
+      if (/led|lamp|chandelier|pendant|sconce|glow/.test(nm)) return '中山古镇 24V线性灯带 Ra95 隐形铝槽 3000K';
+      if (/stair|spiral|grandstair/.test(nm)) return '佛山 悬挑钢结构楼梯 夹胶玻璃 水墨大理石踏步 定制';
+      if (/waterripple|b2_tv/.test(nm)) return '佛山 室内艺术微水泥 水波纹背景墙 3000K洗墙灯';
+      if (/bath|toilet|trough|faucet/.test(nm)) return '暗装花洒 全铜预埋 极简 汉斯格雅 高仪 九牧';
+      const supId = prof?.suppliers?.[prof.selectedSupplierIdx || 0]?.supplierId;
+      const gSup = graphifyKB?.supplier_bundles?.[supId];
+      if (gSup?.default_keyword) return gSup.default_keyword;
+      return `${prof?.name || mesh.name} 佛山 定制`;
+    }
+
+    function loadSavedEcomListings(supplierId) {
+      if (typeof localStorage === 'undefined') return [];
+      try {
+        const all = JSON.parse(localStorage.getItem(ECOM_LISTINGS_STORAGE_KEY) || '[]');
+        if (!Array.isArray(all)) return [];
+        return supplierId ? all.filter((x) => x.supplier_id === supplierId) : all;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUserEcomListing(supplierId, entry, opts = {}) {
+      const sid = supplierId || 'supplier:custom_millwork';
+      const row = {
+        id: `usr_${Date.now().toString(36)}`,
+        supplier_id: sid,
+        platform: entry.platform || '淘宝',
+        shop_name: entry.shop_name || '收藏电商商家',
+        title: entry.title || entry.shop_name || '电商比价链接',
+        price_text: entry.price_text || '',
+        url: entry.url || 'https://s.taobao.com',
+        keyword: entry.keyword || '',
+        source: 'user_saved',
+      };
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const all = loadSavedEcomListings('');
+          all.unshift(row);
+          localStorage.setItem(ECOM_LISTINGS_STORAGE_KEY, JSON.stringify(all.slice(0, 80)));
+        } catch (_) {}
+      }
+      if (!opts.skipServer && typeof fetch === 'function' && typeof API_BASE !== 'undefined') {
+        try {
+          fetch(`${API_BASE}/api/suppliers/save_listing`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(row),
+          }).catch(() => {});
+        } catch (_) {}
+      }
+      return row;
+    }
+
+    function buildAiSourcingMatches(promptText, modeKey = 'material', showPrice = true) {
+      const kw = String(promptText || '').trim() || (modeKey === 'component' ? '宋代黑胡桃弧形茶几 定制' : '宋代青瓷微水泥 肌理饰面');
+      const urls = buildAllPlatformSearchUrls(kw);
+      const isMetal = /(金|铜|钢|铁|brass|gold|metal|chrome|bronze)/i.test(kw);
+      const isStone = /(石|砖|岩|玉|大理石|微水泥|陶瓷|青瓷|marble|stone|tile|onyx)/i.test(kw);
+      const isWood = /(木|橡|胡桃|柜|门|桌|椅|bed|cab|wood|oak|walnut)/i.test(kw);
+
+      const belt = isMetal
+        ? '广东佛山大沥/顺德五金金属加工带'
+        : (isStone ? '广东佛山陶瓷城岩板/石材产业带' : '广东佛山南海木作定制 & 江浙软装产业带');
+
+      const similar = [
+        {
+          platform: '淘宝',
+          badge: '相似款现货',
+          title: `${kw} · 现货风格接近款（支持小样寄送）`,
+          price: showPrice ? (modeKey === 'component' ? '¥1,280–¥4,600/件' : '¥68–¥240/㎡') : '已按身份隐藏价格',
+          url: urls.taobao,
+        },
+        {
+          platform: '京东 / 天猫',
+          badge: '品牌旗舰保价',
+          title: `${kw} · 旗舰店标准成品及环保检测报告`,
+          price: showPrice ? (modeKey === 'component' ? '¥2,400–¥6,800/件' : '¥120–¥380/㎡') : '已按身份隐藏价格',
+          url: urls.jd,
+        },
+        {
+          platform: '拼多多',
+          badge: '产业带高性价比',
+          title: `${kw} · 厂牌直发平替相似款`,
+          price: showPrice ? (modeKey === 'component' ? '¥880–¥2,900/件' : '¥45–¥160/㎡') : '已按身份隐藏价格',
+          url: urls.pdd,
+        },
+      ];
+      const custom = [
+        {
+          platform: '1688 源头厂',
+          badge: '完全按图定制',
+          title: `${belt} · 1:1 复尺按 CAD/3D 参数加工`,
+          price: showPrice ? (modeKey === 'component' ? '¥900–¥1,950/㎡ (含五金)' : '¥55–¥180/㎡ (OEM起订)') : '已按身份隐藏价格',
+          url: urls['1688'],
+        },
+        {
+          platform: '天猫 / 小红书工坊',
+          badge: '设计师打样专供',
+          title: `${kw} · 色板/光泽度按温润宋代美学定制打样`,
+          price: showPrice ? (modeKey === 'component' ? '¥3,000–¥8,500/套' : '¥180–¥420/㎡ (包工包料)') : '已按身份隐藏价格',
+          url: urls.tmall,
+        },
+      ];
+      return { keyword: kw, urls, belt, isMetal, isStone, isWood, similar, custom };
+    }
+
+    function renderEcomSourcingHub(mesh, prof, curSup, customKeyword = '') {
+      const qInput = document.getElementById('dlv-ecom-query');
+      const platRow = document.getElementById('dlv-ecom-platforms');
+      const resEl = document.getElementById('dlv-ecom-results');
+      if (!platRow || !resEl) return;
+
+      const showPrice = prof?.showPrice ?? (typeof canUserSeePrice === 'function' ? canUserSeePrice() : true);
+      const supId = curSup?.supplierId || 'supplier:custom_millwork';
+      const kw = String(customKeyword || buildComponentEcomKeyword(mesh, prof)).trim();
+      if (qInput && !customKeyword) qInput.value = kw;
+
+      const urls = buildAllPlatformSearchUrls(kw);
+      platRow.innerHTML = ECOM_PLATFORM_META.map((p) =>
+        `<a class="dlv-plat-btn" href="${escapeHtml(urls[p.key])}" target="_blank" rel="noopener">${escapeHtml(p.label)}</a>`
+      ).join('');
+
+      const gBundle = graphifyKB?.supplier_bundles?.[supId] || {};
+      const mQuotes = gBundle.market_quotes || [];
+      const userSaved = loadSavedEcomListings(supId);
+      const cards = [];
+
+      if (gBundle.origin_belt) {
+        cards.push(`<div class="dlv-ecom-card" style="border-color:rgba(52,211,153,0.35);background:rgba(52,211,153,0.06);">
+          <strong style="color:#6EE7B7;">真实产业带：</strong>${escapeHtml(gBundle.origin_belt)}
+        </div>`);
+      }
+      for (const lr of lastLiveEcomRows.slice(0, 3)) {
+        cards.push(`<div class="dlv-ecom-card" style="border-color:rgba(56,189,248,0.45);">
+          <div style="display:flex;justify-content:space-between;gap:4px;">
+            <strong style="color:#7DD3FC;">[${escapeHtml(lr.platform)} 实时搜索]</strong>
+            ${showPrice && lr.price_text ? `<span style="color:#FEF08A;font-family:var(--font-mono);">${escapeHtml(lr.price_text)}</span>` : ''}
+          </div>
+          <a href="${escapeHtml(lr.url)}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(lr.title)}</a>
+        </div>`);
+      }
+      for (const u of userSaved.slice(0, 4)) {
+        cards.push(`<div class="dlv-ecom-card" style="border-color:rgba(212,175,99,0.45);">
+          <div style="display:flex;justify-content:space-between;gap:4px;">
+            <strong style="color:var(--accent-gold-hover);">[${escapeHtml(u.platform)} 已存比价] ${escapeHtml(u.shop_name)}</strong>
+            <span style="color:#6EE7B7;font-family:var(--font-mono);">${showPrice ? escapeHtml(u.price_text || '待询') : '已隐藏'}</span>
+          </div>
+          <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" style="color:var(--text-secondary);text-decoration:underline;">${escapeHtml(u.title)}</a>
+        </div>`);
+      }
+      for (const mq of mQuotes) {
+        cards.push(`<div class="dlv-ecom-card">
+          <div style="display:flex;justify-content:space-between;gap:4px;">
+            <strong>[${escapeHtml(mq.platform)}] ${escapeHtml(mq.channel)}</strong>
+            <span style="color:#FEF08A;font-family:var(--font-mono);">${showPrice ? escapeHtml(mq.price_range) : '报价已隐藏'}</span>
+          </div>
+          <div style="color:var(--text-secondary);">${escapeHtml(mq.note || '')} · 货期 ${escapeHtml(mq.lead_time || '')}</div>
+        </div>`);
+      }
+      resEl.innerHTML = cards.join('');
+    }
+
+    async function runLiveEcomSupplierSearch(keyword, supplierId) {
+      const kw = String(keyword || '').trim() || '全屋定制 佛山';
+      lastLiveEcomRows = [];
+      const curRole = typeof currentUser !== 'undefined' && currentUser?.role ? currentUser.role : '';
+      try {
+        const res = await fetch(`${API_BASE}/api/suppliers/search?q=${encodeURIComponent(kw)}&supplier_id=${encodeURIComponent(supplierId || '')}&role=${encodeURIComponent(curRole)}`);
+        if (res.ok) {
+          const data = await res.json();
+          lastLiveEcomRows = Array.isArray(data.live_results) ? data.live_results : [];
+        }
+      } catch (_) {}
+      const prof = buildComponentStageProfile(selectedMesh);
+      const curSup = prof.suppliers?.[prof.selectedSupplierIdx || 0];
+      renderEcomSourcingHub(selectedMesh, prof, curSup, kw);
+      showToast(lastLiveEcomRows.length
+        ? `已在淘宝/1688/京东公开索引检索到 ${lastLiveEcomRows.length} 条结果并写入图谱`
+        : `已生成「${kw}」淘宝/天猫/1688/京东/拼多多/小红书/苏宁 7 平台直搜卡片`);
+    }
+
+    function syncMaterialStudioToLeftWing(matItem) {
+      if (!matItem) return;
+      if (typeof setDeliveryPanelOpen === 'function') setDeliveryPanelOpen(true);
+      const prof = buildComponentStageProfile(selectedMesh);
+      const curSup = prof.suppliers?.[prof.selectedSupplierIdx || 0];
+      const kw = `佛山 ${matItem.name} 建材定制 源头工厂`;
+      renderEcomSourcingHub(selectedMesh, prof, curSup, kw);
+    }
+
+    function openMaterialStudioDualWings() {
+      if (typeof setDeliveryPanelOpen === 'function') setDeliveryPanelOpen(true);
+      if (typeof setCollabOpen === 'function') setCollabOpen(true);
+      if (typeof activateTab === 'function') activateTab('create');
+      const sec = document.getElementById('material-studio-section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const curId = selectedMesh?.userData?.customMatcapId || 'plaster_warm';
+      const item = NIDORX_MATCAPS.find((x) => x.id === curId) || NIDORX_MATCAPS[0];
+      syncMaterialStudioToLeftWing(item);
+    }
+
+    function synthesizeProceduralMatcap(promptText) {
+      const txt = String(promptText || '定制艺术微水泥').trim();
+      const lower = txt.toLowerCase();
+      let base = '#9cb3b5';
+      let accent = '#d7e2e4';
+      let rough = 0.45;
+      let metal = 0.05;
+      if (/(金|香槟|brass|gold)/i.test(lower)) { base = '#c89b52'; accent = '#fef08a'; rough = 0.24; metal = 0.85; }
+      else if (/(胡桃|乌木|深木|walnut)/i.test(lower)) { base = '#4e3424'; accent = '#875c42'; rough = 0.42; metal = 0.04; }
+      else if (/(白橡|木|oak|wood)/i.test(lower)) { base = '#cfa87a'; accent = '#ebd1ae'; rough = 0.46; metal = 0.02; }
+      else if (/(青瓷|玉|冰裂|celadon|jade)/i.test(lower)) { base = '#7ba8a3'; accent = '#d7efea'; rough = 0.18; metal = 0.06; }
+      else if (/(玄武|黑|深石|slate|obsidian)/i.test(lower)) { base = '#273034'; accent = '#58676e'; rough = 0.44; metal = 0.10; }
+      else if (/(鱼肚白|大理石|白|marble|white)/i.test(lower)) { base = '#dedcd4'; accent = '#f7f7f4'; rough = 0.22; metal = 0.02; }
+
+      const newId = `ai_${Date.now().toString(36)}`;
+      let dataUrl = '';
+      if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 128;
+          cv.height = 128;
+          const ctx = cv.getContext('2d');
+          if (ctx) {
+            const grd = ctx.createRadialGradient(44, 40, 8, 64, 64, 62);
+            grd.addColorStop(0, accent);
+            grd.addColorStop(0.58, base);
+            grd.addColorStop(1, '#181c22');
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, 128, 128);
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < 6; i++) {
+              ctx.beginPath();
+              ctx.moveTo(18 + i * 16, 20);
+              ctx.bezierCurveTo(40 + i * 8, 52, 84 - i * 6, 78, 106 - i * 12, 112);
+              ctx.stroke();
+            }
+            dataUrl = cv.toDataURL('image/png');
+            const tex = new THREE.CanvasTexture(cv);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+            matcapTexCache.set(newId, tex);
+          }
+        } catch (_) {}
+      }
+      const item = { id: newId, name: txt.slice(0, 14), file: dataUrl || './matcaps/celadon_jade.png', hex: base, rough, metal };
+      NIDORX_MATCAPS.unshift(item);
+      if (typeof initNidorxMatcapPickers === 'function') initNidorxMatcapPickers();
+      if (selectedMesh && typeof applyMatcapToMesh === 'function') applyMatcapToMesh(selectedMesh, newId, true);
+      return { item, dataUrl };
+    }
+
+    let currentAiSourceMode = 'material';
+    function openAiSourceModal(mode = 'material') {
+      currentAiSourceMode = mode;
+      const modal = document.getElementById('ai-source-modal');
+      const promptEl = document.getElementById('ai-src-prompt');
+      const dimsRow = document.getElementById('ai-src-dims-row');
+      document.getElementById('ai-mode-mat-btn')?.classList.toggle('active', mode === 'material');
+      document.getElementById('ai-mode-comp-btn')?.classList.toggle('active', mode === 'component');
+      if (dimsRow) dimsRow.style.display = mode === 'component' ? 'grid' : 'none';
+      if (promptEl && !promptEl.value.trim()) {
+        promptEl.value = selectedMesh ? buildComponentEcomKeyword(selectedMesh, buildComponentStageProfile(selectedMesh)) : '宋代青瓷冰裂纹微水泥';
+      }
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function executeAiGenerateAndSource() {
+      const prompt = String(document.getElementById('ai-src-prompt')?.value || '').trim() || '宋代黑胡桃弧形茶几';
+      const prevEl = document.getElementById('ai-src-preview');
+      const platEl = document.getElementById('ai-src-plat-links');
+      const lanesEl = document.getElementById('ai-src-lanes');
+      const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
+
+      let genSummary = '';
+      if (currentAiSourceMode === 'material') {
+        const { item, dataUrl } = synthesizeProceduralMatcap(prompt);
+        genSummary = `<div style="display:flex;align-items:center;gap:10px;">
+          ${dataUrl ? `<img src="${dataUrl}" alt="AI材质" style="width:42px;height:42px;border-radius:50%;border:1px solid var(--accent-gold);" />` : `<span style="width:36px;height:36px;border-radius:50%;background:${item.hex};display:inline-block;"></span>`}
+          <div><strong>① AI 已生成专属免UV材质球「${escapeHtml(item.name)}」</strong><br/><span style="color:var(--text-secondary);">已注入右侧材质库${selectedMesh ? `并实时应用至 ${escapeHtml(selectedMesh.name)}` : '（点击任意3D构件可直接换肤）'}</span></div>
+        </div>`;
+      } else {
+        const wMm = Math.max(100, Number(document.getElementById('ai-src-w')?.value || 1200));
+        const dMm = Math.max(100, Number(document.getElementById('ai-src-d')?.value || 600));
+        const hMm = Math.max(100, Number(document.getElementById('ai-src-h')?.value || 450));
+        const grp = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(wMm / 1000, hMm / 1000, dMm / 1000),
+          new THREE.MeshStandardMaterial({ color: 0x8b6b4a, roughness: 0.45, metalness: 0.08 })
+        );
+        body.position.y = hMm / 2000;
+        grp.add(body);
+        const rec = registerPlacedAsset(grp, { title: prompt.slice(0, 18), floor: '1F', spec: { widthMm: wMm, depthMm: dMm, heightMm: hMm } });
+        if (rec) selectPlacedAsset(rec);
+        genSummary = `<strong>① AI 已生成 3D 构件「${escapeHtml(prompt)}」(${wMm}×${dMm}×${hMm}mm)</strong><br/><span style="color:var(--text-secondary);">已自动吸附地面落位于场景，并实时写入 Graphify 图谱与 SQLite 供应商关联表。</span>`;
+      }
+      if (prevEl) { prevEl.style.display = 'block'; prevEl.innerHTML = genSummary; }
+
+      const res = buildAiSourcingMatches(prompt, currentAiSourceMode, showPrice);
+      if (platEl) {
+        platEl.innerHTML = `<span style="font-size:10.5px;color:var(--text-secondary);">② 一键全网搜索：</span>` + ECOM_PLATFORM_META.map((p) =>
+          `<a class="dlv-plat-btn" href="${escapeHtml(res.urls[p.key])}" target="_blank" rel="noopener">${escapeHtml(p.label)}</a>`
+        ).join('');
+      }
+      if (lanesEl) {
+        const mkLane = (title, color, arr) => `<div class="list-card" style="padding:8px;border-color:${color};gap:6px;">
+          <strong style="font-size:11.5px;color:${color};">${title}</strong>
+          ${arr.map((it) => `<div class="dlv-ecom-card">
+            <div style="display:flex;justify-content:space-between;gap:4px;"><strong>[${escapeHtml(it.platform)}] ${escapeHtml(it.badge)}</strong><span style="color:#FEF08A;font-family:var(--font-mono);">${escapeHtml(it.price)}</span></div>
+            <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(it.title)}</a>
+          </div>`).join('')}
+        </div>`;
+        lanesEl.innerHTML = mkLane('相似款现货（淘宝 / 京东 / 天猫 / 拼多多）', 'rgba(56,189,248,0.55)', res.similar)
+          + mkLane(`完全定制源头厂（${res.belt}）`, 'rgba(52,211,153,0.55)', res.custom);
+      }
+      if (typeof setDeliveryPanelOpen === 'function') setDeliveryPanelOpen(true);
+      const prof = buildComponentStageProfile(selectedMesh);
+      const curSup = prof.suppliers?.[prof.selectedSupplierIdx || 0];
+      renderEcomSourcingHub(selectedMesh, prof, curSup, prompt);
+      runLiveEcomSupplierSearch(prompt, curSup?.supplierId || 'supplier:custom_millwork');
+    }
+
+    document.getElementById('dlv-ecom-search-btn')?.addEventListener('click', () => {
+      const kw = document.getElementById('dlv-ecom-query')?.value || '';
+      const prof = buildComponentStageProfile(selectedMesh);
+      const curSup = prof.suppliers?.[prof.selectedSupplierIdx || 0];
+      runLiveEcomSupplierSearch(kw, curSup?.supplierId || 'supplier:custom_millwork');
+    });
+    document.getElementById('dlv-ecom-add-toggle')?.addEventListener('click', () => {
+      const fm = document.getElementById('dlv-ecom-add-form');
+      if (fm) fm.style.display = fm.style.display === 'flex' ? 'none' : 'flex';
+    });
+    document.getElementById('dlv-ecom-save-btn')?.addEventListener('click', () => {
+      const plat = document.getElementById('dlv-ecom-fplat')?.value || '淘宝';
+      const shop = document.getElementById('dlv-ecom-fshop')?.value?.trim() || '电商比价店铺';
+      const url = document.getElementById('dlv-ecom-furl')?.value?.trim() || '';
+      const price = document.getElementById('dlv-ecom-fprice')?.value?.trim() || '';
+      const kw = document.getElementById('dlv-ecom-query')?.value?.trim() || '';
+      if (!/^https?:\/\//i.test(url)) { showToast('请填写 http:// 或 https:// 开头的商品链接'); return; }
+      const prof = buildComponentStageProfile(selectedMesh);
+      const curSup = prof.suppliers?.[prof.selectedSupplierIdx || 0];
+      saveUserEcomListing(curSup?.supplierId, { platform: plat, shop_name: shop, title: `${shop} · ${kw || prof.name}`, price_text: price, url, keyword: kw });
+      document.getElementById('dlv-ecom-add-form').style.display = 'none';
+      renderEcomSourcingHub(selectedMesh, prof, curSup, kw);
+      showToast(`已将「${plat} · ${shop}」写入供应商图谱比价库`);
+    });
+    document.getElementById('dlv-ecom-ai-btn')?.addEventListener('click', () => openAiSourceModal('material'));
+    document.getElementById('tab-ai-source-btn')?.addEventListener('click', () => openAiSourceModal('material'));
+    document.getElementById('ai-src-close-btn')?.addEventListener('click', () => {
+      const m = document.getElementById('ai-source-modal');
+      if (m) m.style.display = 'none';
+    });
+    document.getElementById('ai-mode-mat-btn')?.addEventListener('click', () => openAiSourceModal('material'));
+    document.getElementById('ai-mode-comp-btn')?.addEventListener('click', () => openAiSourceModal('component'));
+    document.getElementById('ai-src-run-btn')?.addEventListener('click', executeAiGenerateAndSource);
 
     document.getElementById('dlv-reset-finish-btn')?.addEventListener('click', () => {
       if (selectedMesh && selectedMesh.userData?.origMaterial) {

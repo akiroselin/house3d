@@ -1,21 +1,21 @@
 # House 4D Graphify Knowledge Graph Report
 
-- **Schema**: `graphify-house4d-1.1`
-- **Generated**: 2026-12-04T17:39:16Z
-- **Components Mapped (7 Facets)**: `1031/1031` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
-- **Total Nodes**: `1960` | **Total Edges**: `9938`
-- **Edge Confidence**: EXTRACTED `5681` | INFERRED `4257`
+- **Schema**: `graphify-house4d-1.2`
+- **Generated**: 2026-12-04T17:55:52Z
+- **Components Mapped (7 Facets)**: `1032/1032` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
+- **Total Nodes**: `1963` | **Total Edges**: `9953`
+- **Edge Confidence**: EXTRACTED `5720` | INFERRED `4233`
 - **Communities**: `24`
 
 ## God Nodes (Structural & Domain Hubs)
 
-- `file:build_script` (file): **house/build_4floor_house_3d.py** — degree `1031`
-- `person:designer` (person): **室内主案设计师** — degree `1031`
-- `supplier:custom_millwork` (supplier): **全屋定制供应商** — degree `639`
-- `person:zhang` (person): **张工 (全屋定制深化)** — degree `594`
-- `craft:millwork_lacquer` (craft): **E0 多层实木净味混油烤漆+CNC 工艺** — degree `576`
+- `file:build_script` (file): **house/build_4floor_house_3d.py** — degree `1032`
+- `person:designer` (person): **室内主案设计师** — degree `1032`
+- `supplier:custom_millwork` (supplier): **全屋定制供应商** — degree `633`
+- `person:zhang` (person): **张工 (全屋定制深化)** — degree `588`
+- `craft:millwork_lacquer` (craft): **E0 多层实木净味混油烤漆+CNC 工艺** — degree `570`
 - `concept:CustomMillworkElement` (concept): **全屋定制木作构件** — degree `549`
-- `cost:general_millwork` (cost): **¥1,480–¥1,950/㎡（E0定制烤漆木作展开/投影）** — degree `543`
+- `cost:general_millwork` (cost): **¥1,480–¥1,950/㎡（E0定制烤漆木作展开/投影）** — degree `537`
 - `file:2F.glb` (file): **models/2F.glb** — degree `409`
 - `file:1F.glb` (file): **models/1F.glb** — degree `357`
 - `concept:ArticulableCabinetLeaf` (concept): **可开合门扇/柜门/抽屉** — degree `346`
@@ -24,10 +24,10 @@
 
 ## Supplier 1:N Bundles
 
-- `supplier:custom_millwork` **全屋定制供应商**: `638` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:custom_millwork` **全屋定制供应商**: `632` components -> `整屋打包 88折` (rate `0.88`)
 - `supplier:doors_windows` **门窗幕墙供应商**: `130` components -> `整屋打包 88折` (rate `0.88`)
-- `supplier:lighting_decor` **灯光/软装供应商**: `105` components -> `整屋打包 88折` (rate `0.88`)
-- `supplier:construction` **施工方（土建/水电）**: `86` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:lighting_decor` **灯光/软装供应商**: `106` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:construction` **施工方（土建/水电）**: `92` components -> `整屋打包 88折` (rate `0.88`)
 - `supplier:bath_hardware` **卫浴洁具五金供应商**: `72` components -> `整屋打包 88折` (rate `0.88`)
 
 ## Floor Communities
@@ -49,7 +49,7 @@
 - `2F_ParentBath` (2F): 2F 次卫 (`15` components)
 - `2F_SW_Laundry` (2F): 2F 西南洗衣间/阳台 (`44` components)
 - `2F_WIC` (2F): 2F 主卧衣帽间 (`56` components)
-- `B1_Garden` (B1): B1 下沉玻璃流水花园 (`31` components)
+- `B1_Garden` (B1): B1 下沉玻璃流水花园 (`32` components)
 - `B1_General` (B1): B1 公共区域 (`77` components)
 - `B1_Stairs` (B1): B1↔1F/B2 双楼梯井 (`11` components)
 - `B2_FishPond` (B2): B2 室内鱼池 (`10` components)

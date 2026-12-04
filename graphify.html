@@ -301,7 +301,7 @@
 
     const curRoleParam = String(params.get('role') || '');
     const isSupplierView = /供应商|supplier/i.test(curRoleParam);
-    const resp = await fetch('./graphify-out/graph.json?v=20261204_opt94');
+    const resp = await fetch('./graphify-out/graph.json?v=20261204_opt95');
     const graph = await resp.json();
     const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
     const outEdges = new Map();
@@ -344,6 +344,21 @@
         }
       }
     } catch (_) {}
+
+    const PLAT_LABELS = { taobao: '淘宝', tmall: '天猫', '1688': '1688找厂', jd: '京东', pdd: '拼多多', xhs: '小红书', suning: '苏宁' };
+    function renderSupEcomHtml(metaObj) {
+      const links = metaObj?.ecom_links || {};
+      const belt = metaObj?.origin_belt ? `<div style="margin-top:3px;color:#6EE7B7;">真实产业带：${metaObj.origin_belt}</div>` : '';
+      const chips = Object.entries(PLAT_LABELS).map(([k, lbl]) =>
+        links[k] ? `<a href="${links[k]}" target="_blank" rel="noopener" style="display:inline-block;margin:3px 4px 0 0;padding:2px 6px;border-radius:999px;border:1px solid rgba(56,189,248,0.45);color:#BAE6FD;font-size:10px;text-decoration:none;">${lbl}</a>` : ''
+      ).join('');
+      const quotes = (metaObj?.market_quotes || []).map((mq) =>
+        `<div style="margin-top:4px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,0.03);font-size:10.5px;">
+          <strong>[${mq.platform}]</strong> ${mq.channel}${isSupplierView ? '（报价已隐藏）' : ` · <span style="color:#FEF08A;">${mq.price_range}</span>`}
+        </div>`
+      ).join('');
+      return `${belt}${chips ? `<div style="margin-top:2px;">${chips}</div>` : ''}${quotes}`;
+    }
 
     function computeSupBundle(sid) {
       const ins = (inEdges.get(sid) || []).filter((e) => e.relation === 'SUPPLIED_BY');
@@ -553,12 +568,13 @@
         supCard.style.borderColor = 'rgba(45, 212, 191, 0.55)';
         supCard.innerHTML = `
           <div class="facet-head">
-            <span style="color:#2DD4BF;">1:N 供应商联供统计</span>
+            <span style="color:#2DD4BF;">1:N 供应商联供统计与全网寻源</span>
             <span class="badge ext">${bd.cnt} COMPONENTS</span>
           </div>
           <div class="facet-val" style="font-size:11.5px;">
             <div><strong>对应构件总数：</strong>${bd.cnt} 件（下面展示前 ${Math.min(40, bd.cnt)} 件可点选跳钻）</div>
             <div><strong>集采折扣档位：</strong>${isSupplierView ? '已按供应商视角隐藏折扣数值' : bd.dLabel}</div>
+            ${renderSupEcomHtml(m)}
           </div>
         `;
         facetsEl.appendChild(supCard);
@@ -574,7 +590,7 @@
         const brk = (!isSupplierView && item.node.meta?.breakdown) ? `<div style="font-size:11px;color:#CBD5E1;margin-top:3px;">${item.node.meta.breakdown}</div>` : '';
         const supExtra = item.node.kind === 'supplier' ? (() => {
           const sbd = computeSupBundle(item.node.id);
-          return `<div style="font-size:10.5px;color:#6EE7B7;margin-top:2px;">1:N 联供 ${sbd.cnt} 件${isSupplierView ? '' : ` · ${sbd.dLabel}`}</div>`;
+          return `<div style="font-size:10.5px;color:#6EE7B7;margin-top:2px;">1:N 联供 ${sbd.cnt} 件${isSupplierView ? '' : ` · ${sbd.dLabel}`}</div>${renderSupEcomHtml(item.node.meta)}`;
         })() : '';
         card.innerHTML = `
           <div class="facet-head">

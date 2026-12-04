@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 960" width="1400" height="960">
+<rect width="1400" height="960" fill="#0B111E"/>
+<rect x="24" y="24" width="1352" height="912" fill="none" stroke="#334155" stroke-width="2"/>
+<text x="48" y="64" fill="#F8FAFC" font-family="PingFang SC, Helvetica, sans-serif" font-size="22" font-weight="700">2F 次卧开放柜 + 弧拱水滴背光端景系统 CAD 深化施工图 (1:25 · MM)</text>
+<text x="48" y="90" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="13">REF: 2F_NorthBed_OppCab | TOTAL: 4557 x 400/200 x 2485/2500 mm | BUILD: opt95</text>
+<text x="90" y="135" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="14" font-weight="700">一、平面定位图 PLAN VIEW (深 400mm 转 东侧 200mm 跌级弧墙)</text>
+<rect x="90.0" y="102.0" width="711.9" height="88.0" fill="rgba(56,189,248,0.08)" stroke="#E2E8F0" stroke-width="1.6"/>
+<rect x="801.9" y="146.0" width="290.6" height="44.0" fill="rgba(56,189,248,0.08)" stroke="#E2E8F0" stroke-width="1.6"/>
+<path d="M 801.9,102.0 Q 812.9,146.0 821.7,146.0" fill="none" stroke="#FBBF24" stroke-width="2.2"/>
+<line x1="358.4" y1="102.0" x2="358.4" y2="190.0" stroke="#64748B" stroke-dasharray="4 3"/>
+<line x1="490.8" y1="102.0" x2="490.8" y2="190.0" stroke="#64748B" stroke-dasharray="4 3"/>
+<line x1="752.6" y1="102.0" x2="752.6" y2="190.0" stroke="#64748B" stroke-dasharray="4 3"/>
+<text x="1115" y="182" fill="#FDE68A" font-family="JetBrains Mono, monospace" font-size="11">D=400mm / 东段 D=200mm</text>
+<text x="90" y="235" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="14" font-weight="700">二、正立面图 FRONT ELEVATION (4557 × 2485/2500 mm)</text>
+<rect x="90.0" y="120.0" width="1002.5" height="550.0" fill="rgba(15,23,42,0.75)" stroke="#F8FAFC" stroke-width="2"/>
+<rect x="95.3" y="123.3" width="130.9" height="539.2" fill="rgba(241,245,249,0.06)" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="227.1" y="123.3" width="130.9" height="539.2" fill="rgba(241,245,249,0.06)" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="358.8" y="123.3" width="131.6" height="539.2" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-width="1.5"/>
+<line x1="362.8" y1="568.8" x2="486.4" y2="568.8" stroke="#E4C78D" stroke-width="1.4"/>
+<line x1="363.7" y1="570.1" x2="485.6" y2="570.1" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
+<line x1="362.8" y1="467.6" x2="486.4" y2="467.6" stroke="#E4C78D" stroke-width="1.4"/>
+<line x1="363.7" y1="468.9" x2="485.6" y2="468.9" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
+<line x1="362.8" y1="366.4" x2="486.4" y2="366.4" stroke="#E4C78D" stroke-width="1.4"/>
+<line x1="363.7" y1="367.7" x2="485.6" y2="367.7" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
+<line x1="362.8" y1="265.2" x2="486.4" y2="265.2" stroke="#E4C78D" stroke-width="1.4"/>
+<line x1="363.7" y1="266.5" x2="485.6" y2="266.5" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
+<rect x="490.8" y="120.0" width="261.8" height="550.0" fill="rgba(228,199,141,0.07)" stroke="#E4C78D" stroke-width="1.4"/>
+<path d="M 493.9,662.5 L 540.3,662.5 L 540.3,175.0 Q 540.3,146.4 511.7,146.4 L 493.9,146.4 Z" fill="rgba(207,168,122,0.18)" stroke="#CFA87A" stroke-width="1.4"/>
+<path d="M 749.6,662.5 L 703.1,662.5 L 703.1,175.0 Q 703.1,146.4 731.7,146.4 L 749.6,146.4 Z" fill="rgba(207,168,122,0.18)" stroke="#CFA87A" stroke-width="1.4"/>
+<rect x="551.3" y="480.4" width="140.8" height="5.7" fill="rgba(241,245,249,0.22)" stroke="#F8FAFC" stroke-width="1.4"/>
+<rect x="557.5" y="509.4" width="128.5" height="153.1" fill="rgba(120,76,42,0.35)" stroke="#CFA87A" stroke-width="1.2"/>
+<path d="M 621.7,396.1 L 627.7,394.3 L 633.6,388.8 L 639.5,380.0 L 645.3,368.1 L 650.8,353.6 L 655.7,337.0 L 659.7,319.1 L 662.4,300.4 L 663.5,281.7 L 662.8,263.8 L 660.1,247.2 L 655.3,232.7 L 648.8,220.8 L 640.7,212.0 L 631.5,206.5 L 621.7,204.7 L 612.0,206.5 L 602.8,212.0 L 594.7,220.8 L 588.1,232.7 L 583.4,247.2 L 580.7,263.8 L 579.9,281.7 L 581.0,300.4 L 583.8,319.1 L 587.7,337.0 L 592.7,353.6 L 598.2,368.1 L 604.0,380.0 L 609.9,388.8 L 615.8,394.3 L 621.7,396.1 Z" fill="rgba(253,224,71,0.22)" stroke="#FDE047" stroke-width="2.0"/>
+<rect x="752.6" y="120.0" width="49.3" height="550.0" fill="rgba(207,168,122,0.15)" stroke="#CFA87A" stroke-width="1.4"/>
+<rect x="801.9" y="120.0" width="290.6" height="550.0" fill="rgba(248,250,252,0.04)" stroke="#94A3B8" stroke-width="1.3"/>
+<text x="1150" y="235" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="14" font-weight="700">三、开放柜剖面 SECTION A-A</text>
+<rect x="1180" y="120.0" width="88.0" height="550.0" fill="rgba(255,255,255,0.06)" stroke="#F8FAFC" stroke-width="1.8"/>
+<rect x="1186" y="480.4" width="85.4" height="5.7" fill="rgba(248,250,252,0.3)" stroke="#E2E8F0"/>
+<text x="1180" y="694.0" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11">D=400mm · H=2485/2500mm</text>
+<line x1="90.0" y1="684" x2="90.0" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="358.4" y1="684" x2="358.4" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="90.0" y1="705" x2="358.4" y2="705" stroke="#F87171" stroke-width="1.2"/>
+<text x="224.2" y="728" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1220mm</text>
+<text x="224.2" y="746" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 1: 双开平门衣柜 (400深)</text>
+<line x1="358.4" y1="684" x2="358.4" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="490.8" y1="684" x2="490.8" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="358.4" y1="705" x2="490.8" y2="705" stroke="#F87171" stroke-width="1.2"/>
+<text x="424.6" y="728" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">602mm</text>
+<text x="424.6" y="746" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 2: 长虹玻璃展示柜 (400深)</text>
+<line x1="490.8" y1="684" x2="490.8" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="752.6" y1="684" x2="752.6" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="490.8" y1="705" x2="752.6" y2="705" stroke="#F87171" stroke-width="1.2"/>
+<text x="621.7" y="728" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1190mm</text>
+<text x="621.7" y="746" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 3: 弧翼水滴石材开放柜 (400深)</text>
+<line x1="752.6" y1="684" x2="752.6" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="801.9" y1="684" x2="801.9" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="752.6" y1="705" x2="801.9" y2="705" stroke="#F87171" stroke-width="1.2"/>
+<text x="777.3" y="728" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">224mm</text>
+<text x="777.3" y="746" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 4: 五波纹立柱 (400深)</text>
+<line x1="801.9" y1="684" x2="801.9" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="1092.5" y1="684" x2="1092.5" y2="718" stroke="#F87171" stroke-width="1.2"/>
+<line x1="801.9" y1="705" x2="1092.5" y2="705" stroke="#F87171" stroke-width="1.2"/>
+<text x="947.2" y="728" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1321mm</text>
+<text x="947.2" y="746" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 5: 东侧弧转跌级护墙 (200深)</text>
+<rect x="48" y="778" width="1304" height="134" rx="8" fill="#111827" stroke="#334155" stroke-width="1.4"/>
+<text x="72" y="806" fill="#E4C78D" font-family="PingFang SC, sans-serif" font-size="14" font-weight="700">材料工艺与采购参数表 (GRAPHIFY & 电商寻源基准)</text>
+<text x="72" y="832" fill="#E2E8F0" font-family="PingFang SC, sans-serif" font-size="12">1. 主体柜材：18mm E0级多层实木烤漆（暖奶白 Wall_Panel_Cream + 北美白橡木饰面 Oak_Veneer + 胡桃木竖波纹底座）。</text>
+<text x="72" y="856" fill="#E2E8F0" font-family="PingFang SC, sans-serif" font-size="12">2. 展示与端景：香槟玫瑰金极窄框 + 5+5 超白长虹玻璃 + 雪花白透光水滴石 + 24V Ra95 3000K 隐藏铝槽灯带。</text>
+<text x="72" y="880" fill="#94A3B8" font-family="PingFang SC, sans-serif" font-size="12">3. 收口公差：顶封板留 15mm 阴影缝（2485mm 柜体至 2500mm 吊顶基准），Zone 5 采用 R90mm 单曲弧板无缝跌级至 200mm 窗边墙。</text>
+</svg>
