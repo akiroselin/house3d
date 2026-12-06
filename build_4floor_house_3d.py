@@ -9923,69 +9923,66 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
 
     def build_2f_mbr_twin_vault_ceiling():
         """Asymmetric twin-barrel vaulted pure-white plaster ceiling for 2F Master Bedroom
-        matching on-site photo (narrower South/left vault, central rounded cusp, linear recessed trough,
-        wider gentler North/right vault). Spans X=1714..6495mm, Y=-5225..-2335mm (plus doorway bay)."""
-        x0_m, x1_m = 1714.0 * MM, 6495.0 * MM
+        with East-West arched vaults ((x_mm, z) profile extruded along North-South Y=-5225..-2335mm):
+        1) West narrower barrel vault (X=1714..3435mm),
+        2) Central rounded downward beam cusp (X=3435..3625mm),
+        3) Recessed linear shadow/LED trough running North-South (X=3625..3670mm),
+        4) East wider gentler barrel vault toward window (X=3670..6495mm)."""
+        y_s_m, y_n_m = -5225.0 * MM, -2335.0 * MM
         z_top = z_2f + h_2f
 
-        # Cross-section (y_mm, z_local_m) from South (-5225) to North (-2335) looking West from East window:
-        # 1) South narrower barrel vault (-5225 .. -4165, 1060mm): rises 2.515 -> 2.805m
-        # 2) Central rounded downward beam cusp (-4165 .. -4025, 140mm): dips smoothly to 2.502m
-        # 3) Recessed linear shadow/LED trough (-4025 .. -3980, 45mm): steps up to 2.585m, exits at 2.545m
-        # 4) North wider gentler barrel vault (-3980 .. -2335, 1645mm): rises 2.545 -> 2.815m
-        prof_yz = []
-        # Segment 1: South narrow barrel vault
-        y_s0, y_s1 = -5225.0, -4165.0
+        prof_xz = []
+        # Segment 1: West narrower barrel vault (1714 .. 3435)
+        x_w0, x_w1 = 1714.0, 3435.0
         for i in range(21):
             t = i / 20.0
-            py = y_s0 + (y_s1 - y_s0) * t
+            px = x_w0 + (x_w1 - x_w0) * t
             pz = 2.515 + 0.290 * math.sin(math.pi * t)
-            prof_yz.append((py, pz))
-        # Segment 2: Central rounded downward cusp
-        y_c0, y_c1 = -4165.0, -4025.0
+            prof_xz.append((px, pz))
+        # Segment 2: Central rounded downward cusp (3435 .. 3625)
+        x_c0, x_c1 = 3435.0, 3625.0
         for i in range(1, 9):
             t = i / 8.0
-            py = y_c0 + (y_c1 - y_c0) * t
-            # Dip cleanly 13mm below spring line in rounded nose arc
+            px = x_c0 + (x_c1 - x_c0) * t
             pz = 2.515 - 0.013 * math.sin(math.pi * t)
-            prof_yz.append((py, pz))
-        # Segment 3: Recessed linear light/shadow trough
-        prof_yz.append((-4025.0, 2.585))
-        prof_yz.append((-3980.0, 2.585))
-        prof_yz.append((-3980.0, 2.545))
-        # Segment 4: North wider barrel vault
-        y_n0, y_n1 = -3980.0, -2335.0
+            prof_xz.append((px, pz))
+        # Segment 3: Recessed linear shadow/LED trough running North-South
+        prof_xz.append((3625.0, 2.585))
+        prof_xz.append((3670.0, 2.585))
+        prof_xz.append((3670.0, 2.545))
+        # Segment 4: East wider gentler barrel vault (3670 .. 6495)
+        x_e0, x_e1 = 3670.0, 6495.0
         for i in range(1, 29):
             t = i / 28.0
-            py = y_n0 + (y_n1 - y_n0) * t
+            px = x_e0 + (x_e1 - x_e0) * t
             pz = 2.545 + 0.270 * math.sin(math.pi * t)
-            prof_yz.append((py, pz))
-        # Close top plenum back along ceiling slab z_top = h_2f (2.830)
-        prof_yz.append((-2335.0, h_2f))
-        prof_yz.append((-5225.0, h_2f))
+            prof_xz.append((px, pz))
+        # Close top plenum along ceiling slab z_top = h_2f (2.830)
+        prof_xz.append((6495.0, h_2f))
+        prof_xz.append((1714.0, h_2f))
 
         mesh = bpy.data.meshes.new("2F_MBR_Ceil_TwinVault")
         bm = bmesh.new()
         uv_layer = bm.loops.layers.uv.new("UVMap")
-        v_e = [bm.verts.new((x1_m, py * MM, z_2f + pz)) for (py, pz) in prof_yz]
-        v_w = [bm.verts.new((x0_m, py * MM, z_2f + pz)) for (py, pz) in prof_yz]
-        n_pts = len(prof_yz)
-        vault_end_idx = n_pts - 3  # last curved point before top slab closure
+        v_s = [bm.verts.new((px * MM, y_s_m, z_2f + pz)) for (px, pz) in prof_xz]
+        v_n = [bm.verts.new((px * MM, y_n_m, z_2f + pz)) for (px, pz) in prof_xz]
+        n_pts = len(prof_xz)
+        vault_end_idx = n_pts - 3
         for i in range(n_pts):
             j = (i + 1) % n_pts
-            f = bm.faces.new([v_w[i], v_w[j], v_e[j], v_e[i]])
+            f = bm.faces.new([v_s[i], v_s[j], v_n[j], v_n[i]])
             is_vault_curve = i < vault_end_idx and i not in (28, 29, 30)
             f.smooth = is_vault_curve
             for lp in f.loops:
                 lp[uv_layer].uv = (lp.vert.co.x * 0.25, lp.vert.co.y * 0.25)
 
-        f_west = bm.faces.new(list(reversed(v_w)))
-        f_west.smooth = False
-        f_east = bm.faces.new(v_e)
-        f_east.smooth = False
-        for fc in (f_west, f_east):
+        f_south = bm.faces.new(list(reversed(v_s)))
+        f_south.smooth = False
+        f_north = bm.faces.new(v_n)
+        f_north.smooth = False
+        for fc in (f_south, f_north):
             for lp in fc.loops:
-                lp[uv_layer].uv = (lp.vert.co.y * 0.25, lp.vert.co.z * 0.25)
+                lp[uv_layer].uv = (lp.vert.co.x * 0.25, lp.vert.co.z * 0.25)
 
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         sharp = [
@@ -10003,10 +10000,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         obj_v.data.materials.append(MATS["Pure_White_Ceiling"])
         link_obj(obj_v, col_2f)
 
-        # Doorway entry bay infill ceiling & recessed trough trim/LED
+        # Doorway entry bay infill & North-South linear recessed trough trim/LED
         add_box_mm("2F_MBR_Ceil_DoorBay", 1714.0, 2710.0, -2335.0, -1830.0, z_2f + 2.545, z_top, MATS["Pure_White_Ceiling"], col_2f)
-        add_box_mm("2F_MBR_Ceil_TroughTrim", 1714.0, 6495.0, -4025.0, -3980.0, z_2f + 2.582, z_2f + 2.592, MATS["Pure_White_Ceiling"], col_2f)
-        add_box_mm("2F_MBR_Ceil_TroughLED", 1730.0, 6480.0, -4016.0, -3992.0, z_2f + 2.576, z_2f + 2.584, MATS["Warm_LED_Glow"], col_2f)
+        add_box_mm("2F_MBR_Ceil_TroughTrim", 3625.0, 3670.0, -5225.0, -2335.0, z_2f + 2.582, z_2f + 2.592, MATS["Pure_White_Ceiling"], col_2f)
+        add_box_mm("2F_MBR_Ceil_TroughLED", 3634.0, 3661.0, -5210.0, -2350.0, z_2f + 2.576, z_2f + 2.584, MATS["Warm_LED_Glow"], col_2f)
 
     build_2f_mbr_twin_vault_ceiling()
     # 2F North Bedroom South Wall Opposite-Bed Cabinet & Curved Art Alcove (x: 1800..6633, y: -1720..-1320, depth=400mm, unified H=2485/2500mm)

@@ -2108,6 +2108,12 @@
         <button type="button" class="ctx-btn" id="ctx-placed-rot" style="display:none;">
           <span>旋转45°</span>
         </button>
+        <button type="button" class="ctx-btn" id="multi-sel-toggle" aria-pressed="false" title="开启多选或按住Shift逐个点选多个构件">
+          <span id="multi-sel-txt">多选(0)</span>
+        </button>
+        <button type="button" class="ctx-btn" id="multi-sel-clear" style="display:none;">
+          <span>清空多选</span>
+        </button>
         <button type="button" class="ctx-btn" id="ctx-placed-del" style="display:none;border-color:rgba(244,63,94,0.55);color:#FDA4AF;">
           <span>删除构件</span>
         </button>
@@ -2403,7 +2409,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt103';
+    const VIEWER_BUILD = '20261206_opt104';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2655,6 +2661,8 @@
     let modelsLoaded = false;
     let modelsLoadFailed = false;
     let selectedMesh = null;
+    const selectedMeshes = new Set();
+    let multiSelectMode = false;
     let lastClickedHit = null;
     let draftAsset = null;
     const springAnimations = [];
@@ -3033,7 +3041,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt103';
+    const ASSET_VERSION = '20261206_opt104';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3439,7 +3447,16 @@
       const bar = document.getElementById('object-context-bar');
       const texTarget = document.getElementById('apply-tex-target');
       const placedActionIds = ['ctx-placed-move', 'ctx-placed-rot', 'ctx-placed-del', 'ctx-placed-undo'];
-      if (!selectedMesh) {
+      const msTxt = document.getElementById('multi-sel-txt');
+      const msClr = document.getElementById('multi-sel-clear');
+      const msBtn = document.getElementById('multi-sel-toggle');
+      if (msBtn) {
+        msBtn.classList.toggle('active', multiSelectMode);
+        msBtn.setAttribute('aria-pressed', String(multiSelectMode));
+      }
+      if (msTxt) msTxt.textContent = `多选(${selectedMeshes.size})`;
+      if (msClr) msClr.style.display = selectedMeshes.size > 1 ? '' : 'none';
+      if (!selectedMesh && selectedMeshes.size === 0) {
         bar.classList.remove('open');
         const dp = document.getElementById('ctx-dim-panel');
         if (dp) dp.classList.remove('open');
@@ -3453,6 +3470,7 @@
         if (typeof renderDualStagePanels === 'function') renderDualStagePanels(null);
         return;
       }
+      if (!selectedMesh && selectedMeshes.size > 0) selectedMesh = Array.from(selectedMeshes)[0];
       const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(selectedMesh) : null;
       const placedRec = placedRoot && typeof findPlacedRecord === 'function' ? findPlacedRecord(placedRoot) : null;
       const fk = placedRec?.floor || detectFloor(selectedMesh) || '建筑';
@@ -3470,7 +3488,7 @@
           : `${ont.label} · ${kernelInfo.live ? '内核 ' + kernelInfo.version.split('_')[0] : '本地规则'}`;
         ontEl.title = placedRoot ? '支持拖拽吸附地面/墙面、旋转、删除与撤销 (⌘Z)' : (kernelInfo.live ? `由本体内核运行清单实时识别（${kernelInfo.version}）` : '协作服务器未连接，使用页面内置规则');
       }
-      document.getElementById('ctx-obj-name').textContent = name;
+      document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${name} 等${selectedMeshes.size}件` : name;
       document.getElementById('ctx-obj-dims').textContent = dims;
       placedActionIds.forEach((id) => {
         const el = document.getElementById(id);
@@ -8501,8 +8519,9 @@
       }
       if (activeMainPinId) hideMainPinPopup();
       if (hits.length === 0) {
-        if (toolMode === 'orbit') {
+        if (toolMode === 'orbit' && !e.shiftKey && !multiSelectMode) {
           selectedMesh = null;
+          selectedMeshes.clear();
           lastClickedHit = null;
           updateObjectContextBarUI();
         }
@@ -8511,7 +8530,20 @@
       }
 
       const hit = hits[0];
-      selectedMesh = hit.object;
+      if (e.shiftKey || multiSelectMode) {
+        if (selectedMeshes.has(hit.object)) {
+          selectedMeshes.delete(hit.object);
+          if (selectedMesh === hit.object) selectedMesh = Array.from(selectedMeshes).pop() || null;
+        } else {
+          selectedMeshes.add(hit.object);
+          selectedMesh = hit.object;
+        }
+        if (selectedMeshes.size > 1) showToast(`已多选 ${selectedMeshes.size} 个构件（可在底部直接一句话批量替换）`);
+      } else {
+        selectedMeshes.clear();
+        selectedMeshes.add(hit.object);
+        selectedMesh = hit.object;
+      }
       lastClickedHit = hit;
       updateObjectContextBarUI();
       markDirty(4);
@@ -8556,8 +8588,21 @@
     // Contextual Object Action Bar Event Wiring
     document.getElementById('ctx-btn-close').addEventListener('click', () => {
       selectedMesh = null;
+      selectedMeshes.clear();
+      multiSelectMode = false;
       lastClickedHit = null;
       if (toolMode === 'peek') setToolMode('orbit');
+      updateObjectContextBarUI();
+    });
+    document.getElementById('multi-sel-toggle')?.addEventListener('click', () => {
+      multiSelectMode = !multiSelectMode;
+      updateObjectContextBarUI();
+      showToast(multiSelectMode ? '已开启多选：点选多个构件后输入替换指令即可' : '已切回单选模式');
+    });
+    document.getElementById('multi-sel-clear')?.addEventListener('click', () => {
+      selectedMeshes.clear();
+      if (selectedMesh) selectedMeshes.add(selectedMesh);
+      multiSelectMode = false;
       updateObjectContextBarUI();
     });
     document.getElementById('ctx-btn-peek').addEventListener('click', () => {
@@ -12320,6 +12365,134 @@
       return { changed: false, kind: 'none', summary: '未找到可套用的材质处理器' };
     }
 
+    function resolveTargetsFromCommand(q, fallbackMesh = null) {
+      const ql = String(q || '').toLowerCase();
+      const explicitFloor = extractExplicitFloorFromQuestion(q);
+      const isGlobalScope = /(全屋|所有|全部|统一|全都)/.test(ql);
+
+      // 1. Multi-selected meshes take priority unless command names a different floor/global scope
+      if (selectedMeshes.size > 1 && !isGlobalScope && (!explicitFloor || explicitFloor === (fallbackMesh ? detectFloor(fallbackMesh) : ''))) {
+        return Array.from(selectedMeshes).filter(Boolean);
+      }
+
+      // 2. Room / Category text-based resolution across floorGroups
+      const roomPatterns = [
+        [/洗衣|家政/, /laundry/i],
+        [/次卧|北卧|父母/, /northbed|parentroom/i],
+        [/主卧/, /mbr|masterbed/i],
+        [/衣帽间/, /wic/i],
+        [/客厅/, /living/i],
+        [/餐厅/, /dining/i],
+        [/厨房/, /kitchen/i],
+        [/主卫/, /masterbath/i],
+        [/卫生间|卫浴|洗手间|客卫|公卫/, /bath|toilet/i],
+        [/阳台/, /balcony/i],
+        [/玄关|入口/, /entry|foyer/i],
+        [/花园|庭院|温泉/, /garden|onsen/i],
+      ];
+      const catPatterns = [
+        [/玻璃门/, /(door.*glass|glass.*door|laundryentry|balcony.*leaf_glass|sidelight)/i],
+        [/隐形门/, /(hiddendoorslab|door.*leaf)/i],
+        [/柜门/, /(cab.*door|wardrobe.*door|door_\d|doorL|doorR)/i],
+        [/门/, /(door|leaf)/i],
+        [/柜/, /(cab|oppcab|wardrobe|vanity)/i],
+        [/吊顶|天花|顶面/, /(ceil|soffit)/i],
+        [/墙面|背景墙|墙/, /(wall|headwall)/i],
+        [/地板|地面|地砖|地毯/, /(floor|slab|rug)/i],
+        [/沙发/, /sofa/i],
+        [/茶几|餐桌|桌子/, /(table|dining|coffee)/i],
+        [/床/, /(bed_king|tatami|headboard|mattress|songbed)/i],
+        [/台面/, /(counter|marble)/i],
+        [/灯带|吊灯|壁灯|灯/, /(led|lamp|sconce|chandelier)/i],
+        [/楼梯|旋梯/, /(stair|spiral)/i],
+      ];
+
+      let roomRe = null;
+      for (const [kr, rr] of roomPatterns) {
+        if (kr.test(ql)) { roomRe = rr; break; }
+      }
+      // Match longest/most specific category before generic (so 玻璃门 beats 门, 柜门 beats 门/柜)
+      const targetPart = ql.split(/(?:换成|改成|变成|改为|做成|改造成|弄成|替换)/)[0] || ql;
+      let catRe = null;
+      for (const [kc, cr] of catPatterns) {
+        if (kc.test(targetPart)) { catRe = cr; break; }
+      }
+
+      if (roomRe || catRe) {
+        const searchFloors = (isGlobalScope || !explicitFloor)
+          ? (explicitFloor ? [explicitFloor] : Object.keys(floorGroups || {}))
+          : [explicitFloor];
+        const matched = [];
+        for (const fk of searchFloors) {
+          const fg = floorGroups[fk];
+          if (!fg) continue;
+          fg.traverse((ch) => {
+            if (!ch.isMesh || !ch.visible) return;
+            const nm = ch.name || '';
+            if (roomRe && !roomRe.test(nm)) return;
+            if (catRe && !catRe.test(nm)) return;
+            matched.push(ch);
+          });
+        }
+        // Also search customAssetsGroup (e.g. HiddenDoorSlab_*, Sand3D_*, FormaCAD_*)
+        if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+          customAssetsGroup.traverse((ch) => {
+            if (!ch.isMesh || !ch.visible) return;
+            const nm = ch.name || '';
+            if (roomRe && !roomRe.test(nm)) return;
+            if (catRe && !catRe.test(nm)) return;
+            matched.push(ch);
+          });
+        }
+        if (matched.length > 0) return matched.slice(0, 64);
+      }
+
+      const dFallback = resolveDoorTargetForCommand(q, fallbackMesh);
+      return dFallback ? [dFallback] : [];
+    }
+    window.resolveTargetsFromCommand = resolveTargetsFromCommand;
+
+    function applyBatchDesignTransform(targets, commandText) {
+      const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
+      if (!list.length) return { changed: false, count: 0, summary: '请先点选构件，或在句中写明空间/构件名称。' };
+      const cmd = String(commandText || '').trim();
+      const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|替换为?)/, '') || cmd;
+
+      const isHiddenDoorCmd = /(隐形门|平墙门|无框门|暗门)/.test(targetCmdPart);
+      const isRestoreCmd = /(还原|恢复|变回|换回)/.test(cmd);
+      let changedCount = 0;
+      let lastLabel = targetCmdPart.slice(0, 16);
+      const seenDoorPrefixes = new Set();
+
+      for (const m of list) {
+        if (isHiddenDoorCmd || (isRestoreCmd && /(door|leaf|hiddendoorslab)/i.test(m.name || ''))) {
+          const src = m.userData?._retrofitSourceMesh || m;
+          const pref = (src.name || '').replace(/(_Batch_M\d+|_Leaf_.*|_Sidelight.*|_TopFrame|_Jamb.*|_Mullion|_Pull.*|_Brass.*|_Frame.*|_Glass|_Panel|_Handle.*|_Hinge.*|_Thresh|_Reveal.*|_Door\d*|GlassDoor)$/i, '');
+          if (pref && seenDoorPrefixes.has(pref)) continue;
+          if (pref) seenDoorPrefixes.add(pref);
+          const conv = convertDoorMeshLive(m, isRestoreCmd ? 'restore' : 'hidden', { skipRender: true });
+          if (conv?.changed) {
+            changedCount++;
+            lastLabel = isRestoreCmd ? '原玻璃门' : '平墙隐形门';
+          }
+        } else {
+          const res = applyLiveDesignTransform(m, targetCmdPart, { skipRender: true });
+          if (res?.changed) {
+            changedCount++;
+            const mm = res.summary?.match(/「([^」]+)」/);
+            if (mm) lastLabel = mm[1];
+          }
+        }
+      }
+      if (typeof renderDualStagePanels === 'function') renderDualStagePanels(list[0]);
+      if (typeof markDirty === 'function') markDirty(10);
+      if (changedCount === 0) return { changed: false, count: 0, summary: '未匹配到可替换样式。' };
+      const summary = `已把 ${changedCount} 个构件换成「${lastLabel}」。点「还原」可恢复。`;
+      if (typeof showToast === 'function') showToast(summary);
+      return { changed: true, count: changedCount, label: lastLabel, summary };
+    }
+    window.applyBatchDesignTransform = applyBatchDesignTransform;
+
     function answerQuestionWithGraphify(q, mesh, fk) {
       if (!mesh) return null;
       const name = mesh.name || '(未命名构件)';
@@ -12570,6 +12743,30 @@
       const selName = meshOverride || selectedMesh?.name || '';
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
       const explicitFloor = extractExplicitFloorFromQuestion(q);
+
+      if (/(换成|改成|变成|改为|做成|改造成|弄成|替换|还原|恢复|变回)/.test(q)) {
+        const batchTargets = resolveTargetsFromCommand(q, selectedMesh);
+        if (batchTargets.length > 0) {
+          await initGraphifyKB();
+          const batchRes = applyBatchDesignTransform(batchTargets, q);
+          if (batchRes?.changed) {
+            const firstT = batchTargets[0];
+            const fk0 = detectFloor(firstT) || fk || '全屋';
+            renderQaResult(q, {
+              ok: true,
+              answer: batchRes.summary,
+              highlights: [
+                { label: '范围', value: `${fk0} · ${batchRes.count}件` },
+                { label: '新样式', value: batchRes.label },
+              ],
+              presetId: inferComponentDisplayAndPreset(firstT.name || '', fk0).presetId,
+              presetName: fk0,
+              graphFocus: firstT.name || '',
+            });
+            return;
+          }
+        }
+      }
 
       // Anchor to focused component's Graphify subgraph whenever a mesh is selected
       // and the user has NOT explicitly named a different floor!

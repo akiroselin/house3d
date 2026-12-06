@@ -1,7 +1,7 @@
 # House 4D Graphify Knowledge Graph Report
 
 - **Schema**: `graphify-house4d-1.2`
-- **Generated**: 2026-12-06T21:03:22Z
+- **Generated**: 2026-12-06T22:29:18Z
 - **Components Mapped (7 Facets)**: `1040/1040` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
 - **Total Nodes**: `1979` | **Total Edges**: `10044`
 - **Edge Confidence**: EXTRACTED `5788` | INFERRED `4256`
