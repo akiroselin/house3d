@@ -2417,7 +2417,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt111';
+    const VIEWER_BUILD = '20261206_opt112';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3055,7 +3055,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt111';
+    const ASSET_VERSION = '20261206_opt112';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -12375,7 +12375,20 @@
         return { changed: true, kind: 'lighting_variant', summary: `已现场升级「${cTemp}」灯带效果` };
       }
 
-      // 5. Material / Craft / Supplier Product Style (match house MatCaps or synthesize AI procedural MatCap)
+      // 5. Cohesive room style (e.g. 宋代美学禅意风) or Material / Craft / Supplier Product Style
+      if (/(宋代|宋式|禅意|侘寂)/.test(cmd)) {
+        const mn = String(mesh.name || '');
+        const mcId = /(wall|ceil|soffit|plaster|gypsum)/i.test(mn)
+          ? 'plaster_warm'
+          : (/(bed|mattress|pillow|curtain|rug|cushion|sofa|linen|cloth|fabric)/i.test(mn)
+            ? 'linen_velvet'
+            : (/(art|mural|vase|stone|marble|jade|screen|ornament)/i.test(mn) ? 'celadon_jade' : 'oak_honey'));
+        if (typeof applyMatcapToMesh === 'function') applyMatcapToMesh(mesh, mcId, false);
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        return { changed: true, kind: 'style_variant', matcapId: mcId, summary: '已套用「宋代美学禅意风」' };
+      }
+
       const styleRules = [
         [/(胡桃|乌木|深木|walnut)/i, 'walnut_dark', '黑胡桃深木纹'],
         [/(白橡|原木|橡木|木皮|木饰面|实木|木门|木纹|oak|榫卯)/i, 'oak_honey', '北美白橡原木/木皮'],
@@ -12425,8 +12438,9 @@
 
       // 2. Room / Category text-based resolution across floorGroups
       const roomPatterns = [
+        [/洗衣房?旁(?:边|侧)?.*卧室|洗衣.*旁.*卧|次卧|北卧|父母/, /northbed|parentroom/i],
+        [/儿童房|榻榻米/, /child/i],
         [/洗衣|家政/, /laundry/i],
-        [/次卧|北卧|父母/, /northbed|parentroom/i],
         [/主卧/, /mbr|masterbed/i],
         [/衣帽间/, /wic/i],
         [/客厅/, /living/i],
@@ -12455,7 +12469,7 @@
         [/楼梯|旋梯/, /(stair|spiral)/i],
       ];
 
-      const splitParts = ql.split(/(?:换成|改成|变成|改为|做成|改造成|弄成|替换为?)/);
+      const splitParts = ql.split(/(?:换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换为?)/);
       const targetPart = splitParts.length > 1 ? splitParts[0].trim() : ql;
 
       let roomRe = null;
@@ -12475,9 +12489,10 @@
       }
 
       if (roomRe || catRe) {
-        const searchFloors = (isGlobalScope || !explicitFloor)
-          ? (explicitFloor ? [explicitFloor] : Object.keys(floorGroups || {}))
-          : [explicitFloor];
+        const is2fRoom = Boolean(roomRe && /(northbed|parentroom|child|mbr|masterbed|wic|laundry)/i.test(roomRe.source));
+        const searchFloors = explicitFloor
+          ? [explicitFloor]
+          : (is2fRoom && !catRe ? ['2F'] : Object.keys(floorGroups || {}));
         const matched = [];
         for (const fk of searchFloors) {
           const fg = floorGroups[fk];
@@ -12512,7 +12527,7 @@
       const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
       if (!list.length) return { changed: false, count: 0, summary: '请先点选构件，或在句中写明空间/构件名称。' };
       const cmd = String(commandText || '').trim();
-      const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|替换为?)/, '') || cmd;
+      const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换为?)/, '') || cmd;
 
       const isHiddenDoorCmd = /(隐形门|平墙门|无框门|暗门)/.test(targetCmdPart);
       const isRestoreCmd = /(还原|恢复|变回|换回)/.test(cmd);
@@ -12800,7 +12815,7 @@
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
       const explicitFloor = extractExplicitFloorFromQuestion(q);
 
-      if (/(换成|改成|变成|改为|做成|改造成|弄成|替换|还原|恢复|变回)/.test(q)) {
+      if (/(换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换|还原|恢复|变回)/.test(q)) {
         const batchTargets = resolveTargetsFromCommand(q, selectedMesh);
         if (batchTargets.length > 0) {
           await initGraphifyKB();
