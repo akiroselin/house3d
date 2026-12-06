@@ -1265,7 +1265,8 @@
   <div id="toast-banner" role="status" aria-live="polite"></div>
   <div id="neonplan-toolbar" role="region" aria-label="NeonPlan3D 图纸编辑栏" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 10px;border-radius:999px;background:rgba(4,7,13,0.92);border:1px solid rgba(0,240,255,0.65);box-shadow:0 0 22px rgba(0,240,255,0.22);align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(10px);">
     <span style="font-size:10.5px;font-weight:700;color:#00F0FF;letter-spacing:0.04em;">NeonPlan3D 图纸编辑</span>
-    <button type="button" class="mini-btn" id="np-add-wall-btn" style="border-color:rgba(0,240,255,0.55);color:#67E8F9;font-size:10px;padding:3px 8px;">+ 绘制霓虹墙线</button>
+    <button type="button" class="mini-btn" id="np-add-wall-btn" style="border-color:rgba(0,240,255,0.55);color:#67E8F9;font-size:10px;padding:3px 8px;">+ 绘制直线</button>
+    <button type="button" class="mini-btn" id="np-undo-btn" style="border-color:rgba(245,158,11,0.55);color:#FCD34D;font-size:10px;padding:3px 8px;">撤销</button>
     <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(0,240,255,0.4);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
     <button type="button" class="mini-btn" id="np-export-btn" style="border-color:rgba(200,169,110,0.5);color:#F5E6C4;font-size:10px;padding:3px 8px;">导出 NeonPlan3D JSON</button>
     <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出暗夜图纸</button>
@@ -2413,7 +2414,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt105';
+    const VIEWER_BUILD = '20261206_opt108';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3051,7 +3052,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt105';
+    const ASSET_VERSION = '20261206_opt108';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -8756,6 +8757,10 @@
       if (inEditable) return;
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault();
+        if (typeof neonPlanActive !== 'undefined' && neonPlanActive && typeof undoNeonPlanLine === 'function') {
+          undoNeonPlanLine();
+          return;
+        }
         undoLastPlacementAction();
         return;
       }
@@ -10313,7 +10318,10 @@
     let neonGridVisible = true;
     let neonWallDrawActive = false;
     let neonWallStartPt = null;
+    let neonWallStartDot = null;
     const neonCustomWalls = [];
+    const neonDrawHistory = [];
+    const NEON_POINT_MAT = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
     const NEON_SHELL_MAT = new THREE.MeshBasicMaterial({
       color: 0x0b1526,
       transparent: true,
@@ -10344,7 +10352,9 @@
         if (ch.geometry && ch.userData._npDisposeGeo) ch.geometry.dispose();
         neonPlanOverlayGroup.remove(ch);
       }
+      neonWallStartDot = null;
       neonCustomWalls.length = 0;
+      neonDrawHistory.length = 0;
     }
 
     function setNeonPlanMode(enabled) {
@@ -10387,6 +10397,14 @@
     }
     window.setNeonPlanMode = setNeonPlanMode;
 
+    function clearNeonWallStartDot() {
+      if (neonWallStartDot) {
+        neonPlanOverlayGroup.remove(neonWallStartDot);
+        if (neonWallStartDot.geometry && neonWallStartDot.userData._npDisposeGeo) neonWallStartDot.geometry.dispose();
+        neonWallStartDot = null;
+      }
+    }
+
     function handleNeonPlanCanvasClick(e) {
       if (!neonPlanActive || !neonWallDrawActive) return false;
       const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
@@ -10396,41 +10414,81 @@
       if (!raycaster.ray.intersectPlane(plane, pt)) return false;
       if (!neonWallStartPt) {
         neonWallStartPt = pt.clone();
-        showToast('NeonPlan3D：已设墙体起点，点击终点生成霓虹墙体');
+        clearNeonWallStartDot();
+        const dotGeo = new THREE.SphereGeometry(0.035, 10, 10);
+        const dot = new THREE.Mesh(dotGeo, NEON_POINT_MAT);
+        dot.position.set(pt.x, 0.03, pt.z);
+        dot.userData._npDisposeGeo = true;
+        neonPlanOverlayGroup.add(dot);
+        neonWallStartDot = dot;
+        markDirty(4);
+        showToast('已设起点，点击终点画直线');
       } else {
+        clearNeonWallStartDot();
         const dx = pt.x - neonWallStartPt.x;
         const dz = pt.z - neonWallStartPt.z;
         const len = Math.hypot(dx, dz);
-        if (len >= 0.08) {
-          const wallGeo = new THREE.BoxGeometry(len, 2.5, 0.14);
-          const wallMesh = new THREE.Mesh(wallGeo, NEON_SHELL_MAT);
-          wallMesh.position.set((pt.x + neonWallStartPt.x) * 0.5, 1.25, (pt.z + neonWallStartPt.z) * 0.5);
-          wallMesh.rotation.y = -Math.atan2(dz, dx);
-          wallMesh.userData._npDisposeGeo = true;
-          const eg = new THREE.EdgesGeometry(wallGeo);
-          const wire = new THREE.LineSegments(eg, NEON_EDGE_MAT);
-          wire.position.copy(wallMesh.position);
-          wire.rotation.copy(wallMesh.rotation);
-          wire.userData._npDisposeGeo = true;
-          neonPlanOverlayGroup.add(wallMesh, wire);
-          neonCustomWalls.push({ start: [neonWallStartPt.x, neonWallStartPt.z], end: [pt.x, pt.z], lengthM: Number(len.toFixed(3)), heightM: 2.5 });
+        if (len >= 0.02) {
+          const pA = new THREE.Vector3(neonWallStartPt.x, 0.03, neonWallStartPt.z);
+          const pB = new THREE.Vector3(pt.x, 0.03, pt.z);
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([pA, pB]);
+          const line = new THREE.Line(lineGeo, NEON_EDGE_MAT);
+          line.userData._npDisposeGeo = true;
+          const dotA = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), NEON_POINT_MAT);
+          dotA.position.copy(pA);
+          dotA.userData._npDisposeGeo = true;
+          const dotB = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), NEON_POINT_MAT);
+          dotB.position.copy(pB);
+          dotB.userData._npDisposeGeo = true;
+          neonPlanOverlayGroup.add(line, dotA, dotB);
+          const record = { kind: 'line', start: [neonWallStartPt.x, neonWallStartPt.z], end: [pt.x, pt.z], lengthM: Number(len.toFixed(3)) };
+          neonCustomWalls.push(record);
+          neonDrawHistory.push({ objects: [line, dotA, dotB], record });
           markDirty(6);
-          showToast(`NeonPlan3D 已新增霓虹墙体 ${(len * 1000).toFixed(0)} mm`);
+          showToast(`已画直线 ${(len * 1000).toFixed(0)} mm`);
         }
         neonWallStartPt = null;
       }
       return true;
     }
 
+    function undoNeonPlanLine() {
+      if (!neonPlanActive) return false;
+      if (neonWallStartPt) {
+        neonWallStartPt = null;
+        clearNeonWallStartDot();
+        markDirty(4);
+        showToast('已取消当前直线起点');
+        return true;
+      }
+      if (neonDrawHistory.length === 0) {
+        showToast('没有可撤销的直线');
+        return false;
+      }
+      const last = neonDrawHistory.pop();
+      (last.objects || []).forEach((obj) => {
+        neonPlanOverlayGroup.remove(obj);
+        if (obj.geometry && obj.userData._npDisposeGeo) obj.geometry.dispose();
+      });
+      const idx = neonCustomWalls.lastIndexOf(last.record);
+      if (idx >= 0) neonCustomWalls.splice(idx, 1);
+      markDirty(6);
+      showToast(`已撤销直线 (剩余 ${neonDrawHistory.length} 条)`);
+      return true;
+    }
+    window.undoNeonPlanLine = undoNeonPlanLine;
+
     document.getElementById('btn-neon-plan-edit')?.addEventListener('click', () => setNeonPlanMode(!neonPlanActive));
     document.getElementById('np-exit-btn')?.addEventListener('click', () => setNeonPlanMode(false));
     document.getElementById('np-add-wall-btn')?.addEventListener('click', () => {
       neonWallDrawActive = !neonWallDrawActive;
       neonWallStartPt = null;
+      clearNeonWallStartDot();
       const b = document.getElementById('np-add-wall-btn');
       if (b) b.style.background = neonWallDrawActive ? 'rgba(0,240,255,0.2)' : '';
-      showToast(neonWallDrawActive ? '点击地面两点绘制霓虹墙线' : '已退出墙线绘制');
+      showToast(neonWallDrawActive ? '点击地面两点画直线' : '已退出直线绘制');
     });
+    document.getElementById('np-undo-btn')?.addEventListener('click', () => undoNeonPlanLine());
     document.getElementById('np-grid-btn')?.addEventListener('click', () => {
       neonGridVisible = !neonGridVisible;
       neonPlanOverlayGroup.children.forEach((c) => { if (c.userData._npGrid) c.visible = neonGridVisible; });
