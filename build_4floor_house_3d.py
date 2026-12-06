@@ -10011,7 +10011,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         add_box_mm("2F_MBR_Ceil_TroughTrim", 3625.0, 3670.0, -5225.0, -2335.0, z_2f + 2.582, z_2f + 2.592, MATS["Pure_White_Ceiling"], col_2f)
         add_box_mm("2F_MBR_Ceil_TroughLED", 3634.0, 3661.0, -5210.0, -2350.0, z_2f + 2.576, z_2f + 2.584, MATS["Warm_LED_Glow"], col_2f)
 
-    build_2f_mbr_twin_vault_ceiling()
+    # build_2f_mbr_twin_vault_ceiling()  # removed per user request
     # 2F North Bedroom South Wall Opposite-Bed Cabinet & Curved Art Alcove (x: 1800..6633, y: -1720..-1320, depth=400mm, unified H=2485/2500mm)
     def build_2f_northbed_opp_cabinet():
         yb = -1720.0
