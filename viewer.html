@@ -2403,7 +2403,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt102';
+    const VIEWER_BUILD = '20261206_opt103';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3033,7 +3033,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt102';
+    const ASSET_VERSION = '20261206_opt103';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -12069,24 +12069,68 @@
       return '';
     }
 
+    function resolveDoorTargetForCommand(q, fallbackMesh) {
+      const ql = String(q || '').toLowerCase();
+      if (!/(隐形门|平墙门|无框门|暗门|玻璃门|门)/.test(ql)) return fallbackMesh;
+      if (fallbackMesh && /(Door|Leaf|Glass|Stile|Jamb|Mullion|Sidelight)/i.test(fallbackMesh.name || '')) {
+        if (/洗衣房/.test(ql) && !/laundry/i.test(fallbackMesh.name || '')) {
+          // User specifically asked for Laundry door even though another door was selected
+        } else {
+          return fallbackMesh.userData?._retrofitSourceMesh || fallbackMesh;
+        }
+      }
+      const fk = extractExplicitFloorFromQuestion(q) || (fallbackMesh ? detectFloor(fallbackMesh) : '') || '2F';
+      const fg = floorGroups?.[fk];
+      if (!fg) return fallbackMesh;
+      const rules = [
+        { re: /洗衣|家政/, match: /Door_SW_LaundryEntry_Leaf_Glass|Door_SW_LaundryEntry/i },
+        { re: /阳台/, match: /Door_SW_Balcony_Leaf_Glass|Door_SW_Balcony/i },
+        { re: /衣帽间|主卫/, match: /Door_WIC_Bath_LeafS_Glass|Door_ChildWIC/i },
+        { re: /主卧/, match: /Door_MasterBed/i },
+        { re: /次卧|父母/, match: /Door_ParentRoom|Door_ParentBath/i },
+        { re: /儿童/, match: /Door_ChildRoom|Door_ChildBath/i },
+      ];
+      let found = null;
+      for (const r of rules) {
+        if (!r.re.test(ql)) continue;
+        fg.traverse((ch) => {
+          if (!found && ch.isMesh && r.match.test(ch.name || '')) found = ch;
+        });
+        if (found) return found;
+      }
+      return fallbackMesh;
+    }
+
     function convertDoorMeshLive(mesh, mode = 'hidden', opts = {}) {
       if (!mesh) return { changed: false };
-      const name = mesh.name || '门扇';
-      const fk = typeof detectFloor === 'function' ? detectFloor(mesh) : '1F';
-      const grp = typeof floorGroups !== 'undefined' && floorGroups[fk] ? floorGroups[fk] : mesh.parent;
-      const prefix = name.replace(/(_Leaf_Glass|_Leaf|_Glass|_Panel|_Door\d*|GlassDoor|Sidelight)$/i, '');
+      const srcMesh = mesh.userData?._retrofitSourceMesh || mesh;
+      const name = srcMesh.name || '门扇';
+      const fk = typeof detectFloor === 'function' ? detectFloor(srcMesh) : '2F';
+      const grp = typeof floorGroups !== 'undefined' && floorGroups[fk] ? floorGroups[fk] : srcMesh.parent;
+      const prefix = name.replace(/(_Batch_M\d+|_Leaf_.*|_Sidelight.*|_TopFrame|_TopTrack.*|_FloorTrack|_Jamb.*|_Mullion|_Pull.*|_Brass.*|_Frame.*|_Glass|_Panel|_Handle.*|_Hinge.*|_Thresh|_Reveal.*|_Door\d*|GlassDoor)$/i, '');
       const siblings = [];
-      if (grp && typeof grp.traverse === 'function' && prefix.length >= 8) {
+      if (grp && typeof grp.traverse === 'function' && prefix.length >= 6) {
         grp.traverse((ch) => {
-          if (ch.isMesh && ch.name && ch.name.startsWith(prefix)) siblings.push(ch);
+          if (ch.isMesh && ch.name && ch.name.startsWith(prefix) && !/_Header$/i.test(ch.name)) {
+            siblings.push(ch);
+          }
         });
       }
-      if (!siblings.includes(mesh)) siblings.unshift(mesh);
+      if (!siblings.includes(srcMesh) && !/_Header$/i.test(name)) siblings.unshift(srcMesh);
+
+      const slabName = `HiddenDoorSlab_${prefix || name}`;
+      const removeSlab = () => {
+        if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+          const old = customAssetsGroup.getObjectByName(slabName);
+          if (old) customAssetsGroup.remove(old);
+        }
+      };
 
       let affectedCount = 0;
       if (mode === 'restore') {
-        const list = Array.isArray(mesh.userData?._doorRetrofitSiblings) && mesh.userData._doorRetrofitSiblings.length
-          ? mesh.userData._doorRetrofitSiblings
+        removeSlab();
+        const list = Array.isArray(srcMesh.userData?._doorRetrofitSiblings) && srcMesh.userData._doorRetrofitSiblings.length
+          ? srcMesh.userData._doorRetrofitSiblings
           : siblings;
         for (const ch of list) {
           if (!ch.userData) continue;
@@ -12094,59 +12138,84 @@
             ch.material = ch.userData._origDoorRetrofitMat;
             affectedCount++;
           }
-          if (ch.userData._hiddenByRetrofit) {
-            ch.visible = ch.userData._origVisBeforeRetrofit !== undefined ? ch.userData._origVisBeforeRetrofit : true;
+          if (ch.userData._origVisBeforeRetrofit !== undefined) {
+            ch.visible = ch.userData._origVisBeforeRetrofit;
             delete ch.userData._hiddenByRetrofit;
             affectedCount++;
+          } else {
+            ch.visible = true;
           }
         }
-        delete mesh.userData._doorRetrofitState;
-        const key = name;
-        const curSel = componentDeliverySelections.get(key) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
-        componentDeliverySelections.set(key, { ...curSel, craftIdx: 0, supplierIdx: 0, texIdx: 0 });
-        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        delete srcMesh.userData._doorRetrofitState;
+        delete srcMesh.userData._hiddenSlabMesh;
+        selectedMesh = srcMesh;
+        componentDeliverySelections.set(name, { ...(componentDeliverySelections.get(name) || {}), craftIdx: 0, supplierIdx: 0, texIdx: 0 });
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
         if (typeof markDirty === 'function') markDirty(8);
-        if (typeof showToast === 'function') showToast(`已将「${name}」还原为原极窄黑框玻璃门`);
+        if (typeof showToast === 'function') showToast(`已还原「${name}」为玻璃门`);
         return { changed: true, mode: 'restore', affectedCount };
       }
 
-      // Target mode === 'hidden': convert glass leaf to flush matte wall-white door & hide visible frame/handle
-      const flushMat = new THREE.MeshStandardMaterial({
-        color: 0xebe6dc,
-        roughness: 0.74,
-        metalness: 0.02,
-        transparent: false,
-        opacity: 1.0,
-      });
-      if (!mesh.userData) mesh.userData = {};
-      if (mesh.userData._origDoorRetrofitMat === undefined) mesh.userData._origDoorRetrofitMat = mesh.material;
-      mesh.material = flushMat;
-      mesh.userData._doorRetrofitState = 'hidden';
-      affectedCount++;
+      // Target mode === 'hidden': hide entire glass/frame assembly & place flush matte wall-white door slab
+      const doorBox = new THREE.Box3();
+      for (const ch of siblings) {
+        ch.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(ch);
+        if (!b.isEmpty()) doorBox.union(b);
+      }
+      if (doorBox.isEmpty()) {
+        srcMesh.updateMatrixWorld(true);
+        doorBox.setFromObject(srcMesh);
+      }
+      const bSz = new THREE.Vector3();
+      const bCtr = new THREE.Vector3();
+      doorBox.getSize(bSz);
+      doorBox.getCenter(bCtr);
 
       for (const ch of siblings) {
-        if (ch === mesh) continue;
         if (!ch.userData) ch.userData = {};
-        if (/(frame|jamb|handle|pull|knob|trim)/i.test(ch.name || '')) {
-          if (ch.userData._origVisBeforeRetrofit === undefined) ch.userData._origVisBeforeRetrofit = ch.visible;
-          ch.visible = false;
-          ch.userData._hiddenByRetrofit = true;
-          affectedCount++;
-        } else if (/(sidelight|glass|transom)/i.test(ch.name || '')) {
-          if (ch.userData._origDoorRetrofitMat === undefined) ch.userData._origDoorRetrofitMat = ch.material;
-          ch.material = flushMat;
-          affectedCount++;
-        }
+        if (ch.userData._origVisBeforeRetrofit === undefined) ch.userData._origVisBeforeRetrofit = ch.visible;
+        ch.visible = false;
+        ch.userData._hiddenByRetrofit = true;
+        affectedCount++;
       }
-      mesh.userData._doorRetrofitSiblings = siblings;
 
-      const curSel = componentDeliverySelections.get(name) || { craftIdx: 0, supplierIdx: 0, texIdx: 0, locked: false };
-      componentDeliverySelections.set(name, { ...curSel, craftIdx: 1, supplierIdx: 1, texIdx: 2 });
-      if (typeof setDeliveryPanelOpen === 'function') setDeliveryPanelOpen(true);
-      if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
-      if (typeof markDirty === 'function') markDirty(8);
-      if (typeof showToast === 'function') showToast(`已现场将「${name}」改造为平墙无框隐形门（拆框+同墙哑光白门扇）`);
-      return { changed: true, mode: 'hidden', affectedCount };
+      removeSlab();
+      const flushMat = new THREE.MeshStandardMaterial({
+        color: 0xebe6dc,
+        roughness: 0.78,
+        metalness: 0.02,
+      });
+      const sx = Math.max(0.055, bSz.x);
+      const sy = Math.max(0.20, bSz.y);
+      const sz = Math.max(0.055, bSz.z);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), flushMat);
+      slab.position.copy(bCtr);
+      slab.name = slabName;
+      slab.userData = {
+        _retrofitSourceMesh: srcMesh,
+        _doorRetrofitState: 'hidden',
+        floor: fk,
+        buildStageIdx: srcMesh.userData?.buildStageIdx ?? 4,
+      };
+      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+        customAssetsGroup.add(slab);
+      } else if (srcMesh.parent) {
+        srcMesh.parent.add(slab);
+      }
+
+      if (!srcMesh.userData) srcMesh.userData = {};
+      srcMesh.userData._doorRetrofitSiblings = siblings;
+      srcMesh.userData._doorRetrofitState = 'hidden';
+      srcMesh.userData._hiddenSlabMesh = slab;
+      selectedMesh = slab;
+
+      componentDeliverySelections.set(name, { ...(componentDeliverySelections.get(name) || {}), craftIdx: 1, supplierIdx: 1, texIdx: 2 });
+      if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+      if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
+      if (typeof markDirty === 'function') markDirty(10);
+      if (typeof showToast === 'function') showToast(`已替换 3D 隐形门：${name}`);
+      return { changed: true, mode: 'hidden', affectedCount, slabName };
     }
 
     function applyLiveDesignTransform(mesh, commandText, opts = {}) {
@@ -12271,15 +12340,14 @@
       const wantGlassOrReplace = /(换|改|替换|拆|施工|工艺|做法|怎么改|变成|改为|做成|改造成|弄成)/.test(ql);
       const isGlassDoorTarget = /(glass|laundryentry|GlassDoor|Sidelight)/i.test(name) || getMeshMaterialNames(mesh).includes('glass');
 
-      if (wantRestoreGlass && (isGlassDoorTarget || /(door|leaf)/i.test(name))) {
+      if (wantRestoreGlass && (isGlassDoorTarget || /(door|leaf|hiddendoorslab)/i.test(name))) {
         convertDoorMeshLive(mesh, 'restore');
         return {
           ok: true,
-          answer: `✅ 已现场将 ${floor} · ${name} 还原为原「极窄黑框玻璃门」（恢复门框、把手与通透玻璃材质），左侧工艺及造价已同步恢复。`,
+          answer: `已还原 ${floor} · ${info.title} 为玻璃门。`,
           highlights: [
-            { label: '当前状态', value: '已还原极窄玻璃门' },
-            { label: '实测尺寸', value: liveDimStr },
-            { label: '责任方', value: '门窗幕墙供应商 / 王队' },
+            { label: '状态', value: '玻璃门' },
+            { label: '尺寸', value: liveDimStr },
           ],
           presetId: info.presetId,
           presetName: info.presetName,
@@ -12288,72 +12356,27 @@
         };
       }
 
-      const lines = [];
       const roomLabel = sg?.compNode?.meta?.r || `${floor} ${info.title}`;
       const b = sg?.buckets;
 
-      if ((wantHiddenDoor || wantGlassOrReplace) && (isGlassDoorTarget || /(door|leaf)/i.test(name))) {
-        let liveApplied = false;
-        let liveSummary = '';
+      if ((wantHiddenDoor || wantGlassOrReplace) && (isGlassDoorTarget || /(door|leaf|hiddendoorslab)/i.test(name))) {
+        let outMsg = '';
         if (wantHiddenDoor && wantGlassOrReplace) {
           const conv = convertDoorMeshLive(mesh, 'hidden');
-          liveApplied = !!conv?.changed;
-          liveSummary = `已直接在 3D 场景将「${name}」现场改为「平墙无框隐形门」（已隐藏门框/明把手并换为同墙哑光白门扇；在左下角点「还原」或说「还原玻璃门」可恢复）。`;
-        } else if (/(换成|改成|变成|改为|做成|改造成|弄成|升级|加装|长虹|油砂|夹丝|黑胡桃|白橡|烤漆|青瓷|鱼肚白|香槟金)/.test(ql)) {
-          const tr = applyLiveDesignTransform(mesh, q);
-          liveApplied = !!tr?.changed;
-          liveSummary = tr?.summary || '';
-        }
-        lines.push(`【Graphify 构件精准改造方案 · ${roomLabel}】`);
-        if (liveApplied && liveSummary) {
-          lines.push(`✅ ${liveSummary}`);
-        }
-        lines.push(`· 当前聚焦构件：${floor} · ${name}（现况：${isGlassDoorTarget ? '玻璃门扇' : '成品门扇'}，实测 ${b?.dimension?.[0]?.node?.label || liveDimStr} [EXTRACTED]）`);
-
-        const retroCraft = b?.retrofit?.find((x) => x.node.kind === 'craft')?.node || kbNodes.get('craft:hidden_door_retrofit');
-        const retroSpec = b?.retrofit?.find((x) => x.node.kind === 'concept')?.node || kbNodes.get('concept:hidden_door_spec');
-        const retroCost = b?.retrofit?.find((x) => x.node.kind === 'cost')?.node || kbNodes.get('cost:hidden_door_retrofit');
-
-        if (wantHiddenDoor && retroCraft) {
-          lines.push(`· 改造核心规范 [INFERRED]：${retroSpec?.meta?.summary || '拆框封墙找平+三维隐形合页+同色平墙门扇'}`);
-          if (Array.isArray(retroCraft.meta?.steps)) {
-            lines.push(`· ${retroCraft.label}：`);
-            retroCraft.meta.steps.forEach((st) => lines.push(`  ${st}`));
-          }
-          if (/laundry|bath|toilet|wet/i.test(name)) {
-            lines.push(`· ${floor} 湿区专注意项：原玻璃门承担了走廊与${roomLabel}间的双向采光；改全封闭隐形门后，门底需留 8–10mm 防潮缝 + 过门石挡水，并建议室内侧增设 4000K 人体感应防潮筒灯。`);
-          }
-        } else if (b?.craft?.length) {
-          lines.push(`· 现行工艺 [EXTRACTED]：${b.craft[0].node.label}`);
-          if (b.craft[0].node.meta?.steps) lines.push(`  ${b.craft[0].node.meta.steps.join(' ')}`);
-        }
-
-        if (b?.file?.length) {
-          const lineRef = sg?.compNode?.meta?.ln ? `（L${sg.compNode.meta.ln}）` : '';
-          lines.push(`· 关联文件 [EXTRACTED]：${b.file.map((x) => x.node.label).join('、')}${lineRef}`);
-        }
-        if (b?.person?.length || b?.supplier?.length) {
-          const ppl = (b?.person || []).map((x) => `${x.node.label}[${x.confidence}]`).join('、');
-          const sups = (b?.supplier || []).map((x) => x.node.label).join('、');
-          lines.push(`· 责任人员与供货商：${ppl || '王队/设计师'} ｜ 供货商：${sups || '门窗幕墙/全屋定制供应商'}`);
-        }
-        if (showPrice) {
-          const cst = wantHiddenDoor && retroCost ? retroCost : b?.cost?.[0]?.node;
-          if (cst) {
-            lines.push(`· 改造/专项造价：${cst.label}${cst.meta?.breakdown ? `（${cst.meta.breakdown}）` : ''}`);
-          }
+          outMsg = conv?.changed
+            ? `已将 ${roomLabel} 替换为 3D 平墙隐形门（隐去门框玻璃+生成白门扇）。说「还原玻璃门」可恢复。`
+            : `未找到可替换门扇。`;
         } else {
-          lines.push('· 造价说明：当前身份为供应商，成本造价金额已按权限隐藏。');
+          const tr = applyLiveDesignTransform(mesh, q);
+          outMsg = tr?.changed ? `${tr.summary}` : `${roomLabel} · ${liveDimStr}`;
         }
-
         return {
           ok: true,
-          answer: lines.join('\n'),
+          answer: outMsg,
           highlights: [
-            { label: '目标楼层/空间', value: roomLabel },
-            { label: '实测门扇尺寸', value: liveDimStr },
-            { label: '改造工期', value: wantHiddenDoor ? '12–15 天' : '按排期' },
-            { label: '责任施工/定制', value: (b?.person?.[0]?.node?.label || '王队').split(' ')[0] },
+            { label: '空间', value: roomLabel },
+            { label: '尺寸', value: liveDimStr },
+            { label: '状态', value: wantHiddenDoor ? '隐形门' : '已调整' },
           ],
           presetId: info.presetId,
           presetName: info.presetName,
@@ -12362,12 +12385,12 @@
         };
       }
 
-      // General question while a component is selected: apply live design transform if command requests a change
+      // General question while a component is selected: keep concise
       const baseRep = buildSelectedMeshReport(mesh);
       if (/(换成|改成|变成|改为|做成|改造成|弄成|升级|加装|还原|恢复|变回)/.test(ql)) {
         const tr = applyLiveDesignTransform(mesh, q);
         if (tr?.changed) {
-          baseRep.answer = `✅ ${tr.summary}\n\n${baseRep.answer}`;
+          baseRep.answer = `${tr.summary}\n${baseRep.answer}`;
         }
       }
       return baseRep;
@@ -12411,53 +12434,16 @@
       const supNode = b?.supplier?.[0]?.node;
       const supBundle = supNode ? getSupplierBundleInfo(supNode.id) : null;
 
-      const lines = [`【Graphify 构件 9 维知识档案 · ${gm.r || info.title}】`];
-      lines.push(`· ① 构件/概念：${name}（${ont.label}${b?.concept?.length ? ` · ${b.concept.map((x) => x.node.label).join('、')}` : ''}）`);
-      if (dimModifiedMeshes.has(mesh) && mesh.userData?._origBoxSize) {
-        const ob = mesh.userData._origBoxSize;
-        lines.push(`· ② 实测尺寸 [EXTRACTED]：当前 ${dimStr}（原始 ${Math.round(ob[0] * 1000)} × ${Math.round(ob[2] * 1000)} × ${Math.round(ob[1] * 1000)} mm，点「还原」可恢复）`);
-      } else {
-        lines.push(`· ② 实测尺寸 [EXTRACTED]：${b?.dimension?.[0]?.node?.label || `${wMm}×${dMm}×${hMm}mm (标高${box.min.y.toFixed(2)}..${box.max.y.toFixed(2)}m)`}`);
-      }
-      lines.push(`· ③ 关联文件：${b?.file?.length ? b.file.map((x) => x.node.label).join('、') : `${fk}.glb`}${gm.ln ? `（build 脚本 L${gm.ln}）` : ''}`);
-      lines.push(`· ④ 表面材质与工艺：${matSummary}${b?.craft?.length ? ` ｜ 工艺：${b.craft[0].node.label}` : ''}${triCount ? `（${triCount.toLocaleString()} tris · ${stageName}）` : ''}`);
-      lines.push(`· ⑤ 施工人员与供应商：${b?.person?.length ? b.person.map((x) => x.node.label).join('、') : '室内主案设计师'} ｜ 供应商：${supNode ? `${supNode.label}（1:N联供 ${supBundle?.componentCount || 0} 件）` : '全屋定制供应商'}`);
-      lines.push(`· ⑥ 决策路径与质量：${gm.dp || '主案平面校核 → 供应链入库'} ｜ 质量 ${gm.fq?.g || 'E0优等'} · 材料温度 ${gm.mw?.s ?? 85}/100（${gm.mw?.t || '温润哑光'}）｜ 风格：${gm.as || '宋代极简美学'}`);
-
-      if (showPrice) {
-        const costTxt = bom?.totalPrice
-          ? `¥${Number(bom.totalPrice).toLocaleString()}（${bom.name}）`
-          : (b?.cost?.length ? b.cost[0].node.label : '按深化清单核算');
-        const discTxt = supBundle ? ` ｜ 1:N集采折扣：${supBundle.discountLabel}` : '';
-        lines.push(`· ⑦ 关联造价与折扣：${costTxt}${discTxt}`);
-      } else {
-        lines.push('· ⑦ 关联造价与折扣：已按当前供应商权限隐藏价格与折扣字段');
-      }
-      if (b?.retrofit?.length) {
-        const rcCost = b.retrofit.find((x) => x.node.kind === 'cost')?.node;
-        lines.push(`· ⑦ 可改造路径 [INFERRED]：支持改平墙无框隐形门${showPrice && rcCost ? `（预算 ${rcCost.label}）` : ''}，直接对话「把玻璃门换成隐形门」可出本门专案。`);
-      }
-      if (lc) {
-        lines.push(`· 生产追踪：${lc.code}「${lc.name}」当前进度【${lc.stage}】${lc.notes ? `（${lc.notes}）` : ''}`);
-      }
-      if (bom) {
-        lines.push(`· 对应五金工艺：${bom.hardware}｜${bom.craft}`);
-      }
-
-      const actions = ['「改尺寸(mm)」实测微调', '「材质球」免UV换肤', '「标注修改」记录意见'];
-      if (ont.cls === 'ArticulableCabinetLeaf' || /door|drw|drawer|fold|lamp|light|faucet|bath|tv|fireplace/i.test(name)) {
-        actions.unshift('「物件互动」实时操作（水/灯/炉/视/门）');
-      }
-      lines.push(`· 支持操作：${actions.join('、')}。`);
+      const costShort = showPrice && bom?.totalPrice ? ` · ¥${Number(bom.totalPrice).toLocaleString()}` : '';
+      const shortAns = `${fk} · ${info.title} (${name}) | ${dimStr}\n材质：${zhMats[0] || '默认材质'}${supNode ? ` · ${supNode.label}` : ''}${costShort}`;
 
       return {
         ok: true,
-        answer: lines.join('\n'),
+        answer: shortAns,
         highlights: [
-          { label: '所在楼层', value: fk },
-          { label: '实测尺寸', value: dimStr },
-          { label: '责任人员', value: (b?.person?.[0]?.node?.label || '设计师').split(' ')[0] },
-          { label: '主体材质', value: zhMats[0] || '默认材质' },
+          { label: '楼层', value: fk },
+          { label: '尺寸', value: dimStr },
+          { label: '材质', value: zhMats[0] || '默认' },
         ],
         presetId: info.presetId,
         presetName: info.presetName,
@@ -12587,9 +12573,11 @@
 
       // Anchor to focused component's Graphify subgraph whenever a mesh is selected
       // and the user has NOT explicitly named a different floor!
-      if (selectedMesh && (!explicitFloor || explicitFloor === fk)) {
+      const targetMeshForQ = resolveDoorTargetForCommand(q, selectedMesh);
+      const tfk = targetMeshForQ ? detectFloor(targetMeshForQ) : fk;
+      if (targetMeshForQ && (!explicitFloor || explicitFloor === tfk)) {
         await initGraphifyKB();
-        const gfAns = answerQuestionWithGraphify(q, selectedMesh, fk);
+        const gfAns = answerQuestionWithGraphify(q, targetMeshForQ, tfk);
         if (gfAns) {
           renderQaResult(q, gfAns);
           return;
