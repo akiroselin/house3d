@@ -2403,7 +2403,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt101';
+    const VIEWER_BUILD = '20261206_opt102';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3033,7 +3033,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt101';
+    const ASSET_VERSION = '20261206_opt102';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10123,18 +10123,16 @@
       if (btnR) { btnR.classList.toggle('active', isReal); btnR.setAttribute('aria-pressed', String(isReal)); }
       clayMode = false;
       matcapMode = false;
-      applySceneShadingMode();
-      shadowsEnabled = isReal;
-      const scb = document.getElementById('toggle-shadows');
-      if (scb) scb.checked = shadowsEnabled;
-      refreshShadows();
+      if (neonPlanActive) setNeonPlanMode(false);
+      else applySceneShadingMode();
       renderer.toneMappingExposure = isReal ? 1.18 : 1.06;
       scene.environmentIntensity = isReal ? (IS_MOBILE ? 0.85 : 1.02) : (IS_MOBILE ? 0.55 : 0.65);
-      sunLight.intensity = isReal ? 2.25 : 1.85;
+      sunLight.intensity = isReal ? 2.2 : 1.85;
+      sunLight.color.setHex(isReal ? 0xfff3db : 0xfff4e0);
       fillLight.intensity = isReal ? 0.78 : 0.65;
       syncBodyState();
       markDirty(8);
-      showToast(isReal ? '已切换至【实景】物理光照与阴影渲染' : '已切换至【模型】标准 Three.js 视图');
+      showToast(isReal ? '已切换至【实景】物理光照渲染' : '已切换至【模型】标准 Three.js 视图');
     }
     window.setTopbarRenderMode = setTopbarRenderMode;
     document.getElementById('btn-mode-model')?.addEventListener('click', () => setTopbarRenderMode('model'));
@@ -10205,6 +10203,18 @@
       opacity: 0.42,
       depthWrite: false,
     });
+    const NEON_WIRE_MAT = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.48,
+    });
+    const NEON_GLOW_ACCENT_MAT = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.65,
+    });
     const NEON_EDGE_MAT = new THREE.LineBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
@@ -10250,19 +10260,12 @@
         fg.traverse((child) => {
           if (!child.isMesh) return;
           if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
-          child.material = NEON_SHELL_MAT;
-          const triEst = child.geometry?.index ? child.geometry.index.count / 3 : (child.geometry?.attributes?.position?.count || 0) / 3;
-          if (triEst > 0 && triEst <= 3500) {
-            const eg = new THREE.EdgesGeometry(child.geometry, 28);
-            const lines = new THREE.LineSegments(eg, NEON_EDGE_MAT);
-            lines.applyMatrix4(child.matrixWorld);
-            lines.userData._npDisposeGeo = true;
-            neonPlanOverlayGroup.add(lines);
-          }
+          const nm = (child.name || '').toLowerCase();
+          child.material = /(door|stair|glass|led|glow|lamp)/.test(nm) ? NEON_GLOW_ACCENT_MAT : NEON_WIRE_MAT;
         });
       });
-      markDirty(10);
-      showToast('已进入 NeonPlan3D 霓虹暗夜图纸编辑模式');
+      markDirty(8);
+      showToast('已进入 NeonPlan3D 霓虹暗夜图纸模式');
       return true;
     }
     window.setNeonPlanMode = setNeonPlanMode;
@@ -12888,15 +12891,9 @@
         if (activeEntry && activeEntry.group.visible) {
           const sc = toScreen(activeEntry.group.position);
           if (sc && sc.x >= 0 && sc.x <= window.innerWidth && sc.y >= 0 && sc.y <= window.innerHeight) {
-            const wallHits = raycastModel(sc.x, sc.y);
-            const camDist = camera.position.distanceTo(activeEntry.group.position);
-            if (!wallHits.length || wallHits[0].distance >= camDist - 0.18) {
-              pinPopupEl.style.display = 'block';
-              pinPopupEl.style.left = `${sc.x}px`;
-              pinPopupEl.style.top = `${sc.y}px`;
-            } else {
-              pinPopupEl.style.display = 'none';
-            }
+            pinPopupEl.style.display = 'block';
+            pinPopupEl.style.left = `${sc.x}px`;
+            pinPopupEl.style.top = `${sc.y}px`;
           } else {
             pinPopupEl.style.display = 'none';
           }
