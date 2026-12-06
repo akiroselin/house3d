@@ -3152,10 +3152,57 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     mat_g_flw_cor = make_mat("Garden_Blossom_Coral",  (0.96, 0.42, 0.28, 1.0), metallic=0.0, roughness=0.42)
     mat_g_flw_gld = make_mat("Garden_Blossom_Gold",   (0.98, 0.78, 0.20, 1.0), metallic=0.0, roughness=0.38)
     mat_g_flw_lav = make_mat("Garden_Blossom_Lav",    (0.70, 0.50, 0.88, 1.0), metallic=0.0, roughness=0.42)
-    mat_stair_glass = make_mat("Garden_Stair_Glass",  (0.26, 0.78, 0.88, 0.56), metallic=0.05, roughness=0.08, transmission=0.0, alpha=0.56)
-    mat_stair_steel = MATS["Stair_Bronze_Iron"]
+    # Symmetrical Diagonal Flowing-Water Glass Stair Materials (流水形玻璃台阶 + 斜着流动的水)
+    _water_tex_path = os.path.join(OUT_DIR, "tex_garden_diagonal_water.png")
+    try:
+        from PIL import Image as _PilImg
+        _ws = 256
+        _yy, _xx = np.mgrid[0:_ws, 0:_ws].astype(np.float32) / float(_ws)
+        # High-contrast periodic diagonal stream bands & caustic highlights (seamless tiling across UV [0..1])
+        _p1 = 2.0 * math.pi * (4.0 * _xx + 4.0 * _yy)
+        _p2 = 2.0 * math.pi * (8.0 * _xx - 2.0 * _yy)
+        _p3 = 2.0 * math.pi * (12.0 * _xx + 6.0 * _yy)
+        _w_band = 0.45 + 0.34 * np.sin(_p1) + 0.14 * np.cos(_p2) + 0.10 * np.sin(_p3)
+        _foam = np.clip((_w_band - 0.66) / 0.34, 0.0, 1.0) ** 1.25
+        _rr = np.clip(10 + _w_band * 56 + _foam * 168, 0, 255).astype(np.uint8)
+        _gg = np.clip(78 + _w_band * 116 + _foam * 62, 0, 255).astype(np.uint8)
+        _bb = np.clip(112 + _w_band * 108 + _foam * 36, 0, 255).astype(np.uint8)
+        _aa = np.clip(195 + _foam * 60, 0, 255).astype(np.uint8)
+        _PilImg.fromarray(np.stack([_rr, _gg, _bb, _aa], axis=-1), mode="RGBA").save(_water_tex_path)
+    except Exception:
+        pass
+    mat_water_flow = make_img_mat("Garden_Water_Flow", _water_tex_path, (0.08, 0.66, 0.84, 0.90), metallic=0.04, roughness=0.06, emission_strength=0.18, repeat=True)
+    try:
+        _wt_n = [n for n in mat_water_flow.node_tree.nodes if n.type == "TEX_IMAGE"]
+        _wt_b = mat_water_flow.node_tree.nodes.get("Principled BSDF")
+        if _wt_n and _wt_b and "Alpha" in _wt_n[0].outputs:
+            mat_water_flow.node_tree.links.new(_wt_n[0].outputs["Alpha"], _wt_b.inputs["Alpha"])
+        mat_water_flow.blend_method = 'BLEND'
+    except Exception:
+        pass
+    mat_water_fall = make_img_mat("Garden_Water_Fall", _water_tex_path, (0.16, 0.78, 0.94, 0.82), metallic=0.04, roughness=0.05, emission_strength=0.26, repeat=True)
+    try:
+        _wf_n = [n for n in mat_water_fall.node_tree.nodes if n.type == "TEX_IMAGE"]
+        _wf_b = mat_water_fall.node_tree.nodes.get("Principled BSDF")
+        if _wf_n and _wf_b and "Alpha" in _wf_n[0].outputs:
+            mat_water_fall.node_tree.links.new(_wf_n[0].outputs["Alpha"], _wf_b.inputs["Alpha"])
+        mat_water_fall.blend_method = 'BLEND'
+    except Exception:
+        pass
+    mat_water_foam     = make_mat("Garden_Water_Foam",     (0.84, 0.98, 1.00, 0.94), metallic=0.0,  roughness=0.10, transmission=0.0, alpha=0.94, emission=(0.56, 0.92, 1.00, 1.0), emission_strength=0.45)
+    mat_water_trough   = make_mat("Garden_Water_Trough",   (0.05, 0.30, 0.44, 0.88), metallic=0.08, roughness=0.12, transmission=0.0, alpha=0.88, emission=(0.06, 0.38, 0.54, 1.0), emission_strength=0.16)
+    mat_water_bed_dark = make_mat("Garden_Water_Bed_Dark", (0.04, 0.09, 0.14, 1.00), metallic=0.05, roughness=0.22)
+    mat_stair_glass    = make_mat("Garden_Stair_Glass",    (0.24, 0.82, 0.94, 0.46), metallic=0.10, roughness=0.04, transmission=0.0, alpha=0.46)
+    mat_stair_steel    = MATS["Stair_Bronze_Iron"]
 
-    add_box_mm("B1_Garden_SoilBed",      6565, 8880, -1680,  1460, -1.26, -0.960, mat_g_soil, col_b1)
+    # Hot Spring Pool materials (下沉温泉池 · 保留流水玻璃台阶)
+    mat_onsen_basalt   = make_mat("Onsen_Basalt_Basin",   (0.14, 0.15, 0.16, 1.0), metallic=0.04, roughness=0.58)
+    mat_onsen_coping   = make_mat("Onsen_Granite_Coping", (0.62, 0.60, 0.56, 1.0), metallic=0.0,  roughness=0.52)
+    mat_onsen_water    = make_mat("Onsen_Thermal_Water",  (0.16, 0.64, 0.68, 0.72), metallic=0.05, roughness=0.08, transmission=0.0, alpha=0.72, emission=(0.14, 0.58, 0.64, 1.0), emission_strength=0.24)
+    mat_onsen_steam    = make_mat("Onsen_Steam_Mist",     (0.94, 0.96, 0.98, 0.22), metallic=0.0,  roughness=0.92, transmission=0.0, alpha=0.22, emission=(0.90, 0.94, 0.98, 1.0), emission_strength=0.12)
+    mat_onsen_led      = make_mat("Onsen_Warm_UnderLED",  (1.00, 0.78, 0.44, 1.0), metallic=0.0,  roughness=0.25, emission=(1.00, 0.76, 0.40, 1.0), emission_strength=1.40)
+
+    add_box_mm("B1_Garden_Onsen_SurroundDeck", 6565, 8880, -1680,  1460, -1.26, -0.960, mat_onsen_basalt, col_b1)
     add_box_mm("B1_Garden_GravelOuterW", 6565, 6755, -1660,  1440, -0.960, -0.940, mat_g_gravel, col_b1)
     add_box_mm("B1_Garden_BackWallLowS", 8880, 9000, -1700,  -755, -1.26, -0.02,  mat_g_wall, col_b1)
     add_box_mm("B1_Garden_BackWallLowN", 8880, 9000,   175,  1500, -1.26, -0.02,  mat_g_wall, col_b1)
@@ -3165,14 +3212,27 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     def _terrace_soil_z(gx_mm, gy_mm):
         return -0.960
 
-    # Concentric "回" (Hui) 4-Side Recessed Glass Step Rings (X=6742..8880, Y=-1670..+1440 -> Inner Court X=7382..8240, Y=-1030..+800)
-    # Four continuous concentric tiers step inward & downward cleanly on N/S/E/W sides without intersecting walls or blocking B1 window
-    add_box_mm("B1_Garden_CenterPath_Base", 7370, 8250, -1040,  810, -0.960, -0.940, mat_g_gravel, col_b1)
-    add_box_mm("B1_Garden_CenterPath_Inner",7540, 8080,  -870,  640, -0.942, -0.922, mat_g_wall, col_b1, r_corner=16.0)
-    add_box_mm("B1_Garden_PathCurb_S", 7365, 8255, -1055, -1025, -0.960, -0.895, mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_PathCurb_N", 7365, 8255,   795,   825, -0.960, -0.895, mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_PathCurb_W", 7365, 7395, -1025,   795, -0.960, -0.895, mat_g_wall, col_b1)
-    add_box_mm("B1_Garden_PathCurb_E", 8225, 8255, -1025,   795, -0.960, -0.895, mat_g_wall, col_b1)
+    # Concentric "回" (Hui) 4-Side Recessed Glass Step Rings (X=6742..8880, Y=-1670..+1440 -> Inner Thermal Hot Spring Pool X=7370..8250, Y=-1040..+810)
+    add_box_mm("B1_Garden_Onsen_BasinFloor",   7370, 8250, -1040,  810, -1.26, -1.040, mat_onsen_basalt, col_b1)
+    add_box_mm("B1_Garden_Onsen_Coping_S",     7350, 8270, -1060, -1010, -1.040, -0.580, mat_onsen_coping, col_b1)
+    add_box_mm("B1_Garden_Onsen_Coping_N",     7350, 8270,   780,  830,  -1.040, -0.580, mat_onsen_coping, col_b1)
+    add_box_mm("B1_Garden_Onsen_Coping_W",     7350, 7400, -1010,  780,  -1.040, -0.580, mat_onsen_coping, col_b1)
+    add_box_mm("B1_Garden_Onsen_Coping_E",     8220, 8270, -1010,  780,  -1.040, -0.580, mat_onsen_coping, col_b1)
+    # Submerged ergonomic stone soaking benches & west underwater entry step
+    add_box_mm("B1_Garden_Onsen_Bench_E",      7960, 8215, -1005,  775,  -1.040, -0.760, mat_onsen_basalt, col_b1, r_corner=12.0)
+    add_box_mm("B1_Garden_Onsen_Bench_S",      7405, 7960, -1005, -740,  -1.040, -0.760, mat_onsen_basalt, col_b1, r_corner=12.0)
+    add_box_mm("B1_Garden_Onsen_EntryStep_W",  7405, 7545,  -520,  290,  -1.040, -0.820, mat_onsen_coping, col_b1, r_corner=10.0)
+    # Warm 3000K submerged LED strips
+    add_box_mm("B1_Garden_Onsen_UnderLED_S",   7415, 8205, -1008, -988,  -0.910, -0.892, mat_onsen_led, col_b1)
+    add_box_mm("B1_Garden_Onsen_UnderLED_N",   7415, 8205,   758,  778,  -0.910, -0.892, mat_onsen_led, col_b1)
+    add_box_mm("B1_Garden_Onsen_UnderLED_W",   7402, 7422,  -988,  758,  -0.910, -0.892, mat_onsen_led, col_b1)
+    add_box_mm("B1_Garden_Onsen_UnderLED_E",   8198, 8218,  -988,  758,  -0.910, -0.892, mat_onsen_led, col_b1)
+    # Mineral-rich warm turquoise thermal water body & East bamboo-bronze spring spout
+    add_box_mm("B1_Garden_Onsen_WaterSurface", 7400, 8220, -1010,  780,  -0.680, -0.618, mat_onsen_water, col_b1)
+    add_box_mm("B1_Garden_Onsen_SpoutBase",    8210, 8330,  -220,   -20, -0.580, -0.340, mat_onsen_coping, col_b1, r_corner=10.0)
+    add_box_mm("B1_Garden_Onsen_SpoutPipe",    8095, 8260,  -142,   -98, -0.415, -0.375, mat_stair_steel, col_b1, r_corner=6.0)
+    add_box_mm("B1_Garden_Onsen_SpoutStream",  8095, 8130,  -138,  -102, -0.625, -0.415, mat_water_fall, col_b1)
+    add_cyl_mm("B1_Garden_Onsen_SpoutRipple",  8112, -120,  110.0,       -0.620, -0.612, mat_water_foam, col_b1, segs=20)
 
     def _add_inclined_stringer(sname, x0_mm, z0, x1_mm, z1, y0_mm, y1_mm, h_m=0.065):
         bm_s = bmesh.new()
@@ -3194,13 +3254,193 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         ob_s.data.materials.append(mat_stair_steel)
         link_obj(ob_s, col_b1)
 
-    # Diagonal bronze-steel stringer supports under the 4 outer->inner corner runs
+    # Diagonal bronze-steel stringer supports symmetrically mirrored across West/East & South/North runs
     _add_inclined_stringer("B1_Garden_WestStringer_S", 6742, -0.14, 7382, -0.82, -1650, -1610)
     _add_inclined_stringer("B1_Garden_WestStringer_N", 6742, -0.14, 7382, -0.82, +1400, +1440)
     _add_inclined_stringer("B1_Garden_EastStringer_S", 8880, -0.14, 8240, -0.82, -1650, -1610)
     _add_inclined_stringer("B1_Garden_EastStringer_N", 8880, -0.14, 8240, -0.82, +1400, +1440)
 
-    # Concentric 4-ring Translucent Glass Steps (4 tiers x 4 sides = 回字型内凹台阶)
+    # Symmetrical Diagonal Flowing-Water Glass Steps (4 tiers x 4 mirrored flights: 上下楼梯左右对称 + ±38°斜向流动水景)
+    _x_mid_m, _y_mid_m = 7.811, -0.115
+
+    def _add_diag_water_sheet(wname, x0_mm, x1_mm, y0_mm, y1_mm, z_base, nx_div=12, ny_div=8, dir_x=1.0, dir_y=1.0):
+        x0, x1, y0, y1 = x0_mm * MM, x1_mm * MM, y0_mm * MM, y1_mm * MM
+        bm_w = bmesh.new()
+        uv_layer = bm_w.loops.layers.uv.verify()
+        grid = []
+        for ix in range(nx_div + 1):
+            row = []
+            tx = ix / float(nx_div)
+            px = x0 + (x1 - x0) * tx
+            for iy in range(ny_div + 1):
+                ty = iy / float(ny_div)
+                py = y0 + (y1 - y0) * ty
+                # Symmetrical diagonal wave crests radiating inward & obliquely from both flights
+                sx = abs(px - _x_mid_m)
+                sy = abs(py - _y_mid_m)
+                d_diag = sx * 0.78 + sy * 0.62
+                dz = 0.0045 * math.sin(d_diag * 26.0) + 0.0020 * math.cos((sx * 0.62 - sy * 0.78) * 18.0)
+                row.append((bm_w.verts.new((px, py, z_base + dz)), px, py))
+            grid.append(row)
+        for ix in range(nx_div):
+            for iy in range(ny_div):
+                v00, x00, y00 = grid[ix][iy]
+                v10, x10, y10 = grid[ix + 1][iy]
+                v11, x11, y11 = grid[ix + 1][iy + 1]
+                v01, x01, y01 = grid[ix][iy + 1]
+                f = bm_w.faces.new([v00, v10, v11, v01])
+                f.smooth = True
+                for loop, (_, lx, ly) in zip(f.loops, (grid[ix][iy], grid[ix + 1][iy], grid[ix + 1][iy + 1], grid[ix][iy + 1])):
+                    rx = (lx - _x_mid_m) * dir_x
+                    ry = (ly - _y_mid_m) * dir_y
+                    u_coord = (rx * 0.78 + ry * 0.62) * 1.4
+                    v_coord = (-rx * 0.62 + ry * 0.78) * 1.4
+                    loop[uv_layer].uv = (u_coord, v_coord)
+        bmesh.ops.recalc_face_normals(bm_w, faces=bm_w.faces[:])
+        me_w = bpy.data.meshes.new(wname)
+        bm_w.to_mesh(me_w); bm_w.free()
+        ob_w = bpy.data.objects.new(wname, me_w)
+        ob_w.data.materials.append(mat_water_flow)
+        link_obj(ob_w, col_b1)
+
+    def _add_diag_foam_streak(fname, cx_mm, cy_mm, length_mm, width_mm, angle_deg, z_bot, z_top):
+        cx, cy = cx_mm * MM, cy_mm * MM
+        hl, hw = length_mm * 0.5 * MM, width_mm * 0.5 * MM
+        rad = math.radians(angle_deg)
+        ca, sa = math.cos(rad), math.sin(rad)
+        corners = [(-hl, -hw), (hl, -hw), (hl, hw), (-hl, hw)]
+        bm_f = bmesh.new()
+        bot_vs = [bm_f.verts.new((cx + px * ca - py * sa, cy + px * sa + py * ca, z_bot)) for px, py in corners]
+        top_vs = [bm_f.verts.new((cx + px * ca - py * sa, cy + px * sa + py * ca, z_top)) for px, py in corners]
+        bm_f.faces.new(top_vs)
+        bm_f.faces.new(list(reversed(bot_vs)))
+        for k in range(4):
+            kn = (k + 1) % 4
+            bm_f.faces.new([bot_vs[k], bot_vs[kn], top_vs[kn], top_vs[k]])
+        bmesh.ops.recalc_face_normals(bm_f, faces=bm_f.faces[:])
+        me_f = bpy.data.meshes.new(fname)
+        bm_f.to_mesh(me_f); bm_f.free()
+        ob_f = bpy.data.objects.new(fname, me_f)
+        ob_f.data.materials.append(mat_water_foam)
+        link_obj(ob_f, col_b1)
+
+    def _wave_lip_offset_m(coord_m, mid_m, half_span_m):
+        u_sym = abs(coord_m - mid_m) / max(0.10, half_span_m)
+        return 0.026 * math.cos(u_sym * 3.0 * math.pi) + 0.010 * math.cos(u_sym * 6.0 * math.pi)
+
+    def _add_waterfall_curtain(cname, x0_mm, x1_mm, y0_mm, y1_mm, z_top, z_bot, nx_div=24, ny_div=24, wave_side=None):
+        x0, x1, y0, y1 = x0_mm * MM, x1_mm * MM, y0_mm * MM, y1_mm * MM
+        dx, dy = x1 - x0, y1 - y0
+        along_x = abs(dx) >= abs(dy)
+        bm_c = bmesh.new()
+        uv_c = bm_c.loops.layers.uv.verify()
+        grid = []
+        n_u = nx_div if along_x else ny_div
+        half_x = max(0.10, abs(dx) * 0.5)
+        half_y = max(0.10, abs(dy) * 0.5)
+        for iu in range(n_u + 1):
+            tu = iu / float(n_u)
+            row = []
+            for iz in range(5):
+                tz = iz / 4.0
+                pz = z_top + (z_bot - z_top) * tz
+                px = x0 + dx * tu if along_x else (x0 + x1) * 0.5
+                py = (y0 + y1) * 0.5 if along_x else y0 + dy * tu
+                if wave_side == "W":
+                    px += _wave_lip_offset_m(py, _y_mid_m, half_y) * (1.0 - 0.35 * tz)
+                elif wave_side == "E":
+                    px -= _wave_lip_offset_m(py, _y_mid_m, half_y) * (1.0 - 0.35 * tz)
+                elif wave_side == "S":
+                    py += _wave_lip_offset_m(px, _x_mid_m, half_x) * (0.35 + 0.65 * math.sin(tu * math.pi)) * (1.0 - 0.35 * tz)
+                elif wave_side == "N":
+                    py -= _wave_lip_offset_m(px, _x_mid_m, half_x) * (0.35 + 0.65 * math.sin(tu * math.pi)) * (1.0 - 0.35 * tz)
+                wob = 0.005 * math.sin(tu * 18.0 + tz * 7.0)
+                if along_x:
+                    py += wob
+                else:
+                    px += wob
+                row.append((bm_c.verts.new((px, py, pz)), tu, tz))
+            grid.append(row)
+        for iu in range(n_u):
+            for iz in range(4):
+                v00, u00, z00 = grid[iu][iz]
+                v10, u10, z10 = grid[iu + 1][iz]
+                v11, u11, z11 = grid[iu + 1][iz + 1]
+                v01, u01, z01 = grid[iu][iz + 1]
+                f = bm_c.faces.new([v00, v10, v11, v01])
+                f.smooth = True
+                for loop, (_, lu, lz) in zip(f.loops, (grid[iu][iz], grid[iu + 1][iz], grid[iu + 1][iz + 1], grid[iu][iz + 1])):
+                    loop[uv_c].uv = (lu * 3.0 + lz * 0.8, lz * 1.8)
+        bmesh.ops.recalc_face_normals(bm_c, faces=bm_c.faces[:])
+        me_c = bpy.data.meshes.new(cname)
+        bm_c.to_mesh(me_c); bm_c.free()
+        ob_c = bpy.data.objects.new(cname, me_c)
+        ob_c.data.materials.append(mat_water_fall)
+        link_obj(ob_c, col_b1)
+
+    def _add_flowing_glass_arm(gname, side, ox0_mm, ox1_mm, oy0_mm, oy1_mm, ix0_mm, ix1_mm, iy0_mm, iy1_mm, z_top, thick_m=0.018):
+        """Sculpted wavy flowing-water-shaped glass step tread (流水形波浪玻璃踏步) with scalloped waterfall lip."""
+        ox0, ox1 = ox0_mm * MM, ox1_mm * MM
+        oy0, oy1 = oy0_mm * MM, oy1_mm * MM
+        ix0, ix1 = ix0_mm * MM, ix1_mm * MM
+        iy0, iy1 = iy0_mm * MM, iy1_mm * MM
+        bm_g = bmesh.new()
+        n_u = 32
+        n_v = 4
+        # Cross-section profile t in [0..1] from outer edge (0) to scalloped waterfall lip (1)
+        swell_scale = 0.005 if side in ("W", "E") else 0.0015
+        top_grid, bot_grid = [], []
+        for iu in range(n_u + 1):
+            tu = iu / float(n_u)
+            t_row, b_row = [], []
+            for iv in range(n_v + 1):
+                tv = iv / float(n_v)
+                lip_drop = 0.010 * (max(0.0, tv - 0.65) / 0.35) ** 2
+                crest_swell = swell_scale * math.sin(tv * math.pi)
+                if side == "W":
+                    py = iy0 + (iy1 - iy0) * tu
+                    w_off = _wave_lip_offset_m(py, _y_mid_m, (iy1 - iy0) * 0.5) * (tv ** 1.35)
+                    px = ox0 + (ix0 - ox0) * tv + w_off
+                elif side == "E":
+                    py = iy0 + (iy1 - iy0) * tu
+                    w_off = _wave_lip_offset_m(py, _y_mid_m, (iy1 - iy0) * 0.5) * (tv ** 1.35)
+                    px = ox1 + (ix1 - ox1) * tv - w_off
+                elif side == "S":
+                    px = ox0 + (ox1 - ox0) * tu
+                    w_off = _wave_lip_offset_m(px, _x_mid_m, (ox1 - ox0) * 0.5) * (tv ** 1.35) * (0.35 + 0.65 * math.sin(tu * math.pi))
+                    py = oy0 + (iy0 - oy0) * tv + w_off
+                else:
+                    px = ox0 + (ox1 - ox0) * tu
+                    w_off = _wave_lip_offset_m(px, _x_mid_m, (ox1 - ox0) * 0.5) * (tv ** 1.35) * (0.35 + 0.65 * math.sin(tu * math.pi))
+                    py = oy1 + (iy1 - oy1) * tv - w_off
+                zt = z_top + crest_swell - lip_drop
+                zb = zt - thick_m
+                t_row.append(bm_g.verts.new((px, py, zt)))
+                b_row.append(bm_g.verts.new((px, py, zb)))
+            top_grid.append(t_row)
+            bot_grid.append(b_row)
+        for iu in range(n_u):
+            for iv in range(n_v):
+                f_t = bm_g.faces.new([top_grid[iu][iv], top_grid[iu + 1][iv], top_grid[iu + 1][iv + 1], top_grid[iu][iv + 1]])
+                f_b = bm_g.faces.new([bot_grid[iu][iv + 1], bot_grid[iu + 1][iv + 1], bot_grid[iu + 1][iv], bot_grid[iu][iv]])
+                f_t.smooth = True
+                f_b.smooth = True
+        for iu in range(n_u):
+            # Inner cascading waterfall lip + outer back edge
+            f_in = bm_g.faces.new([bot_grid[iu][n_v], bot_grid[iu + 1][n_v], top_grid[iu + 1][n_v], top_grid[iu][n_v]])
+            f_out = bm_g.faces.new([top_grid[iu][0], top_grid[iu + 1][0], bot_grid[iu + 1][0], bot_grid[iu][0]])
+            f_in.smooth = True
+            f_out.smooth = True
+        for iv in range(n_v):
+            bm_g.faces.new([bot_grid[0][iv], top_grid[0][iv], top_grid[0][iv + 1], bot_grid[0][iv + 1]])
+            bm_g.faces.new([top_grid[n_u][iv], bot_grid[n_u][iv], bot_grid[n_u][iv + 1], top_grid[n_u][iv + 1]])
+        bmesh.ops.recalc_face_normals(bm_g, faces=bm_g.faces[:])
+        me_g = bpy.data.meshes.new(gname)
+        bm_g.to_mesh(me_g); bm_g.free()
+        ob_g = bpy.data.objects.new(gname, me_g)
+        ob_g.data.materials.append(mat_stair_glass)
+        link_obj(ob_g, col_b1)
+
     _ring_step_mm = 160.0
     _ring_overlap_mm = 16.0
     for _ri in range(4):
@@ -3213,25 +3453,79 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         _iy0 = -1670.0 + (_ri + 1) * _ring_step_mm
         _iy1 = 1440.0 - (_ri + 1) * _ring_step_mm
         _rz1 = -0.19 - _ri * 0.19
-        _rz0 = _rz1 - 0.036
+        _rz0 = _rz1 - 0.044
         _t_idx = _ri + 1
 
-        # South & North full-span concentric glass treads; West & East treads butt cleanly between inner N/S lines
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_S", _ox0, _ox1, _oy0, _iy0, _rz0, _rz1, mat_stair_glass, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_N", _ox0, _ox1, _iy1, _oy1, _rz0, _rz1, mat_stair_glass, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_W", _ox0, _ix0, _iy0, _iy1, _rz0, _rz1, mat_stair_glass, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_GlassTread_E", _ix1, _ox1, _iy0, _iy1, _rz0, _rz1, mat_stair_glass, col_b1)
+        # 0) Deep wet dark slate channel bed underneath so cyan flowing water & glass pop cleanly in Daylight
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_SlateBed_S", _ox0, _ox1, _oy0, _iy0, _rz0 - 0.008, _rz0 + 0.002, mat_water_bed_dark, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_SlateBed_N", _ox0, _ox1, _iy1, _oy1, _rz0 - 0.008, _rz0 + 0.002, mat_water_bed_dark, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_SlateBed_W", _ox0, _ix0, _iy0, _iy1, _rz0 - 0.008, _rz0 + 0.002, mat_water_bed_dark, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_SlateBed_E", _ix1, _ox1, _iy0, _iy1, _rz0 - 0.008, _rz0 + 0.002, mat_water_bed_dark, col_b1)
 
-        # Crisp 14mm bronze steel nosing trim + warm LED under-step strip along the inner 回 perimeter
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_S", _ix0 - 14.0, _ix1 + 14.0, _iy0 - 14.0, _iy0, _rz0, _rz1, mat_stair_steel, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_N", _ix0 - 14.0, _ix1 + 14.0, _iy1, _iy1 + 14.0, _rz0, _rz1, mat_stair_steel, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_W", _ix0 - 14.0, _ix0, _iy0, _iy1, _rz0, _rz1, mat_stair_steel, col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_E", _ix1, _ix1 + 14.0, _iy0, _iy1, _rz0, _rz1, mat_stair_steel, col_b1)
+        # 1) Lower illuminated deep-aqua glass water-channel basin (下层蓄水玻璃槽体)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_WaterTrough_S", _ox0, _ox1, _oy0, _iy0, _rz0 + 0.002, _rz0 + 0.012, mat_water_trough, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_WaterTrough_N", _ox0, _ox1, _iy1, _oy1, _rz0 + 0.002, _rz0 + 0.012, mat_water_trough, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_WaterTrough_W", _ox0, _ix0, _iy0, _iy1, _rz0 + 0.002, _rz0 + 0.012, mat_water_trough, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_WaterTrough_E", _ix1, _ox1, _iy0, _iy1, _rz0 + 0.002, _rz0 + 0.012, mat_water_trough, col_b1)
 
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_S", _ix0, _ix1, _iy0 + 4.0, _iy0 + 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_N", _ix0, _ix1, _iy1 - 18.0, _iy1 - 4.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_W", _ix0 + 4.0, _ix0 + 18.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
-        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_E", _ix1 - 18.0, _ix1 - 4.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.012, _rz0, MATS["Warm_LED_Amber"], col_b1)
+        # 2) Sculpted 3D diagonal flowing-water sheets inside every symmetrical glass step channel (上下左右镜像斜向水波)
+        _zw = _rz0 + 0.020
+        _add_diag_water_sheet(f"B1_Garden_Ring{_t_idx}_WaterWave_S", _ox0 + 16, _ox1 - 16, _oy0 + 8, _iy0 - 8, _zw, nx_div=18, ny_div=5, dir_x=1.0, dir_y=-1.0)
+        _add_diag_water_sheet(f"B1_Garden_Ring{_t_idx}_WaterWave_N", _ox0 + 16, _ox1 - 16, _iy1 + 8, _oy1 - 8, _zw, nx_div=18, ny_div=5, dir_x=1.0, dir_y=1.0)
+        _add_diag_water_sheet(f"B1_Garden_Ring{_t_idx}_WaterWave_W", _ox0 + 8, _ix0 - 8, _iy0 + 8, _iy1 - 8, _zw, nx_div=5, ny_div=18, dir_x=-1.0, dir_y=1.0)
+        _add_diag_water_sheet(f"B1_Garden_Ring{_t_idx}_WaterWave_E", _ix1 + 8, _ox1 - 8, _iy0 + 8, _iy1 - 8, _zw, nx_div=5, ny_div=18, dir_x=1.0, dir_y=1.0)
+
+        # 3) Symmetrical ±38° diagonal glistening foam/current streaks mirrored Left↔Right on West & East stairs & N/S flanks
+        _w_mid_x = (_ox0 + _ix0) * 0.5
+        _e_mid_x = (_ix1 + _ox1) * 0.5
+        _n_ys_we = 8
+        for _si in range(_n_ys_we):
+            _off_y = 140.0 + _si * ((_iy1 - _iy0 - 280.0) / max(1, _n_ys_we - 1))
+            _py_s = -115.0 - abs(_iy0 + _off_y - (-115.0))
+            _py_n = -115.0 + abs(_iy0 + _off_y - (-115.0))
+            if _si % 2 == 0:
+                _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_WL_{_si}", _w_mid_x, _py_s, 175.0, 18.0, +38.0, _zw + 0.001, _zw + 0.007)
+                _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_WR_{_si}", _w_mid_x, _py_n, 175.0, 18.0, -38.0, _zw + 0.001, _zw + 0.007)
+                _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_EL_{_si}", _e_mid_x, _py_s, 175.0, 18.0, -38.0, _zw + 0.001, _zw + 0.007)
+                _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_ER_{_si}", _e_mid_x, _py_n, 175.0, 18.0, +38.0, _zw + 0.001, _zw + 0.007)
+        _s_mid_y = (_oy0 + _iy0) * 0.5
+        _n_mid_y = (_iy1 + _oy1) * 0.5
+        for _xi in range(5):
+            _dx_sym = 180.0 + _xi * 185.0
+            _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_SL_{_xi}", _x_mid_m * 1000.0 - _dx_sym, _s_mid_y, 175.0, 16.0, +38.0, _zw + 0.001, _zw + 0.007)
+            _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_SR_{_xi}", _x_mid_m * 1000.0 + _dx_sym, _s_mid_y, 175.0, 16.0, -38.0, _zw + 0.001, _zw + 0.007)
+            _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_NL_{_xi}", _x_mid_m * 1000.0 - _dx_sym, _n_mid_y, 175.0, 16.0, -38.0, _zw + 0.001, _zw + 0.007)
+            _add_diag_foam_streak(f"B1_Garden_Ring{_t_idx}_WaterStreak_NR_{_xi}", _x_mid_m * 1000.0 + _dx_sym, _n_mid_y, 175.0, 16.0, +38.0, _zw + 0.001, _zw + 0.007)
+
+        # 4) Sculpted wavy flowing-water-shaped clear turquoise-cyan glass treads spanning over the diagonal stream (流水形波浪玻璃台阶)
+        _add_flowing_glass_arm(f"B1_Garden_Ring{_t_idx}_FlowGlass_S", "S", _ox0, _ox1, _oy0, _oy1, _ix0, _ix1, _iy0, _iy1, _rz1, thick_m=0.018)
+        _add_flowing_glass_arm(f"B1_Garden_Ring{_t_idx}_FlowGlass_N", "N", _ox0, _ox1, _oy0, _oy1, _ix0, _ix1, _iy0, _iy1, _rz1, thick_m=0.018)
+        _add_flowing_glass_arm(f"B1_Garden_Ring{_t_idx}_FlowGlass_W", "W", _ox0, _ox1, _oy0, _oy1, _ix0, _ix1, _iy0, _iy1, _rz1, thick_m=0.018)
+        _add_flowing_glass_arm(f"B1_Garden_Ring{_t_idx}_FlowGlass_E", "E", _ox0, _ox1, _oy0, _oy1, _ix0, _ix1, _iy0, _iy1, _rz1, thick_m=0.018)
+
+        # 5) Cascading overflow waterfall curtains descending from each wavy glass lip to the next tier (逐级斜瀑跌水幕)
+        _z_fall_bot = _rz1 - 0.190
+        _add_waterfall_curtain(f"B1_Garden_Ring{_t_idx}_WaterCurtain_S", _ox0, _ox1, _iy0 - 6, _iy0 + 2, _rz1 - 0.010, _z_fall_bot, wave_side="S")
+        _add_waterfall_curtain(f"B1_Garden_Ring{_t_idx}_WaterCurtain_N", _ox0, _ox1, _iy1 - 2, _iy1 + 6, _rz1 - 0.010, _z_fall_bot, wave_side="N")
+        _add_waterfall_curtain(f"B1_Garden_Ring{_t_idx}_WaterCurtain_W", _ix0 - 4, _ix0 + 4, _iy0, _iy1, _rz1 - 0.010, _z_fall_bot, wave_side="W")
+        _add_waterfall_curtain(f"B1_Garden_Ring{_t_idx}_WaterCurtain_E", _ix1 - 4, _ix1 + 4, _iy0, _iy1, _rz1 - 0.010, _z_fall_bot, wave_side="E")
+
+        # 6) Recessed slim bronze steel rear channel anchor (under outer step edge so scalloped front glass lip floats freely) + warm under-glow LED
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_S", _ox0, _ox1, _oy0, _oy0 + 12.0, _rz0, _rz1 - 0.018, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_N", _ox0, _ox1, _oy1 - 12.0, _oy1, _rz0, _rz1 - 0.018, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_W", _ox0, _ox0 + 12.0, _iy0, _iy1, _rz0, _rz1 - 0.018, mat_stair_steel, col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_Trim_E", _ox1 - 12.0, _ox1, _iy0, _iy1, _rz0, _rz1 - 0.018, mat_stair_steel, col_b1)
+
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_S", _ix0, _ix1, _iy0 + 4.0, _iy0 + 18.0, _rz0 - 0.010, _rz0 + 0.002, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_N", _ix0, _ix1, _iy1 - 18.0, _iy1 - 4.0, _rz0 - 0.010, _rz0 + 0.002, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_W", _ix0 + 4.0, _ix0 + 18.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.010, _rz0 + 0.002, MATS["Warm_LED_Amber"], col_b1)
+        add_box_mm(f"B1_Garden_Ring{_t_idx}_LED_E", _ix1 - 18.0, _ix1 - 4.0, _iy0 + 18.0, _iy1 - 18.0, _rz0 - 0.010, _rz0 + 0.002, MATS["Warm_LED_Amber"], col_b1)
+
+    # Courtyard perimeter flowing water catchment rills catching the 4th waterfall drop cleanly
+    add_box_mm("B1_Garden_WaterCatchRill_S", 7370, 8250, -1045, -955, -0.955, -0.905, mat_water_flow, col_b1)
+    add_box_mm("B1_Garden_WaterCatchRill_N", 7370, 8250,  +725, +815, -0.955, -0.905, mat_water_flow, col_b1)
+    add_box_mm("B1_Garden_WaterCatchRill_W", 7370, 7460,  -955, +725, -0.955, -0.905, mat_water_flow, col_b1)
+    add_box_mm("B1_Garden_WaterCatchRill_E", 8160, 8250,  -955, +725, -0.955, -0.905, mat_water_flow, col_b1)
 
     def _add_garden_mound(gname, gx, gy, gz, rx_mm, ry_mm, rz_m, mat, segs=12):
         me = bpy.data.meshes.new(gname)
@@ -3282,16 +3576,27 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         oy = 75.0 * (1.0 if cy < -100.0 else -1.0)
         _add_garden_mound(f"B1_Garden_CornerRock_{tag}_Peak", cx + ox, cy + oy, base_z + height_m * 0.34, 88 * scale_xy, 82 * scale_xy, height_m * 0.32, mat_g_rock)
 
-    # 4 Chinese Taihu Scholar Rocks tucked neatly into ALL 4 corners of the sunken 回-shaped courtyard (leaving middle floor clear!)
+    # 4 Chinese Taihu Scholar Rocks seated on corner stone plinths outside the central hot spring pool
     for _tag, _rx, _ry, _sc, _hm, _ph in (
-        ("SW", 7520.0, -885.0, 1.05, 0.58, 0.4),
-        ("NW", 7520.0, +655.0, 1.00, 0.55, 1.7),
-        ("SE", 8100.0, -885.0, 1.08, 0.62, 2.9),
-        ("NE", 8100.0, +655.0, 1.02, 0.56, 4.1),
+        ("SW", 7485.0, -930.0, 1.02, 0.54, 0.4),
+        ("NW", 7485.0, +700.0, 0.98, 0.52, 1.7),
+        ("SE", 8135.0, -930.0, 1.05, 0.58, 2.9),
+        ("NE", 8135.0, +700.0, 1.00, 0.54, 4.1),
     ):
-        _add_chinese_scholar_rock(_tag, _rx, _ry, -0.960, scale_xy=_sc, height_m=_hm, phase=_ph)
+        _add_chinese_scholar_rock(_tag, _rx, _ry, -0.620, scale_xy=_sc, height_m=_hm, phase=_ph)
 
-    # Ornamental courtyard bamboo culms rooted ONLY in non-walkway outer S/N corners (X/Y clear of center path & E-W stair treads)
+    # Translucent hot-spring steam mist puffs rising above thermal water surface (玻璃台阶完整保留，取消踏步花盆)
+    for _si, (_sx, _sy, _sz, _srx, _sry, _srz) in enumerate((
+        (7640, -480, -0.48, 210, 190, 0.085),
+        (7860,  180, -0.44, 240, 210, 0.095),
+        (8020, -240, -0.38, 190, 180, 0.090),
+        (7720,  460, -0.34, 200, 175, 0.080),
+        (7940, -640, -0.30, 175, 165, 0.075),
+        (7790,  -90, -0.24, 220, 195, 0.090),
+    ), 1):
+        _add_garden_mound(f"B1_Garden_Onsen_Steam_{_si}", _sx, _sy, _sz, _srx, _sry, _srz, mat_onsen_steam)
+
+    # Ornamental courtyard bamboo culms rooted ONLY in non-walkway outer S/N corners (X/Y clear of center pool & E-W stair treads)
     _bamboo_specs = [
         (6860, -1500, 15.0, -0.05), (8740, -1500, 15.0, -0.05),
         (6860, +1280, 15.0, -0.05), (8740, +1280, 15.0, -0.05),
@@ -3302,45 +3607,6 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
             add_cyl_mm(f"B1_Garden_BambooNode_{_bi}_{_ni}", _bx, _by, _br + 2.5, _nz, _nz + 0.012, mat_g_leaf1, col_b1, segs=10)
         _leaf_z = _btop - 0.16
         _add_garden_mound(f"B1_Garden_BambooLeafA_{_bi}", _bx - 45, _by + (40 if _bi % 2 else -40), _leaf_z, 115, 135, 0.065, mat_g_leaf2 if _bi % 2 else mat_g_leaf1)
-
-    # Flowers & Shrubs placed strictly on the LEFT (South) & RIGHT (North) side glass steps and non-walkway flank zones
-    # Central open court (X=7382..8240, Y=-820..+580) & East-West stair corridor (Y=-755..+175) stay 100% open & walkable!
-    _flw_palette = (mat_g_flw_pk, mat_g_flower, mat_g_flw_cor, mat_g_flw_gld, mat_g_flw_lav)
-    _step_flw_idx = 0
-    for _ri in range(4):
-        _step_z = -0.19 - _ri * 0.19
-        _sy_south = -1670.0 + (_ri + 0.5) * 160.0
-        _sy_north = +1440.0 - (_ri + 0.5) * 160.0
-        _x_min = 7080.0 + _ri * 140.0
-        _x_max = 8540.0 - _ri * 140.0
-        _x_spots = (
-            _x_min + 80.0,
-            (_x_min + _x_max) * 0.5 - 160.0,
-            (_x_min + _x_max) * 0.5 + 160.0,
-            _x_max - 80.0,
-        )
-        for _side_tag, _sy in (("S", _sy_south), ("N", _sy_north)):
-            # Slim low cedar-toned planter tray seated directly on the left/right side glass tread
-            add_box_mm(f"B1_Garden_Planter_{_side_tag}_R{_ri+1}", _x_min, _x_max, _sy - 55.0, _sy + 55.0, _step_z, _step_z + 0.042, mat_g_cedar, col_b1, r_corner=6.0)
-            add_box_mm(f"B1_Garden_PlanterSoil_{_side_tag}_R{_ri+1}", _x_min + 12.0, _x_max - 12.0, _sy - 44.0, _sy + 44.0, _step_z + 0.030, _step_z + 0.048, mat_g_soil, col_b1)
-            for _xi, _fx in enumerate(_x_spots):
-                _step_flw_idx += 1
-                _fmat = _flw_palette[(_step_flw_idx + _ri) % len(_flw_palette)]
-                _lmat = mat_g_leaf2 if (_step_flw_idx + _xi) % 2 else mat_g_leaf1
-                _add_garden_mound(f"B1_Garden_SideStepBush_{_side_tag}_R{_ri+1}_{_xi+1}", _fx, _sy, _step_z + 0.075, 86, 54, 0.055, _lmat)
-                _add_garden_mound(f"B1_Garden_SideStepFlw_{_side_tag}_R{_ri+1}_{_xi+1}",  _fx + (18 if _xi % 2 else -18), _sy, _step_z + 0.115, 64, 46, 0.042, _fmat)
-
-    # Non-walkway under-step & outer flank shrubs/blooms strictly outside main E-W path (Y <= -960 South or Y >= +740 North)
-    _us_idx = 0
-    for _side_tag, _pts in (
-        ("S_Bed", [(6680, -1380), (6680, -1040), (7100, -1480), (7810, -1480), (8520, -1480)]),
-        ("N_Bed", [(6680, +1160), (6680,  +820), (7100, +1240), (7810, +1240), (8520, +1240)]),
-    ):
-        for _pi, (_fx, _fy) in enumerate(_pts, 1):
-            _us_idx += 1
-            _fmat = _flw_palette[(_us_idx + _pi) % len(_flw_palette)]
-            _add_garden_mound(f"B1_Garden_UnderStairBush_{_side_tag}_{_pi}", _fx, _fy, -0.86, 130, 120, 0.088, mat_g_leaf1 if _pi % 2 else mat_g_leaf3)
-            _add_garden_mound(f"B1_Garden_UnderStairFlw_{_side_tag}_{_pi}",  _fx, _fy, -0.78, 102,  95, 0.058, _fmat)
 
     # 2. South Side Underwater Fish-Pond Window (侧面鱼池窗: 7/8 of 377cm restored pond length y=-5265..-1965 = 3300mm, raised H=1240mm z=-1.36..-0.12m)
     add_box_mm("B2_East_Win_Upper_Reveal_Bot",   6340, 6600, -5265, -1965, -1.36,  -1.324, MATS["OLO_ToeKick_Black"], col_b2)
@@ -3471,7 +3737,8 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
 
     # B1 ceiling: Enlarged Recessed Elliptical Cove Ceiling + Genuine OPEN HOLLOW Skylight Well above B2 Mahjong Table (x: 4695..6340, y: -5520..-2170)!
     # Split MainSlab_Cap (-0.02..0.00) and MainSlab (-0.08..-0.02) cleanly around the open skylight well!
-    add_box_mm("B1_Ceiling_MainSlab_Cap_W",  -1520, 4695, -5690,  1410, -0.02, 0.00, plaster_mat, col_b1)
+    add_box_mm("B1_Ceiling_MainSlab_Cap_W",  1380, 4695, -5690,  1410, -0.02, 0.00, plaster_mat, col_b1)
+    add_box_mm("B1_Ceiling_MainSlab_Cap_SW",-1520, 1380, -5690, -1350, -0.02, 0.00, plaster_mat, col_b1)
     add_box_mm("B1_Ceiling_MainSlab_Cap_NE",  4695, 6340, -2170,  1410, -0.02, 0.00, plaster_mat, col_b1)
     add_box_mm("B1_Ceiling_MainSlab_Cap_SE",  4695, 6340, -5690, -5520, -0.02, 0.00, plaster_mat, col_b1)
     add_box_mm("B1_Ceiling_MainSlab_W",       1380, 4695, -5690,  1410, -0.08, -0.02, plaster_mat, col_b1)
@@ -4090,7 +4357,8 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     # build_door("1F_Toilet_Door", -718, +112, -4400, -4263, z_1f + 0.002, h_1f, 2.20, col_1f)  # replaced by hidden flush door (rev. 2026-10-28)
     # 1F toilet hidden flush white door + full-height white wall cladding (rev. 2026-11-22: kept flush hidden door per user request)
     add_box_mm("1F_Toilet_HiddenDoor_Header", -718.0, 112.0, -4400.0, -4263.0, z_1f + 2.2000, z_1f + 3.1520, MATS["Wall_New"], col_1f)
-    add_box_mm("1F_Toilet_Clad_A_Backing", -1288.0, 763.0, -4263.0, -4258.0, z_1f + 0.0050, z_1f + 3.1500, MATS["OLO_ToeKick_Black"], col_1f)
+    add_box_mm("1F_Toilet_Clad_A_Backing_L", -1288.0, -718.0, -4263.0, -4258.0, z_1f + 0.0050, z_1f + 3.1500, MATS["OLO_ToeKick_Black"], col_1f)
+    add_box_mm("1F_Toilet_Clad_A_Backing_R",   112.0,  763.0, -4263.0, -4258.0, z_1f + 0.0050, z_1f + 3.1500, MATS["OLO_ToeKick_Black"], col_1f)
     add_box_mm("1F_Toilet_Clad_A0_Lo", -1288.0, -719.5, -4258.0, -4243.0, z_1f + 0.0650, z_1f + 2.1970, MATS["Wall_Panel_White"], col_1f)
     add_box_mm("1F_Toilet_Clad_A0_Up", -1288.0, -719.5, -4258.0, -4243.0, z_1f + 2.2030, z_1f + 3.1100, MATS["Wall_Panel_White"], col_1f)
     add_box_mm("1F_Toilet_HiddenDoor_Leaf", -716.5, 110.5, -4300.0, -4243.0, z_1f + 0.0650, z_1f + 2.1970, MATS["Wall_Panel_White"], col_1f)
@@ -5391,14 +5659,14 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     add_box_mm("1F_Dining_EastReturn_CorridorBack", -1150.0, -850.0, 220.0, 265.0, zf_1f, z_1f + 2.60, MATS["Wall_New"], col_1f)
 
     # 9. Dining Room Flush Perimeter Soffit (North only; removed weird hanging West/East passage & toilet beams per user feedback)
-    add_box_mm("1F_Dining_Header_North", -5600.0, -850.0, -340.0, 265.0, z_1f + 2.460, z_1f + 2.588, MATS["Pure_White_Ceiling"], col_1f)
-    add_box_mm("1F_Dining_Cove_LED_N",   -5088.0, -1382.0, -356.0, -340.5, z_1f + 2.475, z_1f + 2.575, warm_led, col_1f)
+    add_box_mm("1F_Dining_Header_North", -5600.0, -1488.0, -340.0, 265.0, z_1f + 2.460, z_1f + 2.588, MATS["Pure_White_Ceiling"], col_1f)
+    add_box_mm("1F_Dining_Cove_LED_N",   -5088.0, -1520.0, -356.0, -340.5, z_1f + 2.475, z_1f + 2.575, warm_led, col_1f)
     # 9b. Dining-to-Island Corridor 1.0m x 1.0m Recessed Ceiling Coffer & Traditional Chinese Caisson (藻井)
-    #     Centered at ccx = -3350mm, ccy = -2280mm (opening x: -3850..-2850, y: -2780..-1780, z: 2.590..2.960m)
-    add_box_mm("1F_Living_Ceiling_DiningWell_N", -5600.0, -850.0, -1780.0,   265.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
-    add_box_mm("1F_Living_Ceiling_DiningWell_S", -5600.0, -850.0, -5520.0, -2780.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
+    #     Centered at ccx = -3350mm, ccy = -2280mm (opening x: -3850..-2850, y: -2780..-1780, z: 2.590..2.960m; stops flush at -1488 stairwell edge)
+    add_box_mm("1F_Living_Ceiling_DiningWell_N", -5600.0, -1488.0, -1780.0,   265.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
+    add_box_mm("1F_Living_Ceiling_DiningWell_S", -5600.0, -1488.0, -5520.0, -2780.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
     add_box_mm("1F_Living_Ceiling_DiningWell_W", -5600.0, -3850.0, -2780.0, -1780.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
-    add_box_mm("1F_Living_Ceiling_DiningWell_E", -2850.0,  -850.0, -2780.0, -1780.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
+    add_box_mm("1F_Living_Ceiling_DiningWell_E", -2850.0, -1488.0, -2780.0, -1780.0, z_1f + 2.590, z_1f + 2.960, MATS["Pure_White_Ceiling"], col_1f)
     add_box_mm("1F_Living_Ceiling_Caisson_TopCap", -3950.0, -2750.0, -2880.0, -1680.0, z_1f + 2.960, z_1f + 3.040, MATS["Pure_White_Ceiling"], col_1f)
     add_box_mm("1F_Living_Ceiling_TrackSlot_N",  -3418.0, -3374.0, -1740.0, -620.0, z_1f + 2.574, z_1f + 2.590, MATS["OLO_ToeKick_Black"], col_1f)
     add_box_mm("1F_Living_Ceiling_TrackSlot_S",  -3418.0, -3374.0, -3200.0, -2820.0, z_1f + 2.574, z_1f + 2.590, MATS["OLO_ToeKick_Black"], col_1f)
@@ -6491,7 +6759,8 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
 
     # 1. Unified Monolithic Plaster Ceiling (ALL parts share 100% the same physical gypsum material `ceil_mat`):
     # - Corridor flat ceiling (x: -1480..978mm, seamlessly continuing into WaveShell at x=978mm)
-    add_box_mm("1F_Living_Ceiling_FlatW",    -1480,  978, -5520, 1525, z_1f + 2.570, z_1f + 3.12, ceil_mat, col_1f)
+    add_box_mm("1F_Living_Ceiling_FlatW",    -1480,  978, -5520, -1480, z_1f + 2.570, z_1f + 3.12, ceil_mat, col_1f)
+    add_box_mm("1F_Living_Ceiling_FlatW_RimN", -1480, 978, 1430,  1525, z_1f + 2.570, z_1f + 3.12, ceil_mat, col_1f)
     # - North flat soffit over curved wall & left columns C1..C2 (x: 978..2500mm, y: 880..1525mm, z: 2.570..3.12m)
     add_box_mm("1F_Living_Ceiling_FlatN_W",    978, 2500,   880, 1525, z_1f + 2.570, z_1f + 3.12, ceil_mat, col_1f)
     # - East upper wall border at z = 2.742m..3.12m
@@ -9659,11 +9928,43 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         h_cab = 2.485
         h_tot = 2.500
 
-        # 1. Rightmost 22mm end filler + 1198mm 2-door flush wardrobe (x: 1800..3020)
+        # 1. 22mm end filler + 1198mm 2-door flush wardrobe (x: 1800..3020)
+        # Interior per User Figure 1 CAD: hollow carcass + 3 lower shelves + 2 round wooden hanging rods
         add_box_mm("2F_NorthBed_OppCab_R_Toe", 1800.0, 3020.0, yb, yf - 22.0, z0, z0 + 0.028, MATS["OLO_ToeKick_Black"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_R_BaseTrim", 1800.0, 3020.0, yf - 22.0, yf, z0, z0 + 0.028, MATS["Wall_Panel_Cream"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_R_BaseReveal", 1800.0, 3020.0, yb, yf - 8.0, z0 + 0.028, z0 + 0.034, MATS["OLO_ToeKick_Black"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_R_Carcass", 1800.0, 3020.0, yb, yf - 25.0, z0 + 0.034, z0 + h_cab, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_R_Back", 1822.0, 3020.0, yb, yb + 20.0, z0 + 0.034, z0 + h_cab, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_R_CheekL", 1822.0, 1840.0, yb + 20.0, yf - 25.0, z0 + 0.034, z0 + h_cab, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_R_CheekR", 3002.0, 3020.0, yb + 20.0, yf - 25.0, z0 + 0.034, z0 + h_cab, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_R_Bot", 1840.0, 3002.0, yb + 20.0, yf - 25.0, z0 + 0.034, z0 + 0.052, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_R_Top", 1840.0, 3002.0, yb + 20.0, yf - 25.0, z0 + h_cab - 0.020, z0 + h_cab, MATS["OLO_Cab_White"], col_2f)
+        for _rs_i, _rs_z in enumerate((0.260, 0.480, 0.700), 1):
+            add_box_mm(f"2F_NorthBed_OppCab_R_Shelf_{_rs_i}", 1840.0, 3002.0, yb + 22.0, yf - 35.0, z0 + _rs_z, z0 + _rs_z + 0.020, MATS["Oak_Veneer"], col_2f)
+        for _hr_i, _hr_z in enumerate((1.200, 2.220), 1):
+            _bm_hr = bmesh.new()
+            _y_hr = 0.5 * (yb + 20.0 + yf - 35.0) * MM
+            _z_hr = z0 + _hr_z
+            _r_hr = 0.015
+            _segs_hr = 14
+            _vl, _vr = [], []
+            for _si in range(_segs_hr):
+                _ang = (2.0 * math.pi * _si) / float(_segs_hr)
+                _dy = _r_hr * math.cos(_ang)
+                _dz = _r_hr * math.sin(_ang)
+                _vl.append(_bm_hr.verts.new((1842.0 * MM, _y_hr + _dy, _z_hr + _dz)))
+                _vr.append(_bm_hr.verts.new((3000.0 * MM, _y_hr + _dy, _z_hr + _dz)))
+            for _si in range(_segs_hr):
+                _sn = (_si + 1) % _segs_hr
+                _f = _bm_hr.faces.new([_vl[_si], _vr[_si], _vr[_sn], _vl[_sn]])
+                _f.smooth = True
+            _bm_hr.faces.new(list(reversed(_vl)))
+            _bm_hr.faces.new(_vr)
+            bmesh.ops.recalc_face_normals(_bm_hr, faces=_bm_hr.faces[:])
+            _me_hr = bpy.data.meshes.new(f"2F_NorthBed_OppCab_R_HangRod_{_hr_i}")
+            _bm_hr.to_mesh(_me_hr); _bm_hr.free()
+            _ob_hr = bpy.data.objects.new(f"2F_NorthBed_OppCab_R_HangRod_{_hr_i}", _me_hr)
+            _ob_hr.data.materials.append(MATS["Oak_Veneer"])
+            link_obj(_ob_hr, col_2f)
         add_box_mm("2F_NorthBed_OppCab_R_SeamBack", 1800.0, 3020.0, yf - 25.0, yf - 20.0, z0 + 0.034, z0 + h_cab, MATS["OLO_ToeKick_Black"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_R_Filler22", 1800.0, 1822.0, yf - 20.0, yf, z0 + 0.034, z0 + h_cab, MATS["Wall_Panel_Cream"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_R_Door1", 1824.0, 2419.0, yf - 20.0, yf, z0 + 0.034, z0 + h_cab, MATS["Wall_Panel_Cream"], col_2f)
@@ -9671,6 +9972,7 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         add_box_mm("2F_NorthBed_OppCab_R_TopGap", 1800.0, 3020.0, yb, yf - 10.0, z0 + h_cab, z0 + h_tot, MATS["OLO_ToeKick_Black"], col_2f)
 
         # 2. Fluted Frosted Changhong Glass Door Cabinet (602mm wide: x: 3020..3622)
+        # Interior per User Figure 1 CAD: 3 bottom drawers + 3 upper display shelves with LED
         gx1, gx2 = 3020.0, 3622.0
         add_box_mm("2F_NorthBed_OppCab_G_Toe", gx1, gx2, yb, yf - 22.0, z0, z0 + 0.028, MATS["OLO_ToeKick_Black"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_G_BaseTrim", gx1, gx2, yf - 22.0, yf, z0, z0 + 0.028, MATS["Wall_Panel_Cream"], col_2f)
@@ -9680,7 +9982,10 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         add_box_mm("2F_NorthBed_OppCab_G_CheekR", gx2 - 18.0, gx2, yb + 20.0, yf - 22.0, z0 + 0.034, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_G_Top", gx1, gx2, yb + 20.0, yf - 22.0, z0 + h_cab - 0.020, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_G_Bot", gx1, gx2, yb + 20.0, yf - 22.0, z0 + 0.034, z0 + 0.050, MATS["Oak_Veneer"], col_2f)
-        for s_i, sz in enumerate([0.46, 0.93, 1.40, 1.87]):
+        for _drw_i, (_dz0, _dz1) in enumerate(((0.060, 0.255), (0.275, 0.470), (0.490, 0.685)), 1):
+            add_box_mm(f"2F_NorthBed_OppCab_G_Drw_{_drw_i}", gx1 + 22.0, gx2 - 22.0, yb + 24.0, yf - 34.0, z0 + _dz0, z0 + _dz1, MATS["Oak_Veneer"], col_2f)
+            add_box_mm(f"2F_NorthBed_OppCab_G_DrwDiv_{_drw_i}", gx1 + 18.0, gx2 - 18.0, yb + 22.0, yf - 36.0, z0 + _dz1 + 0.005, z0 + _dz1 + 0.020, MATS["Oak_Veneer"], col_2f)
+        for s_i, sz in enumerate([1.12, 1.54, 1.96]):
             add_box_mm(f"2F_NorthBed_OppCab_G_Shelf_{s_i}", gx1 + 18.0, gx2 - 18.0, yb + 22.0, yf - 40.0, z0 + sz, z0 + sz + 0.020, MATS["Oak_Veneer"], col_2f)
             add_box_mm(f"2F_NorthBed_OppCab_G_LED_{s_i}", gx1 + 24.0, gx2 - 24.0, yb + 25.0, yb + 42.0, z0 + sz - 0.008, z0 + sz, MATS["Warm_LED_Glow"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_G_TopLED", gx1 + 24.0, gx2 - 24.0, yb + 25.0, yb + 45.0, z0 + h_cab - 0.028, z0 + h_cab - 0.020, MATS["Warm_LED_Glow"], col_2f)
@@ -9738,34 +10043,212 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
         link_obj(obj_cg, col_2f)
         add_box_mm("2F_NorthBed_OppCab_G_TopGap", gx1, gx2, yb, yf - 10.0, z0 + h_cab, z0 + h_tot, MATS["OLO_ToeKick_Black"], col_2f)
 
-        # 3. Open Shelving + 2 Drawers + 2-Door Lower Cabinet (1190mm wide per CAD: x: 3622..4812)
+        # 3. Sculpted Arch-Shoulder Wood, Carved Grid, Backlit Onyx Teardrop Niche & Fluted Console (1190mm wide: x: 3622..4812)
         mx1, mx2 = 3622.0, 4812.0
+        mcx = 0.5 * (mx1 + mx2)
         add_box_mm("2F_NorthBed_OppCab_M_Toe", mx1, mx2, yb, yf - 22.0, z0, z0 + 0.028, MATS["OLO_ToeKick_Black"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_M_BaseTrim", mx1, mx2, yf - 22.0, yf, z0, z0 + 0.028, MATS["Wall_Panel_Cream"], col_2f)
         add_box_mm("2F_NorthBed_OppCab_M_BaseReveal", mx1, mx2, yb, yf - 8.0, z0 + 0.028, z0 + 0.034, MATS["OLO_ToeKick_Black"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_BaseBody", mx1, mx2, yb, yf - 25.0, z0 + 0.034, z0 + 0.620, MATS["OLO_Cab_White"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_SeamBack", mx1, mx2, yf - 25.0, yf - 20.0, z0 + 0.034, z0 + 1.050, MATS["OLO_ToeKick_Black"], col_2f)
-        m_mid = 0.5 * (mx1 + mx2)
-        add_box_mm("2F_NorthBed_OppCab_M_BaseDoor1", mx1 + 2.0, m_mid - 2.0, yf - 20.0, yf, z0 + 0.034, z0 + 0.616, MATS["Wall_Panel_Cream"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_BaseDoor2", m_mid + 2.0, mx2 - 2.0, yf - 20.0, yf, z0 + 0.034, z0 + 0.616, MATS["Wall_Panel_Cream"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_DrwBody", mx1, mx2, yb, yf - 25.0, z0 + 0.620, z0 + 1.050, MATS["OLO_Cab_White"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_Drw1", mx1 + 2.0, mx2 - 2.0, yf - 20.0, yf, z0 + 0.622, z0 + 0.832, MATS["Wall_Panel_Cream"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_Drw2", mx1 + 2.0, mx2 - 2.0, yf - 20.0, yf, z0 + 0.838, z0 + 1.046, MATS["Wall_Panel_Cream"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_OpenBack", mx1, mx2, yb, yb + 20.0, z0 + 1.050, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_OpenCheekL", mx1, mx1 + 20.0, yb + 20.0, yf, z0 + 1.050, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_OpenCheekR", mx2 - 20.0, mx2, yb + 20.0, yf, z0 + 1.050, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_OpenBot", mx1 + 20.0, mx2 - 20.0, yb + 20.0, yf, z0 + 1.050, z0 + 1.072, MATS["Oak_Veneer"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_OpenTop", mx1 + 20.0, mx2 - 20.0, yb + 20.0, yf, z0 + h_cab - 0.022, z0 + h_cab, MATS["Oak_Veneer"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_M_TopLED", mx1 + 24.0, mx2 - 24.0, yb + 24.0, yb + 44.0, z0 + h_cab - 0.030, z0 + h_cab - 0.022, MATS["Warm_LED_Glow"], col_2f)
-        for os_i, osz in enumerate([1.46, 1.88]):
-            add_box_mm(f"2F_NorthBed_OppCab_M_Shelf_{os_i}", mx1 + 20.0, mx2 - 20.0, yb + 20.0, yf - 4.0, z0 + osz, z0 + osz + 0.022, MATS["Oak_Veneer"], col_2f)
-            add_box_mm(f"2F_NorthBed_OppCab_M_ShelfLED_{os_i}", mx1 + 24.0, mx2 - 24.0, yb + 24.0, yb + 44.0, z0 + osz - 0.008, z0 + osz, MATS["Warm_LED_Glow"], col_2f)
-        add_box_mm("2F_NorthBed_OppCab_Decor_Books1", mx2 - 200.0, mx2 - 70.0, yb + 65.0, yb + 225.0, z0 + 1.902, z0 + 2.13, MATS["Book_Cream"], col_2f)
-        add_cyl_mm("2F_NorthBed_OppCab_Decor_Vase", mx1 + 260.0, yb + 150.0, 65.0, z0 + 1.902, z0 + 2.11, MATS["Marble_Green_Pedestal"], col_2f, segs=24)
-        add_box_mm("2F_NorthBed_OppCab_Decor_BookFlat", mx1 + 440.0, mx1 + 720.0, yb + 75.0, yb + 235.0, z0 + 1.482, z0 + 1.525, MATS["Book_Cream"], col_2f)
-        add_cyl_mm("2F_NorthBed_OppCab_Decor_Bowl", mx1 + 580.0, yb + 155.0, 68.0, z0 + 1.525, z0 + 1.605, MATS["OLO_Cab_White"], col_2f, segs=24)
-        add_box_mm("2F_NorthBed_OppCab_Decor_Books2", mx2 - 210.0, mx2 - 65.0, yb + 65.0, yb + 225.0, z0 + 1.072, z0 + 1.31, MATS["Book_Cream"], col_2f)
-        add_cyl_mm("2F_NorthBed_OppCab_Decor_Jar", mx1 + 260.0, yb + 150.0, 58.0, z0 + 1.072, z0 + 1.23, MATS["OLO_Cab_White"], col_2f, segs=24)
+        add_box_mm("2F_NorthBed_OppCab_M_RecessWall", mx1, mx2, yb, yf - 78.0, z0 + 0.034, z0 + h_cab, MATS["Wall_Panel_Cream"], col_2f)
+
+        def _add_arched_wing_y(wname, wx0, wx1, y_b, y_f, z_b, z_t, r_inward, inner_side, mat):
+            """Extrude front-facing (-y->+y) panel whose inner top corner tapers in a smooth concave quarter arc."""
+            pts_xz = []
+            n_seg = 12
+            r_z = r_inward * MM
+            if inner_side == "right":
+                pts_xz.append((wx0, z_b))
+                pts_xz.append((wx1, z_b))
+                for k in range(n_seg + 1):
+                    ang = 0.0 + (math.pi * 0.5) * (k / float(n_seg))
+                    pts_xz.append((wx1 - r_inward * (1.0 - math.cos(ang)), z_t - r_z + r_z * math.sin(ang)))
+                pts_xz.append((wx0, z_t))
+            else:
+                pts_xz.append((wx0, z_b))
+                pts_xz.append((wx1, z_b))
+                pts_xz.append((wx1, z_t))
+                for k in range(n_seg + 1):
+                    ang = (math.pi * 0.5) + (math.pi * 0.5) * (k / float(n_seg))
+                    pts_xz.append((wx0 + r_inward * (1.0 + math.cos(ang)), z_t - r_z + r_z * math.sin(ang)))
+            bm_w = bmesh.new()
+            v_b = [bm_w.verts.new((px * MM, y_b * MM, z0 + pz)) for px, pz in pts_xz]
+            v_f = [bm_w.verts.new((px * MM, y_f * MM, z0 + pz)) for px, pz in pts_xz]
+            bm_w.faces.new(list(reversed(v_b)))
+            bm_w.faces.new(v_f)
+            nn = len(pts_xz)
+            for k in range(nn):
+                kn = (k + 1) % nn
+                bm_w.faces.new([v_b[k], v_b[kn], v_f[kn], v_f[k]])
+            bmesh.ops.recalc_face_normals(bm_w, faces=bm_w.faces[:])
+            me_w = bpy.data.meshes.new(wname)
+            bm_w.to_mesh(me_w); bm_w.free()
+            for p in me_w.polygons:
+                p.use_smooth = (abs(p.normal.y) < 0.7)
+            ob_w = bpy.data.objects.new(wname, me_w)
+            ob_w.data.materials.append(mat)
+            link_obj(ob_w, col_2f)
+
+        # 3a) Flanking left & right rounded-shoulder oak/walnut wings + hairline bronze trim + wall sconces
+        _add_arched_wing_y("2F_NorthBed_OppCab_M_WingL", mx1 + 14.0, mx1 + 225.0, yf - 76.0, yf - 38.0, 0.034, 2.38, 130.0, "right", MATS["Oak_Veneer"])
+        _add_arched_wing_y("2F_NorthBed_OppCab_M_WingR", mx2 - 225.0, mx2 - 14.0, yf - 76.0, yf - 38.0, 0.034, 2.38, 130.0, "left", MATS["Oak_Veneer"])
+        add_box_mm("2F_NorthBed_OppCab_M_WingRevealL", mx1 + 10.0, mx1 + 16.0, yf - 76.0, yf - 34.0, z0 + 0.034, z0 + 2.38, MATS["OLO_ToeKick_Black"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_M_WingRevealR", mx2 - 16.0, mx2 - 10.0, yf - 76.0, yf - 34.0, z0 + 0.034, z0 + 2.38, MATS["OLO_ToeKick_Black"], col_2f)
+        for _sc_tag, _sc_x in (("L", mx1 + 120.0), ("R", mx2 - 120.0)):
+            add_box_mm(f"2F_NorthBed_OppCab_M_SconceStem_{_sc_tag}", _sc_x - 8.0, _sc_x + 8.0, yf - 38.0, yf - 12.0, z0 + 1.38, z0 + 1.54, MATS["Antique_Champagne_Brass"], col_2f)
+            add_cyl_mm(f"2F_NorthBed_OppCab_M_SconceCone_{_sc_tag}", _sc_x, yf - 10.0, 32.0, z0 + 1.50, z0 + 1.55, MATS["Warm_LED_Glow"], col_2f, segs=16)
+
+        # 3b) Central stepped walnut arch panel + flanking 2-col carved square-grid bands (flush to WingL/WingR: 740mm wide!)
+        c_x1, c_x2 = mcx - 370.0, mcx + 370.0
+        add_box_mm("2F_NorthBed_OppCab_M_CenterWood", c_x1 + 8.0, c_x2 - 8.0, yf - 78.0, yf - 56.0, z0 + 0.850, z0 + 2.410, MATS["Cabinet_Walnut"], col_2f, r_corner=12.0)
+        add_box_mm("2F_NorthBed_OppCab_M_CenterRevealL", c_x1, c_x1 + 8.0, yf - 78.0, yf - 50.0, z0 + 0.850, z0 + 2.410, MATS["OLO_ToeKick_Black"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_M_CenterRevealR", c_x2 - 8.0, c_x2, yf - 78.0, yf - 50.0, z0 + 0.850, z0 + 2.410, MATS["OLO_ToeKick_Black"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_M_CenterRevealT", c_x1, c_x2, yf - 78.0, yf - 50.0, z0 + 2.408, z0 + 2.416, MATS["OLO_ToeKick_Black"], col_2f)
+        for _gside, _gx0 in (("L", c_x1 + 14.0), ("R", c_x2 - 92.0)):
+            for _row in range(13):
+                _gz0 = z0 + 0.89 + _row * 0.108
+                for _col_i in range(2):
+                    _tx0 = _gx0 + _col_i * 40.0
+                    add_box_mm(f"2F_NorthBed_OppCab_M_GridTile_{_gside}_{_row}_{_col_i}", _tx0, _tx0 + 34.0, yf - 56.0, yf - 45.0, _gz0, _gz0 + 0.096, MATS["Oak_Veneer"], col_2f, r_corner=3.0)
+
+        # 3c) Centerpiece Backlit Concave Teardrop / Spire Onyx Niche (widened base 552mm fitting flush 740mm bay)
+        _td_z0, _td_z1 = 0.862, 2.080
+        _td_n = 28
+        bm_td = bmesh.new()
+        _td_back_l, _td_back_r, _td_front_l, _td_front_r = [], [], [], []
+        _halo_out_l, _halo_out_r = [], []
+        for _ti in range(_td_n + 1):
+            _tu = _ti / float(_td_n)
+            _tz = z0 + _td_z0 + (_td_z1 - _td_z0) * _tu
+            _hw = 270.0 * ((1.0 - _tu) ** 2.15) + 6.0
+            _td_back_l.append(bm_td.verts.new(((mcx - _hw) * MM, (yf - 56.0) * MM, _tz)))
+            _td_back_r.append(bm_td.verts.new(((mcx + _hw) * MM, (yf - 56.0) * MM, _tz)))
+            _td_front_l.append(bm_td.verts.new(((mcx - _hw) * MM, (yf - 28.0) * MM, _tz)))
+            _td_front_r.append(bm_td.verts.new(((mcx + _hw) * MM, (yf - 28.0) * MM, _tz)))
+        for _ti in range(_td_n):
+            f_front = bm_td.faces.new([_td_front_l[_ti], _td_front_r[_ti], _td_front_r[_ti + 1], _td_front_l[_ti + 1]])
+            f_front.smooth = False
+            bm_td.faces.new([_td_back_r[_ti], _td_back_l[_ti], _td_back_l[_ti + 1], _td_back_r[_ti + 1]])
+            bm_td.faces.new([_td_back_l[_ti], _td_front_l[_ti], _td_front_l[_ti + 1], _td_back_l[_ti + 1]])
+            bm_td.faces.new([_td_front_r[_ti], _td_back_r[_ti], _td_back_r[_ti + 1], _td_front_r[_ti + 1]])
+        bm_td.faces.new([_td_back_l[0], _td_back_r[0], _td_front_r[0], _td_front_l[0]])
+        bm_td.faces.new([_td_front_l[-1], _td_front_r[-1], _td_back_r[-1], _td_back_l[-1]])
+        bmesh.ops.recalc_face_normals(bm_td, faces=bm_td.faces[:])
+        me_td = bpy.data.meshes.new("2F_NorthBed_OppCab_M_TeardropOnyx")
+        bm_td.to_mesh(me_td); bm_td.free()
+        ob_td = bpy.data.objects.new("2F_NorthBed_OppCab_M_TeardropOnyx", me_td)
+        ob_td.data.materials.append(MATS["B2_Backlit_Cream"])
+        link_obj(ob_td, col_2f)
+
+        # Warm glowing backlight rim behind the concave teardrop profile
+        bm_led = bmesh.new()
+        _led_in_l, _led_in_r, _led_out_l, _led_out_r = [], [], [], []
+        for _ti in range(_td_n + 1):
+            _tu = _ti / float(_td_n)
+            _tz = z0 + _td_z0 + (_td_z1 + 0.015 - _td_z0) * _tu
+            _hw_i = 270.0 * ((1.0 - _tu) ** 2.15) + 4.0
+            _hw_o = _hw_i + 18.0 * (1.0 - 0.55 * _tu)
+            _led_in_l.append(bm_led.verts.new(((mcx - _hw_i) * MM, (yf - 52.0) * MM, _tz)))
+            _led_in_r.append(bm_led.verts.new(((mcx + _hw_i) * MM, (yf - 52.0) * MM, _tz)))
+            _led_out_l.append(bm_led.verts.new(((mcx - _hw_o) * MM, (yf - 44.0) * MM, _tz)))
+            _led_out_r.append(bm_led.verts.new(((mcx + _hw_o) * MM, (yf - 44.0) * MM, _tz)))
+        for _ti in range(_td_n):
+            bm_led.faces.new([_led_out_l[_ti], _led_in_l[_ti], _led_in_l[_ti + 1], _led_out_l[_ti + 1]])
+            bm_led.faces.new([_led_in_r[_ti], _led_out_r[_ti], _led_out_r[_ti + 1], _led_in_r[_ti + 1]])
+        bmesh.ops.recalc_face_normals(bm_led, faces=bm_led.faces[:])
+        me_led = bpy.data.meshes.new("2F_NorthBed_OppCab_M_TeardropHaloLED")
+        bm_led.to_mesh(me_led); bm_led.free()
+        ob_led = bpy.data.objects.new("2F_NorthBed_OppCab_M_TeardropHaloLED", me_led)
+        ob_led.data.materials.append(MATS["Warm_LED_Glow"])
+        link_obj(ob_led, col_2f)
+
+        # 3d) Marble Counter Console (740mm wide flush to M_WingL & M_WingR with zero gap!)
+        con_x1, con_x2 = mcx - 370.0, mcx + 370.0
+        add_box_mm("2F_NorthBed_OppCab_M_CounterMarble", con_x1, con_x2, yf - 76.0, yf, z0 + 0.836, z0 + 0.862, MATS["Travertine_White"], col_2f, r_corner=8.0)
+        add_box_mm("2F_NorthBed_OppCab_M_CounterShadow", con_x1 + 4.0, con_x2 - 4.0, yf - 76.0, yf - 4.0, z0 + 0.824, z0 + 0.836, MATS["OLO_ToeKick_Black"], col_2f)
+        # Cream arch leg columns + upper arch crown wrapping the fluted grille base
+        def _add_arch_knee_y(kname, kx0, kx1, y_b, y_f, z_b, z_t, side, mat):
+            """Concave curved top-corner spandrel/knee hanging from z_t down to z_b around the fluted grille."""
+            r_x = kx1 - kx0
+            r_z = z_t - z_b
+            pts_xz = []
+            n_seg = 12
+            if side == "left":
+                pts_xz.append((kx0, z_t))
+                pts_xz.append((kx0, z_b))
+                for k in range(1, n_seg + 1):
+                    ang = (math.pi * 0.5) * (k / float(n_seg))
+                    pts_xz.append((kx1 - r_x * math.cos(ang), z_b + r_z * math.sin(ang)))
+                pts_xz.append((kx1, z_t))
+            else:
+                pts_xz.append((kx1, z_t))
+                pts_xz.append((kx1, z_b))
+                for k in range(1, n_seg + 1):
+                    ang = (math.pi * 0.5) * (k / float(n_seg))
+                    pts_xz.append((kx0 + r_x * math.cos(ang), z_b + r_z * math.sin(ang)))
+                pts_xz.append((kx0, z_t))
+            bm_k = bmesh.new()
+            vb = [bm_k.verts.new((px * MM, y_b * MM, z0 + pz)) for px, pz in pts_xz]
+            vf = [bm_k.verts.new((px * MM, y_f * MM, z0 + pz)) for px, pz in pts_xz]
+            bm_k.faces.new(list(reversed(vb)))
+            bm_k.faces.new(vf)
+            nn = len(pts_xz)
+            for k in range(nn):
+                kn = (k + 1) % nn
+                bm_k.faces.new([vb[k], vb[kn], vf[kn], vf[k]])
+            bmesh.ops.recalc_face_normals(bm_k, faces=bm_k.faces[:])
+            me_k = bpy.data.meshes.new(kname)
+            bm_k.to_mesh(me_k); bm_k.free()
+            for p in me_k.polygons:
+                p.use_smooth = (abs(p.normal.y) < 0.7)
+            ob_k = bpy.data.objects.new(kname, me_k)
+            ob_k.data.materials.append(mat)
+            link_obj(ob_k, col_2f)
+
+        add_box_mm("2F_NorthBed_OppCab_M_ArchLegL", con_x1 + 2.0, con_x1 + 28.0, yf - 36.0, yf - 4.0, z0 + 0.034, z0 + 0.824, MATS["Wall_Panel_Cream"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_M_ArchLegR", con_x2 - 28.0, con_x2 - 2.0, yf - 36.0, yf - 4.0, z0 + 0.034, z0 + 0.824, MATS["Wall_Panel_Cream"], col_2f)
+        add_box_mm("2F_NorthBed_OppCab_M_ArchHeader", con_x1 + 28.0, con_x2 - 28.0, yf - 36.0, yf - 4.0, z0 + 0.720, z0 + 0.824, MATS["Wall_Panel_Cream"], col_2f)
+        _add_arch_knee_y("2F_NorthBed_OppCab_M_ArchKneeL", con_x1 + 28.0, con_x1 + 138.0, yf - 36.0, yf - 4.0, 0.610, 0.720, "left", MATS["Wall_Panel_Cream"])
+        _add_arch_knee_y("2F_NorthBed_OppCab_M_ArchKneeR", con_x2 - 138.0, con_x2 - 28.0, yf - 36.0, yf - 4.0, 0.610, 0.720, "right", MATS["Wall_Panel_Cream"])
+        # Fine vertical fluted walnut base console body (z: 0.034..0.730)
+        _fx1, _fx2 = con_x1 + 28.0, con_x2 - 28.0
+        _n_flutes, _f_segs = 32, 6
+        _f_steps = _n_flutes * _f_segs
+        _bm_fb = bmesh.new()
+        _fb_b, _fb_t = [], []
+        for _fi in range(_f_steps + 1):
+            _fu = _fi / float(_f_steps)
+            _px_f = (_fx1 + _fu * (_fx2 - _fx1)) * MM
+            _py_f = (yf - 24.0 + 4.0 * (1.0 - math.cos(2.0 * math.pi * _n_flutes * _fu))) * MM
+            _fb_b.append(_bm_fb.verts.new((_px_f, _py_f, z0 + 0.034)))
+            _fb_t.append(_bm_fb.verts.new((_px_f, _py_f, z0 + 0.730)))
+        _fy_bk = (yf - 76.0) * MM
+        _f_vbl = _bm_fb.verts.new((_fx1 * MM, _fy_bk, z0 + 0.034))
+        _f_vtl = _bm_fb.verts.new((_fx1 * MM, _fy_bk, z0 + 0.730))
+        _f_vbr = _bm_fb.verts.new((_fx2 * MM, _fy_bk, z0 + 0.034))
+        _f_vtr = _bm_fb.verts.new((_fx2 * MM, _fy_bk, z0 + 0.730))
+        for _fi in range(_f_steps):
+            _ff = _bm_fb.faces.new([_fb_b[_fi], _fb_b[_fi + 1], _fb_t[_fi + 1], _fb_t[_fi]])
+            _ff.smooth = True
+        for _fc in [
+            _bm_fb.faces.new([_f_vbr, _f_vbl, _f_vtl, _f_vtr]),
+            _bm_fb.faces.new([_f_vbl, _fb_b[0], _fb_t[0], _f_vtl]),
+            _bm_fb.faces.new([_fb_b[-1], _f_vbr, _f_vtr, _fb_t[-1]]),
+            _bm_fb.faces.new([_f_vbl, _f_vbr] + list(reversed(_fb_b))),
+            _bm_fb.faces.new(_fb_t + [_f_vtr, _f_vtl]),
+        ]:
+            _fc.smooth = False
+        bmesh.ops.recalc_face_normals(_bm_fb, faces=_bm_fb.faces[:])
+        _me_fb = bpy.data.meshes.new("2F_NorthBed_OppCab_M_FlutedBase")
+        _bm_fb.to_mesh(_me_fb); _bm_fb.free()
+        _ob_fb = bpy.data.objects.new("2F_NorthBed_OppCab_M_FlutedBase", _me_fb)
+        _ob_fb.data.materials.append(MATS["Cabinet_Walnut"])
+        link_obj(_ob_fb, col_2f)
+        # 3 delicate antique-brass sculptural botanical stems on counter in front of backlit teardrop
+        for _bi, _bx in enumerate((mcx - 115.0, mcx, mcx + 115.0), 1):
+            add_cyl_mm(f"2F_NorthBed_OppCab_Decor_Vase_{_bi}", _bx, yf - 28.0, 19.0, z0 + 0.862, z0 + 0.905, MATS["Antique_Champagne_Brass"], col_2f, segs=16)
+            add_cyl_mm(f"2F_NorthBed_OppCab_Decor_Stem_{_bi}", _bx, yf - 28.0, 4.5, z0 + 0.905, z0 + 1.045, MATS["Antique_Champagne_Brass"], col_2f, segs=12)
+            add_cyl_mm(f"2F_NorthBed_OppCab_Decor_Bloom_{_bi}", _bx, yf - 28.0, 26.0, z0 + 1.035, z0 + 1.075, MATS["Gold_Brass"], col_2f, segs=16)
+
         add_box_mm("2F_NorthBed_OppCab_M_TopGap", mx1, mx2, yb, yf - 10.0, z0 + h_cab, z0 + h_tot, MATS["OLO_ToeKick_Black"], col_2f)
 
         # 4. 5-Flute Scalloped Vertical Pilaster (224mm wide per CAD: x: 4812..5036)
@@ -10133,6 +10616,52 @@ def set_only_collections_visible(cols, active_keys):
         c.hide_viewport = hide
 
 
+def _carpenter_infer_stage(name):
+    nl = (name or "").lower()
+    if any(k in nl for k in ("garden", "plant", "leaf", "bamboo", "flower", "rock", "fish", "bed", "sofa", "couch", "chair", "table", "desk", "bench", "rug", "carpet", "piano", "pillow", "cushion", "stool", "fitness", "lion")):
+        return "6_furniture_garden"
+    if any(k in nl for k in ("ceiling", "soffit", "bulkhead", "cove", "caisson", "led", "light", "lamp", "sconce", "chandelier", "pendant", "sensor")):
+        return "4_ceilings_mep"
+    if any(k in nl for k in ("door", "win_", "window", "glazing", "glass", "skylight", "transom", "louver", "shoji", "screen", "railing", "balustrade")):
+        return "3_openings"
+    if any(k in nl for k in ("_walls_manifold", "_wall_", "wall_", "curvedwall", "partition", "parapet", "backwall", "hallwall", "panelwall")):
+        return "2_walls"
+    if any(k in nl for k in ("slab", "floor", "fascia", "beam", "column", "pillar", "stair", "step", "tread", "riser", "mezz", "terrace", "plinth", "ground", "courtyard_pave")):
+        return "1_structure"
+    return "5_millwork"
+
+
+def apply_carpenter_stage_and_lod_tags(cols, webgl_lod=False):
+    """Tag every modular mesh with construction stage (`buildStage`) and apply Dual-LOD decimation to dense foliage when WEBGL_LOD=1."""
+    decimated = 0
+    tagged = 0
+    for col in cols.values():
+        for obj in col.objects:
+            if obj.type != 'MESH':
+                continue
+            stage = _carpenter_infer_stage(obj.name)
+            obj["buildStage"] = stage
+            tagged += 1
+            nl = obj.name.lower()
+            is_foliage_or_relief = any(k in nl for k in (
+                "leaf", "bamboo", "plant", "flower", "foliage", "rock", "pine",
+                "edible", "bird", "caisson", "scallion", "sprout", "tomato",
+                "cucumber", "chili", "mint", "basil", "rosemary", "topiary",
+                "globe", "maple", "sakura", "recesscap", "tropical", "monstera", "fern", "alocasia",
+            ))
+            poly_cnt = len(obj.data.polygons) if obj.data else 0
+            if webgl_lod and is_foliage_or_relief and poly_cnt > 180:
+                mod = obj.modifiers.new(name="WebGL_LOD_Decimate", type='DECIMATE')
+                mod.ratio = 0.22
+                obj["lodTier"] = "webgl_decimated_22pct"
+                decimated += 1
+            elif is_foliage_or_relief and poly_cnt > 180:
+                obj["lodTier"] = "foliage_hi"
+            else:
+                obj["lodTier"] = "core"
+    print(f"[CARPENTER] Tagged buildStage on {tagged} meshes (webgl_lod={webgl_lod}, decimated={decimated})")
+
+
 def main():
     print("Loading DXF:", DXF_PATH)
     doc = ezdxf.readfile(DXF_PATH)
@@ -10147,12 +10676,13 @@ def main():
     init_materials()
     setup_world_and_lights()
     cols = build_house_floors(msp)
+    apply_carpenter_stage_and_lod_tags(cols, webgl_lod=(os.environ.get("WEBGL_LOD", "1") != "0"))
 
     blend_path = os.path.join(OUT_DIR, "4层家装_11.2.blend")
     glb_stacked = os.path.join(OUT_DIR, "4层家装_11.2.glb")
     obj_stacked = os.path.join(OUT_DIR, "4层家装_11.2.obj")
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-    bpy.ops.export_scene.gltf(filepath=glb_stacked, export_format='GLB')
+    bpy.ops.export_scene.gltf(filepath=glb_stacked, export_format='GLB', export_extras=True, export_apply=True)
     bpy.ops.wm.obj_export(filepath=obj_stacked)
 
     # Export full house and individual floor models to Pascal导入 directory for Pascal Editor
@@ -10172,7 +10702,7 @@ def main():
         for obj in cols[col_name].objects:
             obj.select_set(True)
         out_fp = os.path.join(pascal_dir, glb_name)
-        bpy.ops.export_scene.gltf(filepath=out_fp, export_format='GLB', use_selection=True)
+        bpy.ops.export_scene.gltf(filepath=out_fp, export_format='GLB', use_selection=True, export_extras=True, export_apply=True)
     bpy.ops.object.select_all(action='DESELECT')
     print("ALL PASCAL GLB MODELS EXPORTED TO:", pascal_dir)
 

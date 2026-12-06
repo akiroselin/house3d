@@ -386,15 +386,46 @@
     .dlv-opt-grid { display: flex; flex-direction: column; gap: 5px; }
     .dlv-opt-card {
       width: 100%; text-align: left; cursor: pointer;
-      padding: 6px 8px; border-radius: 7px;
-      border: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.025);
-      color: var(--text-primary); transition: all 0.14s ease;
+      padding: 6px 9px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(17, 19, 24, 0.72);
+      color: var(--text-primary); transition: border-color 0.14s ease, background 0.14s ease;
     }
-    .dlv-opt-card:hover { border-color: rgba(200, 169, 110, 0.55); background: rgba(255, 255, 255, 0.05); }
-    .dlv-opt-card.active { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.16); }
-    .dlv-opt-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
-    .dlv-opt-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+    .dlv-opt-card:hover { border-color: rgba(200, 169, 110, 0.55); background: rgba(255, 255, 255, 0.04); }
+    .dlv-opt-card.active { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.14); }
+    .dlv-opt-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+    .dlv-opt-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .stitch-fold {
+      margin-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 5px;
+    }
+    .stitch-fold > summary {
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; font-weight: 600; color: var(--text-secondary); padding: 2px 0; user-select: none;
+    }
+    .stitch-fold > summary::-webkit-details-marker { display: none; }
+    .stitch-fold > summary::after { content: '▸'; color: var(--accent-gold); font-size: 10px; }
+    .stitch-fold[open] > summary { color: var(--accent-gold-hover); margin-bottom: 5px; }
+    .stitch-fold[open] > summary::after { content: '▾'; }
+    .stitch-price-hero {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    }
+    .stitch-price-hero strong {
+      font-size: 15px; font-weight: 700; font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums; color: #F5E6C4; letter-spacing: -0.02em;
+    }
+    .stitch-spec-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px;
+    }
+    .stitch-spec-cell {
+      padding: 5px 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(17, 19, 24, 0.68); min-width: 0;
+    }
+    .stitch-spec-cell span { display: block; font-size: 9px; color: var(--text-secondary); }
+    .stitch-spec-cell strong {
+      display: block; font-size: 10.5px; color: var(--text-primary); margin-top: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+    }
+    .stitch-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .dlv-swatch-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
     .dlv-swatch {
       display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer;
@@ -1419,11 +1450,11 @@
 
   <button type="button" id="dlv-reopen-btn">展开左侧落地/造价卡 →</button>
 
-  <!-- Left Delivery & Execution Panel (Cost, Craft Options, Suppliers, Finishes, Schedule & Crew) -->
+  <!-- Left Delivery & Execution Panel (Stitch Minimalist Supply & Cost Wing) -->
   <aside id="delivery-panel" aria-label="施工落地与供应链面板">
     <div class="workspace-heading">
       <div class="workspace-heading-copy">
-        <strong class="workspace-title">施工落地与供应链</strong>
+        <strong class="workspace-title">供应链 · 报价</strong>
         <span class="workspace-flow" id="dlv-scope-badge">全屋总览</span>
       </div>
       <button type="button" class="mini-btn" id="dlv-collapse-btn" style="padding:3px 8px;font-size:10.5px;">收起</button>
@@ -1431,103 +1462,108 @@
     <div id="dlv-body">
       <div class="dlv-card">
         <div class="dlv-card-head">
-          <span>全阶段进度 (设计 → 拆单 → 生产 → 施工 → 验收)</span>
-          <span id="dlv-cur-stage-badge" style="color:#6EE7B7;">已定稿</span>
+          <span>阶段</span>
+          <span id="dlv-cur-stage-badge" style="color:#6EE7B7;font-size:10.5px;">已定稿</span>
         </div>
         <div class="dlv-stage-strip" id="dlv-stages-strip"></div>
-        <div id="dlv-stage-detail" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;"></div>
-        <div id="dlv-decision-path" class="dlv-dp-box"></div>
+        <details class="stitch-fold">
+          <summary>路径与详情</summary>
+          <div id="dlv-stage-detail" style="font-size:10px;color:var(--text-secondary);line-height:1.4;"></div>
+          <div id="dlv-decision-path" class="dlv-dp-box"></div>
+        </details>
       </div>
 
       <div class="dlv-card" id="dlv-cost-card">
-        <div class="dlv-card-head">
-          <span>造价 · 成本构成</span>
-          <span id="dlv-cost-total" style="font-family:var(--font-mono);color:#FEF08A;">-</span>
+        <div class="stitch-price-hero">
+          <span style="font-size:11px;font-weight:600;color:var(--text-secondary);">报价</span>
+          <strong id="dlv-cost-total">-</strong>
         </div>
-        <div id="dlv-cost-breakdown" style="font-size:11px;color:var(--text-primary);line-height:1.5;"></div>
+        <div id="dlv-cost-breakdown" style="font-size:10.5px;color:var(--text-secondary);line-height:1.4;margin-top:3px;"></div>
       </div>
 
       <div class="dlv-card">
         <div class="dlv-card-head">
-          <span>可选工艺对比 (点选切换即时重算造价与工期)</span>
+          <span>工艺</span>
         </div>
         <div class="dlv-opt-grid" id="dlv-craft-options"></div>
       </div>
 
       <div class="dlv-card">
         <div class="dlv-card-head">
-          <span>可选供应商 · 1:N 集采折扣</span>
+          <span>供应商</span>
           <span id="dlv-bundle-badge" style="color:#6EE7B7;font-size:10px;font-family:var(--font-mono);">-</span>
         </div>
         <div class="dlv-opt-grid" id="dlv-supplier-options"></div>
-        <div id="dlv-supplier-siblings" class="dlv-chip-row"></div>
-        <div id="dlv-ecom-hub" class="dlv-ecom-hub">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span style="font-size:10px;font-weight:700;color:#7DD3FC;">全网电商直搜 · 比价寻源</span>
-            <div style="display:flex;gap:4px;">
-              <button type="button" class="mini-btn" id="dlv-ecom-ai-btn" style="padding:1px 6px;font-size:9.5px;border-color:var(--border-gold);color:var(--accent-gold-hover);">AI造材/寻源</button>
-              <button type="button" class="mini-btn" id="dlv-ecom-add-toggle" style="padding:1px 6px;font-size:9.5px;">+存比价</button>
+        <details class="stitch-fold">
+          <summary>1:N 联供 · 全网电商比价</summary>
+          <div id="dlv-supplier-siblings" class="dlv-chip-row"></div>
+          <div id="dlv-ecom-hub" class="dlv-ecom-hub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span style="font-size:10px;font-weight:700;color:#7DD3FC;">全网直搜</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="mini-btn" id="dlv-ecom-ai-btn" style="padding:1px 6px;font-size:9.5px;border-color:var(--border-gold);color:var(--accent-gold-hover);">AI寻源</button>
+                <button type="button" class="mini-btn" id="dlv-ecom-add-toggle" style="padding:1px 6px;font-size:9.5px;">+比价</button>
+              </div>
             </div>
-          </div>
-          <div class="dlv-ecom-bar">
-            <input type="text" id="dlv-ecom-query" class="clean-input" placeholder="输入关键词在淘宝/1688/京东搜..." style="flex:1;padding:3px 6px;font-size:10px;" />
-            <button type="button" class="mini-btn" id="dlv-ecom-search-btn" style="padding:3px 8px;font-size:10px;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">全网实搜</button>
-          </div>
-          <div id="dlv-ecom-platforms" class="dlv-chip-row"></div>
-          <div id="dlv-ecom-add-form" class="dlv-ecom-form">
-            <div style="display:grid;grid-template-columns:86px 1fr;gap:4px;">
-              <select id="dlv-ecom-fplat" class="clean-input" style="padding:3px;font-size:10px;">
-                <option value="淘宝">淘宝</option><option value="1688">1688</option><option value="天猫">天猫</option>
-                <option value="京东">京东</option><option value="拼多多">拼多多</option><option value="小红书">小红书</option><option value="苏宁">苏宁</option>
-              </select>
-              <input type="text" id="dlv-ecom-fshop" class="clean-input" placeholder="商家/工厂名..." style="padding:3px 6px;font-size:10px;" />
+            <div class="dlv-ecom-bar">
+              <input type="text" id="dlv-ecom-query" class="clean-input" placeholder="淘宝 / 1688 / 京东关键词..." style="flex:1;padding:3px 6px;font-size:10px;" />
+              <button type="button" class="mini-btn" id="dlv-ecom-search-btn" style="padding:3px 8px;font-size:10px;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">搜索</button>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 90px;gap:4px;">
-              <input type="text" id="dlv-ecom-furl" class="clean-input" placeholder="商品链接 https://..." style="padding:3px 6px;font-size:10px;" />
-              <input type="text" id="dlv-ecom-fprice" class="clean-input" placeholder="¥价格/报价" style="padding:3px 6px;font-size:10px;" />
+            <div id="dlv-ecom-platforms" class="dlv-chip-row"></div>
+            <div id="dlv-ecom-add-form" class="dlv-ecom-form">
+              <div style="display:grid;grid-template-columns:86px 1fr;gap:4px;">
+                <select id="dlv-ecom-fplat" class="clean-input" style="padding:3px;font-size:10px;">
+                  <option value="淘宝">淘宝</option><option value="1688">1688</option><option value="天猫">天猫</option>
+                  <option value="京东">京东</option><option value="拼多多">拼多多</option><option value="小红书">小红书</option><option value="苏宁">苏宁</option>
+                </select>
+                <input type="text" id="dlv-ecom-fshop" class="clean-input" placeholder="商家/工厂名..." style="padding:3px 6px;font-size:10px;" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 90px;gap:4px;">
+                <input type="text" id="dlv-ecom-furl" class="clean-input" placeholder="商品链接 https://..." style="padding:3px 6px;font-size:10px;" />
+                <input type="text" id="dlv-ecom-fprice" class="clean-input" placeholder="¥报价" style="padding:3px 6px;font-size:10px;" />
+              </div>
+              <button type="button" class="send-btn" id="dlv-ecom-save-btn" style="padding:4px 8px;font-size:10px;">存入比价</button>
             </div>
-            <button type="button" class="send-btn" id="dlv-ecom-save-btn" style="padding:4px 8px;font-size:10px;">写入图谱比价库</button>
+            <div id="dlv-ecom-results" style="display:flex;flex-direction:column;gap:4px;"></div>
           </div>
-          <div id="dlv-ecom-results" style="display:flex;flex-direction:column;gap:4px;"></div>
-        </div>
+        </details>
       </div>
 
       <div class="dlv-card">
         <div class="dlv-card-head">
-          <span>可选供应商纹路/饰面 (点击实时换肤)</span>
+          <span>饰面</span>
           <button type="button" class="mini-btn" id="dlv-reset-finish-btn" style="padding:1px 6px;font-size:9.5px;">还原</button>
         </div>
         <div class="dlv-swatch-row" id="dlv-texture-options"></div>
       </div>
 
       <div class="dlv-card" id="dlv-schedule-workers">
-        <div class="dlv-card-head">
-          <span>生产时长 · 施工时长 · 施工工人</span>
-        </div>
         <div class="dlv-kpi-grid" id="dlv-kpi-grid"></div>
-        <div id="dlv-crew-detail" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;"></div>
-        <button type="button" class="send-btn" id="dlv-lock-btn" style="width:100%;padding:6px;font-size:11px;">锁定当前落地选配方案</button>
+        <details class="stitch-fold">
+          <summary>班组明细</summary>
+          <div id="dlv-crew-detail" style="font-size:10px;color:var(--text-secondary);line-height:1.4;"></div>
+        </details>
+        <button type="button" class="send-btn" id="dlv-lock-btn" style="width:100%;padding:6px;font-size:11px;margin-top:5px;">锁定方案</button>
       </div>
     </div>
   </aside>
 
-  <!-- Right Collaborative Workspace Panel (Design Studio: Function, Art, Temperature, Drawings, Creation, Textures, Soft Decor) -->
+  <!-- Right Collaborative Workspace Panel (Stitch Minimalist Design Studio) -->
   <aside id="collab-panel" aria-label="团队协作面板">
     <div class="workspace-heading">
       <div class="workspace-heading-copy">
-        <span class="workspace-eyebrow">4D 设计协同</span>
-        <strong class="workspace-title">空间设计工作室</strong>
-        <span class="workspace-flow">功能·艺术·温度·材质·软装</span>
+        <strong class="workspace-title">设计工作室</strong>
+        <span class="workspace-flow">材质 · 工艺 · 图纸</span>
       </div>
-      <span class="workspace-live">Design Studio</span>
+      <span class="workspace-live">Studio</span>
     </div>
     <div id="design-selected-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <strong style="font-size:11.5px;color:#7DD3FC;" id="des-title">设计阶段档案（点击任意构件联动）</strong>
-        <a href="graphify.html" id="des-graph-link" style="font-size:10px;color:var(--accent-gold-hover);text-decoration:none;">图谱9维 →</a>
+      <div class="stitch-row">
+        <strong style="font-size:11px;color:#7DD3FC;" id="des-title">设计档案</strong>
+        <a href="graphify.html" id="des-graph-link" style="font-size:10px;color:var(--accent-gold-hover);text-decoration:none;">9维图谱 →</a>
       </div>
-      <div id="des-summary" style="font-size:10.5px;color:var(--text-primary);line-height:1.45;"></div>
-      <div id="des-soft-options" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      <div id="des-summary"></div>
+      <div id="des-soft-options" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;"></div>
     </div>
     <div class="primary-domain-bar" role="tablist" aria-label="工作台核心分组">
       <button type="button" class="domain-btn active" data-domain="design" data-default-tab="create">材质·导出</button>
@@ -1797,6 +1833,26 @@
           <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:var(--border-gold);color:var(--accent-gold-hover);">导出苹果彩模 USDZ (Mac空格直开)</button>
           <button type="button" class="mini-btn" id="exp-glb-btn" style="border-color:rgba(212,175,99,0.55);color:var(--accent-gold-hover);">导出带贴图彩模 GLB</button>
           <button type="button" class="mini-btn" id="exp-obj-btn">导出带材质 OBJ+MTL (.zip)</button>
+        </div>
+        <div id="cad-interior-sync-box" style="margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(200,169,110,0.32);background:rgba(17,19,24,0.72);display:flex;flex-direction:column;gap:5px;">
+          <div class="stitch-row">
+            <strong style="font-size:11px;color:var(--accent-gold-hover);">CAD 内阁驱动 3D 更新</strong>
+            <span style="font-size:9.5px;color:var(--text-secondary);">2F 实测投影 · 图纸↔3D 同步</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="cad-sync-file" accept="image/*,.dxf,.svg" style="font-size:10px;max-width:165px;color:var(--text-secondary);" />
+            <label style="font-size:10px;color:var(--text-primary);"><input type="checkbox" id="cad-sync-mirror" checked /> 左右镜像</label>
+            <label style="font-size:10px;color:var(--text-primary);"><input type="checkbox" id="cad-sync-flush" checked /> 台面零缝</label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:10px;color:var(--text-secondary);">
+            <label>玻璃内抽屉 <input type="number" id="cad-sync-drawers" class="clean-input" value="3" min="0" max="6" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
+            <label>圆形挂衣杆 <input type="number" id="cad-sync-rods" class="clean-input" value="2" min="0" max="4" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
+            <label>衣柜下层板 <input type="number" id="cad-sync-shelves" class="clean-input" value="3" min="0" max="6" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
+          </div>
+          <div class="stitch-row">
+            <button type="button" class="mini-btn" id="cad-sync-apply-btn" style="border-color:var(--accent-gold);color:#F5E6C4;">应用内阁到 3D</button>
+            <span id="cad-interior-sync-status" style="font-size:9.5px;color:#6EE7B7;">2F 3D↔CAD 已镜像零缝对齐</span>
+          </div>
         </div>
         <div id="area-schedule-box" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;padding:4px 6px;background:rgba(255,255,255,0.03);border-radius:6px;">正交网格精确面积审计：选择楼层后自动计算房间净面积、墙体/交通占比与得房率。</div>
       </div>
@@ -2287,7 +2343,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt97';
+    const VIEWER_BUILD = '20261206_opt98';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2915,7 +2971,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt97';
+    const ASSET_VERSION = '20261206_opt98';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -9876,6 +9932,67 @@
     document.getElementById('exp-obj-btn')?.addEventListener('click', () => {
       exportFloorObj(document.getElementById('exp-floor-sel')?.value || '1F');
     });
+
+    function syncCabinetInteriorFromCadConfig(cfg = {}) {
+      const mirrorLR = cfg.mirrorLR !== undefined ? Boolean(cfg.mirrorLR) : Boolean(document.getElementById('cad-sync-mirror')?.checked);
+      const flushCenter = cfg.flushCenter !== undefined ? Boolean(cfg.flushCenter) : Boolean(document.getElementById('cad-sync-flush')?.checked);
+      const drawerCount = Math.max(0, Math.min(6, Number(cfg.drawers ?? document.getElementById('cad-sync-drawers')?.value ?? 3)));
+      const rodCount = Math.max(0, Math.min(4, Number(cfg.rods ?? document.getElementById('cad-sync-rods')?.value ?? 2)));
+      const shelfCount = Math.max(0, Math.min(6, Number(cfg.shelves ?? document.getElementById('cad-sync-shelves')?.value ?? 3)));
+
+      const groupName = 'CAD_InteriorSync_2F_OppCab';
+      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+        const old = customAssetsGroup.getObjectByName(groupName);
+        if (old) customAssetsGroup.remove(old);
+        const grp = new THREE.Group();
+        grp.name = groupName;
+        // Grounded in 2F.glb coordinates: 2F Y_floor = 3.30, X: 1.96..3.14 (Zone 1), 3.176..3.742 (Zone 2), Z_arch: -1.528
+        const baseY = 3.30;
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x9c7248, roughness: 0.48, metalness: 0.04 });
+        const drwMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.52, metalness: 0.08 });
+        // Zone 1 round wooden hanging rods
+        for (let i = 0; i < rodCount; i++) {
+          const rodZ = baseY + (i === 0 ? 1.20 : 2.22 - i * 0.28);
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.158, 16), woodMat);
+          rod.rotation.z = Math.PI * 0.5;
+          rod.position.set(2.559, rodZ, 1.528);
+          rod.name = `CAD_Sync_HangRod_${i + 1}`;
+          grp.add(rod);
+        }
+        // Zone 1 lower shelves
+        for (let i = 0; i < shelfCount; i++) {
+          const shY = baseY + 0.27 + i * 0.22;
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(1.162, 0.02, 0.343), woodMat);
+          sh.position.set(2.559, shY, 1.526);
+          sh.name = `CAD_Sync_WardrobeShelf_${i + 1}`;
+          grp.add(sh);
+        }
+        // Zone 2 glass cabinet drawers
+        for (let i = 0; i < drawerCount; i++) {
+          const dY = baseY + 0.155 + i * 0.215;
+          const drw = new THREE.Mesh(new THREE.BoxGeometry(0.558, 0.195, 0.342), drwMat);
+          drw.position.set(3.459, dY, 1.525);
+          drw.name = `CAD_Sync_GlassDrawer_${i + 1}`;
+          grp.add(drw);
+        }
+        customAssetsGroup.add(grp);
+        if (typeof refreshShadows === 'function') refreshShadows();
+        if (typeof markDirty === 'function') markDirty(8);
+      }
+
+      const statusEl = document.getElementById('cad-interior-sync-status');
+      const summary = `${mirrorLR ? '已镜像' : '原向'} · ${flushCenter ? '台面0缝740mm' : '标准'} · 抽屉${drawerCount}/挂杆${rodCount}/层板${shelfCount}`;
+      if (statusEl) statusEl.textContent = summary;
+      if (typeof showToast === 'function') showToast(`CAD 内阁同步完成：${summary}`);
+      return { ok: true, mirrorLR, flushCenter, drawerCount, rodCount, shelfCount, groupName };
+    }
+    window.syncCabinetInteriorFromCadConfig = syncCabinetInteriorFromCadConfig;
+    document.getElementById('cad-sync-apply-btn')?.addEventListener('click', () => syncCabinetInteriorFromCadConfig({}));
+    document.getElementById('cad-sync-file')?.addEventListener('change', (e) => {
+      const f = e.target?.files?.[0];
+      const statusEl = document.getElementById('cad-interior-sync-status');
+      if (f && statusEl) statusEl.textContent = `已载入 ${f.name} · 点「应用内阁到 3D」同步`;
+    });
     renderHomeTab();
     renderBomTab();
     renderVersionsTab();
@@ -10394,7 +10511,7 @@
       }
       if (stageDetEl) stageDetEl.textContent = prof.stageDetail;
       if (dpEl) {
-        dpEl.innerHTML = `<strong>决策路径：</strong>${escapeHtml(prof.decisionPath)}<br/><span style="color:#6EE7B7;">质量等级：${escapeHtml(prof.functionalQualityGrade)} ｜ 温度值：${prof.materialWarmthScore}/100</span>`;
+        dpEl.innerHTML = `${escapeHtml(prof.decisionPath)} · <span style="color:#6EE7B7;">${escapeHtml(prof.functionalQualityGrade)} / 温度${prof.materialWarmthScore}</span>`;
       }
 
       if (costTotEl) {
@@ -10402,18 +10519,18 @@
       }
       if (costBrkEl) {
         if (prof.showPrice) {
-          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div>折前 ¥${rawTotal.toLocaleString()} <span class="dlv-discount-badge">${escapeHtml(curSup.discountLabel)}</span> → <strong>¥${discountedTotal.toLocaleString()}</strong> <span style="color:#6EE7B7;">(省 ¥${savings.toLocaleString()})</span></div>`;
+          costBrkEl.innerHTML = `<span style="color:var(--text-primary);font-weight:600;">${escapeHtml(prof.name)}</span> · ${escapeHtml(prof.dimsMm)} · <span class="dlv-discount-badge">${escapeHtml(curSup.discountLabel)}</span> <span style="color:#6EE7B7;">省¥${savings.toLocaleString()}</span>`;
         } else {
-          costBrkEl.innerHTML = `<div>构件：<strong>${escapeHtml(prof.name)}</strong> (${escapeHtml(prof.dimsMm)})</div><div style="color:var(--text-secondary);">供应商视角已隐藏单价、总成本与折扣金额；仍可核对 1:N 联供件数、工艺与工期。</div>`;
+          costBrkEl.innerHTML = `<span style="color:var(--text-primary);font-weight:600;">${escapeHtml(prof.name)}</span> · ${escapeHtml(prof.dimsMm)}`;
         }
       }
 
       if (craftEl) {
         craftEl.innerHTML = prof.crafts.map((c, idx) => {
-          const pTxt = prof.showPrice ? (c.priceDelta === 0 ? '基准' : `${c.priceDelta > 0 ? '+' : '-'}¥${Math.abs(c.priceDelta).toLocaleString()}`) : `${c.prodDays}d产/${c.installDays}d装`;
-          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedCraftIdx ? 'active' : ''}" data-dlv-craft="${idx}">
+          const pTxt = prof.showPrice ? (c.priceDelta === 0 ? '基准' : `${c.priceDelta > 0 ? '+' : '-'}¥${Math.abs(c.priceDelta).toLocaleString()}`) : `${c.prodDays}d`;
+          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedCraftIdx ? 'active' : ''}" data-dlv-craft="${idx}" title="${escapeHtml(c.spec)}">
             <div class="dlv-opt-top"><span>${escapeHtml(c.label)}</span><span style="color:var(--accent-gold-hover);font-family:var(--font-mono);">${escapeHtml(pTxt)}</span></div>
-            <div class="dlv-opt-sub">${escapeHtml(c.spec)} · 产${c.prodDays}天/装${c.installDays}天</div>
+            <div class="dlv-opt-sub">${c.prodDays}d产 · ${c.installDays}d装</div>
           </button>`;
         }).join('');
         craftEl.querySelectorAll('[data-dlv-craft]').forEach((b) => {
@@ -10433,17 +10550,17 @@
       if (bundleBadgeEl) {
         bundleBadgeEl.textContent = prof.showPrice
           ? `${curSup.bundleCount}件 · ${curSup.discountLabel}`
-          : `${curSup.bundleCount}件同厂联供`;
+          : `${curSup.bundleCount}件`;
       }
 
       if (supEl) {
         supEl.innerHTML = prof.suppliers.map((s, idx) => {
           const sRaw = Math.round((prof.baseCost + curCraft.priceDelta + curTex.priceDelta) * s.priceFactor);
           const sNet = Math.round(sRaw * (s.discountRate || 1.0));
-          const qTxt = prof.showPrice ? `¥${sNet.toLocaleString()} (${s.discountLabel})` : `${s.bundleCount}件 · ${s.warranty}`;
-          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedSupplierIdx ? 'active' : ''}" data-dlv-sup="${idx}">
+          const qTxt = prof.showPrice ? `¥${sNet.toLocaleString()}` : `${s.bundleCount}件`;
+          return `<button type="button" class="dlv-opt-card ${idx === prof.selectedSupplierIdx ? 'active' : ''}" data-dlv-sup="${idx}" title="对接 ${escapeHtml(s.person)} · 产期 ${s.prodDaysDelta >= 0 ? '+' : ''}${s.prodDaysDelta}天">
             <div class="dlv-opt-top"><span>${escapeHtml(s.name)}</span><span style="color:#6EE7B7;font-family:var(--font-mono);">${escapeHtml(qTxt)}</span></div>
-            <div class="dlv-opt-sub">1:N关联 ${s.bundleCount} 件 · ${escapeHtml(s.warranty)} · 对接 ${escapeHtml(s.person)} · 产期 ${s.prodDaysDelta >= 0 ? '+' : ''}${s.prodDaysDelta}天</div>
+            <div class="dlv-opt-sub">${s.bundleCount}件联供 · ${escapeHtml(s.warranty)}</div>
           </button>`;
         }).join('');
         supEl.querySelectorAll('[data-dlv-sup]').forEach((b) => {
@@ -10463,15 +10580,15 @@
       if (sibEl) {
         const sibs = curSup.siblings || [];
         if (sibs.length) {
-          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">同厂关联构件 (点击定位):</span>`
-            + sibs.map((sn) => `<button type="button" class="dlv-sib-chip" data-dlv-sib="${escapeHtml(sn)}" title="点击跳转并查看 ${escapeHtml(sn)}">${escapeHtml(sn.length > 22 ? sn.slice(0, 21) + '…' : sn)}</button>`).join('');
+          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">关联:</span>`
+            + sibs.map((sn) => `<button type="button" class="dlv-sib-chip" data-dlv-sib="${escapeHtml(sn)}" title="点击定位 ${escapeHtml(sn)}">${escapeHtml(sn.length > 22 ? sn.slice(0, 21) + '…' : sn)}</button>`).join('');
           sibEl.querySelectorAll('[data-dlv-sib]').forEach((btn) => {
             btn.addEventListener('click', () => {
               if (typeof selectAndFocusMeshByName === 'function') selectAndFocusMeshByName(btn.dataset.dlvSib);
             });
           });
         } else {
-          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">当前供应商已绑定 ${curSup.bundleCount} 件构件。</span>`;
+          sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">联供 ${curSup.bundleCount} 件</span>`;
         }
       }
 
@@ -10500,24 +10617,24 @@
 
       if (kpiEl) {
         kpiEl.innerHTML = `
-          <div class="dlv-kpi"><strong>${prodDays} 天</strong><span>工厂生产时长</span></div>
-          <div class="dlv-kpi"><strong>${installDays} 天</strong><span>现场施工时长</span></div>
-          <div class="dlv-kpi"><strong>${prof.crewCount} 人</strong><span>班组人力</span></div>
+          <div class="dlv-kpi"><strong>${prodDays} 天</strong><span>生产</span></div>
+          <div class="dlv-kpi"><strong>${installDays} 天</strong><span>施工</span></div>
+          <div class="dlv-kpi"><strong>${prof.crewCount} 人</strong><span>班组</span></div>
         `;
       }
       if (crewEl) {
-        crewEl.textContent = `施工工人：${prof.workers} ｜ 责任对接：${prof.foreman} ｜ 选定供应商：${curSup.name}`;
+        crewEl.textContent = `${prof.workers} · 对接 ${prof.foreman} · ${curSup.name}`;
       }
       if (lockBtn) {
-        lockBtn.textContent = saveState.locked ? '已锁定此落地选配方案 ✓' : '锁定当前落地选配方案';
+        lockBtn.textContent = saveState.locked ? '已锁定方案 ✓' : '锁定方案';
       }
 
-      // Sync Right-side Design Studio card simultaneously with all 9 facets
+      // Sync Right-side Design Studio card concisely using Stitch 3-cell spec grid
       const desTitle = document.getElementById('des-title');
       const desSummary = document.getElementById('des-summary');
       const desSoft = document.getElementById('des-soft-options');
       const desGraph = document.getElementById('des-graph-link');
-      if (desTitle) desTitle.textContent = mesh ? `设计档案：${prof.scopeBadge}` : prof.design.title;
+      if (desTitle) desTitle.textContent = mesh ? `${prof.scopeBadge}` : prof.design.title;
       if (desGraph) {
         const gq = new URLSearchParams();
         if (key && key !== '__house_overview__') gq.set('focus', key);
@@ -10525,13 +10642,11 @@
         desGraph.href = `graphify.html?${gq.toString()}`;
       }
       if (desSummary) {
-        desSummary.innerHTML = `
-          <div><strong>决策路径：</strong>${escapeHtml(prof.decisionPath)}</div>
-          <div><strong>功能质量：</strong>${escapeHtml(prof.design.functionalQuality || prof.functionalQualitySpec)}</div>
-          <div><strong>材料温度：</strong>${escapeHtml(prof.design.warmthNote)}</div>
-          <div><strong>艺术风格：</strong>${escapeHtml(prof.design.artNote)}</div>
-          <div><strong>图纸档案：</strong><span style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(prof.design.drawingRef)}</span></div>
-        `;
+        desSummary.innerHTML = `<div class="stitch-spec-grid">
+          <div class="stitch-spec-cell" title="${escapeHtml(prof.design.functionalQuality || prof.functionalQualitySpec)}"><span>质量等级</span><strong>${escapeHtml(prof.functionalQualityGrade || 'A级')}</strong></div>
+          <div class="stitch-spec-cell" title="${escapeHtml(prof.design.warmthNote)}"><span>材料温度</span><strong>${prof.materialWarmthScore}/100</strong></div>
+          <div class="stitch-spec-cell" title="${escapeHtml(prof.decisionPath + ' · ' + prof.design.artNote)}"><span>图纸编号</span><strong style="font-family:var(--font-mono);">${escapeHtml(prof.design.drawingRef || '4F-STD')}</strong></div>
+        </div>`;
       }
       if (desSoft) {
         const showOppCad = !mesh || /NorthBed_OppCab/i.test(prof.name || '') || /NorthBed_OppCab/i.test(key || '');

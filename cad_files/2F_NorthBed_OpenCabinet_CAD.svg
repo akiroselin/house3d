@@ -1,145 +1,341 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1020" width="1440" height="1020">
-<rect width="1440" height="1020" fill="#0B111E"/>
-<rect x="24" y="24" width="1392" height="972" fill="none" stroke="#334155" stroke-width="2"/>
-<text x="48" y="58" fill="#F8FAFC" font-family="PingFang SC, Helvetica, sans-serif" font-size="21" font-weight="700">2F 次卧开放柜 + 弧拱尖水滴石材端景 CAD 施工图（与 3D 模型 2F.glb 1:1 严格一致）</text>
-<text x="48" y="82" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="12.5">REF: 2F_NorthBed_OppCab | W=4557 D=400/210 H=2485/2830 mm | ONYX SPIRE Z=862..2080mm (W=436) | COUNTER 580mm</text>
-<text x="90" y="102" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="13.5" font-weight="700">一、平面定位图 PLAN VIEW (D=400mm · R90mm 弧转东侧前移跌级壁板 D=210mm + 1040×302mm 换鞋卡座)</text>
-<rect x="90.0" y="87.0" width="711.9" height="88.0" fill="rgba(56,189,248,0.08)" stroke="#E2E8F0" stroke-width="1.6"/>
-<rect x="801.9" y="128.4" width="290.6" height="4.8" fill="rgba(228,199,141,0.16)" stroke="#E2E8F0" stroke-width="1.5"/>
-<path d="M 801.9,87.0 Q 807.2,128.4 821.7,128.4" fill="none" stroke="#FBBF24" stroke-width="2.2"/>
-<rect x="842.6" y="62.4" width="228.8" height="66.4" rx="4" fill="rgba(207,168,122,0.22)" stroke="#CFA87A" stroke-width="1.4"/>
-<line x1="358.4" y1="87.0" x2="358.4" y2="175.0" stroke="#64748B" stroke-dasharray="4 3"/>
-<line x1="490.8" y1="87.0" x2="490.8" y2="175.0" stroke="#64748B" stroke-dasharray="4 3"/>
-<line x1="752.6" y1="87.0" x2="752.6" y2="175.0" stroke="#64748B" stroke-dasharray="4 3"/>
-<text x="1115" y="160" fill="#FDE68A" font-family="JetBrains Mono, monospace" font-size="11">主柜 D=400 / 东壁前移 +190</text>
-<text x="90" y="218" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="13.5" font-weight="700">二、正立面图 FRONT ELEVATION (含上封板 Z=2500..2830 · 尖水滴 Z=862..2080 · 580台面 · 东侧画作与矮榻)</text>
-<rect x="90.0" y="102.4" width="1002.5" height="72.6" fill="rgba(148,163,184,0.06)" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4 3"/>
-<rect x="90.0" y="175.0" width="1002.5" height="550.0" fill="rgba(15,23,42,0.78)" stroke="#F8FAFC" stroke-width="2"/>
-<rect x="95.3" y="178.3" width="130.9" height="539.2" fill="rgba(241,245,249,0.06)" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="227.1" y="178.3" width="130.9" height="539.2" fill="rgba(241,245,249,0.06)" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="358.8" y="178.3" width="131.6" height="539.2" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-width="1.5"/>
-<rect x="359.3" y="478.6" width="2.2" height="57.2" fill="#E4C78D"/>
-<line x1="362.8" y1="623.8" x2="486.4" y2="623.8" stroke="#E4C78D" stroke-width="1.5"/>
-<line x1="363.7" y1="625.1" x2="485.6" y2="625.1" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
-<line x1="362.8" y1="520.4" x2="486.4" y2="520.4" stroke="#E4C78D" stroke-width="1.5"/>
-<line x1="363.7" y1="521.7" x2="485.6" y2="521.7" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
-<line x1="362.8" y1="417.0" x2="486.4" y2="417.0" stroke="#E4C78D" stroke-width="1.5"/>
-<line x1="363.7" y1="418.3" x2="485.6" y2="418.3" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
-<line x1="362.8" y1="313.6" x2="486.4" y2="313.6" stroke="#E4C78D" stroke-width="1.5"/>
-<line x1="363.7" y1="314.9" x2="485.6" y2="314.9" stroke="#FDE047" stroke-width="1.0" stroke-dasharray="3 2"/>
-<rect x="490.8" y="175.0" width="261.8" height="550.0" fill="rgba(228,199,141,0.06)" stroke="#E4C78D" stroke-width="1.3"/>
-<path d="M 493.9,717.5 L 540.3,717.5 L 540.3,230.0 L 540.1,226.3 L 539.4,222.6 L 538.2,219.1 L 536.5,215.7 L 534.4,212.6 L 532.0,209.8 L 529.2,207.3 L 526.0,205.2 L 522.7,203.6 L 519.1,202.4 L 515.5,201.6 L 511.7,201.4 L 493.9,201.4 L 493.9,717.5 Z" fill="rgba(207,168,122,0.20)" stroke="#CFA87A" stroke-width="1.4"/>
-<path d="M 703.1,717.5 L 749.6,717.5 L 749.6,201.4 L 731.7,201.4 L 728.0,201.6 L 724.3,202.4 L 720.8,203.6 L 717.4,205.2 L 714.3,207.3 L 711.5,209.8 L 709.1,212.6 L 707.0,215.7 L 705.3,219.1 L 704.1,222.6 L 703.4,226.3 L 703.1,230.0 L 703.1,717.5 Z" fill="rgba(207,168,122,0.20)" stroke="#CFA87A" stroke-width="1.4"/>
-<rect x="549.8" y="194.8" width="143.9" height="343.2" fill="rgba(90,56,34,0.28)" stroke="#A16207" stroke-width="1.1"/>
-<rect x="551.1" y="508.1" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="508.1" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="484.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="484.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="460.6" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="460.6" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="436.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="436.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="413.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="413.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="389.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="389.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="365.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="365.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="341.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="341.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="318.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="318.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="294.2" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="294.2" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="270.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="270.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="246.7" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="246.7" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="551.1" y="223.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="559.9" y="223.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="508.1" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="508.1" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="484.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="484.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="460.6" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="460.6" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="436.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="436.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="413.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="413.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="389.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="389.3" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="365.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="365.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="341.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="341.8" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="318.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="318.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="294.2" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="294.2" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="270.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="270.5" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="246.7" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="246.7" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="675.2" y="223.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<rect x="684.0" y="223.0" width="7.5" height="21.1" fill="rgba(207,168,122,0.35)" stroke="#CFA87A" stroke-width="0.6"/>
-<circle cx="517.2" cy="389.5" r="6.5" fill="#FDE047" stroke="#D4AF63" stroke-width="1.5"/>
-<circle cx="726.2" cy="389.5" r="6.5" fill="#FDE047" stroke="#D4AF63" stroke-width="1.5"/>
-<rect x="557.9" y="535.4" width="127.6" height="5.7" fill="rgba(241,245,249,0.34)" stroke="#F8FAFC" stroke-width="1.5"/>
-<rect x="564.1" y="564.4" width="115.3" height="153.1" fill="rgba(120,76,42,0.42)" stroke="#CFA87A" stroke-width="1.2"/>
-<rect x="558.4" y="543.7" width="5.7" height="173.8" fill="rgba(241,245,249,0.22)" stroke="#E2E8F0" stroke-width="1"/>
-<rect x="679.4" y="543.7" width="5.7" height="173.8" fill="rgba(241,245,249,0.22)" stroke="#E2E8F0" stroke-width="1"/>
-<rect x="564.1" y="543.7" width="115.3" height="22.9" fill="rgba(241,245,249,0.22)" stroke="#E2E8F0" stroke-width="1"/>
-<path d="M 564.1,566.6 L 564.1,590.8 L 564.3,587.6 L 564.9,584.5 L 565.9,581.5 L 567.3,578.7 L 569.1,576.1 L 571.2,573.7 L 573.6,571.6 L 576.2,569.8 L 579.0,568.4 L 582.0,567.4 L 585.1,566.8 L 588.3,566.6 L 588.3,566.6 L 564.1,566.6 Z" fill="rgba(241,245,249,0.22)" stroke="#E2E8F0" stroke-width="1.1"/>
-<path d="M 679.4,566.6 L 679.4,590.8 L 679.2,587.6 L 678.6,584.5 L 677.5,581.5 L 676.1,578.7 L 674.4,576.1 L 672.3,573.7 L 669.9,571.6 L 667.3,569.8 L 664.4,568.4 L 661.4,567.4 L 658.3,566.8 L 655.2,566.6 L 655.2,566.6 L 679.4,566.6 Z" fill="rgba(241,245,249,0.22)" stroke="#E2E8F0" stroke-width="1.1"/>
-<path d="M 570.3,535.4 L 573.8,525.7 L 577.3,516.0 L 580.6,506.3 L 583.7,496.6 L 586.7,486.9 L 589.6,477.2 L 592.3,467.5 L 594.9,457.9 L 597.3,448.2 L 599.6,438.5 L 601.8,428.8 L 603.8,419.1 L 605.7,409.4 L 607.5,399.7 L 609.1,390.0 L 610.6,380.4 L 612.0,370.7 L 613.2,361.0 L 614.3,351.3 L 615.3,341.6 L 616.2,331.9 L 616.9,322.2 L 617.5,312.5 L 618.1,302.9 L 618.5,293.2 L 618.8,283.5 L 619.0,273.8 L 619.1,264.1 L 624.4,264.1 L 624.5,273.8 L 624.7,283.5 L 625.0,293.2 L 625.4,302.9 L 625.9,312.5 L 626.6,322.2 L 627.3,331.9 L 628.2,341.6 L 629.2,351.3 L 630.3,361.0 L 631.5,370.7 L 632.9,380.4 L 634.4,390.0 L 636.0,399.7 L 637.8,409.4 L 639.6,419.1 L 641.7,428.8 L 643.8,438.5 L 646.1,448.2 L 648.6,457.9 L 651.2,467.5 L 653.9,477.2 L 656.7,486.9 L 659.8,496.6 L 662.9,506.3 L 666.2,516.0 L 669.6,525.7 L 673.2,535.4 L 570.3,535.4 Z" fill="none" stroke="#FDE047" stroke-width="2.2" stroke-dasharray="4 2"/>
-<path d="M 573.8,535.4 L 577.3,525.8 L 580.6,516.2 L 583.9,506.6 L 586.9,497.1 L 589.9,487.5 L 592.6,477.9 L 595.3,468.4 L 597.8,458.8 L 600.2,449.2 L 602.4,439.7 L 604.5,430.1 L 606.4,420.5 L 608.2,410.9 L 609.9,401.4 L 611.5,391.8 L 612.9,382.2 L 614.2,372.7 L 615.3,363.1 L 616.4,353.5 L 617.3,344.0 L 618.1,334.4 L 618.7,324.8 L 619.3,315.2 L 619.7,305.7 L 620.0,296.1 L 620.3,286.5 L 620.4,277.0 L 620.4,267.4 L 623.1,267.4 L 623.1,277.0 L 623.2,286.5 L 623.4,296.1 L 623.8,305.7 L 624.2,315.2 L 624.8,324.8 L 625.4,334.4 L 626.2,344.0 L 627.1,353.5 L 628.2,363.1 L 629.3,372.7 L 630.6,382.2 L 632.0,391.8 L 633.6,401.4 L 635.2,410.9 L 637.1,420.5 L 639.0,430.1 L 641.1,439.7 L 643.3,449.2 L 645.7,458.8 L 648.2,468.4 L 650.8,477.9 L 653.6,487.5 L 656.5,497.1 L 659.6,506.6 L 662.8,516.2 L 666.2,525.8 L 669.7,535.4 L 573.8,535.4 Z" fill="rgba(254,240,138,0.30)" stroke="#FEF08A" stroke-width="1.8"/>
-<line x1="596.4" y1="535.4" x2="596.4" y2="492.9" stroke="#FBBF24" stroke-width="2.0"/>
-<circle cx="596.4" cy="492.9" r="4.5" fill="#FBBF24"/>
-<line x1="621.7" y1="535.4" x2="621.7" y2="492.9" stroke="#FBBF24" stroke-width="2.0"/>
-<circle cx="621.7" cy="492.9" r="4.5" fill="#FBBF24"/>
-<line x1="647.0" y1="535.4" x2="647.0" y2="492.9" stroke="#FBBF24" stroke-width="2.0"/>
-<circle cx="647.0" cy="492.9" r="4.5" fill="#FBBF24"/>
-<rect x="752.6" y="175.0" width="49.3" height="550.0" fill="rgba(207,168,122,0.16)" stroke="#CFA87A" stroke-width="1.4"/>
-<rect x="801.9" y="175.0" width="290.6" height="550.0" fill="rgba(248,250,252,0.04)" stroke="#94A3B8" stroke-width="1.3"/>
-<rect x="864.2" y="289.4" width="185.7" height="312.4" fill="rgba(96,165,250,0.10)" stroke="#D4AF63" stroke-width="1.6"/>
-<rect x="842.6" y="633.7" width="228.8" height="79.9" rx="4" fill="rgba(207,168,122,0.22)" stroke="#CFA87A" stroke-width="1.5"/>
-<rect x="845.7" y="713.6" width="222.6" height="10.6" fill="rgba(90,56,34,0.45)" stroke="#94A3B8" stroke-width="1"/>
-<text x="1150" y="218" fill="#7DD3FC" font-family="PingFang SC, sans-serif" font-size="13.5" font-weight="700">三、开放柜剖面 SECTION A-A</text>
-<rect x="1180" y="102.4" width="88.0" height="72.6" fill="rgba(148,163,184,0.08)" stroke="#64748B" stroke-dasharray="3 2"/>
-<rect x="1180" y="175.0" width="88.0" height="550.0" fill="rgba(255,255,255,0.06)" stroke="#F8FAFC" stroke-width="1.8"/>
-<rect x="1251.3" y="535.4" width="16.7" height="5.7" fill="rgba(248,250,252,0.35)" stroke="#F8FAFC"/>
-<rect x="1255.7" y="267.4" width="6.2" height="268.0" fill="rgba(254,240,138,0.28)" stroke="#FDE047"/>
-<text x="1180" y="747.0" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="10.5">D=400 · H=2485/2830 · Z_ONYX=862..2080</text>
-<line x1="90.0" y1="738" x2="90.0" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="358.4" y1="738" x2="358.4" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="90.0" y1="756" x2="358.4" y2="756" stroke="#F87171" stroke-width="1.2"/>
-<text x="224.2" y="778" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1220mm</text>
-<text x="224.2" y="796" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 1: 双开平门衣柜 (400深)</text>
-<line x1="358.4" y1="738" x2="358.4" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="490.8" y1="738" x2="490.8" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="358.4" y1="756" x2="490.8" y2="756" stroke="#F87171" stroke-width="1.2"/>
-<text x="424.6" y="778" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">602mm</text>
-<text x="424.6" y="796" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 2: 长虹玻璃展示柜 (400深)</text>
-<line x1="490.8" y1="738" x2="490.8" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="752.6" y1="738" x2="752.6" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="490.8" y1="756" x2="752.6" y2="756" stroke="#F87171" stroke-width="1.2"/>
-<text x="621.7" y="778" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1190mm</text>
-<text x="621.7" y="796" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 3: 弧翼水滴石材开放柜 (400深)</text>
-<line x1="752.6" y1="738" x2="752.6" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="801.9" y1="738" x2="801.9" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="752.6" y1="756" x2="801.9" y2="756" stroke="#F87171" stroke-width="1.2"/>
-<text x="777.3" y="778" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">224mm</text>
-<text x="777.3" y="796" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 4: 五波纹立柱 (400深)</text>
-<line x1="801.9" y1="738" x2="801.9" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="1092.5" y1="738" x2="1092.5" y2="770" stroke="#F87171" stroke-width="1.2"/>
-<line x1="801.9" y1="756" x2="1092.5" y2="756" stroke="#F87171" stroke-width="1.2"/>
-<text x="947.2" y="778" text-anchor="middle" fill="#FCA5A5" font-family="JetBrains Mono, monospace" font-size="11">1321mm</text>
-<text x="947.2" y="796" text-anchor="middle" fill="#CBD5E1" font-family="PingFang SC, sans-serif" font-size="10">Zone 5: 东侧弧转跌级+画作座榻 (212深)</text>
-<rect x="48" y="832" width="1344" height="134" rx="8" fill="#111827" stroke="#334155" stroke-width="1.4"/>
-<text x="72" y="860" fill="#E4C78D" font-family="PingFang SC, sans-serif" font-size="13.5" font-weight="700">1:1 实测差异对齐与材料参数表 (同步 house/build_4floor_house_3d.py &amp; 2F.glb)</text>
-<text x="72" y="886" fill="#E2E8F0" font-family="PingFang SC, sans-serif" font-size="12">1. Zone 3 弧翼水滴区：212·(1-u)^2.15 尖锥云石坐落于 580×76mm 台面(Z=862..2080mm)，两翼配 110mm 内收拱膝与 2×13 橡木格子阵列。</text>
-<text x="72" y="910" fill="#E2E8F0" font-family="PingFang SC, sans-serif" font-size="12">2. Zone 2 玻璃展示柜：层板净标高 460 / 930 / 1400 / 1870mm（配 24V 3000K 灯槽），右侧带 860..1120mm 香槟玫瑰金竖拉手。</text>
-<text x="72" y="934" fill="#94A3B8" font-family="PingFang SC, sans-serif" font-size="12">3. Zone 5 东侧端景：立柱东侧 R90mm 单曲弧板向前跌级 +190mm 成 210mm 实墙，立面含 844×1420mm 装饰画框及 1040×302×415mm 矮榻。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-358.0 -3430.0 7275.0 5214.0" width="1680" height="1204" style="background:#05070B;">
+<title>2F NorthBed Open Cabinet CAD (2F.glb Projected, Mirrored)</title>
+<text x="0.00" y="-3210.00" font-size="68.0" fill="#38BDF8" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">2F 次卧南墙开放柜 + 内阁大样正立面图 (直接投影自 2F.glb 实测顶点 · 已左右镜像 W=4557 x H=2830mm)</text>
+<text x="0.00" y="-3135.00" font-size="38.0" fill="#94A3B8" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">视角: 站立在 2F 次卧室内正对南墙 (左=东凹龛艺术墙 → 中=弧拱水滴石龛零缝贴合 → 长虹玻璃内3屉3格 → 右=双开门2圆形木挂衣杆+3层板+22mm收口)</text>
+<polyline points="1321.00,-2500.00 4557.00,-2500.00 4557.00,-2830.00 1321.00,-2830.00 1321.00,-2500.00" fill="rgba(148,163,184,0.06)" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="0.00,-2500.00 1321.00,-2500.00 1321.00,-2830.00 0.00,-2830.00 0.00,-2500.00" fill="rgba(148,163,184,0.06)" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="0.00,-2690.00 4557.00,-2690.00 4557.00,-2830.00 0.00,-2830.00 0.00,-2690.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="40.00,-2695.00 4517.00,-2695.00 4517.00,-2710.00 40.00,-2710.00 40.00,-2695.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="0.00,-0.00 1321.00,-0.00 1321.00,-2500.00 0.00,-2500.00 0.00,-0.00" fill="rgba(148,163,184,0.08)" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="80.00,-2470.00 1151.00,-2470.00 1151.00,-2485.00 80.00,-2485.00 80.00,-2470.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="193.50,-560.00 1037.50,-560.00 1037.50,-1980.00 193.50,-1980.00 193.50,-560.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="205.50,-572.00 1025.50,-572.00 1025.50,-1968.00 205.50,-1968.00 205.50,-572.00" fill="rgba(232,121,249,0.08)" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="109.50,-4.00 1121.50,-4.00 1121.50,-52.00 109.50,-52.00 109.50,-4.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="95.50,-52.00 1135.50,-52.00 1135.50,-415.00 95.50,-415.00 95.50,-52.00" fill="rgba(232,121,249,0.12)" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="1321.00,-0.00 1545.00,-0.00 1545.00,-2500.00 1321.00,-2500.00 1321.00,-0.00" fill="rgba(34,211,238,0.05)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1545.00,-0.00 2735.00,-0.00 2735.00,-28.00 1545.00,-28.00 1545.00,-0.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="1545.00,-0.00 2735.00,-0.00 2735.00,-28.00 1545.00,-28.00 1545.00,-0.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1545.00,-28.00 2735.00,-28.00 2735.00,-34.00 1545.00,-34.00 1545.00,-28.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<polyline points="1545.00,-34.00 2735.00,-34.00 2735.00,-2485.00 1545.00,-2485.00 1545.00,-34.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="1778.00,-850.00 2502.00,-850.00 2502.00,-2410.00 1778.00,-2410.00 1778.00,-850.00" fill="rgba(34,211,238,0.05)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2502.00,-850.00 2510.00,-850.00 2510.00,-2410.00 2502.00,-2410.00 2502.00,-850.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1770.00,-850.00 1778.00,-850.00 1778.00,-2410.00 1770.00,-2410.00 1770.00,-850.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1770.00,-2408.00 2510.00,-2408.00 2510.00,-2416.00 1770.00,-2416.00 1770.00,-2408.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1770.00,-836.00 2510.00,-836.00 2510.00,-862.00 1770.00,-862.00 1770.00,-836.00" fill="rgba(250,204,21,0.12)" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1774.00,-824.00 2506.00,-824.00 2506.00,-836.00 1774.00,-836.00 1774.00,-824.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2482.00,-34.00 2508.00,-34.00 2508.00,-824.00 2482.00,-824.00 2482.00,-34.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1772.00,-34.00 1798.00,-34.00 1798.00,-824.00 1772.00,-824.00 1772.00,-34.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1798.00,-720.00 2482.00,-720.00 2482.00,-824.00 1798.00,-824.00 1798.00,-720.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1798.00,-34.00 2482.00,-34.00 2482.00,-730.00 1798.00,-730.00 1798.00,-34.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2510.00,-34.00 2510.00,-2250.00 2511.10,-2275.30 2519.90,-2299.80 2527.40,-2322.10 2548.10,-2347.50 2575.00,-2374.50 2721.00,-2374.50 2560.90,-2347.50 2536.90,-2322.10 2519.90,-2299.80 2514.40,-2275.30 2510.00,-2250.00 2721.00,-34.00 2510.00,-34.00" fill="rgba(34,211,238,0.06)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1559.00,-34.00 1770.00,-2250.00 1765.60,-2275.30 1760.10,-2299.80 1743.10,-2322.10 1719.10,-2347.50 1559.00,-2374.50 1705.00,-2374.50 1731.90,-2347.50 1752.60,-2322.10 1760.10,-2299.80 1768.90,-2275.30 1770.00,-2250.00 1770.00,-34.00 1559.00,-34.00" fill="rgba(34,211,238,0.06)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2482.00,-610.00 2481.10,-624.40 2478.20,-638.50 2473.60,-652.10 2467.30,-665.00 2459.30,-677.00 2449.80,-687.80 2439.00,-697.30 2414.10,-708.40 2372.00,-719.10 2482.00,-719.10 2427.00,-708.40 2439.00,-697.30 2449.80,-687.80 2459.30,-677.00 2467.30,-665.00 2473.60,-652.10 2478.20,-638.50 2481.10,-624.40 2482.00,-610.00 2482.00,-610.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1798.00,-610.00 1798.90,-624.40 1801.80,-638.50 1806.40,-652.10 1812.70,-665.00 1820.70,-677.00 1830.20,-687.80 1841.00,-697.30 1853.00,-708.40 1798.00,-719.10 1908.00,-719.10 1865.90,-708.40 1841.00,-697.30 1830.20,-687.80 1820.70,-677.00 1812.70,-665.00 1806.40,-652.10 1801.80,-638.50 1798.90,-624.40 1798.00,-610.00 1798.00,-610.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1848.00,-862.00 1868.70,-906.00 1888.50,-950.10 1907.50,-994.10 1925.60,-1038.10 1942.90,-1082.20 1959.40,-1126.20 1975.00,-1170.20 1989.80,-1214.30 2003.90,-1258.30 2017.10,-1302.40 2029.50,-1346.40 2041.20,-1390.40 2052.00,-1434.50 2062.10,-1478.50 2071.40,-1522.50 2080.00,-1566.60 2087.80,-1610.60 2094.80,-1654.60 2101.20,-1698.70 2106.80,-1742.70 2111.70,-1786.80 2115.90,-1830.80 2119.50,-1874.80 2122.40,-1918.90 2124.60,-1962.90 2126.30,-2006.90 2127.30,-2051.00 2127.90,-2095.00 2152.10,-2095.00 2152.70,-2051.00 2153.70,-2006.90 2155.40,-1962.90 2157.60,-1918.90 2160.50,-1874.80 2164.10,-1830.80 2168.30,-1786.80 2173.20,-1742.70 2178.80,-1698.70 2185.20,-1654.60 2192.20,-1610.60 2200.00,-1566.60 2208.60,-1522.50 2217.90,-1478.50 2228.00,-1434.50 2238.80,-1390.40 2250.50,-1346.40 2262.90,-1302.40 2276.10,-1258.30 2290.20,-1214.30 2305.00,-1170.20 2320.60,-1126.20 2337.10,-1082.20 2354.40,-1038.10 2372.60,-994.10 2391.50,-950.10 2411.30,-906.00 2432.00,-862.00 1848.00,-862.00" fill="rgba(248,113,113,0.10)" stroke="#F87171" stroke-width="1.1" />
+<polyline points="1864.00,-862.00 1884.30,-905.50 1903.80,-949.00 1922.40,-992.50 1940.20,-1036.00 1957.10,-1079.50 1973.20,-1123.00 1988.50,-1166.50 2003.00,-1210.00 2016.70,-1253.50 2029.60,-1297.00 2041.70,-1340.50 2052.90,-1384.00 2063.40,-1427.50 2073.20,-1471.00 2082.10,-1514.50 2090.30,-1558.00 2097.80,-1601.50 2104.50,-1645.00 2110.50,-1688.50 2115.70,-1732.00 2120.30,-1775.50 2124.20,-1819.00 2127.30,-1862.50 2129.90,-1906.00 2131.80,-1949.50 2133.10,-1993.00 2133.80,-2036.50 2134.00,-2080.00 2146.00,-2080.00 2146.20,-2036.50 2146.90,-1993.00 2148.20,-1949.50 2150.10,-1906.00 2152.70,-1862.50 2155.80,-1819.00 2159.70,-1775.50 2164.30,-1732.00 2169.50,-1688.50 2175.50,-1645.00 2182.20,-1601.50 2189.70,-1558.00 2197.90,-1514.50 2206.80,-1471.00 2216.60,-1427.50 2227.10,-1384.00 2238.30,-1340.50 2250.40,-1297.00 2263.30,-1253.50 2277.00,-1210.00 2291.50,-1166.50 2306.80,-1123.00 2322.90,-1079.50 2339.80,-1036.00 2357.60,-992.50 2376.20,-949.00 2395.70,-905.50 2416.00,-862.00 1864.00,-862.00" fill="rgba(250,204,21,0.18)" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="2462.00,-890.00 2496.00,-890.00 2496.00,-986.00 2462.00,-986.00 2462.00,-890.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-890.00 2456.00,-890.00 2456.00,-986.00 2422.00,-986.00 2422.00,-890.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-998.00 2496.00,-998.00 2496.00,-1094.00 2462.00,-1094.00 2462.00,-998.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-998.00 2456.00,-998.00 2456.00,-1094.00 2422.00,-1094.00 2422.00,-998.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1106.00 2496.00,-1106.00 2496.00,-1202.00 2462.00,-1202.00 2462.00,-1106.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1106.00 2456.00,-1106.00 2456.00,-1202.00 2422.00,-1202.00 2422.00,-1106.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1214.00 2496.00,-1214.00 2496.00,-1310.00 2462.00,-1310.00 2462.00,-1214.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1214.00 2456.00,-1214.00 2456.00,-1310.00 2422.00,-1310.00 2422.00,-1214.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1322.00 2496.00,-1322.00 2496.00,-1418.00 2462.00,-1418.00 2462.00,-1322.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1322.00 2456.00,-1322.00 2456.00,-1418.00 2422.00,-1418.00 2422.00,-1322.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1430.00 2496.00,-1430.00 2496.00,-1526.00 2462.00,-1526.00 2462.00,-1430.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1430.00 2456.00,-1430.00 2456.00,-1526.00 2422.00,-1526.00 2422.00,-1430.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1538.00 2496.00,-1538.00 2496.00,-1634.00 2462.00,-1634.00 2462.00,-1538.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1538.00 2456.00,-1538.00 2456.00,-1634.00 2422.00,-1634.00 2422.00,-1538.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1646.00 2496.00,-1646.00 2496.00,-1742.00 2462.00,-1742.00 2462.00,-1646.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1646.00 2456.00,-1646.00 2456.00,-1742.00 2422.00,-1742.00 2422.00,-1646.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1754.00 2496.00,-1754.00 2496.00,-1850.00 2462.00,-1850.00 2462.00,-1754.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1754.00 2456.00,-1754.00 2456.00,-1850.00 2422.00,-1850.00 2422.00,-1754.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1862.00 2496.00,-1862.00 2496.00,-1958.00 2462.00,-1958.00 2462.00,-1862.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1862.00 2456.00,-1862.00 2456.00,-1958.00 2422.00,-1958.00 2422.00,-1862.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-1970.00 2496.00,-1970.00 2496.00,-2066.00 2462.00,-2066.00 2462.00,-1970.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-1970.00 2456.00,-1970.00 2456.00,-2066.00 2422.00,-2066.00 2422.00,-1970.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-2078.00 2496.00,-2078.00 2496.00,-2174.00 2462.00,-2174.00 2462.00,-2078.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-2078.00 2456.00,-2078.00 2456.00,-2174.00 2422.00,-2174.00 2422.00,-2078.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2462.00,-2186.00 2496.00,-2186.00 2496.00,-2282.00 2462.00,-2282.00 2462.00,-2186.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2422.00,-2186.00 2456.00,-2186.00 2456.00,-2282.00 2422.00,-2282.00 2422.00,-2186.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-890.00 1862.00,-890.00 1862.00,-986.00 1828.00,-986.00 1828.00,-890.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-890.00 1822.00,-890.00 1822.00,-986.00 1788.00,-986.00 1788.00,-890.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-998.00 1862.00,-998.00 1862.00,-1094.00 1828.00,-1094.00 1828.00,-998.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-998.00 1822.00,-998.00 1822.00,-1094.00 1788.00,-1094.00 1788.00,-998.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1106.00 1862.00,-1106.00 1862.00,-1202.00 1828.00,-1202.00 1828.00,-1106.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1106.00 1822.00,-1106.00 1822.00,-1202.00 1788.00,-1202.00 1788.00,-1106.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1214.00 1862.00,-1214.00 1862.00,-1310.00 1828.00,-1310.00 1828.00,-1214.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1214.00 1822.00,-1214.00 1822.00,-1310.00 1788.00,-1310.00 1788.00,-1214.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1322.00 1862.00,-1322.00 1862.00,-1418.00 1828.00,-1418.00 1828.00,-1322.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1322.00 1822.00,-1322.00 1822.00,-1418.00 1788.00,-1418.00 1788.00,-1322.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1430.00 1862.00,-1430.00 1862.00,-1526.00 1828.00,-1526.00 1828.00,-1430.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1430.00 1822.00,-1430.00 1822.00,-1526.00 1788.00,-1526.00 1788.00,-1430.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1538.00 1862.00,-1538.00 1862.00,-1634.00 1828.00,-1634.00 1828.00,-1538.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1538.00 1822.00,-1538.00 1822.00,-1634.00 1788.00,-1634.00 1788.00,-1538.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1646.00 1862.00,-1646.00 1862.00,-1742.00 1828.00,-1742.00 1828.00,-1646.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1646.00 1822.00,-1646.00 1822.00,-1742.00 1788.00,-1742.00 1788.00,-1646.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1754.00 1862.00,-1754.00 1862.00,-1850.00 1828.00,-1850.00 1828.00,-1754.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1754.00 1822.00,-1754.00 1822.00,-1850.00 1788.00,-1850.00 1788.00,-1754.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1862.00 1862.00,-1862.00 1862.00,-1958.00 1828.00,-1958.00 1828.00,-1862.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1862.00 1822.00,-1862.00 1822.00,-1958.00 1788.00,-1958.00 1788.00,-1862.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-1970.00 1862.00,-1970.00 1862.00,-2066.00 1828.00,-2066.00 1828.00,-1970.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-1970.00 1822.00,-1970.00 1822.00,-2066.00 1788.00,-2066.00 1788.00,-1970.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-2078.00 1862.00,-2078.00 1862.00,-2174.00 1828.00,-2174.00 1828.00,-2078.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-2078.00 1822.00,-2078.00 1822.00,-2174.00 1788.00,-2174.00 1788.00,-2078.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1828.00,-2186.00 1862.00,-2186.00 1862.00,-2282.00 1828.00,-2282.00 1828.00,-2186.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1788.00,-2186.00 1822.00,-2186.00 1822.00,-2282.00 1788.00,-2282.00 1788.00,-2186.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2607.00,-1380.00 2623.00,-1380.00 2623.00,-1540.00 2607.00,-1540.00 2607.00,-1380.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="2583.00,-1500.00 2647.00,-1500.00 2647.00,-1550.00 2583.00,-1550.00 2583.00,-1500.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="1657.00,-1380.00 1673.00,-1380.00 1673.00,-1540.00 1657.00,-1540.00 1657.00,-1380.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="1633.00,-1500.00 1697.00,-1500.00 1697.00,-1550.00 1633.00,-1550.00 1633.00,-1500.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="2236.00,-862.00 2274.00,-862.00 2274.00,-905.00 2236.00,-905.00 2236.00,-862.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2250.50,-905.00 2259.50,-905.00 2259.50,-1045.00 2250.50,-1045.00 2250.50,-905.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2229.00,-1035.00 2281.00,-1035.00 2281.00,-1075.00 2229.00,-1075.00 2229.00,-1035.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2121.00,-862.00 2159.00,-862.00 2159.00,-905.00 2121.00,-905.00 2121.00,-862.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2135.50,-905.00 2144.50,-905.00 2144.50,-1045.00 2135.50,-1045.00 2135.50,-905.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2114.00,-1035.00 2166.00,-1035.00 2166.00,-1075.00 2114.00,-1075.00 2114.00,-1035.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2006.00,-862.00 2044.00,-862.00 2044.00,-905.00 2006.00,-905.00 2006.00,-862.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2020.50,-905.00 2029.50,-905.00 2029.50,-1045.00 2020.50,-1045.00 2020.50,-905.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="1999.00,-1035.00 2051.00,-1035.00 2051.00,-1075.00 1999.00,-1075.00 1999.00,-1035.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="2735.00,-0.00 3337.00,-0.00 3337.00,-28.00 2735.00,-28.00 2735.00,-0.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="2735.00,-0.00 3337.00,-0.00 3337.00,-28.00 2735.00,-28.00 2735.00,-0.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2735.00,-28.00 3337.00,-28.00 3337.00,-34.00 2735.00,-34.00 2735.00,-28.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<polyline points="3319.00,-34.00 3337.00,-34.00 3337.00,-2485.00 3319.00,-2485.00 3319.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2735.00,-34.00 2753.00,-34.00 2753.00,-2485.00 2735.00,-2485.00 2735.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2735.00,-34.00 3337.00,-34.00 3337.00,-50.00 2735.00,-50.00 2735.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2735.00,-2465.00 3337.00,-2465.00 3337.00,-2485.00 2735.00,-2485.00 2735.00,-2465.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3317.00,-34.00 3335.00,-34.00 3335.00,-2485.00 3317.00,-2485.00 3317.00,-34.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="2737.00,-34.00 2755.00,-34.00 2755.00,-2485.00 2737.00,-2485.00 2737.00,-34.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="2755.00,-34.00 3317.00,-34.00 3317.00,-50.00 2755.00,-50.00 2755.00,-34.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="2755.00,-2467.00 3317.00,-2467.00 3317.00,-2485.00 2755.00,-2485.00 2755.00,-2467.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="3323.00,-860.00 3333.00,-860.00 3333.00,-1120.00 3323.00,-1120.00 3323.00,-860.00" fill="none" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="2759.00,-2457.00 3313.00,-2457.00 3313.00,-2465.00 2759.00,-2465.00 2759.00,-2457.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="2757.00,-60.00 3315.00,-60.00 3315.00,-255.00 2757.00,-255.00 2757.00,-60.00" fill="rgba(74,222,128,0.10)" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="2753.00,-260.00 3319.00,-260.00 3319.00,-275.00 2753.00,-275.00 2753.00,-260.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2757.00,-275.00 3315.00,-275.00 3315.00,-470.00 2757.00,-470.00 2757.00,-275.00" fill="rgba(74,222,128,0.10)" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="2753.00,-475.00 3319.00,-475.00 3319.00,-490.00 2753.00,-490.00 2753.00,-475.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2757.00,-490.00 3315.00,-490.00 3315.00,-685.00 2757.00,-685.00 2757.00,-490.00" fill="rgba(74,222,128,0.10)" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="2753.00,-690.00 3319.00,-690.00 3319.00,-705.00 2753.00,-705.00 2753.00,-690.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2753.00,-1120.00 3319.00,-1120.00 3319.00,-1140.00 2753.00,-1140.00 2753.00,-1120.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2759.00,-1112.00 3313.00,-1112.00 3313.00,-1120.00 2759.00,-1120.00 2759.00,-1112.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="2753.00,-1540.00 3319.00,-1540.00 3319.00,-1560.00 2753.00,-1560.00 2753.00,-1540.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2759.00,-1532.00 3313.00,-1532.00 3313.00,-1540.00 2759.00,-1540.00 2759.00,-1532.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="2753.00,-1960.00 3319.00,-1960.00 3319.00,-1980.00 2753.00,-1980.00 2753.00,-1960.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="2759.00,-1952.00 3313.00,-1952.00 3313.00,-1960.00 2759.00,-1960.00 2759.00,-1952.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<line x1="2781.00" y1="-720.00" x2="2781.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2809.00" y1="-720.00" x2="2809.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2837.00" y1="-720.00" x2="2837.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2865.00" y1="-720.00" x2="2865.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2893.00" y1="-720.00" x2="2893.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2921.00" y1="-720.00" x2="2921.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2949.00" y1="-720.00" x2="2949.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="2977.00" y1="-720.00" x2="2977.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3005.00" y1="-720.00" x2="3005.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3033.00" y1="-720.00" x2="3033.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3061.00" y1="-720.00" x2="3061.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3089.00" y1="-720.00" x2="3089.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3117.00" y1="-720.00" x2="3117.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3145.00" y1="-720.00" x2="3145.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3173.00" y1="-720.00" x2="3173.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3201.00" y1="-720.00" x2="3201.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3229.00" y1="-720.00" x2="3229.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3257.00" y1="-720.00" x2="3257.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<line x1="3285.00" y1="-720.00" x2="3285.00" y2="-2467.00" stroke="#38BDF8" stroke-width="0.75" stroke-dasharray="6,4" />
+<polyline points="3337.00,-0.00 4557.00,-0.00 4557.00,-28.00 3337.00,-28.00 3337.00,-0.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="3337.00,-0.00 4557.00,-0.00 4557.00,-28.00 3337.00,-28.00 3337.00,-0.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3337.00,-28.00 4557.00,-28.00 4557.00,-34.00 3337.00,-34.00 3337.00,-28.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<polyline points="4517.00,-34.00 4535.00,-34.00 4535.00,-2485.00 4517.00,-2485.00 4517.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3337.00,-34.00 3355.00,-34.00 3355.00,-2485.00 3337.00,-2485.00 3337.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3355.00,-34.00 4517.00,-34.00 4517.00,-52.00 3355.00,-52.00 3355.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3355.00,-2465.00 4517.00,-2465.00 4517.00,-2485.00 3355.00,-2485.00 3355.00,-2465.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3355.00,-260.00 4517.00,-260.00 4517.00,-280.00 3355.00,-280.00 3355.00,-260.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="3355.00,-480.00 4517.00,-480.00 4517.00,-500.00 3355.00,-500.00 3355.00,-480.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="3355.00,-700.00 4517.00,-700.00 4517.00,-720.00 3355.00,-720.00 3355.00,-700.00" fill="rgba(226,232,240,0.08)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="3357.00,-1185.40 4515.00,-1185.40 4515.00,-1214.60 3357.00,-1214.60 3357.00,-1185.40" fill="rgba(226,232,240,0.22)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="3357.00,-2205.40 4515.00,-2205.40 4515.00,-2234.60 3357.00,-2234.60 3357.00,-2205.40" fill="rgba(226,232,240,0.22)" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="4535.00,-34.00 4557.00,-34.00 4557.00,-2485.00 4535.00,-2485.00 4535.00,-34.00" fill="rgba(34,211,238,0.12)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3938.00,-34.00 4533.00,-34.00 4533.00,-2485.00 3938.00,-2485.00 3938.00,-34.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<polyline points="3339.00,-34.00 3934.00,-34.00 3934.00,-2485.00 3339.00,-2485.00 3339.00,-34.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<line x1="4093.44" y1="-2205.40" x2="4093.44" y2="-2025.40" stroke="#F87171" stroke-width="1.1" />
+<line x1="4093.44" y1="-2025.40" x2="4203.44" y2="-2025.40" stroke="#F87171" stroke-width="1.1" />
+<text x="4218.44" y="-2010.40" font-size="44.0" fill="#F87171" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">圆形木挂衣杆</text>
+<line x1="4093.44" y1="-1185.40" x2="4093.44" y2="-1005.40" stroke="#F87171" stroke-width="1.1" />
+<line x1="4093.44" y1="-1005.40" x2="4203.44" y2="-1005.40" stroke="#F87171" stroke-width="1.1" />
+<text x="4218.44" y="-990.40" font-size="44.0" fill="#F87171" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">圆形木挂衣杆</text>
+<line x1="0.00" y1="-2830.00" x2="0.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1321.00" y1="-2830.00" x2="1321.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-11.20" y1="-2930.00" x2="1332.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-14.00" y1="-2916.00" x2="14.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1307.00" y1="-2916.00" x2="1335.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="660.50" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">1321 (东凹龛+挂画+矮凳)</text>
+<line x1="1321.00" y1="-2830.00" x2="1321.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1545.00" y1="-2830.00" x2="1545.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1309.80" y1="-2930.00" x2="1556.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1307.00" y1="-2916.00" x2="1335.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1531.00" y1="-2916.00" x2="1559.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="1433.00" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">224</text>
+<line x1="1545.00" y1="-2830.00" x2="1545.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2735.00" y1="-2830.00" x2="2735.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1533.80" y1="-2930.00" x2="2746.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1531.00" y1="-2916.00" x2="1559.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2721.00" y1="-2916.00" x2="2749.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2140.00" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">1190 (中段水滴龛)</text>
+<line x1="2735.00" y1="-2830.00" x2="2735.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="3337.00" y1="-2830.00" x2="3337.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2723.80" y1="-2930.00" x2="3348.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2721.00" y1="-2916.00" x2="2749.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="3323.00" y1="-2916.00" x2="3351.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="3036.00" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">602 (长虹柜)</text>
+<line x1="3337.00" y1="-2830.00" x2="3337.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4535.00" y1="-2830.00" x2="4535.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="3325.80" y1="-2930.00" x2="4546.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="3323.00" y1="-2916.00" x2="3351.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4521.00" y1="-2916.00" x2="4549.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="3936.00" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">1198 (双开门衣柜)</text>
+<line x1="4535.00" y1="-2830.00" x2="4535.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="-2830.00" x2="4557.00" y2="-2958.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4523.80" y1="-2930.00" x2="4568.20" y2="-2930.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4521.00" y1="-2916.00" x2="4549.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4543.00" y1="-2916.00" x2="4571.00" y2="-2944.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="4546.00" y="-2944.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">22</text>
+<line x1="0.00" y1="-2830.00" x2="0.00" y2="-3063.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="-2830.00" x2="4557.00" y2="-3063.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-11.20" y1="-3035.00" x2="4568.20" y2="-3035.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-14.00" y1="-3021.00" x2="14.00" y2="-3049.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4543.00" y1="-3021.00" x2="4571.00" y2="-3049.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2278.50" y="-3049.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">总宽 4557 (实测 2F.glb)</text>
+<line x1="1559.00" y1="-0.00" x2="1559.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1770.00" y1="-0.00" x2="1770.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1547.80" y1="95.00" x2="1781.20" y2="95.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1545.00" y1="109.00" x2="1573.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1756.00" y1="109.00" x2="1784.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="1664.50" y="139.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">211</text>
+<line x1="1770.00" y1="-0.00" x2="1770.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2510.00" y1="-0.00" x2="2510.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1758.80" y1="95.00" x2="2521.20" y2="95.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1756.00" y1="109.00" x2="1784.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2496.00" y1="109.00" x2="2524.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2140.00" y="139.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">740 (0缝贴合台面)</text>
+<line x1="2510.00" y1="-0.00" x2="2510.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2721.00" y1="-0.00" x2="2721.00" y2="123.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2498.80" y1="95.00" x2="2732.20" y2="95.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2496.00" y1="109.00" x2="2524.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2707.00" y1="109.00" x2="2735.00" y2="81.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2615.50" y="139.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">211</text>
+<line x1="1864.00" y1="-2080.00" x2="1864.00" y2="-2163.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2416.00" y1="-2080.00" x2="2416.00" y2="-2163.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1852.80" y1="-2135.00" x2="2427.20" y2="-2135.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="1850.00" y1="-2121.00" x2="1878.00" y2="-2149.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2402.00" y1="-2121.00" x2="2430.00" y2="-2149.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2140.00" y="-2149.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">水滴宽 552</text>
+<line x1="2416.00" y1="-862.00" x2="2519.00" y2="-862.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2416.00" y1="-2080.00" x2="2519.00" y2="-2080.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2491.00" y1="-850.80" x2="2491.00" y2="-2091.20" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2477.00" y1="-848.00" x2="2505.00" y2="-876.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="2477.00" y1="-2066.00" x2="2505.00" y2="-2094.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="2517.00" y="-1471.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 2517.00 -1471.00)">1218</text>
+<line x1="4557.00" y1="-0.00" x2="4695.00" y2="-0.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="-2500.00" x2="4695.00" y2="-2500.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4667.00" y1="11.20" x2="4667.00" y2="-2511.20" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="14.00" x2="4681.00" y2="-14.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="-2486.00" x2="4681.00" y2="-2514.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="4693.00" y="-1250.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 4693.00 -1250.00)">2500 (柜体顶)</text>
+<line x1="4557.00" y1="-2500.00" x2="4695.00" y2="-2500.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="-2830.00" x2="4695.00" y2="-2830.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4667.00" y1="-2488.80" x2="4667.00" y2="-2841.20" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="-2486.00" x2="4681.00" y2="-2514.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="-2816.00" x2="4681.00" y2="-2844.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="4693.00" y="-2665.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 4693.00 -2665.00)">330 (封板)</text>
+<line x1="4557.00" y1="-0.00" x2="4820.00" y2="-0.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="-2830.00" x2="4820.00" y2="-2830.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4792.00" y1="11.20" x2="4792.00" y2="-2841.20" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4778.00" y1="14.00" x2="4806.00" y2="-14.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4778.00" y1="-2816.00" x2="4806.00" y2="-2844.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="4818.00" y="-1415.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 4818.00 -1415.00)">总高 2830</text>
+<line x1="0.00" y1="-0.00" x2="-138.00" y2="-0.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="0.00" y1="-862.00" x2="-138.00" y2="-862.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-110.00" y1="11.20" x2="-110.00" y2="-873.20" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-124.00" y1="14.00" x2="-96.00" y2="-14.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-124.00" y1="-848.00" x2="-96.00" y2="-876.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="-136.00" y="-431.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 -136.00 -431.00)">862 (台面)</text>
+<text x="0.00" y="850.00" font-size="56.0" fill="#38BDF8" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">平面俯视图 PLAN VIEW (d=0 紧贴南墙背面 → 向前凸出深度实测)</text>
+<line x1="0.00" y1="1550.00" x2="4557.00" y2="1550.00" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="0.00,1360.00 1321.00,1360.00 1321.00,1150.00 0.00,1150.00 0.00,1360.00" fill="rgba(148,163,184,0.12)" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="95.50,1340.00 1135.50,1340.00 1135.50,1038.00 95.50,1038.00 95.50,1340.00" fill="rgba(232,121,249,0.12)" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="109.50,1332.00 1121.50,1332.00 1121.50,1048.00 109.50,1048.00 109.50,1332.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="193.50,1338.00 1037.50,1338.00 1037.50,1312.00 193.50,1312.00 193.50,1338.00" fill="none" stroke="#E879F9" stroke-width="1.2" />
+<polyline points="1321.00,1550.00 1545.00,1550.00 1545.00,1150.00 1321.00,1150.00 1321.00,1550.00" fill="rgba(34,211,238,0.08)" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1545.00,1550.00 2735.00,1550.00 2735.00,1172.00 1545.00,1172.00 1545.00,1550.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="1545.00,1172.00 2735.00,1172.00 2735.00,1150.00 1545.00,1150.00 1545.00,1172.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1778.00,1228.00 2502.00,1228.00 2502.00,1206.00 1778.00,1206.00 1778.00,1228.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="1770.00,1226.00 2510.00,1226.00 2510.00,1150.00 1770.00,1150.00 1770.00,1226.00" fill="rgba(250,204,21,0.12)" stroke="#FACC15" stroke-width="1.35" />
+<polyline points="2510.00,1226.00 2721.00,1226.00 2721.00,1188.00 2510.00,1188.00 2510.00,1226.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="1559.00,1226.00 1770.00,1226.00 1770.00,1188.00 1559.00,1188.00 1559.00,1226.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2735.00,1550.00 3337.00,1550.00 3337.00,1172.00 2735.00,1172.00 2735.00,1550.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="2753.00,1166.00 3319.00,1166.00 3319.00,1154.00 2753.00,1154.00 2753.00,1166.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="2757.00,1526.00 3315.00,1526.00 3315.00,1184.00 2757.00,1184.00 2757.00,1526.00" fill="none" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="3337.00,1550.00 4535.00,1550.00 4535.00,1530.00 3337.00,1530.00 3337.00,1550.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="4517.00,1530.00 4535.00,1530.00 4535.00,1175.00 4517.00,1175.00 4517.00,1530.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3337.00,1530.00 3355.00,1530.00 3355.00,1175.00 3337.00,1175.00 3337.00,1530.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3357.00,1372.50 4515.00,1372.50 4515.00,1342.50 3357.00,1342.50 3357.00,1372.50" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="3938.00,1170.00 4533.00,1170.00 4533.00,1150.00 3938.00,1150.00 3938.00,1170.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="3339.00,1170.00 3934.00,1170.00 3934.00,1150.00 3339.00,1150.00 3339.00,1170.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="4535.00,1170.00 4557.00,1170.00 4557.00,1150.00 4535.00,1150.00 4535.00,1170.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="0.00,1360.00 1233.80,1360.00 1251.30,1360.00 1276.20,1360.00 1301.30,1360.00 1317.90,1360.00 1317.90,1150.00 1301.30,1186.70 1276.20,1254.40 1251.30,1315.80 1233.80,1337.10 0.00,1338.00 0.00,1360.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<line x1="0.00" y1="1550.00" x2="-138.00" y2="1550.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="0.00" y1="1038.00" x2="-138.00" y2="1038.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-110.00" y1="1561.20" x2="-110.00" y2="1026.80" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-124.00" y1="1564.00" x2="-96.00" y2="1536.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="-124.00" y1="1052.00" x2="-96.00" y2="1024.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="-136.00" y="1294.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 -136.00 1294.00)">凳前沿 512</text>
+<line x1="20.00" y1="1360.00" x2="108.00" y2="1360.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="20.00" y1="1150.00" x2="108.00" y2="1150.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="80.00" y1="1371.20" x2="80.00" y2="1138.80" stroke="#FACC15" stroke-width="0.7" />
+<line x1="66.00" y1="1374.00" x2="94.00" y2="1346.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="66.00" y1="1164.00" x2="94.00" y2="1136.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="106.00" y="1255.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 106.00 1255.00)">东凹龛深 210</text>
+<line x1="4557.00" y1="1550.00" x2="4695.00" y2="1550.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4557.00" y1="1150.00" x2="4695.00" y2="1150.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4667.00" y1="1561.20" x2="4667.00" y2="1138.80" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="1564.00" x2="4681.00" y2="1536.00" stroke="#FACC15" stroke-width="0.7" />
+<line x1="4653.00" y1="1164.00" x2="4681.00" y2="1136.00" stroke="#FACC15" stroke-width="0.7" />
+<text x="4693.00" y="1350.00" font-size="38.0" fill="#FACC15" text-anchor="middle" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" transform="rotate(-90.0 4693.00 1350.00)">柜体深 400</text>
+<text x="5477.00" y="-2950.00" font-size="56.0" fill="#38BDF8" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">双剖面大样图 SECTIONS (Y-Z 深度 x 高度 实测)</text>
+<text x="5477.00" y="80.00" font-size="40.0" fill="#4ADE80" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">A-A 剖: 入口双开门衣柜 (2挂杆+3层板)</text>
+<polyline points="5477.00,-0.00 5855.00,-0.00 5855.00,-28.00 5477.00,-28.00 5477.00,-0.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="5855.00,-0.00 5877.00,-0.00 5877.00,-28.00 5855.00,-28.00 5855.00,-0.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="5477.00,-34.00 5497.00,-34.00 5497.00,-2485.00 5477.00,-2485.00 5477.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="5497.00,-34.00 5852.00,-34.00 5852.00,-52.00 5497.00,-52.00 5497.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="5497.00,-2465.00 5852.00,-2465.00 5852.00,-2485.00 5497.00,-2485.00 5497.00,-2465.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="5499.00,-260.00 5842.00,-260.00 5842.00,-280.00 5499.00,-280.00 5499.00,-260.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="5499.00,-480.00 5842.00,-480.00 5842.00,-500.00 5499.00,-500.00 5499.00,-480.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="5499.00,-700.00 5842.00,-700.00 5842.00,-720.00 5499.00,-720.00 5499.00,-700.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="5857.00,-34.00 5877.00,-34.00 5877.00,-2485.00 5857.00,-2485.00 5857.00,-34.00" fill="none" stroke="#64748B" stroke-width="0.8" stroke-dasharray="5,4" />
+<polyline points="5477.00,-2500.00 5877.00,-2500.00 5877.00,-2830.00 5477.00,-2830.00 5477.00,-2500.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<circle cx="5669.50" cy="-1200.00" r="15.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<text x="5701.50" y="-1186.00" font-size="30.0" fill="#F87171" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">挂衣杆 Z=1200</text>
+<circle cx="5669.50" cy="-2220.00" r="15.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<text x="5701.50" y="-2206.00" font-size="30.0" fill="#F87171" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">挂衣杆 Z=2220</text>
+<text x="6297.00" y="80.00" font-size="40.0" fill="#4ADE80" text-anchor="start" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif">B-B 剖: 长虹玻璃柜 (下3抽+上3层板)</text>
+<polyline points="6297.00,-0.00 6675.00,-0.00 6675.00,-28.00 6297.00,-28.00 6297.00,-0.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
+<polyline points="6675.00,-0.00 6697.00,-0.00 6697.00,-28.00 6675.00,-28.00 6675.00,-0.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="6297.00,-34.00 6317.00,-34.00 6317.00,-2485.00 6297.00,-2485.00 6297.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="6317.00,-34.00 6675.00,-34.00 6675.00,-50.00 6317.00,-50.00 6317.00,-34.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="6317.00,-2465.00 6675.00,-2465.00 6675.00,-2485.00 6317.00,-2485.00 6317.00,-2465.00" fill="none" stroke="#22D3EE" stroke-width="1.35" />
+<polyline points="6321.00,-60.00 6663.00,-60.00 6663.00,-255.00 6321.00,-255.00 6321.00,-60.00" fill="none" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="6319.00,-260.00 6661.00,-260.00 6661.00,-275.00 6319.00,-275.00 6319.00,-260.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6321.00,-275.00 6663.00,-275.00 6663.00,-470.00 6321.00,-470.00 6321.00,-275.00" fill="none" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="6319.00,-475.00 6661.00,-475.00 6661.00,-490.00 6319.00,-490.00 6319.00,-475.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6321.00,-490.00 6663.00,-490.00 6663.00,-685.00 6321.00,-685.00 6321.00,-490.00" fill="none" stroke="#4ADE80" stroke-width="1.25" />
+<polyline points="6319.00,-690.00 6661.00,-690.00 6661.00,-705.00 6319.00,-705.00 6319.00,-690.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6319.00,-1120.00 6657.00,-1120.00 6657.00,-1140.00 6319.00,-1140.00 6319.00,-1120.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6322.00,-1112.00 6339.00,-1112.00 6339.00,-1120.00 6322.00,-1120.00 6322.00,-1112.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="6319.00,-1540.00 6657.00,-1540.00 6657.00,-1560.00 6319.00,-1560.00 6319.00,-1540.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6322.00,-1532.00 6339.00,-1532.00 6339.00,-1540.00 6322.00,-1540.00 6322.00,-1532.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="6319.00,-1960.00 6657.00,-1960.00 6657.00,-1980.00 6319.00,-1980.00 6319.00,-1960.00" fill="none" stroke="#E2E8F0" stroke-width="1.05" />
+<polyline points="6322.00,-1952.00 6339.00,-1952.00 6339.00,-1960.00 6322.00,-1960.00 6322.00,-1952.00" fill="none" stroke="#F87171" stroke-width="1.1" />
+<polyline points="6681.00,-50.00 6693.00,-50.00 6693.00,-2467.00 6681.00,-2467.00 6681.00,-50.00" fill="none" stroke="#38BDF8" stroke-width="0.75" />
+<polyline points="6297.00,-2500.00 6697.00,-2500.00 6697.00,-2830.00 6297.00,-2830.00 6297.00,-2500.00" fill="none" stroke="#94A3B8" stroke-width="1.15" />
 </svg>
