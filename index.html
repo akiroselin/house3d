@@ -1278,6 +1278,12 @@
     <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(56,189,248,0.45);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
     <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出图纸</button>
   </div>
+  <div id="real-render-bar" role="region" aria-label="实景渲染引擎切换" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);border:1px solid rgba(200,169,110,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;gap:8px;flex-wrap:wrap;backdrop-filter:blur(10px);">
+    <span style="font-size:10.5px;font-weight:700;color:#F5E6C4;">实景引擎</span>
+    <button type="button" class="mini-btn active" id="btn-real-cycles" style="border-color:rgba(200,169,110,0.65);color:#F5E6C4;font-size:10px;padding:3px 9px;">Cycles 光照烘焙 · 60fps</button>
+    <button type="button" class="mini-btn" id="btn-real-pathtracer" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:10px;padding:3px 9px;">实时光追 PathTracer</button>
+    <span id="real-pt-status" style="font-family:var(--font-mono);font-size:10px;color:#A5F3FC;">Cycles 待加载</span>
+  </div>
   <button type="button" id="restore-hidden-pill" style="display:none;position:fixed;bottom:76px;right:18px;z-index:37;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);color:#F5E6C4;border:1px solid rgba(200,169,110,0.6);font-size:11px;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,0.4);">恢复隐藏 (<span id="restore-hidden-cnt">0</span>)</button>
 
   <!-- Left HUD Stack: Compact Studio Masthead + Inline Floor Pills + Presets -->
@@ -2421,7 +2427,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt115';
+    const VIEWER_BUILD = '20261206_opt116';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2560,7 +2566,14 @@
     });
 
     controls.addEventListener('change', () => {
-      if (!inAnimate) markDirty(4);
+      if (!inAnimate) {
+        if (typeof realPathTracerActive !== 'undefined' && realPathTracerActive && realPathTracer) {
+          realPathTracer.updateCamera();
+          markDirty(8);
+        } else {
+          markDirty(4);
+        }
+      }
     });
 
     const floorGroups = {
@@ -3147,7 +3160,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt115';
+    const ASSET_VERSION = '20261206_opt116';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10356,6 +10369,157 @@
     // Forma Offline 3D CAD, Google Drive Sand3D Library & img2threejs Engine
     // =======================================================================
     let topbarRenderMode = 'model';
+    const cyclesBakedGroup = new THREE.Group();
+    cyclesBakedGroup.name = 'Cycles_Baked_Overlay';
+    cyclesBakedGroup.visible = false;
+    scene.add(cyclesBakedGroup);
+    let cyclesBakedActive = false;
+    let cyclesBakedLoaded = false;
+    let cyclesBakedLoading = false;
+    const cyclesHiddenOrigMeshes = [];
+
+    let realPathTracer = null;
+    let realPathTracerActive = false;
+    let realPathTracerLoading = false;
+
+    function syncRealBarUI() {
+      const bar = document.getElementById('real-render-bar');
+      const btnC = document.getElementById('btn-real-cycles');
+      const btnP = document.getElementById('btn-real-pathtracer');
+      const st = document.getElementById('real-pt-status');
+      if (bar) bar.style.display = topbarRenderMode === 'real' ? 'flex' : 'none';
+      if (btnC) btnC.classList.toggle('active', cyclesBakedActive && !realPathTracerActive);
+      if (btnP) btnP.classList.toggle('active', realPathTracerActive);
+      if (st && !realPathTracerActive && !realPathTracerLoading && !cyclesBakedLoading) {
+        st.textContent = cyclesBakedActive ? (cyclesBakedLoaded ? 'Cycles 1F客厅 60fps 已就绪' : 'Cycles 烘焙准备中') : '标准物理光照';
+      }
+    }
+
+    function toggleRawLivingForCycles(hideBaked) {
+      if (hideBaked) {
+        cyclesHiddenOrigMeshes.length = 0;
+        const fg1 = floorGroups['1F'];
+        if (fg1) {
+          fg1.traverse((ch) => {
+            if (!ch.isMesh || !ch.name) return;
+            const isMacro = ch.name.startsWith('1F_Living_') || ch.name === '1F_Floor_Slab';
+            if (!isMacro || ch.name.startsWith('1F_Living_Ceiling_')) return;
+            if (/(glass|led|glow|chandelier|bird|branch|leaf|blossom|bulb|petal)/i.test(ch.name)) return;
+            if (ch.visible) {
+              ch.visible = false;
+              cyclesHiddenOrigMeshes.push(ch);
+            }
+          });
+        }
+      } else {
+        while (cyclesHiddenOrigMeshes.length > 0) {
+          const ch = cyclesHiddenOrigMeshes.pop();
+          if (ch) ch.visible = shouldMeshBeVisible(ch);
+        }
+      }
+    }
+
+    async function setRealCyclesBaked(enabled) {
+      cyclesBakedActive = Boolean(enabled);
+      if (cyclesBakedActive && realPathTracerActive) {
+        await setRealPathTracer(false);
+      }
+      if (!cyclesBakedActive) {
+        cyclesBakedGroup.visible = false;
+        toggleRawLivingForCycles(false);
+        syncRealBarUI();
+        markDirty(8);
+        return;
+      }
+      if (!cyclesBakedLoaded && !cyclesBakedLoading) {
+        cyclesBakedLoading = true;
+        const st = document.getElementById('real-pt-status');
+        if (st) st.textContent = '加载 Cycles 烘焙贴图...';
+        try {
+          await new Promise((res, rej) => {
+            loader.load(
+              `models/lightmaps/1f_living_cycles_baked.glb?v=${ASSET_VERSION}`,
+              (gltf) => {
+                gltf.scene.traverse((ch) => {
+                  if (ch.isMesh) {
+                    ch.castShadow = false;
+                    ch.receiveShadow = false;
+                  }
+                });
+                cyclesBakedGroup.add(gltf.scene);
+                cyclesBakedLoaded = true;
+                res();
+              },
+              undefined,
+              rej
+            );
+          });
+        } catch (err) {
+          console.warn('Cycles lightmap load failed:', err);
+          if (typeof showToast === 'function') showToast('Cycles 烘焙模型加载失败，保留物理渲染');
+          cyclesBakedActive = false;
+          cyclesBakedLoading = false;
+          syncRealBarUI();
+          return;
+        }
+        cyclesBakedLoading = false;
+      }
+      if (cyclesBakedActive && cyclesBakedLoaded) {
+        cyclesBakedGroup.visible = true;
+        toggleRawLivingForCycles(true);
+        if (typeof showToast === 'function') showToast('已启用【Cycles 光照烘焙】1F客厅 60fps 光影');
+      }
+      syncRealBarUI();
+      markDirty(8);
+    }
+
+    async function setRealPathTracer(enabled) {
+      const want = Boolean(enabled);
+      if (!want) {
+        realPathTracerActive = false;
+        syncRealBarUI();
+        markDirty(8);
+        return;
+      }
+      if (cyclesBakedActive) {
+        cyclesBakedActive = false;
+        cyclesBakedGroup.visible = false;
+        toggleRawLivingForCycles(false);
+      }
+      if (realPathTracerLoading) return;
+      realPathTracerLoading = true;
+      const stEl = document.getElementById('real-pt-status');
+      if (stEl) stEl.textContent = '加载光追核心中...';
+      try {
+        if (!realPathTracer) {
+          const mod = await import('https://esm.sh/three-gpu-pathtracer@0.0.30?external=three');
+          const PTClass = mod.WebGLPathTracer;
+          if (!PTClass) throw new Error('WebGLPathTracer export missing');
+          realPathTracer = new PTClass(renderer);
+          realPathTracer.bounces = 4;
+          realPathTracer.renderScale = IS_MOBILE ? 0.5 : 0.75;
+        }
+        if (stEl) stEl.textContent = '构建 BVH 光追场景...';
+        if (typeof realPathTracer.setSceneAsync === 'function') {
+          await realPathTracer.setSceneAsync(scene, camera);
+        } else {
+          realPathTracer.setScene(scene, camera);
+        }
+        realPathTracerActive = true;
+        if (typeof showToast === 'function') showToast('已开启网页实时路径追踪（停住视角自动降噪收敛）');
+      } catch (err) {
+        console.warn('WebGLPathTracer init failed:', err);
+        realPathTracerActive = false;
+        if (typeof showToast === 'function') showToast(`实时光追初始化失败：${err?.message || '请切换 Cycles 光照烘焙'}`);
+      } finally {
+        realPathTracerLoading = false;
+      }
+      syncRealBarUI();
+      markDirty(12);
+    }
+    window.setRealCyclesBaked = setRealCyclesBaked;
+    window.setRealPathTracer = setRealPathTracer;
+
     function setTopbarRenderMode(mode = 'model') {
       topbarRenderMode = mode === 'real' ? 'real' : 'model';
       const isReal = topbarRenderMode === 'real';
@@ -10372,13 +10536,22 @@
       sunLight.intensity = isReal ? 2.2 : 1.85;
       sunLight.color.setHex(isReal ? 0xfff3db : 0xfff4e0);
       fillLight.intensity = isReal ? 0.78 : 0.65;
+      if (!isReal) {
+        setRealPathTracer(false);
+        setRealCyclesBaked(false);
+      } else if (!realPathTracerActive) {
+        setRealCyclesBaked(true);
+      }
+      syncRealBarUI();
       syncBodyState();
       markDirty(8);
-      showToast(isReal ? '已切换至【实景】物理光照渲染' : '已切换至【模型】标准 Three.js 视图');
+      showToast(isReal ? '已切换至【实景】物理光照渲染（含 Cycles / 光追）' : '已切换至【模型】标准 Three.js 视图');
     }
     window.setTopbarRenderMode = setTopbarRenderMode;
     document.getElementById('btn-mode-model')?.addEventListener('click', () => setTopbarRenderMode('model'));
     document.getElementById('btn-mode-real')?.addEventListener('click', () => setTopbarRenderMode('real'));
+    document.getElementById('btn-real-cycles')?.addEventListener('click', () => setRealCyclesBaked(true));
+    document.getElementById('btn-real-pathtracer')?.addEventListener('click', () => setRealPathTracer(true));
 
     function applyTimeOfDayLighting(hourVal = 10.5) {
       const h = Math.max(6, Math.min(22, Number(hourVal) || 10.5));
@@ -13604,18 +13777,25 @@
             dirtyFrames = Math.max(dirtyFrames, 1);
           }
         }
-        const shouldRender = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible;
+        const ptRunning = Boolean(typeof realPathTracerActive !== 'undefined' && realPathTracerActive && realPathTracer && (realPathTracer.samples || 0) < 128);
+        const shouldRender = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || ptRunning;
 
         if (shouldRender) {
           updateOverlays();
           maybeBroadcastCamera();
-          renderer.render(scene, camera);
+          if (typeof realPathTracerActive !== 'undefined' && realPathTracerActive && realPathTracer) {
+            realPathTracer.renderSample();
+            const stEl = document.getElementById('real-pt-status');
+            if (stEl) stEl.textContent = `SPP: ${Math.floor(realPathTracer.samples || 0)}/128`;
+          } else {
+            renderer.render(scene, camera);
+          }
           renderedFrames += 1;
           lastRenderMs = nowMs;
           if (dirtyFrames > 0) dirtyFrames -= 1;
         }
 
-        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || waterFlowActive;
+        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || waterFlowActive || ptRunning;
       } finally {
         inAnimate = false;
       }
