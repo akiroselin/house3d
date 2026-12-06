@@ -1244,6 +1244,10 @@
       <button type="button" id="pin-dot-popup-close" aria-label="关闭留言" style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:12px;line-height:1;padding:0 2px;">×</button>
     </div>
     <div id="pin-dot-popup-body" style="font-size:11px;line-height:1.45;color:#E2E8F0;word-break:break-word;"></div>
+    <div id="pin-dot-popup-actions" style="display:flex;gap:6px;margin-top:8px;">
+      <button type="button" class="mini-btn" id="pin-popup-resolve-btn" style="display:none;border-color:rgba(16,185,129,0.55);color:#6EE7B7;font-size:10px;padding:2px 8px;">确认已解决</button>
+      <button type="button" class="mini-btn danger" id="pin-popup-cancel-btn" style="display:none;font-size:10px;padding:2px 8px;">取消标记</button>
+    </div>
   </div>
   <div id="compare-overlay" role="region" aria-label="草图与 3D 顶视卷帘对比">
     <div id="compare-img-wrap">
@@ -2417,7 +2421,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt112';
+    const VIEWER_BUILD = '20261206_opt113';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3055,7 +3059,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt112';
+    const ASSET_VERSION = '20261206_opt113';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3421,6 +3425,11 @@
       const isAuthor = p.authorName === myName() || (p.authorId && p.authorId === selfId);
       return !['open', 'reopened'].includes(issStatus(p)) && (isAuthor || myRole() === '项目总监' || p.verifiedBy === myName());
     }
+    function canCancelPin(p) {
+      const isAuthor = p.authorName === myName() || (p.authorId && p.authorId === selfId);
+      const r = myRole();
+      return isAuthor || r === '项目总监' || /业主|客户/.test(r);
+    }
     function issuesLedgerCsv() {
       const rows = [['ISS编号', '标注#', '楼层', '构件', '本体类', '问题描述', '提出人', '身份', '严重度', '依据', '台账状态', '修改版本', '修改人', '复查人', '重开次数']];
       [...pinsList].sort((a, b) => (a.num || 0) - (b.num || 0)).forEach((p, i) => {
@@ -3697,6 +3706,10 @@
       const bodyEl = document.getElementById('pin-dot-popup-body');
       if (headEl) headEl.textContent = `#${p.num ?? ''} · ${stTxt}`;
       if (bodyEl) bodyEl.textContent = String(p.comment || p.note || '（无文字内容）');
+      const rBtn = document.getElementById('pin-popup-resolve-btn');
+      const cBtn = document.getElementById('pin-popup-cancel-btn');
+      if (rBtn) rBtn.style.display = typeof canVerifyPin === 'function' && canVerifyPin(p) ? 'inline-block' : 'none';
+      if (cBtn) cBtn.style.display = typeof canCancelPin === 'function' && canCancelPin(p) ? 'inline-block' : 'none';
       updateOverlayPositions();
       return true;
     }
@@ -3705,11 +3718,26 @@
       e.stopPropagation();
       hideMainPinPopup();
     });
+    document.getElementById('pin-popup-resolve-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pid = activeMainPinId;
+      if (!pid) return;
+      sendCollabEvent({ type: 'pin_verify', pinId: pid, authorName: myName(), authorRole: myRole() });
+      hideMainPinPopup();
+    });
+    document.getElementById('pin-popup-cancel-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pid = activeMainPinId;
+      if (!pid) return;
+      sendCollabEvent({ type: 'pin_delete', pinId: pid });
+      hideMainPinPopup();
+    });
     window.showMainPinPopup = showMainPinPopup;
     window.hideMainPinPopup = hideMainPinPopup;
 
     function syncPin3DMarkers() {
-      const keep = new Set(pinsList.map((p) => p.id));
+      const activePins = pinsList.filter((p) => issStatus(p) !== 'verified' && p.status !== 'resolved');
+      const keep = new Set(activePins.map((p) => p.id));
       for (const [id, entry] of pinMeshes.entries()) {
         if (!keep.has(id)) {
           pinsGroup.remove(entry.group);
@@ -3720,7 +3748,7 @@
       if (activeMainPinId && !keep.has(activeMainPinId)) {
         hideMainPinPopup();
       }
-      for (const p of pinsList) {
+      for (const p of activePins) {
         let entry = pinMeshes.get(p.id);
         const _st = issStatus(p);
         const colHex = _st === 'verified' ? '#10b981' : _st === 'fixed' ? '#2DD4BF' : _st === 'closed_without_evidence' ? '#F97316' : (p.authorColor || '#C9A24B');
@@ -3776,7 +3804,7 @@
         pinsList.forEach((p) => { c[issStatus(p)]++; });
         const sum = document.createElement('div');
         sum.className = 'iss-summary';
-        sum.innerHTML = `问题台账：待修改 <b>${c.open + c.reopened}</b> · 待复查 <b>${c.fixed}</b> · 已关闭 <b>${c.verified}</b>${c.closed_without_evidence ? ` · <span style="color:#FDBA74">无复查证据 <b>${c.closed_without_evidence}</b></span>` : ''}
+        sum.innerHTML = `问题台账：待修改 <b>${c.open + c.reopened}</b> · 待复查 <b>${c.fixed}</b> · 已解决 <b>${c.verified}</b>${c.closed_without_evidence ? ` · <span style="color:#FDBA74">无复查证据 <b>${c.closed_without_evidence}</b></span>` : ''}
           <button type="button" class="mini-btn" data-act="export" style="margin-left:auto;">导出 CSV</button>`;
         sum.querySelector('[data-act="export"]').addEventListener('click', downloadIssuesLedger);
         box.insertBefore(sum, empty);
@@ -3814,9 +3842,9 @@
           <div class="card-actions">
             <button type="button" class="mini-btn" data-act="jump">定位查看</button>
             ${canFixPin(p) ? '<button type="button" class="mini-btn" data-act="fix">标记已修改（附版本）</button>' : ''}
-            ${canVerifyPin(p) ? '<button type="button" class="mini-btn" data-act="verify" style="border-color:var(--accent-emerald);color:#6EE7B7;">复查通过</button>' : ''}
+            ${canVerifyPin(p) ? '<button type="button" class="mini-btn" data-act="verify" style="border-color:var(--accent-emerald);color:#6EE7B7;">确认已解决</button>' : ''}
             ${canReopenPin(p) ? '<button type="button" class="mini-btn" data-act="reopen">重新打开</button>' : ''}
-            ${(p.authorName === myName() || myRole() === '项目总监') ? '<button type="button" class="mini-btn danger" data-act="del">删除</button>' : ''}
+            ${canCancelPin(p) ? '<button type="button" class="mini-btn danger" data-act="del">取消标记</button>' : ''}
           </div>`;
         const q = (sel) => card.querySelector(sel);
         q('[data-act="jump"]').addEventListener('click', () => focusPin(p));
