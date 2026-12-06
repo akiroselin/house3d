@@ -1238,6 +1238,13 @@
   <a class="skip-link" href="#house-qa-input">Skip to smart home search</a>
   <div id="canvas-container"></div>
   <div id="overlay-layer"></div>
+  <div id="pin-dot-popup" role="dialog" aria-label="构件留言" style="display:none;position:fixed;z-index:42;transform:translate(-50%,-115%);max-width:240px;min-width:160px;padding:7px 10px;border-radius:8px;border:1px solid rgba(200,169,110,0.55);background:rgba(17,19,24,0.92);color:#F8FAFC;box-shadow:0 8px 24px rgba(0,0,0,0.45);pointer-events:auto;backdrop-filter:blur(8px);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px;">
+      <strong id="pin-dot-popup-head" style="font-size:11px;color:#F5E6C4;">#1 构件留言</strong>
+      <button type="button" id="pin-dot-popup-close" aria-label="关闭留言" style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:12px;line-height:1;padding:0 2px;">×</button>
+    </div>
+    <div id="pin-dot-popup-body" style="font-size:11px;line-height:1.45;color:#E2E8F0;word-break:break-word;"></div>
+  </div>
   <div id="compare-overlay" role="region" aria-label="草图与 3D 顶视卷帘对比">
     <div id="compare-img-wrap">
       <img id="compare-plan-img" alt="量房草图 / CAD 叠图" />
@@ -2343,7 +2350,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt98';
+    const VIEWER_BUILD = '20261206_opt100';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2926,6 +2933,8 @@
         pauseAutoRotate();
         if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
       }
+      if (open && typeof hideMainPinPopup === 'function') hideMainPinPopup();
+      if (typeof updateOverlayPositions === 'function') updateOverlayPositions();
       requestAnimationFrame(syncMobileCollabLayout);
       markDirty(4);
     }
@@ -2971,7 +2980,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt98';
+    const ASSET_VERSION = '20261206_opt100';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3568,6 +3577,37 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    let activeMainPinId = null;
+
+    function hideMainPinPopup() {
+      activeMainPinId = null;
+      const box = document.getElementById('pin-dot-popup');
+      if (box) box.style.display = 'none';
+    }
+
+    function showMainPinPopup(pinId) {
+      const entry = pinMeshes.get(pinId);
+      const box = document.getElementById('pin-dot-popup');
+      if (!entry || !box) return false;
+      activeMainPinId = pinId;
+      const p = entry.pin || {};
+      const st = issStatus(p);
+      const stTxt = st === 'verified' ? '已关闭' : st === 'fixed' ? '待复查' : (p.authorName || '留言');
+      const headEl = document.getElementById('pin-dot-popup-head');
+      const bodyEl = document.getElementById('pin-dot-popup-body');
+      if (headEl) headEl.textContent = `#${p.num ?? ''} · ${stTxt}`;
+      if (bodyEl) bodyEl.textContent = String(p.comment || p.note || '（无文字内容）');
+      updateOverlayPositions();
+      return true;
+    }
+
+    document.getElementById('pin-dot-popup-close')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideMainPinPopup();
+    });
+    window.showMainPinPopup = showMainPinPopup;
+    window.hideMainPinPopup = hideMainPinPopup;
+
     function syncPin3DMarkers() {
       const keep = new Set(pinsList.map((p) => p.id));
       for (const [id, entry] of pinMeshes.entries()) {
@@ -3577,20 +3617,26 @@
           pinMeshes.delete(id);
         }
       }
+      if (activeMainPinId && !keep.has(activeMainPinId)) {
+        hideMainPinPopup();
+      }
       for (const p of pinsList) {
         let entry = pinMeshes.get(p.id);
         const _st = issStatus(p);
         const colHex = _st === 'verified' ? '#10b981' : _st === 'fixed' ? '#2DD4BF' : _st === 'closed_without_evidence' ? '#F97316' : (p.authorColor || '#C9A24B');
         if (!entry) {
           const g = new THREE.Group();
+          g.userData.pinId = p.id;
           const sphere = new THREE.Mesh(
             new THREE.SphereGeometry(0.055, 16, 16),
-            new THREE.MeshBasicMaterial({ color: colHex })
+            new THREE.MeshBasicMaterial({ color: colHex, depthTest: true })
           );
+          sphere.userData.pinId = p.id;
           const ring = new THREE.Mesh(
             new THREE.RingGeometry(0.07, 0.095, 24),
-            new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+            new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthTest: true })
           );
+          ring.userData.pinId = p.id;
           ring.lookAt(new THREE.Vector3(p.nx || 0, p.ny || 1, p.nz || 0));
           g.add(sphere, ring);
           g.position.set(p.x, p.y, p.z);
@@ -3599,6 +3645,7 @@
           const el = document.createElement('button');
           el.type = 'button';
           el.className = 'pin-3d-tag';
+          el.style.display = 'none';
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             focusPin(p);
@@ -3614,6 +3661,7 @@
         const _txt = String(p.comment || p.note || '');
         entry.el.textContent = _st === 'verified' ? `已关闭 #${p.num}` : _st === 'fixed' ? `待复查 #${p.num}` : `#${p.num} ${_txt.slice(0, 12)}${_txt.length > 12 ? '…' : ''}`;
       }
+      updateOverlayPositions();
     }
 
     function renderPinsTab() {
@@ -8385,6 +8433,19 @@
       }
 
       const hits = raycastModel(e.clientX, e.clientY);
+      if (toolMode !== 'pin' && toolMode !== 'measure' && pinsGroup.children.length > 0) {
+        const ndcPin = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+        raycaster.setFromCamera(ndcPin, camera);
+        const pinHits = raycaster.intersectObjects(pinsGroup.children, true).filter((h) => h.object.visible);
+        if (pinHits.length > 0 && (!hits.length || pinHits[0].distance <= hits[0].distance + 0.15)) {
+          const pid = pinHits[0].object.userData?.pinId;
+          if (pid && showMainPinPopup(pid)) {
+            markDirty(2);
+            return;
+          }
+        }
+      }
+      if (activeMainPinId) hideMainPinPopup();
       if (hits.length === 0) {
         if (toolMode === 'orbit') {
           selectedMesh = null;
@@ -12301,14 +12362,44 @@
         entry.el.style.left = `${sc.x}px`;
         entry.el.style.top = `${sc.y}px`;
       }
+      const isCollabOpen = document.body.classList.contains('collab-open');
       for (const entry of pinMeshes.values()) {
+        const floorVis = !(entry.pin.floor && floorGroups[entry.pin.floor] && !floorGroups[entry.pin.floor].visible);
+        entry.group.visible = floorVis;
+        if (!isCollabOpen || !floorVis) {
+          entry.el.style.display = 'none';
+          continue;
+        }
         const sc = toScreen(entry.group.position);
-        if (!sc || (entry.pin.floor && !floorGroups[entry.pin.floor]?.visible)) {
-          entry.el.style.display = 'none'; continue;
+        if (!sc) {
+          entry.el.style.display = 'none';
+          continue;
         }
         entry.el.style.display = 'block';
         entry.el.style.left = `${sc.x}px`;
         entry.el.style.top = `${sc.y}px`;
+      }
+      const pinPopupEl = document.getElementById('pin-dot-popup');
+      if (pinPopupEl) {
+        const activeEntry = (!isCollabOpen && activeMainPinId) ? pinMeshes.get(activeMainPinId) : null;
+        if (activeEntry && activeEntry.group.visible) {
+          const sc = toScreen(activeEntry.group.position);
+          if (sc && sc.x >= 0 && sc.x <= window.innerWidth && sc.y >= 0 && sc.y <= window.innerHeight) {
+            const wallHits = raycastModel(sc.x, sc.y);
+            const camDist = camera.position.distanceTo(activeEntry.group.position);
+            if (!wallHits.length || wallHits[0].distance >= camDist - 0.18) {
+              pinPopupEl.style.display = 'block';
+              pinPopupEl.style.left = `${sc.x}px`;
+              pinPopupEl.style.top = `${sc.y}px`;
+            } else {
+              pinPopupEl.style.display = 'none';
+            }
+          } else {
+            pinPopupEl.style.display = 'none';
+          }
+        } else {
+          pinPopupEl.style.display = 'none';
+        }
       }
       for (const entry of measureMeshes.values()) {
         const sc = toScreen(entry.mid);
