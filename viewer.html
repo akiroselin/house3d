@@ -2421,7 +2421,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt114';
+    const VIEWER_BUILD = '20261206_opt115';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2676,6 +2676,94 @@
     const selectedMeshes = new Set();
     let multiSelectMode = false;
     const userHiddenMeshes = new Set();
+    const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
+
+    function loadLiveEditsStore() {
+      try {
+        const raw = localStorage.getItem(LIVE_EDITS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+              matcaps: parsed.matcaps && typeof parsed.matcaps === 'object' ? parsed.matcaps : {},
+              doors: parsed.doors && typeof parsed.doors === 'object' ? parsed.doors : {},
+            };
+          }
+        }
+      } catch (_) {}
+      return { hidden: [], matcaps: {}, doors: {} };
+    }
+
+    function saveLiveEditsStore(store) {
+      try { localStorage.setItem(LIVE_EDITS_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function recordLiveEdit(kind, name, val) {
+      if (kind === 'unhide_all') {
+        const st = loadLiveEditsStore();
+        st.hidden = [];
+        saveLiveEditsStore(st);
+        return;
+      }
+      if (!name) return;
+      const st = loadLiveEditsStore();
+      if (kind === 'matcap') {
+        if (val) st.matcaps[name] = val;
+        else delete st.matcaps[name];
+      } else if (kind === 'door') {
+        if (val) st.doors[name] = val;
+        else delete st.doors[name];
+      } else if (kind === 'hide') {
+        const set = new Set(st.hidden || []);
+        if (val) set.add(name);
+        else set.delete(name);
+        st.hidden = Array.from(set);
+      }
+      saveLiveEditsStore(st);
+    }
+
+    function applySavedLiveEditsToFloor(fg) {
+      if (!fg) return;
+      const st = loadLiveEditsStore();
+      const hiddenSet = new Set(st.hidden || []);
+      const doorKeys = Object.keys(st.doors || {});
+      const matKeys = Object.keys(st.matcaps || {});
+      if (!hiddenSet.size && !doorKeys.length && !matKeys.length) return;
+
+      const doorMeshes = [];
+      const otherMeshes = [];
+      fg.traverse((ch) => {
+        if (!ch.isMesh || !ch.name) return;
+        if (st.doors[ch.name] === 'hidden') doorMeshes.push(ch);
+        otherMeshes.push(ch);
+      });
+      for (const m of doorMeshes) {
+        if (typeof convertDoorMeshLive === 'function') {
+          convertDoorMeshLive(m, 'hidden', { skipRender: true, silent: true });
+        }
+      }
+      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+        customAssetsGroup.traverse((ch) => {
+          if (ch.isMesh && ch.name) otherMeshes.push(ch);
+        });
+      }
+      for (const ch of otherMeshes) {
+        if (st.matcaps[ch.name] && typeof applyMatcapToMesh === 'function') {
+          applyMatcapToMesh(ch, st.matcaps[ch.name], false, true);
+        }
+        if (hiddenSet.has(ch.name)) {
+          if (!ch.userData) ch.userData = {};
+          if (ch.userData._origVisUserHide === undefined) ch.userData._origVisUserHide = ch.visible;
+          ch.visible = false;
+          userHiddenMeshes.add(ch);
+        }
+      }
+      if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
+      if (typeof markDirty === 'function') markDirty(6);
+    }
+    window.loadLiveEditsStore = loadLiveEditsStore;
+    window.applySavedLiveEditsToFloor = applySavedLiveEditsToFloor;
     let lastClickedHit = null;
     let draftAsset = null;
     const springAnimations = [];
@@ -3059,7 +3147,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt114';
+    const ASSET_VERSION = '20261206_opt115';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3191,6 +3279,7 @@
               }
             });
             floorGroups[floorKey].add(root);
+            if (typeof applySavedLiveEditsToFloor === 'function') applySavedLiveEditsToFloor(floorGroups[floorKey]);
             loadedCount += 1;
             floorBytesLoaded[floorKey] = FLOOR_BYTES_EST[floorKey];
             refreshShadows();
@@ -6626,14 +6715,17 @@
       return mat;
     }
 
-    function applyMatcapToMesh(mesh, mcId, recordDraft = true) {
-      if (!mesh) { showToast('请先点击 3D 场景中的构件'); return; }
+    function applyMatcapToMesh(mesh, mcId, recordDraft = true, silent = false) {
+      if (!mesh) { if (!silent) showToast('请先点击 3D 场景中的构件'); return; }
       const item = NIDORX_MATCAPS.find((x) => x.id === mcId) || NIDORX_MATCAPS[0];
       if (!mesh.userData.origMaterial) mesh.userData.origMaterial = mesh.material;
       ensureMeshBoxUV(mesh);
       mesh.userData.customMatcapId = item.id;
       mesh.material = buildMatcapMaterialForMesh(mesh, item.id);
-      syncSelectedMatcapUI();
+      if (!silent) {
+        recordLiveEdit('matcap', mesh.name, item.id);
+        syncSelectedMatcapUI();
+      }
       if (recordDraft) {
         draftAsset = {
           action: 'apply_matcap',
@@ -6645,7 +6737,7 @@
         showDraftBox();
       }
       markDirty(6);
-      showToast(`已为 ${mesh.name} 套用免 UV 材质球「${item.name}」`);
+      if (!silent) showToast(`已为 ${mesh.name} 套用免 UV 材质球「${item.name}」`);
     }
 
     function resetSelectedMeshMaterial(mesh) {
@@ -8678,6 +8770,7 @@
         if (m.userData._origVisUserHide === undefined) m.userData._origVisUserHide = m.visible;
         m.visible = false;
         userHiddenMeshes.add(m);
+        if (m.name) recordLiveEdit('hide', m.name, true);
         cnt++;
       }
       selectedMesh = null;
@@ -8699,6 +8792,7 @@
         cnt++;
       }
       userHiddenMeshes.clear();
+      recordLiveEdit('unhide_all', '', null);
       syncHiddenPillUI();
       if (typeof markDirty === 'function') markDirty(6);
       if (cnt > 0 && typeof showToast === 'function') showToast(`已还原 ${cnt} 个被隐藏构件`);
@@ -12269,11 +12363,15 @@
         }
         delete srcMesh.userData._doorRetrofitState;
         delete srcMesh.userData._hiddenSlabMesh;
-        selectedMesh = srcMesh;
+        if (!opts.silent) {
+          recordLiveEdit('door', name, null);
+          recordLiveEdit('matcap', slabName, null);
+          selectedMesh = srcMesh;
+        }
         componentDeliverySelections.set(name, { ...(componentDeliverySelections.get(name) || {}), craftIdx: 0, supplierIdx: 0, texIdx: 0 });
         if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
         if (typeof markDirty === 'function') markDirty(8);
-        if (typeof showToast === 'function') showToast(`已还原「${name}」为玻璃门`);
+        if (!opts.silent && typeof showToast === 'function') showToast(`已还原「${name}」为玻璃门`);
         return { changed: true, mode: 'restore', affectedCount };
       }
 
@@ -12329,13 +12427,16 @@
       srcMesh.userData._doorRetrofitSiblings = siblings;
       srcMesh.userData._doorRetrofitState = 'hidden';
       srcMesh.userData._hiddenSlabMesh = slab;
-      selectedMesh = slab;
+      if (!opts.silent) {
+        recordLiveEdit('door', name, 'hidden');
+        selectedMesh = slab;
+        if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+        if (typeof showToast === 'function') showToast(`已替换 3D 隐形门：${name}`);
+      }
 
       componentDeliverySelections.set(name, { ...(componentDeliverySelections.get(name) || {}), craftIdx: 1, supplierIdx: 1, texIdx: 2 });
-      if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
       if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
       if (typeof markDirty === 'function') markDirty(10);
-      if (typeof showToast === 'function') showToast(`已替换 3D 隐形门：${name}`);
       return { changed: true, mode: 'hidden', affectedCount, slabName };
     }
 
@@ -12353,6 +12454,8 @@
         }
         if (mesh.userData._origLiveMat !== undefined) mesh.material = mesh.userData._origLiveMat;
         delete mesh.userData.customMatcapId;
+        recordLiveEdit('matcap', mesh.name, null);
+        recordLiveEdit('door', mesh.name, null);
         if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
         if (typeof markDirty === 'function') markDirty(8);
         if (typeof showToast === 'function') showToast(`已现场还原「${mesh.name || '构件'}」原始 3D 样式`);
