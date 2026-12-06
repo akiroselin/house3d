@@ -2417,7 +2417,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt109';
+    const VIEWER_BUILD = '20261206_opt111';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3055,7 +3055,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt109';
+    const ASSET_VERSION = '20261206_opt111';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -12378,7 +12378,7 @@
       // 5. Material / Craft / Supplier Product Style (match house MatCaps or synthesize AI procedural MatCap)
       const styleRules = [
         [/(胡桃|乌木|深木|walnut)/i, 'walnut_dark', '黑胡桃深木纹'],
-        [/(白橡|原木|橡木|oak|榫卯)/i, 'oak_honey', '北美白橡原木纹'],
+        [/(白橡|原木|橡木|木皮|木饰面|实木|木门|木纹|oak|榫卯)/i, 'oak_honey', '北美白橡原木/木皮'],
         [/(鱼肚白|大理石|岩板|瓷砖|通体砖|marble)/i, 'marble_cream', '鱼肚白大理石岩板'],
         [/(青瓷|玉|冰裂|celadon|jade)/i, 'celadon_jade', '宋式青瓷玉石'],
         [/(洞石|sandstone|travertine)/i, 'travertine_sand', '天然米黄洞石'],
@@ -12455,15 +12455,23 @@
         [/楼梯|旋梯/, /(stair|spiral)/i],
       ];
 
+      const splitParts = ql.split(/(?:换成|改成|变成|改为|做成|改造成|弄成|替换为?)/);
+      const targetPart = splitParts.length > 1 ? splitParts[0].trim() : ql;
+
       let roomRe = null;
       for (const [kr, rr] of roomPatterns) {
-        if (kr.test(ql)) { roomRe = rr; break; }
+        if (kr.test(targetPart)) { roomRe = rr; break; }
       }
       // Match longest/most specific category before generic (so 玻璃门 beats 门, 柜门 beats 门/柜)
-      const targetPart = ql.split(/(?:换成|改成|变成|改为|做成|改造成|弄成|替换)/)[0] || ql;
       let catRe = null;
-      for (const [kc, cr] of catPatterns) {
-        if (kc.test(targetPart)) { catRe = cr; break; }
+      if (targetPart.length > 0) {
+        for (const [kc, cr] of catPatterns) {
+          if (kc.test(targetPart)) { catRe = cr; break; }
+        }
+      }
+
+      if (!isGlobalScope && !explicitFloor && !roomRe && fallbackMesh && (!targetPart || /^(?:把|将)?(?:这|此|该|它|当前|选中)/.test(targetPart))) {
+        return [fallbackMesh];
       }
 
       if (roomRe || catRe) {
