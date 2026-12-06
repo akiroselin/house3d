@@ -1270,6 +1270,7 @@
     <button type="button" class="mini-btn" id="np-export-btn" style="border-color:rgba(200,169,110,0.5);color:#F5E6C4;font-size:10px;padding:3px 8px;">导出 NeonPlan3D JSON</button>
     <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出暗夜图纸</button>
   </div>
+  <button type="button" id="restore-hidden-pill" style="display:none;position:fixed;bottom:76px;right:18px;z-index:37;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);color:#F5E6C4;border:1px solid rgba(200,169,110,0.6);font-size:11px;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,0.4);">恢复隐藏 (<span id="restore-hidden-cnt">0</span>)</button>
 
   <!-- Left HUD Stack: Compact Studio Masthead + Inline Floor Pills + Presets -->
   <div id="left-hud-stack">
@@ -2114,6 +2115,9 @@
         <button type="button" class="ctx-btn" id="multi-sel-clear" style="display:none;">
           <span>清空多选</span>
         </button>
+        <button type="button" class="ctx-btn" id="obj-hide-btn" title="暂时隐藏当前选中的构件（右下角可一键还原）">
+          <span>暂时隐藏</span>
+        </button>
         <button type="button" class="ctx-btn" id="ctx-placed-del" style="display:none;border-color:rgba(244,63,94,0.55);color:#FDA4AF;">
           <span>删除构件</span>
         </button>
@@ -2409,7 +2413,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt104';
+    const VIEWER_BUILD = '20261206_opt105';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2663,6 +2667,7 @@
     let selectedMesh = null;
     const selectedMeshes = new Set();
     let multiSelectMode = false;
+    const userHiddenMeshes = new Set();
     let lastClickedHit = null;
     let draftAsset = null;
     const springAnimations = [];
@@ -2992,6 +2997,11 @@
         closeGoalPopover();
         closeViewPopover();
         pauseAutoRotate();
+        if (typeof renderSand3dCatalog === 'function' && !renderSand3dCatalog._rendered) {
+          renderSand3dCatalog._rendered = true;
+          renderSand3dCatalog();
+        }
+        if (typeof initGraphifyKB === 'function') initGraphifyKB();
         if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
       }
       if (open && typeof hideMainPinPopup === 'function') hideMainPinPopup();
@@ -3041,7 +3051,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt104';
+    const ASSET_VERSION = '20261206_opt105';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3198,11 +3208,23 @@
     }
 
     async function loadAllFloorsProgressive() {
-      const queue = [...floorFiles];
-      const concurrency = 2;
+      const wantFirst = URL_PARAMS.get('floor') || '1F';
+      const firstEntry = floorFiles.find(([fk]) => fk === wantFirst) || floorFiles[0];
+      const restQueue = floorFiles.filter((e) => e !== firstEntry);
+      if (firstEntry) {
+        await loadFloorModel(firstEntry[0], firstEntry[1]);
+        applyCeilingVisibility();
+        applyWallVisibility();
+        applyFloorCheckboxes();
+        const initPresetId = URL_PARAMS.get('preset');
+        if (initPresetId) jumpToPresetById(initPresetId);
+        updateBriefSummary();
+        markDirty(10);
+      }
+      const concurrency = 3;
       const workers = Array.from({ length: concurrency }, async () => {
-        while (queue.length > 0) {
-          const [fk, u] = queue.shift();
+        while (restQueue.length > 0) {
+          const [fk, u] = restQueue.shift();
           await loadFloorModel(fk, u);
         }
       });
@@ -3211,13 +3233,16 @@
       applyCeilingVisibility();
       applyWallVisibility();
       applyFloorCheckboxes();
-      const initPresetId = URL_PARAMS.get('preset');
-      if (initPresetId) jumpToPresetById(initPresetId);
       refreshShadows();
       syncBodyState();
       updateBriefSummary();
-      if (typeof renderAnalyticsTab === 'function') renderAnalyticsTab();
       markDirty(8);
+      // Defer non-critical KB & analytics parse until browser is idle after 3D geometry is loaded
+      const runIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1800));
+      runIdle(() => {
+        if (typeof initGraphifyKB === 'function') initGraphifyKB();
+        if (typeof renderAnalyticsTab === 'function') renderAnalyticsTab();
+      });
     }
 
     loadAllFloorsProgressive().catch((err) => {
@@ -8605,6 +8630,53 @@
       multiSelectMode = false;
       updateObjectContextBarUI();
     });
+
+    function syncHiddenPillUI() {
+      const pill = document.getElementById('restore-hidden-pill');
+      const cnt = document.getElementById('restore-hidden-cnt');
+      if (cnt) cnt.textContent = String(userHiddenMeshes.size);
+      if (pill) pill.style.display = userHiddenMeshes.size > 0 ? '' : 'none';
+    }
+
+    function hideSelectedMeshesTemp() {
+      const list = selectedMeshes.size > 0 ? Array.from(selectedMeshes) : (selectedMesh ? [selectedMesh] : []);
+      let cnt = 0;
+      for (const m of list) {
+        if (!m) continue;
+        if (!m.userData) m.userData = {};
+        if (m.userData._origVisUserHide === undefined) m.userData._origVisUserHide = m.visible;
+        m.visible = false;
+        userHiddenMeshes.add(m);
+        cnt++;
+      }
+      selectedMesh = null;
+      selectedMeshes.clear();
+      multiSelectMode = false;
+      updateObjectContextBarUI();
+      syncHiddenPillUI();
+      if (typeof markDirty === 'function') markDirty(6);
+      if (cnt > 0 && typeof showToast === 'function') showToast(`已暂时隐藏 ${cnt} 个构件，点右下角「恢复隐藏」可还原`);
+      return cnt;
+    }
+
+    function restoreAllHiddenMeshes() {
+      let cnt = 0;
+      for (const m of userHiddenMeshes) {
+        if (!m) continue;
+        m.visible = m.userData?._origVisUserHide !== undefined ? m.userData._origVisUserHide : true;
+        if (m.userData) delete m.userData._origVisUserHide;
+        cnt++;
+      }
+      userHiddenMeshes.clear();
+      syncHiddenPillUI();
+      if (typeof markDirty === 'function') markDirty(6);
+      if (cnt > 0 && typeof showToast === 'function') showToast(`已还原 ${cnt} 个被隐藏构件`);
+      return cnt;
+    }
+    window.hideSelectedMeshesTemp = hideSelectedMeshesTemp;
+    window.restoreAllHiddenMeshes = restoreAllHiddenMeshes;
+    document.getElementById('obj-hide-btn')?.addEventListener('click', hideSelectedMeshesTemp);
+    document.getElementById('restore-hidden-pill')?.addEventListener('click', restoreAllHiddenMeshes);
     document.getElementById('ctx-btn-peek').addEventListener('click', () => {
       setToolMode(toolMode === 'peek' ? 'orbit' : 'peek');
     });
@@ -10537,7 +10609,9 @@
         b.addEventListener('click', () => placeSand3dAsset(b.dataset.sand3dAdd));
       });
     }
-    renderSand3dCatalog();
+    document.getElementById('sand3d-filter')?.addEventListener('focus', () => {
+      if (!renderSand3dCatalog._rendered) { renderSand3dCatalog._rendered = true; renderSand3dCatalog(); }
+    });
     document.getElementById('sand3d-filter')?.addEventListener('input', (e) => renderSand3dCatalog(e.target.value));
     renderer.domElement.addEventListener('dragover', (ev) => { ev.preventDefault(); });
     renderer.domElement.addEventListener('drop', (ev) => {
@@ -11708,7 +11782,6 @@
       renderDualStagePanels(selectedMesh);
       showToast(`已锁定「${key === '__house_overview__' ? '全屋方案' : key}」的工艺/供应商/纹路落地配置`);
     });
-    setTimeout(() => { renderDualStagePanels(selectedMesh); }, 350);
 
     // -----------------------------------------------------------------------
     // Graphify Built-In 9-Facet + 1:N Write-On-Place Knowledge Graph Engine
@@ -13382,7 +13455,6 @@
       }
     }
     markDirty(14);
-    setTimeout(() => { initGraphifyKB(); }, 600);
   </script>
 
 <!-- role guide entry + ?tab= deep link (added 2026-11-29) -->
