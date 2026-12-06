@@ -2287,7 +2287,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt96';
+    const VIEWER_BUILD = '20261206_opt97';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2915,7 +2915,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt96';
+    const ASSET_VERSION = '20261206_opt97';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10422,10 +10422,8 @@
             const chosenCraft = prof.crafts[cidx];
             saveState.craftIdx = cidx;
             componentDeliverySelections.set(key, { ...saveState });
-            if (mesh && chosenCraft?.id === 'gd_hid' && typeof convertDoorMeshLive === 'function') {
-              convertDoorMeshLive(mesh, 'hidden', { skipRender: true });
-            } else if (mesh && chosenCraft?.id === 'gd_slim' && mesh.userData?._doorRetrofitState === 'hidden' && typeof convertDoorMeshLive === 'function') {
-              convertDoorMeshLive(mesh, 'restore', { skipRender: true });
+            if (mesh && chosenCraft && typeof applyLiveDesignTransform === 'function') {
+              applyLiveDesignTransform(mesh, `${chosenCraft.id} ${chosenCraft.label} ${chosenCraft.spec}`, { skipRender: true });
             }
             renderDualStagePanels(mesh);
           });
@@ -10718,33 +10716,45 @@
         </div>`);
       }
       for (const lr of lastLiveEcomRows.slice(0, 3)) {
+        const applyTxt = `${lr.platform} ${lr.title}`;
         cards.push(`<div class="dlv-ecom-card" style="border-color:rgba(56,189,248,0.45);">
           <div style="display:flex;justify-content:space-between;gap:4px;">
             <strong style="color:#7DD3FC;">[${escapeHtml(lr.platform)} 实时搜索]</strong>
             ${showPrice && lr.price_text ? `<span style="color:#FEF08A;font-family:var(--font-mono);">${escapeHtml(lr.price_text)}</span>` : ''}
           </div>
           <a href="${escapeHtml(lr.url)}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(lr.title)}</a>
+          <div><button type="button" class="mini-btn" data-apply-ecom-3d="${escapeHtml(applyTxt)}" style="padding:1px 6px;font-size:9.5px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;margin-top:3px;">⚡套用3D样式</button></div>
         </div>`);
       }
       for (const u of userSaved.slice(0, 4)) {
+        const applyTxt = `${u.platform} ${u.shop_name} ${u.title}`;
         cards.push(`<div class="dlv-ecom-card" style="border-color:rgba(212,175,99,0.45);">
           <div style="display:flex;justify-content:space-between;gap:4px;">
             <strong style="color:var(--accent-gold-hover);">[${escapeHtml(u.platform)} 已存比价] ${escapeHtml(u.shop_name)}</strong>
             <span style="color:#6EE7B7;font-family:var(--font-mono);">${showPrice ? escapeHtml(u.price_text || '待询') : '已隐藏'}</span>
           </div>
           <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" style="color:var(--text-secondary);text-decoration:underline;">${escapeHtml(u.title)}</a>
+          <div><button type="button" class="mini-btn" data-apply-ecom-3d="${escapeHtml(applyTxt)}" style="padding:1px 6px;font-size:9.5px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;margin-top:3px;">⚡套用3D样式</button></div>
         </div>`);
       }
       for (const mq of mQuotes) {
+        const applyTxt = `${mq.platform} ${mq.channel} ${mq.note || ''}`;
         cards.push(`<div class="dlv-ecom-card">
           <div style="display:flex;justify-content:space-between;gap:4px;">
             <strong>[${escapeHtml(mq.platform)}] ${escapeHtml(mq.channel)}</strong>
             <span style="color:#FEF08A;font-family:var(--font-mono);">${showPrice ? escapeHtml(mq.price_range) : '报价已隐藏'}</span>
           </div>
           <div style="color:var(--text-secondary);">${escapeHtml(mq.note || '')} · 货期 ${escapeHtml(mq.lead_time || '')}</div>
+          <div><button type="button" class="mini-btn" data-apply-ecom-3d="${escapeHtml(applyTxt)}" style="padding:1px 6px;font-size:9.5px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;margin-top:3px;">⚡套用3D样式</button></div>
         </div>`);
       }
       resEl.innerHTML = cards.join('');
+      resEl.querySelectorAll('[data-apply-ecom-3d]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!selectedMesh) { showToast('请先在 3D 中点击目标构件再套用供应商样式'); return; }
+          if (typeof applyLiveDesignTransform === 'function') applyLiveDesignTransform(selectedMesh, btn.dataset.applyEcom3d);
+        });
+      });
     }
 
     async function runLiveEcomSupplierSearch(keyword, supplierId) {
@@ -10896,10 +10906,17 @@
           ${arr.map((it) => `<div class="dlv-ecom-card">
             <div style="display:flex;justify-content:space-between;gap:4px;"><strong>[${escapeHtml(it.platform)}] ${escapeHtml(it.badge)}</strong><span style="color:#FEF08A;font-family:var(--font-mono);">${escapeHtml(it.price)}</span></div>
             <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(it.title)}</a>
+            <div><button type="button" class="mini-btn" data-apply-ecom-3d="${escapeHtml(`${it.platform} ${it.title}`)}" style="padding:1px 6px;font-size:9.5px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;margin-top:3px;">⚡套用3D样式</button></div>
           </div>`).join('')}
         </div>`;
         lanesEl.innerHTML = mkLane('相似款现货（淘宝 / 京东 / 天猫 / 拼多多）', 'rgba(56,189,248,0.55)', res.similar)
           + mkLane(`完全定制源头厂（${res.belt}）`, 'rgba(52,211,153,0.55)', res.custom);
+        lanesEl.querySelectorAll('[data-apply-ecom-3d]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!selectedMesh) { showToast('请先在 3D 中点击目标构件再套用供应商样式'); return; }
+            if (typeof applyLiveDesignTransform === 'function') applyLiveDesignTransform(selectedMesh, btn.dataset.applyEcom3d);
+          });
+        });
       }
       if (typeof setDeliveryPanelOpen === 'function') setDeliveryPanelOpen(true);
       const prof = buildComponentStageProfile(selectedMesh);
@@ -11450,6 +11467,108 @@
       return { changed: true, mode: 'hidden', affectedCount };
     }
 
+    function applyLiveDesignTransform(mesh, commandText, opts = {}) {
+      if (!mesh) return { changed: false, kind: 'none', summary: '请先在 3D 中点击目标构件' };
+      const cmd = String(commandText || '').trim();
+      if (!cmd) return { changed: false, kind: 'none', summary: '未识别到改造指令' };
+      if (!mesh.userData) mesh.userData = {};
+      if (mesh.userData._origLiveMat === undefined) mesh.userData._origLiveMat = mesh.material;
+
+      // 1. Restore original appearance
+      if (/(还原|恢复|变回|换回|取消改造)/.test(cmd)) {
+        if (mesh.userData._doorRetrofitState === 'hidden') {
+          convertDoorMeshLive(mesh, 'restore', opts);
+        }
+        if (mesh.userData._origLiveMat !== undefined) mesh.material = mesh.userData._origLiveMat;
+        delete mesh.userData.customMatcapId;
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        if (typeof showToast === 'function') showToast(`已现场还原「${mesh.name || '构件'}」原始 3D 样式`);
+        return { changed: true, kind: 'restore', summary: `已现场还原「${mesh.name || '构件'}」原始 3D 样式` };
+      }
+
+      // 2. Hidden / flush wall door
+      if (/(隐形门|平墙门|无框门|暗门|gd_hid)/.test(cmd)) {
+        const res = convertDoorMeshLive(mesh, 'hidden', opts);
+        return { changed: !!res?.changed, kind: 'hidden_door', summary: `已现场将「${mesh.name || '构件'}」改为平墙无框隐形门（隐框+同墙哑光白）` };
+      }
+
+      // 3. Glass / Fluted / Champagne Glass variants
+      if (/(长虹|油砂|磨砂玻|gd_recess|夹丝|香槟金.*玻|dr_glass|清玻|钢化玻)/.test(cmd)) {
+        if (mesh.userData._doorRetrofitState === 'hidden') {
+          convertDoorMeshLive(mesh, 'restore', { ...opts, skipRender: true });
+        }
+        const isChamp = /(香槟金|夹丝|dr_glass)/.test(cmd);
+        const isFrosted = /(长虹|油砂|磨砂|gd_recess)/.test(cmd);
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: isChamp ? 0xe2cfa3 : (isFrosted ? 0xdbe8ef : 0x9dc4d8),
+          roughness: isFrosted ? 0.36 : 0.08,
+          metalness: isChamp ? 0.28 : 0.06,
+          transparent: true,
+          opacity: isFrosted ? 0.62 : (isChamp ? 0.56 : 0.38),
+        });
+        const label = isChamp ? '香槟金细框夹丝玻璃' : (isFrosted ? '长虹油砂隐私玻璃' : '超白钢化清玻璃');
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        if (typeof showToast === 'function') showToast(`已现场将「${mesh.name || '构件'}」改为${label}`);
+        return { changed: true, kind: 'glass_variant', summary: `已现场改为「${label}」3D 通透样式` };
+      }
+
+      // 4. Lighting / color-temperature / LED slot upgrade
+      if (/(3000k|3500k|4000k|2700k|灯带|灯槽|洗墙|调光|全光谱|lm_24v|lm_dali|lm_art|gn_up)/i.test(cmd)) {
+        const emHex = /4000k/i.test(cmd) ? 0xdbeafe : (/3500k/i.test(cmd) ? 0xffe4a8 : 0xffb86c);
+        const curMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        const nextMat = curMat && typeof curMat.clone === 'function'
+          ? curMat.clone()
+          : new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+        if (nextMat.emissive && typeof nextMat.emissive.setHex === 'function') nextMat.emissive.setHex(emHex);
+        nextMat.emissiveIntensity = 0.65;
+        mesh.material = nextMat;
+        const cTemp = /4000k/i.test(cmd) ? '4000K 净亮光' : (/3500k/i.test(cmd) ? '3500K 中性暖光' : '3000K 琥珀洗墙暖光');
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        if (typeof showToast === 'function') showToast(`已为「${mesh.name || '构件'}」开启 ${cTemp} 嵌入式灯带预览`);
+        return { changed: true, kind: 'lighting_variant', summary: `已现场升级「${cTemp}」灯带效果` };
+      }
+
+      // 5. Material / Craft / Supplier Product Style (match house MatCaps or synthesize AI procedural MatCap)
+      const styleRules = [
+        [/(胡桃|乌木|深木|walnut)/i, 'walnut_dark', '黑胡桃深木纹'],
+        [/(白橡|原木|橡木|oak|榫卯)/i, 'oak_honey', '北美白橡原木纹'],
+        [/(鱼肚白|大理石|岩板|瓷砖|通体砖|marble)/i, 'marble_cream', '鱼肚白大理石岩板'],
+        [/(青瓷|玉|冰裂|celadon|jade)/i, 'celadon_jade', '宋式青瓷玉石'],
+        [/(洞石|sandstone|travertine)/i, 'travertine_sand', '天然米黄洞石'],
+        [/(香槟金|黄铜|玫瑰金|金丝|brass|gold)/i, 'brass_champagne', '拉丝香槟金'],
+        [/(古铜|黑框|不锈钢|青古铜|精钢|chrome|bronze)/i, 'bronze_aged', '古铜/深金属质感'],
+        [/(玄武岩|深石|黑金|花岗岩|石狮子|slate|obsidian)/i, 'slate_obsidian', '玄武深石板'],
+        [/(亚麻|棉麻|软包|布艺|linen|velvet)/i, 'linen_velvet', '低饱和棉麻软包'],
+        [/(水波纹|琉璃|温泉|泳池|aqua|water)/i, 'aqua_glaze', '水光琉璃质感'],
+        [/(微水泥|奶油白|纯白|哑光白|烤漆|混油|plaster)/i, 'plaster_warm', '暖奶油微水泥/哑光白'],
+      ];
+      let matchedId = '';
+      let matchedName = '';
+      for (const [reRule, id, zh] of styleRules) {
+        if (reRule.test(cmd)) { matchedId = id; matchedName = zh; break; }
+      }
+      if (matchedId) {
+        if (typeof applyMatcapToMesh === 'function') applyMatcapToMesh(mesh, matchedId, false);
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        return { changed: true, kind: 'style_variant', matcapId: matchedId, summary: `已现场套用「${matchedName}」3D 样式` };
+      }
+
+      if (typeof synthesizeProceduralMatcap === 'function') {
+        const prevSelected = selectedMesh;
+        selectedMesh = mesh;
+        const gen = synthesizeProceduralMatcap(cmd);
+        selectedMesh = prevSelected;
+        if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
+        if (typeof markDirty === 'function') markDirty(8);
+        return { changed: true, kind: 'ai_procedural_style', matcapId: gen.item?.id, summary: `已根据供应商描述即时生成并套用「${gen.item?.name || cmd.slice(0, 14)}」3D 材质` };
+      }
+      return { changed: false, kind: 'none', summary: '未找到可套用的材质处理器' };
+    }
+
     function answerQuestionWithGraphify(q, mesh, fk) {
       if (!mesh) return null;
       const name = mesh.name || '(未命名构件)';
@@ -11493,13 +11612,19 @@
 
       if ((wantHiddenDoor || wantGlassOrReplace) && (isGlassDoorTarget || /(door|leaf)/i.test(name))) {
         let liveApplied = false;
+        let liveSummary = '';
         if (wantHiddenDoor && wantGlassOrReplace) {
           const conv = convertDoorMeshLive(mesh, 'hidden');
           liveApplied = !!conv?.changed;
+          liveSummary = `已直接在 3D 场景将「${name}」现场改为「平墙无框隐形门」（已隐藏门框/明把手并换为同墙哑光白门扇；在左下角点「还原」或说「还原玻璃门」可恢复）。`;
+        } else if (/(换成|改成|变成|改为|做成|改造成|弄成|升级|加装|长虹|油砂|夹丝|黑胡桃|白橡|烤漆|青瓷|鱼肚白|香槟金)/.test(ql)) {
+          const tr = applyLiveDesignTransform(mesh, q);
+          liveApplied = !!tr?.changed;
+          liveSummary = tr?.summary || '';
         }
         lines.push(`【Graphify 构件精准改造方案 · ${roomLabel}】`);
-        if (liveApplied) {
-          lines.push(`✅ 已直接在 3D 场景将「${name}」现场改为「平墙无框隐形门」（已隐藏门框/明把手并换为同墙哑光白门扇；在左下角点「还原」或说「还原玻璃门」可恢复）。`);
+        if (liveApplied && liveSummary) {
+          lines.push(`✅ ${liveSummary}`);
         }
         lines.push(`· 当前聚焦构件：${floor} · ${name}（现况：${isGlassDoorTarget ? '玻璃门扇' : '成品门扇'}，实测 ${b?.dimension?.[0]?.node?.label || liveDimStr} [EXTRACTED]）`);
 
@@ -11555,8 +11680,14 @@
         };
       }
 
-      // General question while a component is selected: answer using THIS component's Graphify report + targeted facet note
+      // General question while a component is selected: apply live design transform if command requests a change
       const baseRep = buildSelectedMeshReport(mesh);
+      if (/(换成|改成|变成|改为|做成|改造成|弄成|升级|加装|还原|恢复|变回)/.test(ql)) {
+        const tr = applyLiveDesignTransform(mesh, q);
+        if (tr?.changed) {
+          baseRep.answer = `✅ ${tr.summary}\n\n${baseRep.answer}`;
+        }
+      }
       return baseRep;
     }
 
