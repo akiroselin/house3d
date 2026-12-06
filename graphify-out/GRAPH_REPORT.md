@@ -1,31 +1,31 @@
 # House 4D Graphify Knowledge Graph Report
 
 - **Schema**: `graphify-house4d-1.2`
-- **Generated**: 2026-12-06T22:29:18Z
-- **Components Mapped (7 Facets)**: `1040/1040` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
-- **Total Nodes**: `1979` | **Total Edges**: `10044`
-- **Edge Confidence**: EXTRACTED `5788` | INFERRED `4256`
+- **Generated**: 2026-12-06T22:35:07Z
+- **Components Mapped (7 Facets)**: `1047/1047` (文件 / 人员 / 概念 / 尺寸 / 工艺 / 造价 / 供货商)
+- **Total Nodes**: `1993` | **Total Edges**: `10129`
+- **Edge Confidence**: EXTRACTED `5835` | INFERRED `4294`
 - **Communities**: `24`
 
 ## God Nodes (Structural & Domain Hubs)
 
-- `file:build_script` (file): **house/build_4floor_house_3d.py** — degree `1040`
-- `person:designer` (person): **室内主案设计师** — degree `1040`
-- `supplier:custom_millwork` (supplier): **全屋定制供应商** — degree `641`
-- `person:zhang` (person): **张工 (全屋定制深化)** — degree `596`
-- `craft:millwork_lacquer` (craft): **E0 多层实木净味混油烤漆+CNC 工艺** — degree `578`
-- `concept:CustomMillworkElement` (concept): **全屋定制木作构件** — degree `551`
-- `cost:general_millwork` (cost): **¥1,480–¥1,950/㎡（E0定制烤漆木作展开/投影）** — degree `539`
-- `file:2F.glb` (file): **models/2F.glb** — degree `417`
+- `file:build_script` (file): **house/build_4floor_house_3d.py** — degree `1047`
+- `person:designer` (person): **室内主案设计师** — degree `1047`
+- `supplier:custom_millwork` (supplier): **全屋定制供应商** — degree `642`
+- `person:zhang` (person): **张工 (全屋定制深化)** — degree `597`
+- `craft:millwork_lacquer` (craft): **E0 多层实木净味混油烤漆+CNC 工艺** — degree `579`
+- `concept:CustomMillworkElement` (concept): **全屋定制木作构件** — degree `550`
+- `cost:general_millwork` (cost): **¥1,480–¥1,950/㎡（E0定制烤漆木作展开/投影）** — degree `538`
+- `file:2F.glb` (file): **models/2F.glb** — degree `424`
+- `concept:ArticulableCabinetLeaf` (concept): **可开合门扇/柜门/抽屉** — degree `360`
 - `file:1F.glb` (file): **models/1F.glb** — degree `357`
-- `concept:ArticulableCabinetLeaf` (concept): **可开合门扇/柜门/抽屉** — degree `352`
-- `concept:door_swing_clearance` (concept): **90cm门扇扫掠净空校验规范** — degree `255`
-- `person:wang` (person): **王队 (土建/门窗施工)** — degree `200`
+- `concept:door_swing_clearance` (concept): **90cm门扇扫掠净空校验规范** — degree `259`
+- `person:wang` (person): **王队 (土建/门窗施工)** — degree `206`
 
 ## Supplier 1:N Bundles
 
-- `supplier:custom_millwork` **全屋定制供应商**: `640` components -> `整屋打包 88折` (rate `0.88`)
-- `supplier:doors_windows` **门窗幕墙供应商**: `130` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:custom_millwork` **全屋定制供应商**: `641` components -> `整屋打包 88折` (rate `0.88`)
+- `supplier:doors_windows` **门窗幕墙供应商**: `136` components -> `整屋打包 88折` (rate `0.88`)
 - `supplier:lighting_decor` **灯光/软装供应商**: `106` components -> `整屋打包 88折` (rate `0.88`)
 - `supplier:construction` **施工方（土建/水电）**: `92` components -> `整屋打包 88折` (rate `0.88`)
 - `supplier:bath_hardware` **卫浴洁具五金供应商**: `72` components -> `整屋打包 88折` (rate `0.88`)
@@ -40,7 +40,7 @@
 - `1F_Living` (1F): 1F 客厅/壁炉 (`52` components)
 - `1F_Toilet` (1F): 1F 客卫 (`8` components)
 - `2F_ChildBath` (2F): 2F 儿童卫浴 (`20` components)
-- `2F_ChildTatami` (2F): 2F 儿童房/榻榻米 (`42` components)
+- `2F_ChildTatami` (2F): 2F 儿童房/榻榻米 (`49` components)
 - `2F_ChildWIC` (2F): 2F 儿童衣帽间 (`20` components)
 - `2F_General` (2F): 2F 公共区域 (`44` components)
 - `2F_MasterBath` (2F): 2F 主卫 (`47` components)

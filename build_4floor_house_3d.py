@@ -8878,45 +8878,51 @@ def build_house_floors(msp, floor_offsets_xy=None, include_beams=True):
     add_box_mm("2F_ChildTatami_Zabuton_E", -7580.0, -7160.0, -800.0, -400.0, z_2f + 0.485, z_2f + 0.540, MATS["Bed_Linen"], col_2f, r_corner=32.0)
 
     # North-Wall Tatami Hanging Wardrobe (X=-8910..-6875, Y=+360..+955, Z=0.440..2.500)
+    # Per User CAD: Side bays = solid doors + hanging rods (NO glass); Center 2 bays = glass doors + evenly divided shelves; 3x2 = 6 lower drawers.
     _tw_z0, _tw_z1 = z_2f + 0.440, z_2f + 2.500
     add_box_mm("2F_ChildTatami_Wardrobe_FillerW", -8910.0, -8840.0, 360.0, 955.0, _tw_z0, _tw_z1, MATS["OLO_Cab_White"], col_2f)
     add_box_mm("2F_ChildTatami_Wardrobe_Back", -8840.0, -6875.0, 937.0, 955.0, _tw_z0, _tw_z1, MATS["Cabinet_Cream"], col_2f)
     add_box_mm("2F_ChildTatami_Wardrobe_SideR", -6893.0, -6875.0, 382.0, 937.0, _tw_z0, _tw_z1, MATS["Cabinet_Cream"], col_2f)
     add_box_mm("2F_ChildTatami_Wardrobe_Bot", -8840.0, -6893.0, 382.0, 937.0, _tw_z0, _tw_z0 + 0.020, MATS["Cabinet_Cream"], col_2f)
     add_box_mm("2F_ChildTatami_Wardrobe_Top", -8840.0, -6893.0, 382.0, 937.0, _tw_z1 - 0.020, _tw_z1, MATS["Cabinet_Cream"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_DivL", -8349.0, -8331.0, 385.0, 937.0, _tw_z0 + 0.020, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_DivM", -7849.0, -7831.0, 405.0, 937.0, z_2f + 1.050, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_DivR", -7349.0, -7331.0, 382.0, 937.0, _tw_z0 + 0.020, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
-    # Left & center interior: upper chrome rod, 2x3 shelved cubbies, 2 internal drawer banks above bottom drop-flap
+    add_box_mm("2F_ChildTatami_Wardrobe_DivL", -8349.0, -8331.0, 385.0, 937.0, z_2f + 1.176, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_DivM", -7849.0, -7831.0, 385.0, 937.0, z_2f + 1.176, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_DivR", -7349.0, -7331.0, 385.0, 937.0, z_2f + 1.176, _tw_z1 - 0.020, MATS["Cabinet_Cream"], col_2f)
+    # Full-width horizontal divider shelves bounding the 3x2 lower drawers (Z=0.720 & Z=1.158)
+    add_box_mm("2F_ChildTatami_Wardrobe_MidShelfBot", -8840.0, -6893.0, 385.0, 937.0, z_2f + 0.720, z_2f + 0.738, MATS["Cabinet_Cream"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_MidShelfTop", -8840.0, -6893.0, 385.0, 937.0, z_2f + 1.158, z_2f + 1.176, MATS["Cabinet_Cream"], col_2f)
+    # 6 Lower Internal Drawers (3 columns x 2 rows = 6 drawers across -8832..-6898)
+    _drw_idx = 0
+    for _ix0, _ix1 in ((-8832.0, -8202.0), (-8188.0, -7546.0), (-7532.0, -6898.0)):
+        for _iz0, _iz1 in ((0.742, 0.938), (0.954, 1.150)):
+            _drw_idx += 1
+            add_box_mm(f"2F_ChildTatami_Wardrobe_InDrw_{_drw_idx}", _ix0, _ix1, 415.0, 910.0, z_2f + _iz0, z_2f + _iz1, MATS["Cabinet_Walnut"], col_2f)
+    # Bottom platform apron / drop-flap (X=-8838..-6877, Z=0.445..0.720)
+    add_box_mm("2F_ChildTatami_Wardrobe_FlapDoor", -8838.0, -6877.0, 360.0, 382.0, z_2f + 0.445, z_2f + 0.720, MATS["OLO_Cab_White"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_FlapPull", -7960.0, -7760.0, 349.0, 360.0, z_2f + 0.692, z_2f + 0.706, MATS["Stair_Bronze_Iron"], col_2f)
+    # Center 2 Display Bays (-8331..-7349): 2 evenly spaced horizontal shelves dividing 1.176..2.480m (~423mm each)
+    for _si, _sz in enumerate((z_2f + 1.604, z_2f + 2.040), 1):
+        add_box_mm(f"2F_ChildTatami_Wardrobe_Shelf_{_si}", -8331.0, -7349.0, 400.0, 937.0, _sz, _sz + 0.018, MATS["Cabinet_Cream"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_ShowBack", -8331.0, -7349.0, 922.0, 937.0, z_2f + 1.176, _tw_z1 - 0.020, MATS["Cabinet_Walnut"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_ShowLED", -8320.0, -8306.0, 895.0, 915.0, z_2f + 1.190, z_2f + 2.460, MATS["Warm_LED_Glow"], col_2f)
+    # Both Side Hanging Bays (-8840..-8349 Left & -7331..-6893 Right): Hanging Rods + SOLID Non-Glass Doors
     add_box_mm("2F_ChildTatami_Wardrobe_RodL", -8822.0, -8358.0, 645.0, 670.0, z_2f + 2.340, z_2f + 2.365, MATS["B2_Chrome_Silver"], col_2f)
-    for _si, _sz in enumerate((z_2f + 1.050, z_2f + 1.480, z_2f + 1.920, z_2f + 2.260), 1):
-        add_box_mm(f"2F_ChildTatami_Wardrobe_Shelf_{_si}", -8331.0, -7349.0, 405.0, 937.0, _sz, _sz + 0.018, MATS["Cabinet_Cream"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_MidShelfBot", -8840.0, -7349.0, 385.0, 937.0, z_2f + 0.720, z_2f + 0.738, MATS["Cabinet_Cream"], col_2f)
-    for _idi, (_ix0, _ix1) in enumerate(((-8832.0, -8354.0), (-8326.0, -7854.0), (-7826.0, -7354.0)), 1):
-        add_box_mm(f"2F_ChildTatami_Wardrobe_InDrw_{_idi}", _ix0, _ix1, 415.0, 910.0, z_2f + 0.740, z_2f + 1.045, MATS["Cabinet_Walnut"], col_2f)
-    # Bottom drop-down flap door (下翻门 per 5086, clearing bedding/cushions) + 3 upper hinged doors
-    add_box_mm("2F_ChildTatami_Wardrobe_FlapDoor", -8838.0, -7342.0, 360.0, 382.0, z_2f + 0.445, z_2f + 0.720, MATS["OLO_Cab_White"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_FlapPull", -8190.0, -7990.0, 349.0, 360.0, z_2f + 0.692, z_2f + 0.706, MATS["Stair_Bronze_Iron"], col_2f)
-    _tw_3doors = [(-8838.0, -8342.0), (-8338.0, -7842.0), (-7838.0, -7342.0)]
-    for _di, (_dx0, _dx1) in enumerate(_tw_3doors):
-        add_box_mm(f"2F_ChildTatami_Wardrobe_Door_{_di+1}", _dx0, _dx1, 360.0, 382.0, z_2f + 0.724, z_2f + 2.496, MATS["OLO_Cab_White"], col_2f)
-        _hx = _dx1 - 26.0 if _di % 2 == 0 else _dx0 + 26.0
-        add_box_mm(f"2F_ChildTatami_Wardrobe_Handle_{_di+1}", _hx - 5.0, _hx + 5.0, 349.0, 360.0, z_2f + 0.960, z_2f + 1.520, MATS["Stair_Bronze_Iron"], col_2f)
-    # Right Showcase Hanging Bay (-7340..-6875): walnut liner, warm LED, brass rod, hanging garments, bronze-framed glass door
-    add_box_mm("2F_ChildTatami_Wardrobe_ShowBack", -7331.0, -6893.0, 922.0, 937.0, _tw_z0 + 0.020, _tw_z1 - 0.020, MATS["Cabinet_Walnut"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_ShowShelf", -7331.0, -6893.0, 395.0, 922.0, z_2f + 2.120, z_2f + 2.140, MATS["Cabinet_Walnut"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_ShowLED", -7320.0, -7306.0, 895.0, 915.0, z_2f + 0.480, z_2f + 2.460, MATS["Warm_LED_Glow"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_RodR", -7325.0, -6895.0, 645.0, 670.0, z_2f + 2.020, z_2f + 2.040, MATS["Gold_Brass"], col_2f)
-    for _gi, (_gx0, _gx1, _gz0, _gmat) in enumerate(((-7285.0, -7205.0, 0.980, MATS["Bed_Throw"]), (-7160.0, -7080.0, 1.080, MATS["Bed_Linen"]), (-7035.0, -6955.0, 1.150, MATS["OLO_Cab_Greige"])), 1):
-        add_box_mm(f"2F_ChildTatami_Garment_{_gi}", _gx0, _gx1, 520.0, 795.0, z_2f + _gz0, z_2f + 1.980, _gmat, col_2f, r_corner=12.0)
-    # Bronze-framed full-height glass door on Right showcase bay (-7338..-6877, Y=360..382, Z=0.445..2.496)
-    _gx_a, _gx_b, _gz_a, _gz_b = -7338.0, -6877.0, z_2f + 0.445, z_2f + 2.496
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_StileL", _gx_a, _gx_a + 22.0, 360.0, 382.0, _gz_a, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_StileR", _gx_b - 22.0, _gx_b, 360.0, 382.0, _gz_a, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_BotRail", _gx_a + 22.0, _gx_b - 22.0, 360.0, 382.0, _gz_a, _gz_a + 0.022, MATS["Stair_Bronze_Iron"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_TopRail", _gx_a + 22.0, _gx_b - 22.0, 360.0, 382.0, _gz_b - 0.022, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_Pane", _gx_a + 22.0, _gx_b - 22.0, 366.0, 376.0, _gz_a + 0.022, _gz_b - 0.022, MATS["Window_Glass"], col_2f)
-    add_box_mm("2F_ChildTatami_Wardrobe_GlassDoor_Handle", _gx_a + 6.0, _gx_a + 16.0, 349.0, 360.0, z_2f + 0.960, z_2f + 1.520, MATS["Stair_Bronze_Iron"], col_2f)
+    add_box_mm("2F_ChildTatami_Wardrobe_RodR", -7325.0, -6895.0, 645.0, 670.0, z_2f + 2.340, z_2f + 2.365, MATS["B2_Chrome_Silver"], col_2f)
+    for _gi, (_gx0, _gx1, _gz0, _gmat) in enumerate(((-7285.0, -7205.0, 1.280, MATS["Bed_Throw"]), (-7160.0, -7080.0, 1.360, MATS["Bed_Linen"]), (-7035.0, -6955.0, 1.420, MATS["OLO_Cab_Greige"])), 1):
+        add_box_mm(f"2F_ChildTatami_Garment_{_gi}", _gx0, _gx1, 520.0, 795.0, z_2f + _gz0, z_2f + 2.310, _gmat, col_2f, r_corner=12.0)
+    # Solid Non-Glass Side Doors (Left -8838..-8342 & Right -7338..-6877)
+    for _di, (_dx0, _dx1, _hx) in enumerate(((-8838.0, -8342.0, -8368.0), (-7338.0, -6877.0, -7312.0)), 1):
+        add_box_mm(f"2F_ChildTatami_Wardrobe_Door_{_di}", _dx0, _dx1, 360.0, 382.0, z_2f + 0.724, z_2f + 2.496, MATS["OLO_Cab_White"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_Handle_{_di}", _hx - 5.0, _hx + 5.0, 349.0, 360.0, z_2f + 0.960, z_2f + 1.520, MATS["Stair_Bronze_Iron"], col_2f)
+    # 2 Center Glass Doors covering the evenly-divided central shelves (-8338..-7842 & -7838..-7342)
+    for _gkey, _gx_a, _gx_b, _g_hx in (("L", -8338.0, -7842.0, -7862.0), ("R", -7838.0, -7342.0, -7818.0)):
+        _gz_a, _gz_b = z_2f + 0.724, z_2f + 2.496
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_StileL", _gx_a, _gx_a + 22.0, 360.0, 382.0, _gz_a, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_StileR", _gx_b - 22.0, _gx_b, 360.0, 382.0, _gz_a, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_BotRail", _gx_a + 22.0, _gx_b - 22.0, 360.0, 382.0, _gz_a, _gz_a + 0.022, MATS["Stair_Bronze_Iron"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_TopRail", _gx_a + 22.0, _gx_b - 22.0, 360.0, 382.0, _gz_b - 0.022, _gz_b, MATS["Stair_Bronze_Iron"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_Pane", _gx_a + 22.0, _gx_b - 22.0, 366.0, 376.0, _gz_a + 0.022, _gz_b - 0.022, MATS["Window_Glass"], col_2f)
+        add_box_mm(f"2F_ChildTatami_Wardrobe_GlassDoor_{_gkey}_Handle", _g_hx - 5.0, _g_hx + 5.0, 349.0, 360.0, z_2f + 0.960, z_2f + 1.520, MATS["Stair_Bronze_Iron"], col_2f)
     add_box_mm("2F_ChildTatami_Soffit", -8910.0, -6875.0, 360.0, 955.0, z_2f + 2.500, z_2f + h_2f, MATS["Pure_White_Ceiling"], col_2f)
     # Shift Tatami wardrobe, garments, soffit & back cushions -168mm South to match 2272mm NW Tatami depth (WechatIMG7)
     for _ob in col_2f.objects:
