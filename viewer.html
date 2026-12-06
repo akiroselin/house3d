@@ -2421,7 +2421,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt113';
+    const VIEWER_BUILD = '20261206_opt114';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3059,7 +3059,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt113';
+    const ASSET_VERSION = '20261206_opt114';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -12466,8 +12466,8 @@
 
       // 2. Room / Category text-based resolution across floorGroups
       const roomPatterns = [
-        [/洗衣房?旁(?:边|侧)?.*卧室|洗衣.*旁.*卧|次卧|北卧|父母/, /northbed|parentroom/i],
-        [/儿童房|榻榻米/, /child/i],
+        [/洗衣房?旁(?:边|侧)?.*卧室|洗衣.*旁.*卧|洗衣房卧室|儿童房|榻榻米/, /child/i],
+        [/次卧|北卧|父母/, /northbed|parentroom/i],
         [/洗衣|家政/, /laundry/i],
         [/主卧/, /mbr|masterbed/i],
         [/衣帽间/, /wic/i],
@@ -12551,6 +12551,29 @@
     }
     window.resolveTargetsFromCommand = resolveTargetsFromCommand;
 
+    let lastBatchTransformMeshes = [];
+
+    function restoreLastBatchTransform() {
+      if (!lastBatchTransformMeshes.length) {
+        if (typeof showToast === 'function') showToast('没有可还原的批量修改');
+        return false;
+      }
+      let restored = 0;
+      for (const m of lastBatchTransformMeshes) {
+        const res = applyLiveDesignTransform(m, '还原', { skipRender: true });
+        if (res?.changed) restored++;
+      }
+      const firstM = lastBatchTransformMeshes[0];
+      lastBatchTransformMeshes = [];
+      if (firstM && typeof renderDualStagePanels === 'function') renderDualStagePanels(firstM);
+      if (typeof markDirty === 'function') markDirty(10);
+      const btn = document.getElementById('qa-restore-batch-btn');
+      if (btn) btn.style.display = 'none';
+      if (typeof showToast === 'function') showToast(`已还原 ${restored} 个构件`);
+      return true;
+    }
+    window.restoreLastBatchTransform = restoreLastBatchTransform;
+
     function applyBatchDesignTransform(targets, commandText) {
       const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
       if (!list.length) return { changed: false, count: 0, summary: '请先点选构件，或在句中写明空间/构件名称。' };
@@ -12586,7 +12609,14 @@
       if (typeof renderDualStagePanels === 'function') renderDualStagePanels(list[0]);
       if (typeof markDirty === 'function') markDirty(10);
       if (changedCount === 0) return { changed: false, count: 0, summary: '未匹配到可替换样式。' };
-      const summary = `已把 ${changedCount} 个构件换成「${lastLabel}」。点「还原」可恢复。`;
+      if (isRestoreCmd) {
+        lastBatchTransformMeshes = [];
+      } else {
+        lastBatchTransformMeshes = list.slice();
+      }
+      const summary = isRestoreCmd
+        ? `已还原 ${changedCount} 个构件。`
+        : `已把 ${changedCount} 个构件换成「${lastLabel}」。点「还原本次修改」可恢复。`;
       if (typeof showToast === 'function') showToast(summary);
       return { changed: true, count: changedCount, label: lastLabel, summary };
     }
@@ -12803,6 +12833,16 @@
         span.innerHTML = `${escapeHtml(h.label)}<strong>${escapeHtml(h.value)}</strong>`;
         chipsEl.appendChild(span);
       }
+      if (data.canRestoreBatch && lastBatchTransformMeshes.length > 0) {
+        const rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'mini-btn';
+        rBtn.id = 'qa-restore-batch-btn';
+        rBtn.style.cssText = 'border-color:rgba(245,158,11,0.6);color:#FCD34D;font-size:10.5px;padding:3px 9px;';
+        rBtn.textContent = '还原本次修改';
+        rBtn.addEventListener('click', restoreLastBatchTransform);
+        chipsEl.appendChild(rBtn);
+      }
       const privEl = document.getElementById('qa-privacy-note');
       privEl.textContent = data.priceHidden ? '价格已按当前角色隐私保护' : `当前视角：${currentUser?.role || '客户/业主'}`;
 
@@ -12861,6 +12901,7 @@
               presetId: inferComponentDisplayAndPreset(firstT.name || '', fk0).presetId,
               presetName: fk0,
               graphFocus: firstT.name || '',
+              canRestoreBatch: !/(还原|恢复|变回|换回)/.test(q),
             });
             return;
           }
