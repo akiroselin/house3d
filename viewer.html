@@ -1278,11 +1278,14 @@
     <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(56,189,248,0.45);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
     <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出图纸</button>
   </div>
+  <aside id="bp-left-catalog" aria-label="图纸全屋物类清单" style="display:none;position:fixed;left:14px;top:72px;bottom:82px;width:254px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
+  <aside id="bp-right-detail" aria-label="图纸物件详情与维保" style="display:none;position:fixed;right:14px;top:72px;bottom:82px;width:280px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;overflow-y:auto;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
   <div id="real-render-bar" role="region" aria-label="实景渲染引擎切换" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);border:1px solid rgba(200,169,110,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;gap:8px;flex-wrap:wrap;backdrop-filter:blur(10px);">
     <span style="font-size:10.5px;font-weight:700;color:#F5E6C4;">实景引擎</span>
-    <button type="button" class="mini-btn active" id="btn-real-cycles" style="border-color:rgba(200,169,110,0.65);color:#F5E6C4;font-size:10px;padding:3px 9px;">Cycles 光照烘焙 · 60fps</button>
+    <button type="button" class="mini-btn active" id="btn-real-cycles" style="border-color:rgba(200,169,110,0.65);color:#F5E6C4;font-size:10px;padding:3px 9px;">标准物理光照 · 60fps</button>
     <button type="button" class="mini-btn" id="btn-real-pathtracer" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:10px;padding:3px 9px;">实时光追 PathTracer</button>
-    <span id="real-pt-status" style="font-family:var(--font-mono);font-size:10px;color:#A5F3FC;">Cycles 待加载</span>
+    <a class="mini-btn" href="rt_compare.html" target="_blank" style="border-color:rgba(245,158,11,0.55);color:#FCD34D;font-size:10px;padding:3px 9px;text-decoration:none;">3引擎光追对比 ↗</a>
+    <span id="real-pt-status" style="font-family:var(--font-mono);font-size:10px;color:#A5F3FC;">标准物理光照 · 60fps</span>
   </div>
   <button type="button" id="restore-hidden-pill" style="display:none;position:fixed;bottom:76px;right:18px;z-index:37;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);color:#F5E6C4;border:1px solid rgba(200,169,110,0.6);font-size:11px;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,0.4);">恢复隐藏 (<span id="restore-hidden-cnt">0</span>)</button>
 
@@ -2427,7 +2430,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt116';
+    const VIEWER_BUILD = '20261206_opt117';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3160,7 +3163,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt116';
+    const ASSET_VERSION = '20261206_opt117';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10369,15 +10372,6 @@
     // Forma Offline 3D CAD, Google Drive Sand3D Library & img2threejs Engine
     // =======================================================================
     let topbarRenderMode = 'model';
-    const cyclesBakedGroup = new THREE.Group();
-    cyclesBakedGroup.name = 'Cycles_Baked_Overlay';
-    cyclesBakedGroup.visible = false;
-    scene.add(cyclesBakedGroup);
-    let cyclesBakedActive = false;
-    let cyclesBakedLoaded = false;
-    let cyclesBakedLoading = false;
-    const cyclesHiddenOrigMeshes = [];
-
     let realPathTracer = null;
     let realPathTracerActive = false;
     let realPathTracerLoading = false;
@@ -10388,103 +10382,33 @@
       const btnP = document.getElementById('btn-real-pathtracer');
       const st = document.getElementById('real-pt-status');
       if (bar) bar.style.display = topbarRenderMode === 'real' ? 'flex' : 'none';
-      if (btnC) btnC.classList.toggle('active', cyclesBakedActive && !realPathTracerActive);
+      if (btnC) btnC.classList.toggle('active', !realPathTracerActive);
       if (btnP) btnP.classList.toggle('active', realPathTracerActive);
-      if (st && !realPathTracerActive && !realPathTracerLoading && !cyclesBakedLoading) {
-        st.textContent = cyclesBakedActive ? (cyclesBakedLoaded ? 'Cycles 1F客厅 60fps 已就绪' : 'Cycles 烘焙准备中') : '标准物理光照';
+      if (st && !realPathTracerActive && !realPathTracerLoading) {
+        st.textContent = '标准物理光照 · 60fps';
       }
     }
 
-    function toggleRawLivingForCycles(hideBaked) {
-      if (hideBaked) {
-        cyclesHiddenOrigMeshes.length = 0;
-        const fg1 = floorGroups['1F'];
-        if (fg1) {
-          fg1.traverse((ch) => {
-            if (!ch.isMesh || !ch.name) return;
-            const isMacro = ch.name.startsWith('1F_Living_') || ch.name === '1F_Floor_Slab';
-            if (!isMacro || ch.name.startsWith('1F_Living_Ceiling_')) return;
-            if (/(glass|led|glow|chandelier|bird|branch|leaf|blossom|bulb|petal)/i.test(ch.name)) return;
-            if (ch.visible) {
-              ch.visible = false;
-              cyclesHiddenOrigMeshes.push(ch);
-            }
-          });
+    function restoreAllSceneRenderState() {
+      renderer.setRenderTarget(null);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      allStageNodes.forEach((ch) => {
+        if (!userHiddenMeshes.has(ch) && !ch.userData?._hiddenByRetrofit) {
+          ch.visible = shouldMeshBeVisible(ch);
         }
-      } else {
-        while (cyclesHiddenOrigMeshes.length > 0) {
-          const ch = cyclesHiddenOrigMeshes.pop();
-          if (ch) ch.visible = shouldMeshBeVisible(ch);
-        }
-      }
-    }
-
-    async function setRealCyclesBaked(enabled) {
-      cyclesBakedActive = Boolean(enabled);
-      if (cyclesBakedActive && realPathTracerActive) {
-        await setRealPathTracer(false);
-      }
-      if (!cyclesBakedActive) {
-        cyclesBakedGroup.visible = false;
-        toggleRawLivingForCycles(false);
-        syncRealBarUI();
-        markDirty(8);
-        return;
-      }
-      if (!cyclesBakedLoaded && !cyclesBakedLoading) {
-        cyclesBakedLoading = true;
-        const st = document.getElementById('real-pt-status');
-        if (st) st.textContent = '加载 Cycles 烘焙贴图...';
-        try {
-          await new Promise((res, rej) => {
-            loader.load(
-              `models/lightmaps/1f_living_cycles_baked.glb?v=${ASSET_VERSION}`,
-              (gltf) => {
-                gltf.scene.traverse((ch) => {
-                  if (ch.isMesh) {
-                    ch.castShadow = false;
-                    ch.receiveShadow = false;
-                  }
-                });
-                cyclesBakedGroup.add(gltf.scene);
-                cyclesBakedLoaded = true;
-                res();
-              },
-              undefined,
-              rej
-            );
-          });
-        } catch (err) {
-          console.warn('Cycles lightmap load failed:', err);
-          if (typeof showToast === 'function') showToast('Cycles 烘焙模型加载失败，保留物理渲染');
-          cyclesBakedActive = false;
-          cyclesBakedLoading = false;
-          syncRealBarUI();
-          return;
-        }
-        cyclesBakedLoading = false;
-      }
-      if (cyclesBakedActive && cyclesBakedLoaded) {
-        cyclesBakedGroup.visible = true;
-        toggleRawLivingForCycles(true);
-        if (typeof showToast === 'function') showToast('已启用【Cycles 光照烘焙】1F客厅 60fps 光影');
-      }
-      syncRealBarUI();
-      markDirty(8);
+      });
+      refreshShadows();
+      markDirty(12);
     }
 
     async function setRealPathTracer(enabled) {
       const want = Boolean(enabled);
       if (!want) {
         realPathTracerActive = false;
+        restoreAllSceneRenderState();
         syncRealBarUI();
-        markDirty(8);
         return;
-      }
-      if (cyclesBakedActive) {
-        cyclesBakedActive = false;
-        cyclesBakedGroup.visible = false;
-        toggleRawLivingForCycles(false);
       }
       if (realPathTracerLoading) return;
       realPathTracerLoading = true;
@@ -10510,14 +10434,14 @@
       } catch (err) {
         console.warn('WebGLPathTracer init failed:', err);
         realPathTracerActive = false;
-        if (typeof showToast === 'function') showToast(`实时光追初始化失败：${err?.message || '请切换 Cycles 光照烘焙'}`);
+        restoreAllSceneRenderState();
+        if (typeof showToast === 'function') showToast(`实时光追初始化失败：${err?.message || '已回退标准渲染'}`);
       } finally {
         realPathTracerLoading = false;
       }
       syncRealBarUI();
       markDirty(12);
     }
-    window.setRealCyclesBaked = setRealCyclesBaked;
     window.setRealPathTracer = setRealPathTracer;
 
     function setTopbarRenderMode(mode = 'model') {
@@ -10538,19 +10462,17 @@
       fillLight.intensity = isReal ? 0.78 : 0.65;
       if (!isReal) {
         setRealPathTracer(false);
-        setRealCyclesBaked(false);
-      } else if (!realPathTracerActive) {
-        setRealCyclesBaked(true);
+        restoreAllSceneRenderState();
       }
       syncRealBarUI();
       syncBodyState();
-      markDirty(8);
-      showToast(isReal ? '已切换至【实景】物理光照渲染（含 Cycles / 光追）' : '已切换至【模型】标准 Three.js 视图');
+      markDirty(10);
+      showToast(isReal ? '已切换至【实景】物理渲染（可切实时光追 / 3引擎对比）' : '已切换至【模型】标准视图');
     }
     window.setTopbarRenderMode = setTopbarRenderMode;
     document.getElementById('btn-mode-model')?.addEventListener('click', () => setTopbarRenderMode('model'));
     document.getElementById('btn-mode-real')?.addEventListener('click', () => setTopbarRenderMode('real'));
-    document.getElementById('btn-real-cycles')?.addEventListener('click', () => setRealCyclesBaked(true));
+    document.getElementById('btn-real-cycles')?.addEventListener('click', () => setRealPathTracer(false));
     document.getElementById('btn-real-pathtracer')?.addEventListener('click', () => setRealPathTracer(true));
 
     function applyTimeOfDayLighting(hourVal = 10.5) {
@@ -10613,30 +10535,49 @@
       color: 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.18,
     });
     const NEON_TWIN_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true, transparent: true, opacity: 0.85 }),
-      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.85 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.78 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, wireframe: true, transparent: true, opacity: 0.85 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.85 }),
+      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true, transparent: true, opacity: 0.92 }),
+      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.92 }),
+      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.90 }),
+      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, wireframe: true, transparent: true, opacity: 0.92 }),
+      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.92 }),
     };
+    const NEON_HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      wireframe: true,
+      transparent: true,
+      opacity: 1.0,
+    });
     const NEON_TWIN_NODE_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.92 }),
-      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.92 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.92 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.92 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.92 }),
+      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.95 }),
+      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.95 }),
+      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
+      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95 }),
+      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.95 }),
     };
+    const NEON_CAT_META = {
+      hvac: { label: '空调 / 新风', color: '#EF4444', power: '450–1200 W', kwh: '3.2 kWh/日', workers: '暖通工程师 · 施工作业班', history: '预埋 RS485 总线 + 隐蔽吊顶风道调平验收', maint: '每 3 个月清洗回风滤网 · 每年冷媒与风速校准', cad: '全屋暖通新风管线点位图' },
+      water: { label: '水 / 给排水', color: '#A855F7', power: '120–650 W', kwh: '0.8 kWh/日', workers: '水电班组 · 卫浴安装师', history: 'PPR 冷热水 0.8MPa 打压 + 湿区 48h 闭水验收', maint: '每 6 个月清理地漏水封 · 巡检角阀与防水硅胶', cad: '全屋给排水及湿区坡度图纸' },
+      openable: { label: '通道门 / 窗帘', color: '#FACC15', power: '45 W（电动）', kwh: '0.05 kWh/日', workers: '门窗木作师 · 智能调试员', history: '天地轴 / 隐形合页 2mm 留缝调试 + 静音轨道定位', maint: '每年润滑合页 / 校准电动窗帘行程限位', cad: '门窗洞口尺寸与开启方向详图' },
+      light: { label: '灯光照明', color: '#22C55E', power: '18–45 W', kwh: '0.3 kWh/日', workers: '灯光设计师 · 弱电电工', history: '24V 线性硅胶灯槽预埋 + DALI 调光驱动老化测试', maint: '每年巡检驱动器散热与调光频闪状态', cad: '全屋照明回路与色温图纸' },
+      audio: { label: '电器 / 音箱', color: '#FB923C', power: '80–1800 W', kwh: '1.6 kWh/日', workers: '影音/电器工程师 · 定制木工', history: '独立 16A 专路供电 + 音响线管暗敷与声学标定', maint: '每 6 个月清洁散热口 · 校准声场及温控曲线', cad: '全屋强电点位与影音预埋图' },
+    };
+
+    let blueprintCatalogItems = [];
+    let blueprintFilterCat = 'ALL';
+    let blueprintHighlightedMesh = null;
+    let blueprintHighlightPrevMat = null;
 
     function classifyNeonTwinCategory(name) {
       const nm = String(name || '');
-      if (/(ac_|_ac|hvac|aircon|vent|fan|dehumid|humid|fcu|空调|新风)/i.test(nm)) return 'hvac';
+      if (/(ac_|_ac|hvac|aircon|vent|fan|dehumid|humid|fcu|freshair|空调|新风)/i.test(nm)) return 'hvac';
       if (/(water|pipe|plumb|sink|basin|toilet|bath|shower|faucet|drain|pool|washer|laundry|tap|waterfall|水|卫|浴|马桶|台盆|洗衣)/i.test(nm)) return 'water';
       if (/(light|lamp|led|glow|strip|cove|downlight|spot|chandelier|sconce|pendant|灯)/i.test(nm)) return 'light';
-      if (/(speaker|audio|sound|subwoofer|amp|tv|cinema|karaoke|ktv|音箱|音响)/i.test(nm)) return 'audio';
-      if (/(door|cab|wardrobe|closet|cupboard|drawer|shelf|bookcase|vanity|island|curtain|shade|cover|门|柜|抽屉|窗帘)/i.test(nm)) return 'openable';
+      if (/(speaker|audio|sound|subwoofer|amp|tv|cinema|karaoke|ktv|fridge|oven|stove|hood|cook|appliance|machine|音箱|音响|电视|冰箱|烟机|灶|电器)/i.test(nm)) return 'audio';
+      if (/(cab|wardrobe|closet|cupboard|drawer|shelf|bookcase|vanity|柜)/i.test(nm)) return null;
+      if (/(door|gate|curtain|shade|cover|门|窗帘)/i.test(nm)) return 'openable';
       return null;
     }
 
@@ -10650,7 +10591,171 @@
       return null;
     }
 
+    function clearBlueprintHighlight() {
+      if (blueprintHighlightedMesh && blueprintHighlightPrevMat) {
+        blueprintHighlightedMesh.material = blueprintHighlightPrevMat;
+      }
+      blueprintHighlightedMesh = null;
+      blueprintHighlightPrevMat = null;
+      neonPlanOverlayGroup.children
+        .filter((c) => c.userData?._bpFocusRing)
+        .forEach((c) => {
+          neonPlanOverlayGroup.remove(c);
+          if (c.geometry) c.geometry.dispose();
+        });
+    }
+
+    function collectBlueprintCatalog() {
+      const items = [];
+      const seen = new Set();
+      const twinDevices = typeof smarthomeState !== 'undefined' && Array.isArray(smarthomeState?.devices) ? smarthomeState.devices : [];
+      twinDevices.forEach((dev) => {
+        if (dev.floor && floorGroups[dev.floor] && !floorGroups[dev.floor].visible) return;
+        const cat = mapDeviceDomainToTwinCategory(dev.domain) || classifyNeonTwinCategory(dev.name) || 'light';
+        const key = `dev:${dev.entityId}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({
+          key,
+          itemKind: 'device',
+          cat,
+          label: dev.name || dev.entityId,
+          rawName: dev.entityId,
+          floor: dev.floor || '全屋',
+          anchor: Array.isArray(dev.anchor) ? dev.anchor : null,
+          powerW: dev.powerW,
+          stateText: dev.value || dev.state || '在线',
+        });
+      });
+      Object.entries(floorGroups).forEach(([fk, fg]) => {
+        if (!fg.visible) return;
+        fg.traverse((ch) => {
+          if (!ch.isMesh || !ch.name) return;
+          const cat = classifyNeonTwinCategory(ch.name);
+          if (!cat) return;
+          const base = ch.name.replace(/(_Batch_M\d+|_Trim|_Handle|_Hinge|_Frame|_Pane|_Stile.*|_Rail.*|_Box)$/i, '');
+          const key = `mesh:${fk}:${base}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const disp = typeof inferComponentDisplayAndPreset === 'function' ? inferComponentDisplayAndPreset(ch.name, fk) : null;
+          items.push({
+            key,
+            itemKind: 'mesh',
+            cat,
+            label: disp?.name || ch.name,
+            rawName: ch.name,
+            floor: fk,
+            mesh: ch,
+          });
+        });
+      });
+      blueprintCatalogItems = items;
+      return items;
+    }
+
+    function renderBlueprintRightDetail(item = null) {
+      const box = document.getElementById('bp-right-detail');
+      if (!box) return;
+      const legendHtml = `
+        <div style="font-size:11px;font-weight:700;color:#7DD3FC;margin-bottom:4px;">图纸功能色标对照</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;padding-bottom:8px;border-bottom:1px solid rgba(56,189,248,0.22);">
+          ${Object.entries(NEON_CAT_META).map(([, m]) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#E2E8F0;"><i style="width:9px;height:9px;border-radius:50%;background:${m.color};display:inline-block;"></i>${m.label}</span>`).join('')}
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#94A3B8;"><i style="width:9px;height:9px;border-radius:50%;background:#38BDF8;display:inline-block;"></i>墙体/柜体底线</span>
+        </div>
+      `;
+      if (!item) {
+        box.innerHTML = `${legendHtml}<div style="margin-top:10px;font-size:11.5px;line-height:1.6;color:#94A3B8;">点击左侧清单中任意物品，可在 3D 图纸中高亮并查看：<br>• 制作与改造历史<br>• 参与装饰 / 维修人员<br>• 运作能耗参数<br>• 后续维保内容与关联图纸</div>`;
+        return;
+      }
+      const meta = NEON_CAT_META[item.cat] || NEON_CAT_META.light;
+      const gf = item.itemKind === 'mesh' ? item.rawName : '';
+      const qGraph = gf ? `graphify.html?focus=${encodeURIComponent(gf)}` : 'graphify.html';
+      const powerDisplay = item.powerW ? `${item.powerW} W · ${item.stateText || '运行中'}` : `${meta.power}（${meta.kwh}）`;
+      box.innerHTML = `
+        ${legendHtml}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
+          <strong style="font-size:12.5px;color:#F8FAFC;word-break:break-all;">${escapeHtml(item.label)}</strong>
+          <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}66;white-space:nowrap;">${meta.label}</span>
+        </div>
+        <div style="font-size:10.5px;color:#94A3B8;font-family:var(--font-mono);">${escapeHtml(item.floor)} · ${escapeHtml(item.rawName)}</div>
+        <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:8px;font-size:11px;line-height:1.55;display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+          <div><b style="color:#7DD3FC;">制作历史：</b>${escapeHtml(meta.history)}</div>
+          <div><b style="color:#6EE7B7;">参与人员：</b>${escapeHtml(meta.workers)} · 业主确认</div>
+          <div><b style="color:#FDE047;">运作能耗：</b>${escapeHtml(powerDisplay)}</div>
+          <div><b style="color:#FDBA74;">后续维保：</b>${escapeHtml(meta.maint)}</div>
+          <div><b style="color:#C4B5FD;">关联图纸：</b>${escapeHtml(meta.cad)}</div>
+        </div>
+        <a href="${qGraph}" target="_blank" class="mini-btn" style="margin-top:6px;text-align:center;text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:11px;padding:5px 10px;">在知识图谱查看构件与图纸 ↗</a>
+      `;
+    }
+
+    function focusBlueprintItem(key) {
+      const item = blueprintCatalogItems.find((x) => x.key === key);
+      if (!item) return;
+      clearBlueprintHighlight();
+      let targetPt = null;
+      if (item.itemKind === 'mesh' && item.mesh) {
+        blueprintHighlightedMesh = item.mesh;
+        blueprintHighlightPrevMat = item.mesh.material;
+        item.mesh.material = NEON_HIGHLIGHT_MAT;
+        item.mesh.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(item.mesh);
+        if (!bb.isEmpty()) targetPt = bb.getCenter(new THREE.Vector3());
+      } else if (item.anchor) {
+        targetPt = new THREE.Vector3(item.anchor[0], item.anchor[1], item.anchor[2]);
+        const ringGeo = new THREE.RingGeometry(0.28, 0.36, 24);
+        const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI * 0.5;
+        ring.position.copy(targetPt);
+        ring.userData._npDisposeGeo = true;
+        ring.userData._bpFocusRing = true;
+        neonPlanOverlayGroup.add(ring);
+      }
+      if (targetPt) {
+        controls.target.copy(targetPt);
+        controls.update();
+      }
+      document.querySelectorAll('#bp-left-catalog [data-bp-key]').forEach((el) => {
+        const on = el.getAttribute('data-bp-key') === key;
+        el.style.background = on ? 'rgba(56,189,248,0.22)' : 'rgba(15,23,42,0.55)';
+        el.style.borderColor = on ? '#FFFFFF' : 'rgba(56,189,248,0.22)';
+      });
+      renderBlueprintRightDetail(item);
+      markDirty(8);
+    }
+
+    function renderBlueprintLeftCatalog(filterCat = blueprintFilterCat) {
+      blueprintFilterCat = filterCat || 'ALL';
+      const box = document.getElementById('bp-left-catalog');
+      if (!box) return;
+      const counts = { ALL: blueprintCatalogItems.length, hvac: 0, water: 0, openable: 0, light: 0, audio: 0 };
+      blueprintCatalogItems.forEach((it) => { if (counts[it.cat] !== undefined) counts[it.cat]++; });
+      const shown = blueprintFilterCat === 'ALL'
+        ? blueprintCatalogItems
+        : blueprintCatalogItems.filter((it) => it.cat === blueprintFilterCat);
+      const chipBtns = [
+        `<button type="button" data-bp-filter="ALL" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === 'ALL' ? '#38BDF8' : 'rgba(148,163,184,0.3)'};background:${blueprintFilterCat === 'ALL' ? 'rgba(56,189,248,0.25)' : 'transparent'};color:#E2E8F0;">全部 ${counts.ALL}</button>`,
+        ...Object.entries(NEON_CAT_META).map(([k, m]) => `<button type="button" data-bp-filter="${k}" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === k ? m.color : 'rgba(148,163,184,0.28)'};background:${blueprintFilterCat === k ? `${m.color}33` : 'transparent'};color:${m.color};">${m.label.split(' ')[0]} ${counts[k]}</button>`),
+      ].join('');
+      const rows = shown.map((it) => {
+        const m = NEON_CAT_META[it.cat] || NEON_CAT_META.light;
+        return `<button type="button" data-bp-key="${escapeHtml(it.key)}" style="width:100%;text-align:left;padding:6px 8px;border-radius:7px;border:1px solid rgba(56,189,248,0.22);background:rgba(15,23,42,0.55);color:#F1F5F9;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i style="width:8px;height:8px;border-radius:50%;background:${m.color};flex:none;"></i>${escapeHtml(it.label)}</span><span style="font-size:9.5px;color:#94A3B8;flex:none;">${escapeHtml(it.floor)}</span></button>`;
+      }).join('');
+      box.innerHTML = `
+        <div style="font-size:11.5px;font-weight:700;color:#7DD3FC;">全屋能源与功能物类清单</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">${chipBtns}</div>
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px;">${rows || '<div style="font-size:11px;color:#94A3B8;">当前过滤下暂无物件</div>'}</div>
+      `;
+      box.querySelectorAll('[data-bp-filter]').forEach((b) => {
+        b.addEventListener('click', () => renderBlueprintLeftCatalog(b.getAttribute('data-bp-filter') || 'ALL'));
+      });
+      box.querySelectorAll('[data-bp-key]').forEach((b) => {
+        b.addEventListener('click', () => focusBlueprintItem(b.getAttribute('data-bp-key')));
+      });
+    }
+
     function clearNeonPlanOverlay() {
+      clearBlueprintHighlight();
       while (neonPlanOverlayGroup.children.length > 0) {
         const ch = neonPlanOverlayGroup.children.pop();
         if (ch.geometry && ch.userData._npDisposeGeo) ch.geometry.dispose();
@@ -10662,8 +10767,12 @@
       neonPlanActive = Boolean(enabled);
       const btn = document.getElementById('btn-neon-plan-edit');
       const bar = document.getElementById('neonplan-toolbar');
+      const leftP = document.getElementById('bp-left-catalog');
+      const rightP = document.getElementById('bp-right-detail');
       if (btn) { btn.classList.toggle('active', neonPlanActive); btn.setAttribute('aria-pressed', String(neonPlanActive)); }
       if (bar) bar.style.display = neonPlanActive ? 'flex' : 'none';
+      if (leftP) leftP.style.display = neonPlanActive ? 'flex' : 'none';
+      if (rightP) rightP.style.display = neonPlanActive ? 'flex' : 'none';
       if (!neonPlanActive) {
         clearNeonPlanOverlay();
         applySceneShadingMode();
@@ -10709,8 +10818,11 @@
         neonPlanOverlayGroup.add(node, ring);
       });
 
+      collectBlueprintCatalog();
+      renderBlueprintLeftCatalog('ALL');
+      renderBlueprintRightDetail(null);
       markDirty(8);
-      showToast('已进入图纸模式（数字孪生功能图示）');
+      showToast('已进入图纸模式（左侧清单点选高亮 · 右侧维保与能耗详情）');
       return true;
     }
     window.setNeonPlanMode = setNeonPlanMode;
@@ -13810,13 +13922,10 @@
 <!-- role guide entry + ?tab= deep link (added 2026-11-29) -->
 <a id="zj-guide-link" href="guide.html" title="按身份查看功能与用法" style="position:fixed;left:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#D4AF63;color:#111;font:600 13px/1 -apple-system,'PingFang SC',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>使用指南</a>
-<a id="zj-mood-link" href="materials.html" title="材料温度板：软装公司/设计师/业主一起感受房间材质" style="position:fixed;left:16px;bottom:62px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#2a2622;color:#D4AF63;border:1px solid #D4AF63;font:600 13px/1 -apple-system,'PingFang SC',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><circle cx="17" cy="7" r="4"/><rect x="3" y="14" width="18" height="7"/></svg>材料温度板</a>
 <script>
 (function(){
   var q = new URLSearchParams(location.search), role = q.get('role'), tab = q.get('tab');
   var a = document.getElementById('zj-guide-link'); if (a && role) a.href = 'guide.html?role=' + encodeURIComponent(role);
-  var mb = document.getElementById('zj-mood-link'); if (mb) { var mq = new URLSearchParams(); ['role','name','apiBase'].forEach(function(k){ if (q.get(k)) mq.set(k, q.get(k)); }); if (mq.toString()) mb.href = 'materials.html?' + mq.toString(); }
   var gb = document.getElementById('btn-open-graphify'); if (gb) { var gq = new URLSearchParams(); ['role','name','apiBase'].forEach(function(k){ if (q.get(k)) gq.set(k, q.get(k)); }); if (gq.toString()) gb.href = 'graphify.html?' + gq.toString(); }
   if (!tab) return; var n = 0;
   (function tryTab(){ var b = document.querySelector('[data-tab="' + tab.replace(/[^a-z]/g, '') + '"]');

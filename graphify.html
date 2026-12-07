@@ -247,12 +247,20 @@
 
   <div class="layout">
     <aside>
-      <div class="sec-title">图谱全量审计</div>
-      <div class="stat-grid" id="kb-stat-grid"></div>
-      <div class="sec-title">节点类别筛选</div>
-      <div class="filter-row" id="kb-kind-filters"></div>
-      <div class="sec-title">节点清单 (<span id="kb-list-cnt">0</span>)</div>
-      <div class="node-list" id="kb-node-list"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div class="sec-title" id="kb-aside-mode-title" style="margin:0;">先粗后细 · 逐级下钻</div>
+        <button type="button" class="pill" id="kb-toggle-flat" style="font-size:10px;padding:3px 8px;">切换完整列表</button>
+      </div>
+      <div id="kb-drill-nav" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:#E4C78D;"></div>
+      <div class="node-list" id="kb-drill-list" style="flex:1;"></div>
+      <div id="kb-flat-wrap" style="display:none;flex-direction:column;gap:8px;flex:1;min-height:0;">
+        <div class="sec-title">图谱全量审计</div>
+        <div class="stat-grid" id="kb-stat-grid"></div>
+        <div class="sec-title">节点类别筛选</div>
+        <div class="filter-row" id="kb-kind-filters"></div>
+        <div class="sec-title">节点清单 (<span id="kb-list-cnt">0</span>)</div>
+        <div class="node-list" id="kb-node-list"></div>
+      </div>
     </aside>
 
     <main>
@@ -616,15 +624,136 @@
     });
     document.getElementById('kb-search').addEventListener('input', (e) => {
       searchQ = e.target.value;
-      if (searchQ.trim()) activeKind = 'ALL';
+      if (searchQ.trim()) {
+        activeKind = 'ALL';
+        setFlatMode(true);
+      }
       renderNodeList();
     });
     document.getElementById('kb-floor-filter').addEventListener('change', (e) => {
       activeFloor = e.target.value;
       renderNodeList();
+      renderDrillDown();
     });
     window.addEventListener('resize', () => selectNode(focusedId));
 
+    const DRILL_ROOMS = [
+      { id: '1f_living', name: '1F 客厅', sub: '雕塑壁炉 · 波浪天花 · 吊灯', re: /1f_living|1f_floor|living/i, floor: '1F', cadUrl: 'index.html?floor=1F' },
+      { id: '1f_dining', name: '1F 餐厅与厨房', sub: '斗拱餐边柜 · 灶台 · 岛台', re: /1f_dining|1f_kitchen|dining|kitchen|caisson|kaspar/i, floor: '1F', cadUrl: 'index.html?floor=1F' },
+      { id: '1f_garden', name: '1F 庭院与花房', sub: '玻璃花房 · 遮阳 · 通风', re: /1f_.*garden|conservatory|frontgarden|backgarden/i, floor: '1F', cadUrl: 'index.html?floor=1F' },
+      { id: '2f_mbr', name: '2F 主卧与衣帽间', sub: '流水床头 · 梳妆台 · 南北衣帽柜', re: /2f_mbr|master|wic/i, floor: '2F', cadUrl: 'index.html?floor=2F' },
+      { id: '2f_north', name: '2F 北次卧', sub: '圆弧格栅 · 双色镜脚柜', re: /2f_north|northbed|parent/i, floor: '2F', cadUrl: 'index.html?floor=2F' },
+      { id: '2f_child', name: '2F 儿童房与榻榻米', sub: '榻榻米竖柜 · 古筝位 · 书桌', re: /2f_child|child/i, floor: '2F', cadUrl: 'index.html?floor=2F' },
+      { id: '2f_laundry', name: '2F 洗衣房与楼梯', sub: '洗衣区 · 旋转楼梯', re: /2f_.*laundry|laundry|stair/i, floor: '2F', cadUrl: 'index.html?floor=2F' },
+      { id: 'b1_zone', name: 'B1 下沉花园与书房', sub: '回字玻璃台阶 · 韵律书柜', re: /^comp:b1_|b1_|sunken|study/i, floor: 'B1', cadUrl: 'index.html?floor=B1' },
+      { id: 'b2_zone', name: 'B2 茶室与健身区', sub: '水光影墙 · 玄关柜 · 石狮子', re: /^comp:b2_|b2_/i, floor: 'B2', cadUrl: 'index.html?floor=B2' },
+      { id: 'all_files', name: '全屋图纸与公共规范', sub: 'CAD / DXF / 工艺 / 人员清单', re: /.*/, floor: 'ALL', cadUrl: 'index.html' },
+    ];
+    const DRILL_CATS = [
+      { id: 'comp', name: '1. 空间构件与门窗', test: (n) => n.kind === 'component' },
+      { id: 'mat', name: '2. 材料与工艺做法', test: (n) => n.kind === 'craft' || n.kind === 'concept' },
+      { id: 'mep', name: '3. 尺寸与能源点位', test: (n) => n.kind === 'dimension' },
+      { id: 'cad', name: '4. 关联图纸与模型文件', test: (n) => n.kind === 'file' },
+      { id: 'biz', name: '5. 造价 · 供应商 · 人员', test: (n) => n.kind === 'supplier' || n.kind === 'cost' || n.kind === 'person' },
+    ];
+
+    let drillRoomId = null;
+    let drillCatId = null;
+    let flatMode = false;
+
+    function setFlatMode(on) {
+      flatMode = Boolean(on);
+      const flatWrap = document.getElementById('kb-flat-wrap');
+      const drillNav = document.getElementById('kb-drill-nav');
+      const drillList = document.getElementById('kb-drill-list');
+      const titleEl = document.getElementById('kb-aside-mode-title');
+      const btn = document.getElementById('kb-toggle-flat');
+      if (flatWrap) flatWrap.style.display = flatMode ? 'flex' : 'none';
+      if (drillNav) drillNav.style.display = flatMode ? 'none' : 'flex';
+      if (drillList) drillList.style.display = flatMode ? 'none' : 'flex';
+      if (titleEl) titleEl.textContent = flatMode ? '完整知识清单' : '先粗后细 · 逐级下钻';
+      if (btn) btn.textContent = flatMode ? '返回层级视图' : '切换完整列表';
+    }
+
+    function nodesForRoom(rm) {
+      if (!rm) return [];
+      if (rm.id === 'all_files') {
+        return graph.nodes.filter((n) => ['file', 'craft', 'supplier', 'person', 'concept'].includes(n.kind));
+      }
+      const primary = graph.nodes.filter((n) => n.kind === 'component' && rm.re.test(`${n.id} ${n.label} ${n.meta?.r || ''}`));
+      const relatedIds = new Set();
+      primary.forEach((cn) => {
+        relatedIds.add(cn.id);
+        (outEdges.get(cn.id) || []).forEach((e) => relatedIds.add(e.target));
+      });
+      return graph.nodes.filter((n) => relatedIds.has(n.id));
+    }
+
+    function renderDrillDown() {
+      const nav = document.getElementById('kb-drill-nav');
+      const box = document.getElementById('kb-drill-list');
+      if (!nav || !box) return;
+      box.innerHTML = '';
+
+      if (!drillRoomId) {
+        nav.innerHTML = '<span>第 1 层：选择房间</span>';
+        for (const rm of DRILL_ROOMS) {
+          if (activeFloor !== 'ALL' && rm.floor !== 'ALL' && rm.floor !== activeFloor) continue;
+          const cnt = nodesForRoom(rm).length;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'node-item';
+          b.innerHTML = `<span><strong style="color:#F5E6C4;">${rm.name}</strong><div style="font-size:10px;color:#94A3B8;margin-top:2px;">${rm.sub}</div></span><span class="sub">${cnt} 项 →</span>`;
+          b.addEventListener('click', () => { drillRoomId = rm.id; drillCatId = null; renderDrillDown(); });
+          box.appendChild(b);
+        }
+        return;
+      }
+
+      const rm = DRILL_ROOMS.find((r) => r.id === drillRoomId) || DRILL_ROOMS[0];
+      const rNodes = nodesForRoom(rm);
+
+      if (!drillCatId) {
+        nav.innerHTML = `<button type="button" class="pill" id="kb-back-rooms" style="padding:2px 7px;font-size:10px;">← 全部房间</button><span>${rm.name} · 大类</span>`;
+        nav.querySelector('#kb-back-rooms')?.addEventListener('click', () => { drillRoomId = null; renderDrillDown(); });
+        for (const cat of DRILL_CATS) {
+          const hits = rNodes.filter(cat.test);
+          if (!hits.length) continue;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'node-item';
+          b.innerHTML = `<span style="color:#F1F5F9;">${cat.name}</span><span class="sub">${hits.length} 项 →</span>`;
+          b.addEventListener('click', () => { drillCatId = cat.id; renderDrillDown(); });
+          box.appendChild(b);
+        }
+        const bpLink = document.createElement('a');
+        bpLink.className = 'node-item';
+        bpLink.href = rm.cadUrl;
+        bpLink.style.textDecoration = 'none';
+        bpLink.innerHTML = `<span style="color:#7DD3FC;">进入 3D 与图纸查看 ${rm.name} ↗</span><span class="sub">图纸</span>`;
+        box.appendChild(bpLink);
+        return;
+      }
+
+      const cat = DRILL_CATS.find((c) => c.id === drillCatId) || DRILL_CATS[0];
+      nav.innerHTML = `<button type="button" class="pill" id="kb-back-cats" style="padding:2px 7px;font-size:10px;">← ${rm.name}</button><span>${cat.name}</span>`;
+      nav.querySelector('#kb-back-cats')?.addEventListener('click', () => { drillCatId = null; renderDrillDown(); });
+
+      const items = rNodes.filter(cat.test);
+      for (const n of items.slice(0, 100)) {
+        const km = KIND_META[n.kind] || KIND_META.component;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'node-item' + (n.id === focusedId ? ' active' : '');
+        b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i class="lg-dot" style="background:${km.color};margin-right:6px;"></i>${n.label}</span><span class="sub">详情</span>`;
+        b.addEventListener('click', () => { selectNode(n.id); renderDrillDown(); });
+        box.appendChild(b);
+      }
+    }
+
+    document.getElementById('kb-toggle-flat')?.addEventListener('click', () => setFlatMode(!flatMode));
+    setFlatMode(false);
+    renderDrillDown();
     selectNode(focusedId);
   </script>
 </body>
