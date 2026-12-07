@@ -788,6 +788,70 @@
     }
     .studio-badge.ok { background: rgba(52, 211, 153, 0.16); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.35); }
     .studio-badge.warn { background: rgba(250, 204, 21, 0.15); color: #FDE047; border: 1px solid rgba(250, 204, 21, 0.35); }
+    .st-seg {
+      background: #12151C;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 3px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+    .st-seg-btn {
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .st-seg-btn.active {
+      background: #C8A96E;
+      color: #12151C;
+      font-weight: 700;
+    }
+    .st-pane { display: none; flex-direction: column; gap: 10px; }
+    .st-pane.active { display: flex; }
+    .st-card {
+      background: #161A23;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .st-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .st-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .st-grid-4 { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 5px; }
+    .st-cta {
+      background: #C8A96E;
+      color: #12151C;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .st-field {
+      font-size: 10px;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
     .lc-chip {
       font-size: 10.5px; padding: 3px 7px; border-radius: var(--radius-pill);
       border: 1px solid var(--border-hairline); background: var(--surface-subtle);
@@ -1848,184 +1912,173 @@
     </div>
 
     <div class="tab-body" id="tab-studio">
-      <div class="pro-tier-banner">
-        <span>专业版模块：CADCraft / Sawhorse / Pascal / Blender MCP 引擎与视频扫描供设计团队专业版开放。</span>
-        <button type="button" class="mini-btn" data-open-pricing="1">免费体验专业版</button>
+      <div class="st-seg" id="studio-seg-bar" role="tablist" aria-label="设计工作室分区">
+        <button type="button" class="st-seg-btn active" data-st-pane="build">建模</button>
+        <button type="button" class="st-seg-btn" data-st-pane="export">导出</button>
+        <button type="button" class="st-seg-btn" data-st-pane="check">核验</button>
+        <button type="button" class="st-seg-btn" data-st-pane="import">导入</button>
       </div>
-      <div style="font-size:11px;font-weight:700;color:var(--accent-gold-hover);">专业设计引擎 &amp; iPhone 现场扫描工作室</div>
-      <div id="studio-tool-status" class="list-card" style="gap:5px;"></div>
 
-      <div class="list-card" style="gap:6px;border-color:rgba(56,189,248,0.42);">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">量房草图校核 · 卷帘叠图 · DXF/GLB 导出</strong>
-          <span class="studio-badge ok" id="sv-status-badge">红线待核验</span>
-        </div>
-        <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">对齐 DesignToolbox 闭环：① 锁死 4 项竖向/洞口毫米数防止 `2800→280` 漏零；② 上传量房草图开启顶视分隔线 Compare；③ 导出当前修改后的 DXF / GLB。</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-          <label style="font-size:10px;color:var(--text-secondary);">总层高 (mm)<input type="number" id="sv-total-h" class="clean-input" value="2800" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
-          <label style="font-size:10px;color:var(--text-secondary);">标准门宽 (mm)<input type="number" id="sv-door-w" class="clean-input" value="850" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
-          <label style="font-size:10px;color:var(--text-secondary);">窗洞净高 (mm)<input type="number" id="sv-win-h" class="clean-input" value="1500" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
-          <label style="font-size:10px;color:var(--text-secondary);">窗台离地 (mm)<input type="number" id="sv-sill-h" class="clean-input" value="900" style="width:100%;margin-top:2px;padding:4px 6px;" /></label>
-        </div>
-        <div id="sv-report-msg" style="font-size:10.5px;color:var(--text-secondary);"></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="mini-btn" id="sv-validate-btn">核验量房红线</button>
-          <input type="file" id="compare-file-input" accept="image/*" style="font-size:10.5px;max-width:165px;color:var(--text-secondary);" />
-          <button type="button" class="mini-btn" id="compare-open-btn">顶视卷帘 Compare</button>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-hairline);padding-top:6px;">
-          <select id="exp-floor-sel" class="clean-input" style="padding:4px 6px;font-size:11px;">
-            <option value="1F">1F 一层</option><option value="2F">2F 二层</option><option value="B1">B1 夹层</option><option value="B2">B2 地下室</option>
-          </select>
-          <button type="button" class="mini-btn" id="exp-dxf-btn">导出 AIA 图层 DXF</button>
-          <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.dxf" download class="mini-btn" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">2F次卧开放柜 CAD(.dxf)</a>
-          <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.svg" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">2F开放柜工程图(.svg)</a>
-          <button type="button" class="mini-btn" id="exp-a3-pack-btn">导出 A3 成套图纸</button>
-          <button type="button" class="mini-btn" id="exp-area-csv-btn">精确面积表 CSV</button>
-          <button type="button" class="mini-btn" id="exp-usdz-btn" style="border-color:var(--border-gold);color:var(--accent-gold-hover);">导出苹果彩模 USDZ (Mac空格直开)</button>
-          <button type="button" class="mini-btn" id="exp-glb-btn" style="border-color:rgba(212,175,99,0.55);color:var(--accent-gold-hover);">导出带贴图彩模 GLB</button>
-          <button type="button" class="mini-btn" id="exp-obj-btn">导出带材质 OBJ+MTL (.zip)</button>
-        </div>
-        <div id="cad-interior-sync-box" style="margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(200,169,110,0.32);background:rgba(17,19,24,0.72);display:flex;flex-direction:column;gap:5px;">
-          <div class="stitch-row">
-            <strong style="font-size:11px;color:var(--accent-gold-hover);">CAD 内阁驱动 3D 更新</strong>
-            <span style="font-size:9.5px;color:var(--text-secondary);">2F 实测投影 · 图纸↔3D 同步</span>
+      <!-- 1. 建模 -->
+      <div class="st-pane active" id="st-pane-build">
+        <div class="st-card" id="forma-cad-box">
+          <div class="st-title">
+            <span>参数建模</span>
+            <span id="forma-cad-status" style="font-size:10px;color:#C8A96E;font-weight:500;">就绪</span>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            <input type="file" id="cad-sync-file" accept="image/*,.dxf,.svg" style="font-size:10px;max-width:165px;color:var(--text-secondary);" />
-            <label style="font-size:10px;color:var(--text-primary);"><input type="checkbox" id="cad-sync-mirror" checked /> 左右镜像</label>
-            <label style="font-size:10px;color:var(--text-primary);"><input type="checkbox" id="cad-sync-flush" checked /> 台面零缝</label>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:10px;color:var(--text-secondary);">
-            <label>玻璃内抽屉 <input type="number" id="cad-sync-drawers" class="clean-input" value="3" min="0" max="6" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
-            <label>圆形挂衣杆 <input type="number" id="cad-sync-rods" class="clean-input" value="2" min="0" max="4" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
-            <label>衣柜下层板 <input type="number" id="cad-sync-shelves" class="clean-input" value="3" min="0" max="6" style="width:42px;padding:2px 4px;font-size:10px;" /></label>
-          </div>
-          <div class="stitch-row">
-            <button type="button" class="mini-btn" id="cad-sync-apply-btn" style="border-color:var(--accent-gold);color:#F5E6C4;">应用内阁到 3D</button>
-            <span id="cad-interior-sync-status" style="font-size:9.5px;color:#6EE7B7;">2F 3D↔CAD 已镜像零缝对齐</span>
-          </div>
-        </div>
-        <div id="forma-cad-box" style="margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(56,189,248,0.35);background:rgba(17,19,24,0.72);display:flex;flex-direction:column;gap:5px;">
-          <div class="stitch-row">
-            <strong style="font-size:11px;color:#7DD3FC;">Forma WASM 真 B-rep CAD 引擎 (Rust 0.8MB)</strong>
-            <span style="font-size:9.5px;color:var(--text-secondary);">纯浏览器 B-rep 直出 GLB / STEP / SVG / DXF</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;font-size:10px;color:var(--text-secondary);">
-            <label>构件
-              <select id="forma-cad-kind" class="clean-input" style="width:100%;padding:2px 4px;font-size:10px;">
-                <option value="cabinet">定制柜体</option>
-                <option value="wall">带踢脚墙体</option>
-                <option value="door">套口门洞</option>
-                <option value="stair">折板旋梯</option>
+          <div class="st-grid-4">
+            <label class="st-field">类型
+              <select id="forma-cad-kind" class="clean-input" style="width:100%;padding:4px;font-size:11px;">
+                <option value="cabinet">柜体</option>
+                <option value="wall">墙体</option>
+                <option value="door">门洞</option>
+                <option value="stair">楼梯</option>
               </select>
             </label>
-            <label>W(mm)<input type="number" id="forma-cad-w" class="clean-input" value="1200" min="100" max="10000" style="width:100%;padding:2px 4px;font-size:10px;" /></label>
-            <label>D(mm)<input type="number" id="forma-cad-d" class="clean-input" value="400" min="60" max="6000" style="width:100%;padding:2px 4px;font-size:10px;" /></label>
-            <label>H(mm)<input type="number" id="forma-cad-h" class="clean-input" value="2400" min="100" max="5000" style="width:100%;padding:2px 4px;font-size:10px;" /></label>
+            <label class="st-field">宽<input type="number" id="forma-cad-w" class="clean-input" value="1200" min="100" max="10000" style="width:100%;padding:4px;font-size:11px;" /></label>
+            <label class="st-field">深<input type="number" id="forma-cad-d" class="clean-input" value="400" min="60" max="6000" style="width:100%;padding:4px;font-size:11px;" /></label>
+            <label class="st-field">高<input type="number" id="forma-cad-h" class="clean-input" value="2400" min="100" max="5000" style="width:100%;padding:4px;font-size:11px;" /></label>
           </div>
-          <textarea id="forma-cad-pipe" rows="2" class="clean-input" placeholder="可选：输入 Forma-Pipe 代码（留空按上方 W/D/H 自动生成真 B-rep）" style="width:100%;padding:4px 6px;font-size:10px;font-family:var(--font-mono);resize:vertical;"></textarea>
-          <div class="stitch-row" style="flex-wrap:wrap;gap:4px;">
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button type="button" class="mini-btn" id="forma-cad-build-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">直出 3D GLB</button>
-              <button type="button" class="mini-btn" id="forma-cad-step-btn" style="border-color:rgba(200,169,110,0.5);color:#F5E6C4;">导出 STEP</button>
-              <button type="button" class="mini-btn" id="forma-cad-svg-btn">导出工程图 SVG</button>
-              <button type="button" class="mini-btn" id="forma-cad-dxf-btn">导出 R12 DXF</button>
-            </div>
-            <span id="forma-cad-status" style="font-size:9.5px;color:#6EE7B7;">WASM 内核待命（按需加载）</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="st-cta" id="forma-cad-build-btn" style="flex:1;">生成 3D</button>
+            <button type="button" class="mini-btn" id="forma-cad-step-btn">STEP</button>
+            <button type="button" class="mini-btn" id="forma-cad-svg-btn">SVG</button>
+            <button type="button" class="mini-btn" id="forma-cad-dxf-btn">DXF</button>
+          </div>
+          <details style="font-size:10.5px;color:#94A3B8;">
+            <summary style="cursor:pointer;">代码建模</summary>
+            <textarea id="forma-cad-pipe" rows="2" class="clean-input" placeholder="输入参数代码（留空按尺寸生成）" style="width:100%;margin-top:5px;padding:5px;font-size:10.5px;font-family:var(--font-mono);resize:vertical;"></textarea>
+          </details>
+        </div>
+
+        <div class="st-card" id="cad-interior-sync-box">
+          <div class="st-title">
+            <span>柜体参数</span>
+            <span id="cad-interior-sync-status" style="font-size:10px;color:#6EE7B7;font-weight:500;">已同步</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <label class="st-field">抽屉<input type="number" id="cad-sync-drawers" class="clean-input" value="3" min="0" max="6" style="width:100%;padding:4px;font-size:11px;" /></label>
+            <label class="st-field">挂杆<input type="number" id="cad-sync-rods" class="clean-input" value="2" min="0" max="4" style="width:100%;padding:4px;font-size:11px;" /></label>
+            <label class="st-field">层板<input type="number" id="cad-sync-shelves" class="clean-input" value="3" min="0" max="6" style="width:100%;padding:4px;font-size:11px;" /></label>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:11px;color:#CBD5E1;">
+            <label><input type="checkbox" id="cad-sync-mirror" checked /> 镜像</label>
+            <label><input type="checkbox" id="cad-sync-flush" checked /> 零缝</label>
+            <input type="file" id="cad-sync-file" accept="image/*,.dxf,.svg" style="font-size:10px;flex:1;min-width:0;color:#94A3B8;" />
+          </div>
+          <button type="button" class="st-cta" id="cad-sync-apply-btn">同步 3D</button>
+        </div>
+      </div>
+
+      <!-- 2. 导出 -->
+      <div class="st-pane" id="st-pane-export">
+        <div class="st-card">
+          <div class="st-title">
+            <span>图纸与模型</span>
+            <select id="exp-floor-sel" class="clean-input" style="padding:3px 6px;font-size:11px;">
+              <option value="1F">1F 一层</option><option value="2F">2F 二层</option><option value="B1">B1 夹层</option><option value="B2">B2 地下室</option>
+            </select>
+          </div>
+          <div class="st-grid-2">
+            <button type="button" class="mini-btn" id="exp-dxf-btn">导出 DXF</button>
+            <button type="button" class="mini-btn" id="exp-a3-pack-btn">A3 图纸</button>
+            <button type="button" class="mini-btn" id="exp-glb-btn" style="border-color:rgba(200,169,110,0.5);color:#F5E6C4;">导出 GLB</button>
+            <button type="button" class="mini-btn" id="exp-usdz-btn">导出 USDZ</button>
+            <button type="button" class="mini-btn" id="exp-obj-btn">导出 OBJ</button>
+            <button type="button" class="mini-btn" id="exp-area-csv-btn">面积 CSV</button>
+            <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.dxf" download class="mini-btn" style="text-decoration:none;text-align:center;">2F次卧 DXF</a>
+            <a href="cad_files/2F_NorthBed_OpenCabinet_CAD.svg" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;text-align:center;">2F次卧 SVG</a>
+          </div>
+          <div id="area-schedule-box" style="font-size:10.5px;color:#94A3B8;line-height:1.45;padding:5px 7px;background:rgba(255,255,255,0.03);border-radius:6px;">选楼层查看面积</div>
+        </div>
+      </div>
+
+      <!-- 3. 核验 -->
+      <div class="st-pane" id="st-pane-check">
+        <div class="st-card">
+          <div class="st-title">
+            <span>尺寸校核</span>
+            <span class="studio-badge ok" id="sv-status-badge">待核验</span>
+          </div>
+          <div class="st-grid-2">
+            <label class="st-field">层高 (mm)<input type="number" id="sv-total-h" class="clean-input" value="2800" style="width:100%;padding:4px 6px;" /></label>
+            <label class="st-field">门宽 (mm)<input type="number" id="sv-door-w" class="clean-input" value="850" style="width:100%;padding:4px 6px;" /></label>
+            <label class="st-field">窗高 (mm)<input type="number" id="sv-win-h" class="clean-input" value="1500" style="width:100%;padding:4px 6px;" /></label>
+            <label class="st-field">窗台 (mm)<input type="number" id="sv-sill-h" class="clean-input" value="900" style="width:100%;padding:4px 6px;" /></label>
+          </div>
+          <div id="sv-report-msg" style="font-size:10.5px;color:#94A3B8;"></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="st-cta" id="sv-validate-btn">核验</button>
+            <input type="file" id="compare-file-input" accept="image/*" style="font-size:10px;flex:1;min-width:0;color:#94A3B8;" />
+            <button type="button" class="mini-btn" id="compare-open-btn">叠图对比</button>
           </div>
         </div>
-        <div id="area-schedule-box" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;padding:4px 6px;background:rgba(255,255,255,0.03);border-radius:6px;">正交网格精确面积审计：选择楼层后自动计算房间净面积、墙体/交通占比与得房率。</div>
-      </div>
 
-      <div class="list-card" style="gap:6px;border-color:rgba(167,139,250,0.42);">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">木匠 5 轴零差异清单 · 穿模/盲墙自检</strong>
-          <span class="studio-badge ok" id="zd-score-badge">0/5 待核对</span>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:var(--text-primary);">
-          <label><input type="checkbox" class="zd-chk" id="zd-prop" /> 比例坐标</label>
-          <label><input type="checkbox" class="zd-chk" id="zd-mat" /> 锁定材质</label>
-          <label><input type="checkbox" class="zd-chk" id="zd-light" /> 日/暮光影</label>
-          <label><input type="checkbox" class="zd-chk" id="zd-extra" /> 无多余立柱</label>
-          <label><input type="checkbox" class="zd-chk" id="zd-clash" /> 零穿模盲墙</label>
-        </div>
-        <div id="zd-audit-msg" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">点击自检可实时扫描 3D 包围盒交叉穿模与当前镜头防盲墙距离。</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="mini-btn" id="zd-audit-btn">一键 3D 穿模/盲墙自检</button>
-          <button type="button" class="mini-btn" id="zd-reach-btn">5cm 网格连通性自检</button>
-          <button type="button" class="mini-btn" id="zd-clay-quick-btn">白陶↔实景对比</button>
-        </div>
-      </div>
-
-      <div class="list-card" style="gap:6px;border-color:rgba(212,175,99,0.45);">
-        <div class="list-card-top">
-          <strong style="color:var(--accent-gold-hover);">Blender 4.3 参数化精模引擎 (.glb)</strong>
-          <span class="studio-badge ok">Headless + MCP :9876</span>
-        </div>
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">通过无头 Blender 4.3 实时构造倒角 PBR 材质并导出真 `.glb` 资产，支持一键置入 4D 场景或下载交接工厂/渲染。</div>
-        <div id="blender-jobs-list" style="display:flex;flex-direction:column;gap:4px;"></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="mini-btn" id="studio-goto-blender-btn">前往造物生成 Blender 精模 →</button>
+        <div class="st-card">
+          <div class="st-title">
+            <span>空间体检</span>
+            <span class="studio-badge ok" id="zd-score-badge">0/5</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:#E2E8F0;">
+            <label><input type="checkbox" class="zd-chk" id="zd-prop" /> 比例</label>
+            <label><input type="checkbox" class="zd-chk" id="zd-mat" /> 材质</label>
+            <label><input type="checkbox" class="zd-chk" id="zd-light" /> 光影</label>
+            <label><input type="checkbox" class="zd-chk" id="zd-extra" /> 立柱</label>
+            <label><input type="checkbox" class="zd-chk" id="zd-clash" /> 穿模</label>
+          </div>
+          <div id="zd-audit-msg" style="font-size:10.5px;color:#94A3B8;line-height:1.4;"></div>
+          <div class="st-grid-2">
+            <button type="button" class="mini-btn" id="zd-audit-btn">穿模检测</button>
+            <button type="button" class="mini-btn" id="zd-reach-btn">通行检测</button>
+            <button type="button" class="mini-btn" id="zd-clay-quick-btn">白模对比</button>
+            <button type="button" class="mini-btn" id="pascal-open-sim-btn">摆位检测</button>
+          </div>
         </div>
       </div>
 
-      <div class="list-card" style="gap:6px;">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">Pascal Editor (browser-first · MCP)</strong>
-          <span class="studio-badge ok">MIT · v1.0.6</span>
+      <!-- 4. 导入 -->
+      <div class="st-pane" id="st-pane-import">
+        <div class="st-card">
+          <div class="st-title"><span>上传图纸与模型</span></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="file" id="cad-upload-input" accept=".dwg,.dxf,.svg,.json,.txt" style="font-size:10.5px;flex:1;min-width:0;color:#94A3B8;" />
+            <button type="button" class="mini-btn" id="cad-upload-btn">上传图纸</button>
+          </div>
+          <div id="cad-files-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div style="display:flex;gap:6px;align-items:center;border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
+            <input type="file" id="sketch-upload-input" accept=".skp,.stl,.obj,.glb,.gltf,.json" style="font-size:10.5px;flex:1;min-width:0;color:#94A3B8;" />
+            <button type="button" class="mini-btn" id="sketch-upload-btn">上传模型</button>
+          </div>
+          <div id="sketch-files-list" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">已注册本地 `pascal mcp connect`；支持家具防碰撞、90cm 门扇扫掠校验与扫描件转 BIM 工程管理。</div>
-        <div id="pascal-projects-list" style="display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--text-primary);">正在检测 Pascal 工程...</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="mini-btn" id="pascal-copy-mcp-btn">复制 pascal mcp config</button>
-          <button type="button" class="mini-btn" id="pascal-open-sim-btn">打开摆位/门扇体检 →</button>
+
+        <div class="st-card">
+          <div class="st-title"><span>现场视频定位</span></div>
+          <div style="display:grid;grid-template-columns:64px 1fr;gap:5px;">
+            <select id="vid-floor" class="clean-input" style="padding:4px;"><option value="1F">1F</option><option value="B1">B1</option><option value="B2">B2</option><option value="2F">2F</option></select>
+            <input type="text" id="vid-room-note" class="clean-input" placeholder="位置备注" />
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="file" id="vid-capture-input" accept="video/*" capture="environment" style="font-size:10.5px;flex:1;min-width:0;color:#94A3B8;" />
+            <button type="button" class="st-cta" id="vid-process-btn">生成锚点</button>
+          </div>
+          <div id="vid-preview-strip" style="display:flex;gap:4px;overflow-x:auto;"></div>
+          <div id="vid-captures-list" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
       </div>
 
-      <div class="list-card" style="gap:6px;">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">Sawhorse (Rust SketchUp 内核)</strong>
-          <span class="studio-badge ok">Apache-2.0 · aarch64</span>
+      <details style="margin-top:2px;">
+        <summary style="font-size:10.5px;color:#64748B;cursor:pointer;padding:4px 2px;">系统状态</summary>
+        <div class="st-card" style="margin-top:6px;gap:6px;">
+          <div id="studio-tool-status" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="blender-jobs-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="pascal-projects-list" style="display:flex;flex-direction:column;gap:3px;font-size:10.5px;"></div>
+          <div class="st-grid-2">
+            <button type="button" class="mini-btn" id="studio-goto-blender-btn">自定义精模</button>
+            <button type="button" class="mini-btn" id="pascal-copy-mcp-btn">复制配置</button>
+          </div>
         </div>
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">木作料单驱动几何体块与 `.skp/.stl/.obj/.glb/.json` 上传；支持本地直接预览置入 4D 场景。</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <input type="file" id="sketch-upload-input" accept=".skp,.stl,.obj,.glb,.gltf,.json" style="font-size:11px;max-width:190px;color:var(--text-secondary);" />
-          <button type="button" class="mini-btn" id="sketch-upload-btn">上传木作体块</button>
-        </div>
-        <div id="sketch-files-list" style="display:flex;flex-direction:column;gap:4px;"></div>
-      </div>
-
-      <div class="list-card" style="gap:6px;">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">CADCraft (Clean-Room AutoCAD)</strong>
-          <span class="studio-badge ok">Rust 2D/3D CAD</span>
-        </div>
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">协同上传 `.dwg / .dxf / .svg / .json` 工程图，已加载 `autocad-dwg-redraw` 与 `autocad-image-redraw` AI 重绘技能。</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <input type="file" id="cad-upload-input" accept=".dwg,.dxf,.svg,.json,.txt" style="font-size:11px;max-width:190px;color:var(--text-secondary);" />
-          <button type="button" class="mini-btn" id="cad-upload-btn">上传 CAD 图纸</button>
-        </div>
-        <div id="cad-files-list" style="display:flex;flex-direction:column;gap:4px;"></div>
-      </div>
-
-      <div class="list-card" style="gap:6px;">
-        <div class="list-card-top">
-          <strong style="color:var(--text-primary);">iPhone 现场视频建模 (3d-model-anything)</strong>
-          <span class="studio-badge ok">现场采集→3D锚点</span>
-        </div>
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">手机直接拍一段 3~8 秒环拍视频或选相册视频，前端自动抽帧并在 3D 空间生成现场实拍参考体与标注锚点。</div>
-        <div style="display:grid;grid-template-columns:64px 1fr;gap:5px;">
-          <select id="vid-floor" class="clean-input" style="padding:4px;"><option value="1F">1F</option><option value="B1">B1</option><option value="B2">B2</option><option value="2F">2F</option></select>
-          <input type="text" id="vid-room-note" class="clean-input" placeholder="空间/构件说明 (例: 1F厨房烟道实测)" />
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <input type="file" id="vid-capture-input" accept="video/*" capture="environment" style="font-size:11px;max-width:210px;color:var(--text-secondary);" />
-          <button type="button" class="send-btn" id="vid-process-btn" style="padding:5px 10px;">抽帧并置入 3D 锚点</button>
-        </div>
-        <div id="vid-preview-strip" style="display:flex;gap:4px;overflow-x:auto;"></div>
-        <div id="vid-captures-list" style="display:flex;flex-direction:column;gap:4px;"></div>
-      </div>
+      </details>
     </div>
 
     <div class="tab-body" id="tab-smarthome">
@@ -2433,7 +2486,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt119';
+    const VIEWER_BUILD = '20261206_opt120';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3166,7 +3219,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt119';
+    const ASSET_VERSION = '20261206_opt120';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -11021,6 +11074,14 @@
         '0', 'ENDSEC', '0', 'EOF',
       ].join('\r\n') + '\r\n';
       downloadFormaArtifact(r12, 'application/dxf', `forma_cad_${w}x${d}.dxf`);
+    });
+
+    document.querySelectorAll('#studio-seg-bar .st-seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-st-pane');
+        document.querySelectorAll('#studio-seg-bar .st-seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#tab-studio .st-pane').forEach((p) => p.classList.toggle('active', p.id === `st-pane-${key}`));
+      });
     });
 
     // Sand3D Library (Sandflow-ai/sand3d synced from Google Drive 1TGxsKjmhvfha-YhxvmdJco-fidIldOD4)
