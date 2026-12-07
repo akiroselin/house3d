@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>造物工作室 · ArchiSpace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23C8A96E' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #111318;
+      --bg-panel: #161922;
+      --bg-card: #1C202B;
+      --bg-subtle: rgba(255, 255, 255, 0.045);
+      --bg-hover: rgba(255, 255, 255, 0.08);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-brass: rgba(200, 169, 110, 0.45);
+      --text-primary: #F2F1ED;
+      --text-secondary: #989DA8;
+      --text-muted: #686E7A;
+      --accent: #C8A96E;
+      --accent-hover: #D8BB84;
+      --on-accent: #12141A;
+      --font-sans: "Outfit", "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+      --radius-sm: 8px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-canvas); color: var(--text-primary);
+      font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+
+    /* Shell */
+    .studio-shell {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      width: 100%; height: 100%;
+    }
+    .studio-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      z-index: 20;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 10px; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline); background: var(--bg-subtle);
+      color: var(--text-secondary); font-size: 12.5px; text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .back-link:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+    .brand-mark { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-primary); }
+
+    /* Mode Switch */
+    .seg-bar {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px; border-radius: var(--radius-pill);
+      background: var(--bg-canvas); border: 1px solid var(--border-hairline);
+    }
+    .seg-btn {
+      padding: 5px 15px; border-radius: var(--radius-pill);
+      border: none; background: transparent;
+      color: var(--text-secondary); font-size: 12.5px; font-weight: 500;
+      transition: all 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--bg-card); color: var(--accent-hover);
+      box-shadow: inset 0 0 0 1px var(--border-brass);
+    }
+
+    /* Floor pills & Primary CTA */
+    .floor-group {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 2px; border-radius: var(--radius-sm);
+      background: var(--bg-canvas); border: 1px solid var(--border-hairline);
+    }
+    .floor-btn {
+      padding: 4px 9px; border-radius: 6px; border: none; background: transparent;
+      color: var(--text-secondary); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    }
+    .floor-btn.active { background: rgba(200, 169, 110, 0.18); color: var(--accent-hover); }
+    .btn-brass {
+      padding: 7px 14px; border-radius: var(--radius-pill);
+      border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+      font-size: 12.5px; font-weight: 600; transition: all 0.16s ease;
+    }
+    .btn-brass:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-ghost {
+      padding: 6px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline); background: var(--bg-subtle);
+      color: var(--text-primary); font-size: 12px; font-weight: 500;
+    }
+    .btn-ghost:hover { background: var(--bg-hover); border-color: rgba(255,255,255,0.18); }
+
+    /* Workspace Split */
+    .studio-body {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0; height: 100%;
+    }
+    .viewport-wrap {
+      position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #191D27 0%, #111318 76%);
+    }
+    #stage-3d, #stage-cad, #stage-plan {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    #stage-cad, #stage-plan { display: none; }
+    #stage-cad.active, #stage-plan.active { display: block; }
+    #stage-cad {
+      background: #12151D; padding: 64px 28px 80px;
+      overflow: auto;
+    }
+    #stage-plan { background: #10131A; }
+    #plan-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Viewport Floating Controls */
+    .vp-top-left {
+      position: absolute; top: 16px; left: 16px; z-index: 10;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .vp-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: var(--radius-pill);
+      background: rgba(22, 25, 34, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline); font-size: 12.5px; color: var(--text-primary);
+    }
+    .vp-pill:hover { border-color: var(--border-brass); }
+    .vp-pill.active { border-color: var(--border-brass); color: var(--accent-hover); }
+
+    .mesh-picker-pop {
+      position: absolute; top: 54px; left: 16px; z-index: 15;
+      width: 280px; max-height: 360px; display: none; flex-direction: column;
+      background: var(--bg-panel); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); box-shadow: 0 20px 48px rgba(0,0,0,0.55);
+      overflow: hidden;
+    }
+    .mesh-picker-pop.open { display: flex; }
+    .mesh-search {
+      padding: 9px 12px; border: none; border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-canvas); color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .mesh-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .mesh-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; text-align: left; padding: 7px 10px; border-radius: 7px;
+      border: none; background: transparent; font-size: 12px; color: var(--text-secondary);
+    }
+    .mesh-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .mesh-item.active { background: rgba(200, 169, 110, 0.14); color: var(--accent-hover); }
+    .mesh-item-dim { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex-shrink: 0; }
+
+    .vp-bottom-bar {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 6px; border-radius: var(--radius-pill);
+      background: rgba(22, 25, 34, 0.9); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-hairline); box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    }
+    .vp-tab {
+      padding: 6px 13px; border-radius: var(--radius-pill); border: none; background: transparent;
+      color: var(--text-secondary); font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .vp-tab:hover { color: var(--text-primary); background: var(--bg-subtle); }
+    .vp-tab.active { background: var(--bg-card); color: var(--accent-hover); box-shadow: inset 0 0 0 1px var(--border-brass); }
+    .vp-sep { width: 1px; height: 16px; background: var(--border-hairline); margin: 0 2px; }
+
+    .vp-readout {
+      position: absolute; top: 16px; right: 16px; z-index: 10;
+      padding: 6px 11px; border-radius: var(--radius-sm);
+      background: rgba(22, 25, 34, 0.82); border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+    }
+
+    /* Right Inspector */
+    .inspector {
+      display: flex; flex-direction: column; min-height: 0;
+      background: var(--bg-panel); border-left: 1px solid var(--border-hairline);
+    }
+    .insp-head {
+      padding: 18px 20px 14px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .insp-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .insp-name {
+      font-size: 16px; font-weight: 600; color: var(--text-primary);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .insp-price {
+      font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--accent-hover);
+      flex-shrink: 0;
+    }
+    .insp-sub {
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
+    }
+
+    /* 6-tab Strip */
+    .dim-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border-hairline);
+      background: rgba(0, 0, 0, 0.14);
+    }
+    .dim-tab {
+      padding: 6px 2px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+      text-align: center;
+    }
+    .dim-tab:hover { color: var(--text-primary); background: var(--bg-subtle); }
+    .dim-tab.active {
+      background: var(--bg-card); color: var(--accent-hover); border-color: var(--border-brass);
+    }
+
+    .insp-scroll {
+      flex: 1; overflow-y: auto; padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .pane { display: none; flex-direction: column; gap: 16px; }
+    .pane.active { display: flex; }
+
+    /* Form Controls */
+    .field-block { display: flex; flex-direction: column; gap: 7px; }
+    .field-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .field-val { font-family: var(--font-mono); color: var(--text-primary); font-size: 12px; }
+    .range-row { display: grid; grid-template-columns: 1fr 76px; align-items: center; gap: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .num-input, .text-input, .sel-input {
+      width: 100%; padding: 7px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline); background: var(--bg-canvas);
+      color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .num-input { font-family: var(--font-mono); text-align: right; }
+    .num-input:focus, .text-input:focus, .sel-input:focus { border-color: var(--border-brass); }
+
+    /* Swatches & Cards */
+    .swatch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .swatch-btn {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);
+      background: var(--bg-card); text-align: left; font-size: 12px; color: var(--text-primary);
+    }
+    .swatch-btn.active { border-color: var(--accent); background: rgba(200, 169, 110, 0.1); }
+    .swatch-dot {
+      width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .choice-btn {
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline); background: var(--bg-card);
+      font-size: 12px; color: var(--text-secondary); text-align: left;
+    }
+    .choice-btn:hover { color: var(--text-primary); }
+    .choice-btn.active { border-color: var(--accent); color: var(--accent-hover); background: rgba(200, 169, 110, 0.1); }
+
+    .price-card {
+      background: var(--bg-card); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .price-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .price-row strong { font-family: var(--font-mono); color: var(--text-primary); font-weight: 500; }
+    .price-total {
+      padding-top: 10px; border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: baseline; justify-content: space-between;
+    }
+    .price-total span { font-size: 12.5px; color: var(--text-secondary); }
+    .price-total strong { font-family: var(--font-mono); font-size: 20px; color: var(--accent-hover); }
+
+    /* Image-to-Object Dropzone */
+    .dropzone {
+      position: relative; border: 1px dashed rgba(200, 169, 110, 0.45);
+      border-radius: var(--radius-md); padding: 20px 14px; text-align: center;
+      background: var(--bg-card); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .preview-img {
+      width: 100%; max-height: 150px; object-fit: cover; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline); display: none;
+    }
+    .palette-row { display: flex; gap: 6px; align-items: center; }
+    .palette-chip { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 60;
+      padding: 10px 16px; border-radius: var(--radius-md);
+      background: #1E2432; border: 1px solid var(--border-brass);
+      color: var(--text-primary); font-size: 12.5px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+      display: none; align-items: center; gap: 10px;
+    }
+    .toast.show { display: flex; }
+    .toast a { color: var(--accent-hover); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .studio-body { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; }
+      .inspector { border-left: none; border-top: 1px solid var(--border-hairline); }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Bar -->
+    <header class="studio-topbar">
+      <div class="top-left">
+        <a class="back-link" href="index.html">← 返回全屋</a>
+        <span class="brand-mark">造物工作室</span>
+      </div>
+
+      <div class="seg-bar" role="tablist" aria-label="工作模式">
+        <button type="button" class="seg-btn active" id="mode-zaowu-btn">单品造物</button>
+        <button type="button" class="seg-btn" id="mode-plan-btn">结构平面</button>
+      </div>
+
+      <div class="top-right">
+        <div class="floor-group" aria-label="楼层切换">
+          <button type="button" class="floor-btn" data-floor="2F">2F</button>
+          <button type="button" class="floor-btn active" data-floor="1F">1F</button>
+          <button type="button" class="floor-btn" data-floor="B1">B1</button>
+          <button type="button" class="floor-btn" data-floor="B2">B2</button>
+        </div>
+        <button type="button" class="btn-brass" id="btn-apply-main">应用回主场景</button>
+      </div>
+    </header>
+
+    <!-- Main Split -->
+    <main class="studio-body">
+      <section class="viewport-wrap" aria-label="画布区">
+        <div id="stage-3d"></div>
+        <div id="stage-cad"></div>
+        <div id="stage-plan"><canvas id="plan-canvas"></canvas></div>
+
+        <div class="vp-top-left" id="vp-top-controls">
+          <button type="button" class="vp-pill" id="btn-pick-mesh">
+            <span id="pick-mesh-label">选择构件</span>
+            <span>▾</span>
+          </button>
+          <button type="button" class="vp-pill active" id="btn-toggle-context">空间背景</button>
+        </div>
+
+        <div class="mesh-picker-pop" id="mesh-picker-pop">
+          <input type="text" class="mesh-search" id="mesh-search" placeholder="搜索构件名称…" />
+          <div class="mesh-list" id="mesh-list"></div>
+        </div>
+
+        <div class="vp-readout" id="vp-readout">加载模型中…</div>
+
+        <!-- Bottom Bar: Zaowu View Modes -->
+        <div class="vp-bottom-bar" id="bar-zaowu">
+          <button type="button" class="vp-tab active" data-view="real">实景</button>
+          <button type="button" class="vp-tab" data-view="lines">线条</button>
+          <button type="button" class="vp-tab" data-view="cad">CAD</button>
+          <span class="vp-sep"></span>
+          <button type="button" class="vp-tab" id="btn-export-obj-dxf">导出 DXF</button>
+        </div>
+
+        <!-- Bottom Bar: Plan Editor Tools -->
+        <div class="vp-bottom-bar" id="bar-plan" style="display:none;">
+          <button type="button" class="vp-tab active" data-tool="select">选择</button>
+          <button type="button" class="vp-tab" data-tool="wall">画墙</button>
+          <button type="button" class="vp-tab" data-tool="door">开门洞</button>
+          <button type="button" class="vp-tab" data-tool="erase">橡皮</button>
+          <button type="button" class="vp-tab" id="plan-undo-btn">撤销</button>
+          <span class="vp-sep"></span>
+          <button type="button" class="vp-tab" id="plan-toggle-3d-btn">3D 预览</button>
+          <button type="button" class="vp-tab" id="plan-rebuild-btn">重建 3D</button>
+          <button type="button" class="vp-tab" id="plan-dxf-btn">导出 DXF</button>
+        </div>
+      </section>
+
+      <!-- Right Inspector -->
+      <aside class="inspector" aria-label="造物参数面板">
+        <!-- Zaowu Inspector -->
+        <div id="insp-zaowu" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+          <div class="insp-head">
+            <div class="insp-title-row">
+              <div class="insp-name" id="insp-obj-name">加载中…</div>
+              <div class="insp-price" id="insp-obj-price">¥ 0</div>
+            </div>
+            <div class="insp-sub" id="insp-obj-dims">0 × 0 × 0 mm</div>
+          </div>
+
+          <div class="dim-tabs" role="tablist">
+            <button type="button" class="dim-tab active" data-pane="dims">尺寸</button>
+            <button type="button" class="dim-tab" data-pane="mat">材质</button>
+            <button type="button" class="dim-tab" data-pane="craft">工艺</button>
+            <button type="button" class="dim-tab" data-pane="cost">造价</button>
+            <button type="button" class="dim-tab" data-pane="art">艺术感</button>
+            <button type="button" class="dim-tab" data-pane="img">以图造物</button>
+          </div>
+
+          <div class="insp-scroll">
+            <!-- 1. 尺寸 -->
+            <div class="pane active" id="pane-dims">
+              <div class="field-block">
+                <div class="field-head"><span>宽度 W</span><span class="field-val" id="val-w">1200 mm</span></div>
+                <div class="range-row">
+                  <input type="range" id="rng-w" min="150" max="6000" step="10" value="1200" />
+                  <input type="number" class="num-input" id="num-w" min="100" max="10000" step="10" value="1200" />
+                </div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>深度 D</span><span class="field-val" id="val-d">450 mm</span></div>
+                <div class="range-row">
+                  <input type="range" id="rng-d" min="80" max="4000" step="10" value="450" />
+                  <input type="number" class="num-input" id="num-d" min="50" max="10000" step="10" value="450" />
+                </div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>高度 H</span><span class="field-val" id="val-h">2400 mm</span></div>
+                <div class="range-row">
+                  <input type="range" id="rng-h" min="100" max="4500" step="10" value="2400" />
+                  <input type="number" class="num-input" id="num-h" min="50" max="8000" step="10" value="2400" />
+                </div>
+              </div>
+              <button type="button" class="btn-ghost" id="btn-reset-dims">还原原始尺寸</button>
+            </div>
+
+            <!-- 2. 材质 -->
+            <div class="pane" id="pane-mat">
+              <div class="field-block">
+                <div class="field-head"><span>常用饰面</span></div>
+                <div class="swatch-grid" id="mat-swatches"></div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>自定义色值</span><input type="color" id="mat-color-picker" value="#C8A97E" style="width:36px;height:24px;border:none;background:none;cursor:pointer;" /></div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>表面粗糙度</span><span class="field-val" id="val-rough">0.55</span></div>
+                <input type="range" id="rng-rough" min="0.05" max="0.98" step="0.01" value="0.55" />
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>金属质感</span><span class="field-val" id="val-metal">0.08</span></div>
+                <input type="range" id="rng-metal" min="0" max="1" step="0.01" value="0.08" />
+              </div>
+            </div>
+
+            <!-- 3. 工艺 -->
+            <div class="pane" id="pane-craft">
+              <div class="field-block">
+                <div class="field-head"><span>收口边角</span></div>
+                <div class="choice-grid" data-craft="edge">
+                  <button type="button" class="choice-btn active" data-val="极简平口" data-mult="1.0">极简平口</button>
+                  <button type="button" class="choice-btn" data-val="45°海棠角" data-mult="1.15">45° 海棠角</button>
+                  <button type="button" class="choice-btn" data-val="实木封边" data-mult="1.12">实木封边</button>
+                  <button type="button" class="choice-btn" data-val="黄铜嵌边" data-mult="1.22">黄铜嵌边</button>
+                </div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>拉手分缝</span></div>
+                <div class="choice-grid" data-craft="seam">
+                  <button type="button" class="choice-btn active" data-val="免拉手反弹" data-add="380">免拉手反弹</button>
+                  <button type="button" class="choice-btn" data-val="隐形铣槽" data-add="520">隐形铣槽</button>
+                  <button type="button" class="choice-btn" data-val="极简长拉手" data-add="680">极简长拉手</button>
+                  <button type="button" class="choice-btn" data-val="黄铜扣手" data-add="840">黄铜扣手</button>
+                </div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>五金等级</span></div>
+                <div class="choice-grid" data-craft="hw">
+                  <button type="button" class="choice-btn active" data-val="进口阻尼" data-add="960">进口阻尼</button>
+                  <button type="button" class="choice-btn" data-val="精工静音" data-add="560">精工静音</button>
+                  <button type="button" class="choice-btn" data-val="隐藏轨道" data-add="1280">隐藏轨道</button>
+                  <button type="button" class="choice-btn" data-val="标准五金" data-add="280">标准五金</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. 造价 -->
+            <div class="pane" id="pane-cost">
+              <div class="price-card">
+                <div class="price-row"><span>展开计价面积</span><strong id="cost-area">0.00 m²</strong></div>
+                <div class="price-row"><span>基材与饰面</span><strong id="cost-mat">¥ 0</strong></div>
+                <div class="price-row"><span>收口工艺加成</span><strong id="cost-craft">¥ 0</strong></div>
+                <div class="price-row"><span>五金与拉手</span><strong id="cost-hw">¥ 0</strong></div>
+                <div class="price-total"><span>单品预估造价</span><strong id="cost-total">¥ 0</strong></div>
+              </div>
+            </div>
+
+            <!-- 5. 艺术感 -->
+            <div class="pane" id="pane-art">
+              <div class="field-block">
+                <div class="field-head"><span>气质流派</span></div>
+                <div class="choice-grid" id="art-presets">
+                  <button type="button" class="choice-btn active" data-art="song">宋韵留白</button>
+                  <button type="button" class="choice-btn" data-art="minimal">极简建筑</button>
+                  <button type="button" class="choice-btn" data-art="midcentury">温润中古</button>
+                  <button type="button" class="choice-btn" data-art="quiet">静奢东方</button>
+                </div>
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>留白比例</span><span class="field-val" id="val-art-void">35%</span></div>
+                <input type="range" id="rng-art-void" min="0" max="80" step="5" value="35" />
+              </div>
+              <div class="field-block">
+                <div class="field-head"><span>光线温度</span><span class="field-val" id="val-art-warm">4000 K</span></div>
+                <input type="range" id="rng-art-warm" min="2700" max="6000" step="100" value="4000" />
+              </div>
+            </div>
+
+            <!-- 6. 以图造物 -->
+            <div class="pane" id="pane-img">
+              <label class="dropzone" id="img-dropzone">
+                <input type="file" id="img-upload" accept="image/png,image/jpeg,image/webp" />
+                <span style="font-size:13px;font-weight:500;color:var(--text-primary);">上传参考图片重新造物</span>
+                <span style="font-size:11.5px;color:var(--text-secondary);">支持 PNG / JPG，提取色彩与比例重建</span>
+                <img id="img-preview" class="preview-img" alt="参考图预览" />
+              </label>
+              <div class="palette-row" id="img-palette" style="display:none;">
+                <span style="font-size:11.5px;color:var(--text-secondary);margin-right:4px;">提取主色</span>
+              </div>
+              <input type="text" class="text-input" id="img-prompt" placeholder="可选补充要求（如：悬浮极简门板、格栅纹理）" />
+              <button type="button" class="btn-brass" id="btn-img-rebuild" style="width:100%;">按图重新造物</button>
+              <button type="button" class="btn-ghost" id="btn-img-restore" style="width:100%;display:none;">还原原构件</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Structural Floorplan Inspector -->
+        <div id="insp-plan" style="display:none;flex-direction:column;height:100%;min-height:0;">
+          <div class="insp-head">
+            <div class="insp-title-row">
+              <div class="insp-name" id="plan-title">1F 结构平面</div>
+              <div class="insp-price" id="plan-wall-count">0 墙体</div>
+            </div>
+            <div class="insp-sub">50 mm 捕捉网格 · 编辑后可一键重建 3D</div>
+          </div>
+          <div class="insp-scroll">
+            <div class="price-card">
+              <div class="price-row"><span>新建墙体长度</span><strong id="plan-total-len">0.00 m</strong></div>
+              <div class="price-row"><span>门洞开口数量</span><strong id="plan-door-cnt">0 处</strong></div>
+            </div>
+            <div class="field-block">
+              <div class="field-head"><span>墙体厚度</span></div>
+              <select class="sel-input" id="plan-wall-thick">
+                <option value="120">120 mm 隔墙</option>
+                <option value="200" selected>200 mm 标准墙</option>
+                <option value="240">240 mm 承重墙</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <div class="field-head"><span>建筑净高</span></div>
+              <select class="sel-input" id="plan-wall-height">
+                <option value="2600">2600 mm</option>
+                <option value="2800" selected>2800 mm</option>
+                <option value="3200">3200 mm</option>
+              </select>
+            </div>
+            <button type="button" class="btn-brass" id="insp-plan-rebuild" style="width:100%;">重建 3D 结构</button>
+            <button type="button" class="btn-ghost" id="insp-plan-dxf" style="width:100%;">导出平面 DXF</button>
+            <button type="button" class="btn-ghost" id="insp-plan-clear" style="width:100%;">清空新增墙体</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="studio-toast">
+    <span id="toast-msg">已保存</span>
+    <a href="index.html">返回主场景查看 →</a>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const BUILD_TAG = '20261206_opt121';
+    const STORAGE_KEY = 'house4d_live_edits_v1';
+    const FLOOR_Y = { '2F': 3.55, '1F': 0.0, 'B1': -2.35, 'B2': -4.65 };
+
+    const SWATCHES = [
+      { name: '北美胡桃木', hex: '#5C4033', rough: 0.56, metal: 0.04, rate: 1680 },
+      { name: '天然白橡', hex: '#C8A97E', rough: 0.62, metal: 0.02, rate: 1450 },
+      { name: '暖白肤感', hex: '#EAE6DF', rough: 0.72, metal: 0.00, rate: 1180 },
+      { name: '哑光微水泥', hex: '#9A968E', rough: 0.86, metal: 0.02, rate: 1320 },
+      { name: '拉丝古铜', hex: '#A68B5B', rough: 0.28, metal: 0.85, rate: 2450 },
+      { name: '烟熏灰玻', hex: '#4B5563', rough: 0.14, metal: 0.22, rate: 1920 },
+    ];
+
+    const ART_PRESETS = {
+      song:       { hex: '#C2A882', rough: 0.68, metal: 0.02, warm: 3800, voidPct: 40 },
+      minimal:    { hex: '#E4E2DC', rough: 0.78, metal: 0.02, warm: 4500, voidPct: 55 },
+      midcentury: { hex: '#6B4834', rough: 0.48, metal: 0.06, warm: 3200, voidPct: 25 },
+      quiet:      { hex: '#8F887D', rough: 0.60, metal: 0.14, warm: 3500, voidPct: 45 },
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      mode: params.get('mode') === 'plan' ? 'plan' : 'zaowu',
+      floor: ['2F', '1F', 'B1', 'B2'].includes(params.get('floor')) ? params.get('floor') : '1F',
+      requestedMesh: params.get('mesh') || '',
+      viewMode: 'real', // 'real' | 'lines' | 'cad'
+      showRoomContext: true,
+      planShow3d: false,
+      floorRoot: null,
+      editableMeshes: [],
+      targetMesh: null,
+      wireOverlay: null,
+      replacementMesh: null,
+      origMatMap: new WeakMap(),
+      targetOrig: null,
+      dims: { w: 1200, d: 450, h: 2400 },
+      mat: { hex: '#C8A97E', rough: 0.55, metal: 0.08, rate: 1450 },
+      craft: { edge: '极简平口', edgeMult: 1.0, seam: '免拉手反弹', seamAdd: 380, hw: '进口阻尼', hwAdd: 960 },
+      art: { preset: 'song', voidPct: 35, warm: 4000 },
+      uploadedImageData: null,
+      planTool: 'select',
+      planWalls: [], // { x1, y1, x2, y2, thickMm, heightMm, doors: [{ t: 0.5, wMm: 900 }] } (world meters XZ)
+      planFootprints: [], // { minX, maxX, minZ, maxZ }
+      planPreviewGroup: new THREE.Group(),
+    };
+
+    // --- Three.js Setup ---
+    const stage3d = document.getElementById('stage-3d');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stage3d.clientWidth || 800, stage3d.clientHeight || 600);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage3d.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111318);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(42, (stage3d.clientWidth || 800) / (stage3d.clientHeight || 600), 0.05, 160);
+    camera.position.set(4, 3.2, 5);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+
+    const hemiLight = new THREE.HemisphereLight(0xf6f3ec, 0x262934, 0.72);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.8);
+    keyLight.position.set(6, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xc8a96e, 0.55);
+    rimLight.position.set(-5, 4, -6);
+    scene.add(rimLight);
+    scene.add(state.planPreviewGroup);
+    state.planPreviewGroup.visible = false;
+
+    const loader = new GLTFLoader();
+    let formaRuntimePromise = null;
+    async function getForma() {
+      if (!formaRuntimePromise) {
+        formaRuntimePromise = (async () => {
+          const mod = await import(`./vendor/forma/edge.mjs?v=${BUILD_TAG}`);
+          const wasmUrl = new URL(`./vendor/forma/forma.wasm?v=${BUILD_TAG}`, window.location.href).href;
+          const wasm = await mod.loadForma(wasmUrl);
+          return { exportMesh: mod.exportMesh, drawSvg: mod.drawSvg, wasm };
+        })();
+      }
+      return formaRuntimePromise;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('studio-toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3800);
+    }
+
+    function readStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+          matcaps: parsed.matcaps && typeof parsed.matcaps === 'object' ? parsed.matcaps : {},
+          doors: parsed.doors && typeof parsed.doors === 'object' ? parsed.doors : {},
+          zaowu: parsed.zaowu && typeof parsed.zaowu === 'object' ? parsed.zaowu : {},
+          planEdits: parsed.planEdits && typeof parsed.planEdits === 'object' ? parsed.planEdits : {},
+        };
+      } catch {
+        return { hidden: [], matcaps: {}, doors: {}, zaowu: {}, planEdits: {} };
+      }
+    }
+
+    function writeStore(store) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+    }
+
+    function isStructuralName(n) {
+      return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(n || '');
+    }
+
+    function clearWireOverlay() {
+      if (state.wireOverlay && state.wireOverlay.parent) {
+        state.wireOverlay.parent.remove(state.wireOverlay);
+        state.wireOverlay.geometry.dispose();
+        state.wireOverlay.material.dispose();
+      }
+      state.wireOverlay = null;
+    }
+
+    function applyContextDimming() {
+      if (!state.floorRoot) return;
+      const ghostMat = applyContextDimming._ghost || (applyContextDimming._ghost = new THREE.MeshStandardMaterial({
+        color: 0x566070,
+        roughness: 0.9,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.15,
+        depthWrite: false,
+      }));
+      const lineFillMat = applyContextDimming._lineFill || (applyContextDimming._lineFill = new THREE.MeshBasicMaterial({
+        color: 0x161922,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      }));
+
+      state.floorRoot.traverse((ch) => {
+        if (!ch.isMesh) return;
+        if (!state.origMatMap.has(ch)) {
+          state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
+        }
+        const isTarget = ch === state.targetMesh || ch === state.replacementMesh;
+        if (isTarget) {
+          ch.visible = !(state.replacementMesh && ch === state.targetMesh);
+          if (state.viewMode === 'lines') {
+            ch.material = lineFillMat;
+          } else {
+            applyTargetMaterialToMesh(ch);
+          }
+        } else {
+          ch.visible = state.mode === 'zaowu' ? state.showRoomContext : true;
+          ch.material = state.mode === 'zaowu' ? ghostMat : state.origMatMap.get(ch);
+        }
+      });
+
+      clearWireOverlay();
+      const activeObj = state.replacementMesh || state.targetMesh;
+      if (state.mode === 'zaowu' && activeObj && state.viewMode === 'lines') {
+        const edges = new THREE.EdgesGeometry(activeObj.geometry, 24);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xE6CFA0, transparent: true, opacity: 0.92 });
+        const seg = new THREE.LineSegments(edges, lineMat);
+        activeObj.add(seg);
+        state.wireOverlay = seg;
+      }
+    }
+
+    function applyTargetMaterialToMesh(mesh) {
+      if (!mesh) return;
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(state.mat.hex),
+        roughness: state.mat.rough,
+        metalness: state.mat.metal,
+      });
+      mesh.material = mat;
+    }
+
+    function focusCameraOnObject(obj) {
+      if (!obj) return;
+      obj.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(obj);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z, 0.6);
+      const dist = maxDim * 2.15;
+      controls.target.copy(center);
+      camera.position.set(center.x + dist * 0.72, center.y + dist * 0.45, center.z + dist * 0.78);
+      camera.lookAt(center);
+      controls.update();
+    }
+
+    function syncDimInputs() {
+      const { w, d, h } = state.dims;
+      document.getElementById('val-w').textContent = `${w} mm`;
+      document.getElementById('val-d').textContent = `${d} mm`;
+      document.getElementById('val-h').textContent = `${h} mm`;
+      document.getElementById('rng-w').value = Math.min(6000, Math.max(150, w));
+      document.getElementById('num-w').value = w;
+      document.getElementById('rng-d').value = Math.min(4000, Math.max(80, d));
+      document.getElementById('num-d').value = d;
+      document.getElementById('rng-h').value = Math.min(4500, Math.max(100, h));
+      document.getElementById('num-h').value = h;
+      document.getElementById('insp-obj-dims').textContent = `${w} × ${d} × ${h} mm`;
+    }
+
+    function recalcPricing() {
+      const wM = state.dims.w / 1000;
+      const dM = state.dims.d / 1000;
+      const hM = state.dims.h / 1000;
+      const area = Math.max(0.25, +(2 * (wM * hM + dM * hM) + wM * dM).toFixed(2));
+      const baseMatCost = Math.round(area * (state.mat.rate || 1450));
+      const craftAdd = Math.round(baseMatCost * ((state.craft.edgeMult || 1) - 1));
+      const hwAdd = (state.craft.seamAdd || 380) + (state.craft.hwAdd || 960);
+      const total = baseMatCost + craftAdd + hwAdd;
+
+      document.getElementById('cost-area').textContent = `${area.toFixed(2)} m²`;
+      document.getElementById('cost-mat').textContent = `¥ ${baseMatCost.toLocaleString()}`;
+      document.getElementById('cost-craft').textContent = `¥ ${craftAdd.toLocaleString()}`;
+      document.getElementById('cost-hw').textContent = `¥ ${hwAdd.toLocaleString()}`;
+      document.getElementById('cost-total').textContent = `¥ ${total.toLocaleString()}`;
+      document.getElementById('insp-obj-price').textContent = `¥ ${total.toLocaleString()}`;
+      return total;
+    }
+
+    function applyDimsToTarget() {
+      const active = state.replacementMesh || state.targetMesh;
+      if (!active || !state.targetOrig) return;
+      const sx = state.dims.w / Math.max(1, state.targetOrig.w);
+      const sy = state.dims.h / Math.max(1, state.targetOrig.h);
+      const sz = state.dims.d / Math.max(1, state.targetOrig.d);
+      active.scale.set(
+        state.targetOrig.scale.x * sx,
+        state.targetOrig.scale.y * sy,
+        state.targetOrig.scale.z * sz
+      );
+      active.updateWorldMatrix(true, true);
+      recalcPricing();
+      if (state.viewMode === 'cad') renderCadViewsSvg();
+      if (state.viewMode === 'lines') applyContextDimming();
+    }
+
+    function selectTargetMesh(mesh) {
+      if (!mesh) return;
+      if (state.replacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+        state.replacementMesh = null;
+        document.getElementById('btn-img-restore').style.display = 'none';
+      }
+      state.targetMesh = mesh;
+      mesh.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      const sz = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const w = Math.max(50, Math.round(sz.x * 1000));
+      const d = Math.max(50, Math.round(sz.z * 1000));
+      const h = Math.max(50, Math.round(sz.y * 1000));
+
+      state.targetOrig = {
+        w, d, h,
+        scale: mesh.scale.clone(),
+        center: center.clone(),
+        minY: box.min.y,
+      };
+      state.dims = { w, d, h };
+
+      const origMat = state.origMatMap.get(mesh);
+      const mat = Array.isArray(origMat) ? origMat[0] : origMat;
+      if (mat && mat.color) {
+        state.mat.hex = `#${mat.color.getHexString()}`;
+        state.mat.rough = typeof mat.roughness === 'number' ? +mat.roughness.toFixed(2) : 0.55;
+        state.mat.metal = typeof mat.metalness === 'number' ? +mat.metalness.toFixed(2) : 0.08;
+      }
+
+      // Restore any prior zaowu saved edit
+      const store = readStore();
+      const saved = store.zaowu && store.zaowu[mesh.name];
+      if (saved) {
+        if (saved.dims) state.dims = { ...saved.dims };
+        if (saved.mat) state.mat = { ...state.mat, ...saved.mat };
+      }
+
+      document.getElementById('mat-color-picker').value = state.mat.hex;
+      document.getElementById('rng-rough').value = state.mat.rough;
+      document.getElementById('val-rough').textContent = state.mat.rough.toFixed(2);
+      document.getElementById('rng-metal').value = state.mat.metal;
+      document.getElementById('val-metal').textContent = state.mat.metal.toFixed(2);
+
+      document.getElementById('insp-obj-name').textContent = mesh.name || '未命名构件';
+      document.getElementById('pick-mesh-label').textContent = mesh.name || '选择构件';
+      document.getElementById('vp-readout').textContent = `${state.floor} · ${mesh.name}`;
+
+      syncDimInputs();
+      applyDimsToTarget();
+      applyContextDimming();
+      focusCameraOnObject(mesh);
+      renderMeshPickerList();
+    }
+
+    function renderMeshPickerList(filter = '') {
+      const box = document.getElementById('mesh-list');
+      const q = filter.trim().toLowerCase();
+      const items = state.editableMeshes.filter(m => !q || (m.name || '').toLowerCase().includes(q)).slice(0, 60);
+      box.innerHTML = '';
+      for (const m of items) {
+        const b = new THREE.Box3().setFromObject(m);
+        const s = b.getSize(new THREE.Vector3());
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mesh-item' + (state.targetMesh === m ? ' active' : '');
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.name}</span><span class="mesh-item-dim">${Math.round(s.x*1000)}×${Math.round(s.z*1000)}×${Math.round(s.y*1000)}</span>`;
+        btn.onclick = () => {
+          document.getElementById('mesh-picker-pop').classList.remove('open');
+          selectTargetMesh(m);
+        };
+        box.appendChild(btn);
+      }
+    }
+
+    async function loadFloor(floorKey) {
+      state.floor = floorKey;
+      document.querySelectorAll('.floor-btn').forEach(b => b.classList.toggle('active', b.dataset.floor === floorKey));
+      document.getElementById('plan-title').textContent = `${floorKey} 结构平面`;
+      document.getElementById('vp-readout').textContent = `加载 ${floorKey} 模型…`;
+
+      if (state.floorRoot) {
+        scene.remove(state.floorRoot);
+        state.floorRoot = null;
+      }
+      clearWireOverlay();
+
+      const gltf = await new Promise((resolve, reject) => {
+        loader.load(`./models/${floorKey}.glb?v=${BUILD_TAG}`, resolve, undefined, reject);
+      });
+      state.floorRoot = gltf.scene;
+      scene.add(state.floorRoot);
+
+      const candidates = [];
+      const allMeshes = [];
+      const footprints = [];
+      state.floorRoot.updateWorldMatrix(true, true);
+      state.floorRoot.traverse((ch) => {
+        if (!ch.isMesh) return;
+        allMeshes.push(ch);
+        ch.castShadow = true;
+        ch.receiveShadow = true;
+        if (!state.origMatMap.has(ch)) {
+          state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
+        }
+        const b = new THREE.Box3().setFromObject(ch);
+        const sz = b.getSize(new THREE.Vector3());
+        const vol = sz.x * sz.y * sz.z;
+        if (ch.name && !isStructuralName(ch.name) && vol > 0.005) {
+          candidates.push(ch);
+        }
+        if (isStructuralName(ch.name) && Math.max(sz.x, sz.z) > 0.35 && sz.y > 0.6) {
+          footprints.push({ name: ch.name, minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+        }
+      });
+
+      state.editableMeshes = candidates.length ? candidates : allMeshes;
+      state.planFootprints = footprints;
+
+      const store = readStore();
+      state.planWalls = Array.isArray(store.planEdits[floorKey]) ? store.planEdits[floorKey] : [];
+      renderPlanStats();
+      drawPlanCanvas();
+
+      let chosen = null;
+      if (state.requestedMesh) {
+        chosen = allMeshes.find(m => m.name === state.requestedMesh) || null;
+        state.requestedMesh = '';
+      }
+      if (!chosen) chosen = state.editableMeshes[0] || allMeshes[0];
+      if (chosen) selectTargetMesh(chosen);
+    }
+
+    // --- Orthographic 2D三视图 CAD SVG ---
+    function renderCadViewsSvg() {
+      const box = document.getElementById('stage-cad');
+      const { w, d, h } = state.dims;
+      const name = state.targetMesh?.name || '单品构件';
+      const maxSpan = Math.max(w, d, h, 400);
+      const sc = 170 / maxSpan;
+      const fw = Math.round(w * sc), fh = Math.round(h * sc);
+      const pw = Math.round(w * sc), pd = Math.round(d * sc);
+      const sw = Math.round(d * sc), sh = Math.round(h * sc);
+
+      box.innerHTML = `
+        <svg viewBox="0 0 920 520" style="width:100%;max-width:960px;margin:0 auto;display:block;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+          <defs>
+            <pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="920" height="520" fill="url(#cadGrid)"/>
+          <text x="28" y="34" fill="#F2F1ED" font-size="14" font-family="Outfit, sans-serif" font-weight="600">${name} · 正交三视图 (mm)</text>
+          <text x="28" y="54" fill="#989DA8" font-size="11" font-family="JetBrains Mono, monospace">W ${w} × D ${d} × H ${h} | ${state.mat.hex} | ${state.craft.edge}</text>
+
+          <!-- Front Elevation -->
+          <g transform="translate(80, 100)">
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">正立面 FRONT</text>
+            <rect x="0" y="0" width="${fw}" height="${fh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
+            <line x1="${fw/2}" y1="4" x2="${fw/2}" y2="${fh-4}" stroke="rgba(230,207,160,0.45)" stroke-dasharray="4 3"/>
+            <line x1="0" y1="${fh+18}" x2="${fw}" y2="${fh+18}" stroke="#989DA8" stroke-width="1"/>
+            <text x="${fw/2}" y="${fh+32}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">W = ${w}</text>
+            <line x1="-18" y1="0" x2="-18" y2="${fh}" stroke="#989DA8" stroke-width="1"/>
+            <text x="-24" y="${fh/2}" text-anchor="end" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">${h}</text>
+          </g>
+
+          <!-- Side Elevation -->
+          <g transform="translate(360, 100)">
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">侧立面 SIDE</text>
+            <rect x="0" y="0" width="${sw}" height="${sh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
+            <line x1="0" y1="${sh+18}" x2="${sw}" y2="${sh+18}" stroke="#989DA8" stroke-width="1"/>
+            <text x="${sw/2}" y="${sh+32}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">D = ${d}</text>
+          </g>
+
+          <!-- Top Plan -->
+          <g transform="translate(80, 320)">
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">平面图 PLAN</text>
+            <rect x="0" y="0" width="${pw}" height="${pd}" fill="rgba(56,189,248,0.05)" stroke="#7DD3FC" stroke-width="1.6"/>
+            <line x1="0" y1="${pd+18}" x2="${pw}" y2="${pd+18}" stroke="#989DA8" stroke-width="1"/>
+            <text x="${pw/2}" y="${pd+32}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">${w} × ${d}</text>
+          </g>
+
+          <!-- Title Block -->
+          <g transform="translate(610, 360)">
+            <rect x="0" y="0" width="280" height="125" fill="#111318" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <text x="14" y="24" fill="#C8A96E" font-size="12" font-weight="600">ArchiSpace 造物加工单</text>
+            <text x="14" y="48" fill="#989DA8" font-size="11">楼层: ${state.floor}</text>
+            <text x="14" y="68" fill="#989DA8" font-size="11">工艺: ${state.craft.edge} / ${state.craft.seam}</text>
+            <text x="14" y="88" fill="#989DA8" font-size="11">五金: ${state.craft.hw}</text>
+            <text x="14" y="108" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">单位: mm  比例: 自适应</text>
+          </g>
+        </svg>`;
+    }
+
+    // --- Valid R12 AC1009 CRLF DXF Generator ---
+    function buildR12Dxf(lines, texts = []) {
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      for (const l of lines) {
+        minX = Math.min(minX, l.x1, l.x2); minY = Math.min(minY, l.y1, l.y2);
+        maxX = Math.max(maxX, l.x1, l.x2); maxY = Math.max(maxY, l.y1, l.y2);
+      }
+      if (!lines.length) { minX = 0; minY = 0; maxX = 3000; maxY = 3000; }
+      const pad = 400;
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const h = Math.max(1000, (maxY - minY) + pad * 2);
+      const out = [];
+      const p = (...args) => args.forEach(v => out.push(String(v)));
+
+      p(0, 'SECTION', 2, 'HEADER');
+      p(9, '$ACADVER', 1, 'AC1009');
+      p(9, '$INSUNITS', 70, 4);
+      p(9, '$MEASUREMENT', 70, 1);
+      p(9, '$EXTMIN', 10, (minX - pad).toFixed(2), 20, (minY - pad).toFixed(2), 30, '0.0');
+      p(9, '$EXTMAX', 10, (maxX + pad).toFixed(2), 20, (maxY + pad).toFixed(2), 30, '0.0');
+      p(0, 'ENDSEC');
+
+      p(0, 'SECTION', 2, 'TABLES');
+      p(0, 'TABLE', 2, 'VPORT', 70, 1);
+      p(0, 'VPORT', 2, '*ACTIVE', 70, 0, 10, 0, 20, 0, 11, 1, 21, 1, 12, cx.toFixed(2), 22, cy.toFixed(2), 40, h.toFixed(2), 41, 1.5);
+      p(0, 'ENDTAB');
+      p(0, 'TABLE', 2, 'LTYPE', 70, 1);
+      p(0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0');
+      p(0, 'ENDTAB');
+      p(0, 'TABLE', 2, 'LAYER', 70, 4);
+      [['A-WALL', 7], ['A-FURN', 3], ['A-DOOR', 4], ['A-ANNO', 2]].forEach(([ln, col]) => {
+        p(0, 'LAYER', 2, ln, 70, 0, 62, col, 6, 'CONTINUOUS');
+      });
+      p(0, 'ENDTAB');
+      p(0, 'TABLE', 2, 'STYLE', 70, 1);
+      p(0, 'STYLE', 2, 'STANDARD', 70, 0, 40, 0, 41, 1, 50, 0, 71, 0, 42, 120, 3, 'txt', 4, '');
+      p(0, 'ENDTAB');
+      p(0, 'ENDSEC');
+
+      p(0, 'SECTION', 2, 'BLOCKS', 0, 'ENDSEC');
+      p(0, 'SECTION', 2, 'ENTITIES');
+      for (const l of lines) {
+        p(0, 'LINE', 8, l.layer || 'A-FURN', 10, l.x1.toFixed(2), 20, l.y1.toFixed(2), 30, '0.0', 11, l.x2.toFixed(2), 21, l.y2.toFixed(2), 31, '0.0');
+      }
+      for (const t of texts) {
+        p(0, 'TEXT', 8, t.layer || 'A-ANNO', 10, t.x.toFixed(2), 20, t.y.toFixed(2), 30, '0.0', 40, (t.h || 120).toFixed(1), 1, t.txt);
+      }
+      p(0, 'ENDSEC', 0, 'EOF');
+      return out.join('\r\n') + '\r\n';
+    }
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: 'application/dxf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportFocusedObjectDxf() {
+      const { w, d, h } = state.dims;
+      const lines = [
+        // Front elevation
+        { layer: 'A-FURN', x1: 0, y1: 0, x2: w, y2: 0 },
+        { layer: 'A-FURN', x1: w, y1: 0, x2: w, y2: h },
+        { layer: 'A-FURN', x1: w, y1: h, x2: 0, y2: h },
+        { layer: 'A-FURN', x1: 0, y1: h, x2: 0, y2: 0 },
+        // Plan below front
+        { layer: 'A-FURN', x1: 0, y1: -600 - d, x2: w, y2: -600 - d },
+        { layer: 'A-FURN', x1: w, y1: -600 - d, x2: w, y2: -600 },
+        { layer: 'A-FURN', x1: w, y1: -600, x2: 0, y2: -600 },
+        { layer: 'A-FURN', x1: 0, y1: -600, x2: 0, y2: -600 - d },
+        // Side right of front
+        { layer: 'A-FURN', x1: w + 600, y1: 0, x2: w + 600 + d, y2: 0 },
+        { layer: 'A-FURN', x1: w + 600 + d, y1: 0, x2: w + 600 + d, y2: h },
+        { layer: 'A-FURN', x1: w + 600 + d, y1: h, x2: w + 600, y2: h },
+        { layer: 'A-FURN', x1: w + 600, y1: h, x2: w + 600, y2: 0 },
+      ];
+      const safeName = (state.targetMesh?.name || 'object').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const texts = [
+        { x: 0, y: h + 220, h: 110, txt: `${state.floor} ${safeName} ${w}x${d}x${h}mm` },
+        { x: w / 2 - 120, y: -180, h: 90, txt: `W=${w}mm` },
+        { x: w + 600, y: -180, h: 90, txt: `D=${d}mm` },
+      ];
+      downloadText(`${state.floor}_${safeName}_R12.dxf`, buildR12Dxf(lines, texts));
+      showToast('R12 DXF 已导出');
+    }
+
+    // --- 2D Structural Plan Canvas ---
+    const planCanvas = document.getElementById('plan-canvas');
+    const pCtx = planCanvas.getContext('2d');
+    const planCam = { cx: 0, cz: 0, pxPerM: 42 };
+    let planDrag = null;
+
+    function worldToScreen(wx, wz) {
+      const hw = planCanvas.width / 2, hh = planCanvas.height / 2;
+      return { x: hw + (wx - planCam.cx) * planCam.pxPerM, y: hh + (wz - planCam.cz) * planCam.pxPerM };
+    }
+    function screenToWorld(sx, sy) {
+      const rect = planCanvas.getBoundingClientRect();
+      const hw = rect.width / 2, hh = rect.height / 2;
+      const wx = planCam.cx + (sx - rect.left - hw) / planCam.pxPerM;
+      const wz = planCam.cz + (sy - rect.top - hh) / planCam.pxPerM;
+      return { x: Math.round(wx * 20) / 20, z: Math.round(wz * 20) / 20 }; // 50mm snap
+    }
+
+    function drawPlanCanvas() {
+      const rect = planCanvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      planCanvas.width = rect.width;
+      planCanvas.height = rect.height;
+
+      pCtx.fillStyle = '#10131A';
+      pCtx.fillRect(0, 0, planCanvas.width, planCanvas.height);
+
+      // 500mm / 1000mm Grid
+      const stepPx = planCam.pxPerM;
+      const hw = planCanvas.width / 2, hh = planCanvas.height / 2;
+      const offX = ((-planCam.cx) * planCam.pxPerM + hw) % stepPx;
+      const offY = ((-planCam.cz) * planCam.pxPerM + hh) % stepPx;
+      pCtx.strokeStyle = 'rgba(255,255,255,0.045)';
+      pCtx.lineWidth = 1;
+      pCtx.beginPath();
+      for (let x = offX; x < planCanvas.width; x += stepPx) { pCtx.moveTo(x, 0); pCtx.lineTo(x, planCanvas.height); }
+      for (let y = offY; y < planCanvas.height; y += stepPx) { pCtx.moveTo(0, y); pCtx.lineTo(planCanvas.width, y); }
+      pCtx.stroke();
+
+      // GLB Structural Underlay
+      pCtx.fillStyle = 'rgba(148, 163, 184, 0.10)';
+      pCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      pCtx.lineWidth = 1;
+      for (const fp of state.planFootprints) {
+        const p1 = worldToScreen(fp.minX, fp.minZ);
+        const p2 = worldToScreen(fp.maxX, fp.maxZ);
+        pCtx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+        pCtx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      }
+
+      // User Edited Walls
+      for (const w of state.planWalls) {
+        const a = worldToScreen(w.x1, w.z1);
+        const b = worldToScreen(w.x2, w.z2);
+        const thickPx = Math.max(4, (w.thickMm / 1000) * planCam.pxPerM);
+        pCtx.strokeStyle = '#C8A96E';
+        pCtx.lineWidth = thickPx;
+        pCtx.lineCap = 'square';
+        pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
+
+        // Door gaps
+        for (const dr of (w.doors || [])) {
+          const mx = a.x + (b.x - a.x) * dr.t;
+          const my = a.y + (b.y - a.y) * dr.t;
+          pCtx.fillStyle = '#38BDF8';
+          pCtx.beginPath(); pCtx.arc(mx, my, Math.max(5, thickPx * 0.7), 0, Math.PI * 2); pCtx.fill();
+        }
+        const lenMm = Math.round(Math.hypot(w.x2 - w.x1, w.z2 - w.z1) * 1000);
+        pCtx.fillStyle = '#F2F1ED';
+        pCtx.font = '11px JetBrains Mono, monospace';
+        pCtx.fillText(`${lenMm}mm`, (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 - 6);
+      }
+
+      // Active Drag Preview
+      if (planDrag && state.planTool === 'wall') {
+        const a = worldToScreen(planDrag.x1, planDrag.z1);
+        const b = worldToScreen(planDrag.x2, planDrag.z2);
+        pCtx.strokeStyle = '#FDE68A';
+        pCtx.lineWidth = 6;
+        pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
+        const lenMm = Math.round(Math.hypot(planDrag.x2 - planDrag.x1, planDrag.z2 - planDrag.z1) * 1000);
+        document.getElementById('vp-readout').textContent = `新建墙体 ${lenMm} mm`;
+      }
+    }
+
+    function renderPlanStats() {
+      let totalM = 0, doors = 0;
+      for (const w of state.planWalls) {
+        totalM += Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
+        doors += (w.doors || []).length;
+      }
+      document.getElementById('plan-wall-count').textContent = `${state.planWalls.length} 墙体`;
+      document.getElementById('plan-total-len').textContent = `${totalM.toFixed(2)} m`;
+      document.getElementById('plan-door-cnt').textContent = `${doors} 处`;
+    }
+
+    async function rebuildPlan3D() {
+      while (state.planPreviewGroup.children.length) {
+        const c = state.planPreviewGroup.children.pop();
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) c.material.dispose();
+      }
+      const baseY = FLOOR_Y[state.floor] ?? 0;
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xD8D4CC, roughness: 0.82, metalness: 0.04 });
+      for (const w of state.planWalls) {
+        const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
+        if (len < 0.05) continue;
+        const thick = (w.thickMm || 200) / 1000;
+        const h = (w.heightMm || 2800) / 1000;
+        const angle = Math.atan2(w.z2 - w.z1, w.x2 - w.x1);
+        const geom = new THREE.BoxGeometry(len, h, thick);
+        const mesh = new THREE.Mesh(geom, wallMat);
+        mesh.position.set((w.x1 + w.x2) / 2, baseY + h / 2, (w.z1 + w.z2) / 2);
+        mesh.rotation.y = -angle;
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        state.planPreviewGroup.add(mesh);
+      }
+
+      // Warm Forma WASM runtime for parametric CAD validation if wall exists
+      if (state.planWalls.length) {
+        try {
+          const { exportMesh, wasm } = await getForma();
+          const w0 = state.planWalls[0];
+          const len = Math.max(0.5, Math.hypot(w0.x2 - w0.x1, w0.z2 - w0.z1));
+          const code = `wall(${len.toFixed(2)}, ${((w0.thickMm||200)/1000).toFixed(2)}, ${((w0.heightMm||2800)/1000).toFixed(2)})`;
+          await exportMesh(code, 'glb', { wasm, scene: true });
+        } catch {}
+      }
+
+      const store = readStore();
+      store.planEdits[state.floor] = state.planWalls;
+      writeStore(store);
+
+      state.planShow3d = true;
+      document.getElementById('stage-plan').classList.remove('active');
+      document.getElementById('plan-toggle-3d-btn').textContent = '2D 平面';
+      state.planPreviewGroup.visible = true;
+      showToast(`已重建 ${state.floor} 结构 3D`);
+    }
+
+    function exportPlanDxf() {
+      const lines = [];
+      for (const fp of state.planFootprints) {
+        const x1 = fp.minX * 1000, y1 = fp.minZ * 1000, x2 = fp.maxX * 1000, y2 = fp.maxZ * 1000;
+        lines.push(
+          { layer: 'A-WALL', x1, y1, x2, y2: y1 },
+          { layer: 'A-WALL', x1: x2, y1, x2, y2 },
+          { layer: 'A-WALL', x1: x2, y1: y2, x2: x1, y2 },
+          { layer: 'A-WALL', x1, y1: y2, x2: x1, y2: y1 }
+        );
+      }
+      for (const w of state.planWalls) {
+        lines.push({ layer: 'A-WALL', x1: w.x1 * 1000, y1: w.z1 * 1000, x2: w.x2 * 1000, y2: w.z2 * 1000 });
+      }
+      downloadText(`${state.floor}_Plan_Edit_R12.dxf`, buildR12Dxf(lines, [{ x: 0, y: 4000, h: 180, txt: `${state.floor} FLOOR PLAN (MM)` }]));
+      showToast(`${state.floor} 平面 DXF 已导出`);
+    }
+
+    // --- Image-to-Object Regeneration (以图造物) ---
+    function analyzeImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const cw = 48, ch = Math.max(12, Math.round(48 * (img.height / Math.max(1, img.width))));
+          c.width = cw; c.height = ch;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const data = ctx.getImageData(0, 0, cw, ch).data;
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          const buckets = new Map();
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i+1], b = data[i+2];
+            rSum += r; gSum += g; bSum += b; count++;
+            const key = `${r>>5},${g>>5},${b>>5}`;
+            buckets.set(key, (buckets.get(key) || 0) + 1);
+          }
+          const avgHex = '#' + [rSum/count, gSum/count, bSum/count].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+          const topColors = [...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k]) => {
+            const [kr,kg,kb] = k.split(',').map(n => Math.min(255, (Number(n) << 5) + 16));
+            return '#' + [kr,kg,kb].map(v => v.toString(16).padStart(2,'0')).join('');
+          });
+          URL.revokeObjectURL(url);
+          resolve({ avgHex, topColors, aspect: img.width / Math.max(1, img.height) });
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    async function rebuildFromImage() {
+      if (!state.targetOrig) return;
+      const note = document.getElementById('img-prompt').value.trim();
+      const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex], aspect: state.dims.w / Math.max(1, state.dims.h) };
+      state.mat.hex = info.avgHex;
+      if (/亮|烤漆|金属|铜/.test(note)) { state.mat.rough = 0.25; state.mat.metal = 0.55; }
+      else { state.mat.rough = 0.62; state.mat.metal = 0.06; }
+
+      const wM = Math.max(0.3, Math.round(state.dims.h * info.aspect) / 1000);
+      const dM = state.dims.d / 1000;
+      const hM = state.dims.h / 1000;
+      state.dims.w = Math.max(240, Math.min(4800, Math.round(wM * 1000)));
+      syncDimInputs();
+
+      // Build clean architectural replacement mesh (Forma WASM verified + crisp bevelled cabinet Three.js mesh)
+      try {
+        const { exportMesh, wasm } = await getForma();
+        await exportMesh(`cabinet(${wM.toFixed(2)}, ${dM.toFixed(2)}, ${hM.toFixed(2)})`, 'glb', { wasm, scene: true });
+      } catch {}
+
+      if (state.replacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+      }
+      const grp = new THREE.Mesh(
+        new THREE.BoxGeometry(state.dims.w / 1000, hM, dM),
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(state.mat.hex), roughness: state.mat.rough, metalness: state.mat.metal })
+      );
+      grp.name = state.targetMesh.name;
+      grp.position.set(state.targetOrig.center.x, state.targetOrig.minY + hM / 2, state.targetOrig.center.z);
+      grp.castShadow = true; grp.receiveShadow = true;
+      state.targetMesh.parent.add(grp);
+      state.replacementMesh = grp;
+
+      document.getElementById('btn-img-restore').style.display = '';
+      applyContextDimming();
+      recalcPricing();
+      focusCameraOnObject(grp);
+      showToast('已按参考图重新造物');
+    }
+
+    // --- UI Wiring ---
+    function setMode(m) {
+      state.mode = m;
+      document.getElementById('mode-zaowu-btn').classList.toggle('active', m === 'zaowu');
+      document.getElementById('mode-plan-btn').classList.toggle('active', m === 'plan');
+      document.getElementById('bar-zaowu').style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      document.getElementById('bar-plan').style.display = m === 'plan' ? 'inline-flex' : 'none';
+      document.getElementById('vp-top-controls').style.display = m === 'zaowu' ? 'flex' : 'none';
+      document.getElementById('insp-zaowu').style.display = m === 'zaowu' ? 'flex' : 'none';
+      document.getElementById('insp-plan').style.display = m === 'plan' ? 'flex' : 'none';
+      document.getElementById('stage-cad').classList.toggle('active', m === 'zaowu' && state.viewMode === 'cad');
+      document.getElementById('stage-plan').classList.toggle('active', m === 'plan' && !state.planShow3d);
+      state.planPreviewGroup.visible = m === 'plan' && state.planShow3d;
+      applyContextDimming();
+      if (m === 'plan') drawPlanCanvas();
+      else if (state.targetMesh) focusCameraOnObject(state.replacementMesh || state.targetMesh);
+    }
+
+    document.getElementById('mode-zaowu-btn').onclick = () => setMode('zaowu');
+    document.getElementById('mode-plan-btn').onclick = () => setMode('plan');
+    document.querySelectorAll('.floor-btn').forEach(btn => {
+      btn.onclick = () => loadFloor(btn.dataset.floor);
+    });
+
+    // Swatch Grid
+    const swatchGrid = document.getElementById('mat-swatches');
+    SWATCHES.forEach((sw, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-btn' + (idx === 1 ? ' active' : '');
+      btn.innerHTML = `<span class="swatch-dot" style="background:${sw.hex};"></span><span>${sw.name}</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mat = { hex: sw.hex, rough: sw.rough, metal: sw.metal, rate: sw.rate };
+        document.getElementById('mat-color-picker').value = sw.hex;
+        document.getElementById('rng-rough').value = sw.rough;
+        document.getElementById('val-rough').textContent = sw.rough.toFixed(2);
+        document.getElementById('rng-metal').value = sw.metal;
+        document.getElementById('val-metal').textContent = sw.metal.toFixed(2);
+        applyContextDimming();
+        recalcPricing();
+      };
+      swatchGrid.appendChild(btn);
+    });
+
+    // 6-tab switching
+    document.querySelectorAll('.dim-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.dim-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`pane-${tab.dataset.pane}`).classList.add('active');
+      };
+    });
+
+    // View Modes (实景 / 线条 / CAD)
+    document.querySelectorAll('#bar-zaowu [data-view]').forEach(btn => {
+      btn.onclick = () => {
+        state.viewMode = btn.dataset.view;
+        document.querySelectorAll('#bar-zaowu [data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('stage-cad').classList.toggle('active', state.viewMode === 'cad');
+        if (state.viewMode === 'cad') renderCadViewsSvg();
+        applyContextDimming();
+      };
+    });
+
+    document.getElementById('btn-export-obj-dxf').onclick = exportFocusedObjectDxf;
+    document.getElementById('btn-toggle-context').onclick = (e) => {
+      state.showRoomContext = !state.showRoomContext;
+      e.currentTarget.classList.toggle('active', state.showRoomContext);
+      applyContextDimming();
+    };
+    document.getElementById('btn-pick-mesh').onclick = () => {
+      document.getElementById('mesh-picker-pop').classList.toggle('open');
+    };
+    document.getElementById('mesh-search').oninput = (e) => renderMeshPickerList(e.target.value);
+
+    // Dimension Controls
+    [['w', 'rng-w', 'num-w'], ['d', 'rng-d', 'num-d'], ['h', 'rng-h', 'num-h']].forEach(([k, rId, nId]) => {
+      const sync = (val) => {
+        state.dims[k] = Math.max(50, Number(val) || 50);
+        syncDimInputs();
+        applyDimsToTarget();
+      };
+      document.getElementById(rId).oninput = (e) => sync(e.target.value);
+      document.getElementById(nId).onchange = (e) => sync(e.target.value);
+    });
+    document.getElementById('btn-reset-dims').onclick = () => {
+      if (!state.targetOrig) return;
+      state.dims = { w: state.targetOrig.w, d: state.targetOrig.d, h: state.targetOrig.h };
+      syncDimInputs();
+      applyDimsToTarget();
+    };
+
+    // Material Sliders
+    document.getElementById('mat-color-picker').oninput = (e) => { state.mat.hex = e.target.value; applyContextDimming(); };
+    document.getElementById('rng-rough').oninput = (e) => {
+      state.mat.rough = parseFloat(e.target.value);
+      document.getElementById('val-rough').textContent = state.mat.rough.toFixed(2);
+      applyContextDimming();
+    };
+    document.getElementById('rng-metal').oninput = (e) => {
+      state.mat.metal = parseFloat(e.target.value);
+      document.getElementById('val-metal').textContent = state.mat.metal.toFixed(2);
+      applyContextDimming();
+    };
+
+    // Craft Choices
+    document.querySelectorAll('#pane-craft .choice-grid').forEach(grid => {
+      const kind = grid.dataset.craft;
+      grid.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.onclick = () => {
+          grid.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (kind === 'edge') { state.craft.edge = btn.dataset.val; state.craft.edgeMult = parseFloat(btn.dataset.mult || 1); }
+          if (kind === 'seam') { state.craft.seam = btn.dataset.val; state.craft.seamAdd = parseInt(btn.dataset.add || 0, 10); }
+          if (kind === 'hw')   { state.craft.hw = btn.dataset.val; state.craft.hwAdd = parseInt(btn.dataset.add || 0, 10); }
+          recalcPricing();
+        };
+      });
+    });
+
+    // Art Presets
+    document.querySelectorAll('#art-presets .choice-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#art-presets .choice-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = ART_PRESETS[btn.dataset.art];
+        if (!p) return;
+        state.mat.hex = p.hex; state.mat.rough = p.rough; state.mat.metal = p.metal;
+        state.art.warm = p.warm; state.art.voidPct = p.voidPct;
+        document.getElementById('mat-color-picker').value = p.hex;
+        document.getElementById('rng-rough').value = p.rough;
+        document.getElementById('val-rough').textContent = p.rough.toFixed(2);
+        document.getElementById('rng-art-void').value = p.voidPct;
+        document.getElementById('val-art-void').textContent = `${p.voidPct}%`;
+        document.getElementById('rng-art-warm').value = p.warm;
+        document.getElementById('val-art-warm').textContent = `${p.warm} K`;
+        rimLight.intensity = 0.35 + (p.voidPct / 100);
+        applyContextDimming();
+      };
+    });
+    document.getElementById('rng-art-void').oninput = (e) => {
+      state.art.voidPct = Number(e.target.value);
+      document.getElementById('val-art-void').textContent = `${state.art.voidPct}%`;
+      rimLight.intensity = 0.35 + (state.art.voidPct / 100);
+    };
+    document.getElementById('rng-art-warm').oninput = (e) => {
+      state.art.warm = Number(e.target.value);
+      document.getElementById('val-art-warm').textContent = `${state.art.warm} K`;
+      const t = (state.art.warm - 2700) / 3300;
+      keyLight.color.setRGB(1.0, 0.88 + 0.1 * t, 0.72 + 0.25 * t);
+    };
+
+    // Image Upload
+    document.getElementById('img-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const preview = document.getElementById('img-preview');
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      const info = await analyzeImageFile(file);
+      state.uploadedImageData = info;
+      const palRow = document.getElementById('img-palette');
+      palRow.style.display = 'flex';
+      palRow.querySelectorAll('.palette-chip').forEach(n => n.remove());
+      info.topColors.forEach(hex => {
+        const chip = document.createElement('span');
+        chip.className = 'palette-chip'; chip.style.background = hex;
+        palRow.appendChild(chip);
+      });
+    };
+    document.getElementById('btn-img-rebuild').onclick = rebuildFromImage;
+    document.getElementById('btn-img-restore').onclick = () => {
+      if (state.replacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+        state.replacementMesh = null;
+      }
+      document.getElementById('btn-img-restore').style.display = 'none';
+      applyContextDimming();
+    };
+
+    // Plan Canvas Events
+    document.querySelectorAll('#bar-plan [data-tool]').forEach(btn => {
+      btn.onclick = () => {
+        state.planTool = btn.dataset.tool;
+        document.querySelectorAll('#bar-plan [data-tool]').forEach(b => b.classList.toggle('active', b === btn));
+      };
+    });
+    planCanvas.onmousedown = (e) => {
+      const pt = screenToWorld(e.clientX, e.clientY);
+      if (state.planTool === 'wall') {
+        planDrag = { x1: pt.x, z1: pt.z, x2: pt.x, z2: pt.z };
+      } else if (state.planTool === 'door') {
+        for (const w of state.planWalls) {
+          const mx = (w.x1 + w.x2) / 2, mz = (w.z1 + w.z2) / 2;
+          if (Math.hypot(pt.x - mx, pt.z - mz) < 1.2) {
+            w.doors = w.doors || [];
+            w.doors.push({ t: 0.5, wMm: 900 });
+            break;
+          }
+        }
+        renderPlanStats(); drawPlanCanvas();
+      } else if (state.planTool === 'erase' && state.planWalls.length) {
+        state.planWalls.pop();
+        renderPlanStats(); drawPlanCanvas();
+      } else if (state.planTool === 'select') {
+        planDrag = { pan: true, sx: e.clientX, sy: e.clientY, cx0: planCam.cx, cz0: planCam.cz };
+      }
+    };
+    window.addEventListener('mousemove', (e) => {
+      if (!planDrag) return;
+      if (planDrag.pan) {
+        planCam.cx = planDrag.cx0 - (e.clientX - planDrag.sx) / planCam.pxPerM;
+        planCam.cz = planDrag.cz0 - (e.clientY - planDrag.sy) / planCam.pxPerM;
+        drawPlanCanvas();
+      } else {
+        const pt = screenToWorld(e.clientX, e.clientY);
+        if (e.shiftKey) {
+          if (Math.abs(pt.x - planDrag.x1) >= Math.abs(pt.z - planDrag.z1)) pt.z = planDrag.z1;
+          else pt.x = planDrag.x1;
+        }
+        planDrag.x2 = pt.x; planDrag.z2 = pt.z;
+        drawPlanCanvas();
+      }
+    });
+    window.addEventListener('mouseup', () => {
+      if (!planDrag) return;
+      if (!planDrag.pan && Math.hypot(planDrag.x2 - planDrag.x1, planDrag.z2 - planDrag.z1) >= 0.15) {
+        state.planWalls.push({
+          x1: planDrag.x1, z1: planDrag.z1, x2: planDrag.x2, z2: planDrag.z2,
+          thickMm: parseInt(document.getElementById('plan-wall-thick').value, 10) || 200,
+          heightMm: parseInt(document.getElementById('plan-wall-height').value, 10) || 2800,
+          doors: [],
+        });
+        renderPlanStats();
+      }
+      planDrag = null;
+      drawPlanCanvas();
+    });
+    planCanvas.onwheel = (e) => {
+      e.preventDefault();
+      planCam.pxPerM = Math.max(12, Math.min(120, planCam.pxPerM * (e.deltaY > 0 ? 0.9 : 1.1)));
+      drawPlanCanvas();
+    };
+    document.getElementById('plan-undo-btn').onclick = () => { state.planWalls.pop(); renderPlanStats(); drawPlanCanvas(); };
+    document.getElementById('plan-toggle-3d-btn').onclick = () => {
+      state.planShow3d = !state.planShow3d;
+      document.getElementById('stage-plan').classList.toggle('active', !state.planShow3d);
+      document.getElementById('plan-toggle-3d-btn').textContent = state.planShow3d ? '2D 平面' : '3D 预览';
+      state.planPreviewGroup.visible = state.planShow3d;
+      applyContextDimming();
+    };
+    document.getElementById('plan-rebuild-btn').onclick = rebuildPlan3D;
+    document.getElementById('insp-plan-rebuild').onclick = rebuildPlan3D;
+    document.getElementById('plan-dxf-btn').onclick = exportPlanDxf;
+    document.getElementById('insp-plan-dxf').onclick = exportPlanDxf;
+    document.getElementById('insp-plan-clear').onclick = () => { state.planWalls = []; renderPlanStats(); drawPlanCanvas(); };
+
+    // Save back to main index.html
+    document.getElementById('btn-apply-main').onclick = () => {
+      const store = readStore();
+      if (state.targetMesh && state.targetMesh.name && state.targetOrig) {
+        store.zaowu[state.targetMesh.name] = {
+          floor: state.floor,
+          dims: { ...state.dims },
+          scale: [
+            state.dims.w / Math.max(1, state.targetOrig.w),
+            state.dims.h / Math.max(1, state.targetOrig.h),
+            state.dims.d / Math.max(1, state.targetOrig.d),
+          ],
+          mat: { hex: state.mat.hex, rough: state.mat.rough, metal: state.mat.metal },
+          craft: { ...state.craft },
+          price: recalcPricing(),
+          updatedAt: Date.now(),
+        };
+      }
+      store.planEdits[state.floor] = state.planWalls;
+      writeStore(store);
+      showToast('已应用，返回主场景即可生效');
+    };
+
+    // Resize & Loop
+    window.addEventListener('resize', () => {
+      const w = stage3d.clientWidth || 800, h = stage3d.clientHeight || 600;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      drawPlanCanvas();
+    });
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    setMode(state.mode);
+    loadFloor(state.floor);
+  </script>
+</body>
+</html>

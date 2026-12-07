@@ -102,9 +102,9 @@
        ===================================================================== */
     #left-hud-stack {
       position: fixed; top: 16px; left: 16px;
-      width: min(344px, calc(100vw - 180px));
+      width: min(252px, calc(100vw - 180px));
       z-index: 36;
-      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
       pointer-events: none;
       transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s;
     }
@@ -113,13 +113,13 @@
 
     #minimal-brief-card {
       position: relative; width: 100%; order: 1;
-      background: var(--surface-glass);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 13px 15px;
-      box-shadow: var(--shadow-glass);
-      display: flex; flex-direction: column; gap: 9px;
+      background: rgba(18, 20, 25, 0.78);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 7px;
       transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s;
     }
     body.collab-open #minimal-brief-card {
@@ -205,9 +205,10 @@
     .hud-pill-btn[aria-expanded="true"] { border-color: var(--accent-gold); color: var(--accent-gold-hover); }
     .left-view-card-btn {
       order: 3; width: 100%; justify-content: space-between;
-      height: auto; min-height: 38px; padding: 8px 14px;
+      height: 34px; min-height: 34px; padding: 0 12px;
       border-radius: var(--radius-md);
-      background: var(--surface-glass);
+      background: rgba(18, 20, 25, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
     .left-view-card-btn .view-btn-left {
       display: inline-flex; align-items: center; gap: 7px; font-weight: 600;
@@ -225,10 +226,33 @@
     .view-chevron { transition: transform 0.18s var(--ease-out); color: var(--text-secondary); }
 
     .cta-gold-btn {
-      background: var(--accent-gold); border-color: var(--accent-gold);
-      color: var(--on-gold); font-weight: 600;
+      background: rgba(18, 20, 25, 0.82); border-color: rgba(200, 169, 110, 0.45);
+      color: var(--accent-gold-hover); font-weight: 500;
     }
-    .cta-gold-btn:hover { background: var(--accent-gold-hover); border-color: var(--accent-gold-hover); }
+    .cta-gold-btn:hover { background: rgba(200, 169, 110, 0.14); border-color: var(--accent-gold-hover); }
+    .studio-entry-pill {
+      text-decoration: none;
+      border-color: rgba(200, 169, 110, 0.48);
+      color: var(--accent-gold-hover);
+      background: rgba(200, 169, 110, 0.1);
+    }
+    .studio-entry-pill:hover {
+      background: rgba(200, 169, 110, 0.18);
+      border-color: var(--accent-gold-hover);
+    }
+    .hud-more-wrap { position: relative; }
+    #hud-more-menu {
+      position: absolute; top: 44px; right: 0; width: 148px;
+      display: none; flex-direction: column; gap: 3px; padding: 5px;
+      background: rgba(22, 25, 34, 0.96); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-md);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55); z-index: 45;
+    }
+    #hud-more-menu.open { display: flex; }
+    #hud-more-menu .hud-seg-btn {
+      width: 100%; justify-content: flex-start; border-radius: 7px; padding: 0 10px;
+      text-decoration: none;
+    }
     body.collab-open .cta-gold-btn {
       background: var(--surface-elevated); color: var(--text-primary);
       border-color: var(--border-gold);
@@ -715,7 +739,7 @@
        ===================================================================== */
     #bottom-dock {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      width: min(650px, calc(100vw - 32px));
+      width: min(520px, calc(100vw - 32px));
       display: flex; flex-direction: column; align-items: center; gap: 9px;
       z-index: 30; pointer-events: none;
       transition: left 0.24s var(--ease-out);
@@ -1370,7 +1394,7 @@
         <button type="button" class="quick-floor-pill active" data-quick-floor="B1">B1</button>
         <button type="button" class="quick-floor-pill active" data-quick-floor="B2">B2</button>
         <span style="flex:1;"></span>
-        <span class="plan-badge-free" id="brief-plan-badge" style="font-size:10px;color:var(--text-tertiary);">Studio</span>
+        <span class="plan-badge-free" id="brief-plan-badge" style="display:none;">Studio</span>
       </div>
       <div id="brief-drawer-body">
         <div class="brief-row">
@@ -1406,7 +1430,7 @@
     <button type="button" class="hud-pill-btn left-view-card-btn" id="btn-view-popover" aria-expanded="false">
       <span class="view-btn-left">
         <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        <span>视角 / 楼层</span>
+        <span>视角 · 楼层</span>
       </span>
       <span class="view-btn-right">
         <span id="view-card-badge">全屋去墙透视</span>
@@ -1465,32 +1489,37 @@
     </div>
   </div>
 
-  <!-- Top-Right Unified Viewport Capsule (Model vs Realism + NeonPlan3D + Tools) -->
+  <!-- Top-Right Calm Stitch Viewport Capsule + Studio Entry + More + Collab -->
   <div id="minimal-actions">
-    <div class="hud-viewport-capsule" role="toolbar" aria-label="视图与光影模式">
-      <button type="button" class="hud-seg-btn" id="btn-guided-tour" aria-pressed="false" title="沿真实门洞与楼梯自动漫游全屋">
-        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        <span id="btn-guided-tour-txt">实景导览</span>
-      </button>
-      <span class="hud-cap-sep" aria-hidden="true"></span>
-      <button type="button" class="hud-seg-btn active" id="btn-mode-model" aria-pressed="true" title="Three.js 工程模型视图">
+    <div class="hud-viewport-capsule" role="toolbar" aria-label="视图模式">
+      <button type="button" class="hud-seg-btn active" id="btn-mode-model" aria-pressed="true" title="工程模型视图">
         <span>模型</span>
       </button>
-      <button type="button" class="hud-seg-btn" id="btn-mode-real" aria-pressed="false" title="真实物理光照与阴影渲染实景视图">
+      <button type="button" class="hud-seg-btn" id="btn-mode-real" aria-pressed="false" title="真实物理光影">
         <span>实景</span>
       </button>
-      <span class="hud-cap-sep" aria-hidden="true"></span>
-      <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="建筑线条与数字孪生功能图示">
+      <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="建筑线条与图纸">
         <span id="btn-neon-plan-txt">图纸</span>
       </button>
-      <span class="hud-cap-sep" aria-hidden="true"></span>
-      <a class="hud-seg-btn" href="materials.html" title="打开分房间材料温度板与 3D 实景联动">温度板</a>
-      <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" title="打开 Graphify 全屋 7 维知识图谱（文件/人员/概念/尺寸/工艺/造价/供货商）">知识图谱</a>
-      <button type="button" class="hud-seg-btn" id="btn-toggle-delivery" aria-pressed="false" title="展开/收起左侧施工落地卡片（造价/可选工艺/供应商/纹路/工期）">落地·造价</button>
+    </div>
+    <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="打开独立单品造物与结构平面工作室">
+      <span>造物工作室 ↗</span>
+    </a>
+    <div class="hud-more-wrap">
+      <button type="button" class="hud-pill-btn" id="btn-hud-more" aria-expanded="false" aria-haspopup="menu">
+        <span>更多 ▾</span>
+      </button>
+      <div id="hud-more-menu" role="menu">
+        <button type="button" class="hud-seg-btn" id="btn-guided-tour" aria-pressed="false" role="menuitem">
+          <span id="btn-guided-tour-txt">实景导览</span>
+        </button>
+        <a class="hud-seg-btn" href="materials.html" role="menuitem">材料温度板</a>
+        <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" role="menuitem">知识图谱</a>
+        <button type="button" class="hud-seg-btn" id="btn-toggle-delivery" aria-pressed="false" role="menuitem">落地 · 造价</button>
+      </div>
     </div>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
-      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-      <span id="btn-enter-collab-txt">开始协作</span>
+      <span id="btn-enter-collab-txt">协作</span>
     </button>
   </div>
 
@@ -1912,6 +1941,16 @@
     </div>
 
     <div class="tab-body" id="tab-studio">
+      <div class="st-card" style="padding:10px 12px;border-color:rgba(200,169,110,0.38);">
+        <div class="st-title" style="margin-bottom:6px;">
+          <span>独立造物页面</span>
+          <span style="font-size:10px;color:#C8A96E;">单品聚焦 · 结构改图</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <a class="st-cta" href="studio.html?mode=zaowu" style="text-align:center;text-decoration:none;display:block;font-size:11.5px;padding:7px 8px;">单品造物 ↗</a>
+          <a class="mini-btn" href="studio.html?mode=plan" style="justify-content:center;font-size:11.5px;padding:7px 8px;">结构平面 ↗</a>
+        </div>
+      </div>
       <div class="st-seg" id="studio-seg-bar" role="tablist" aria-label="设计工作室分区">
         <button type="button" class="st-seg-btn active" data-st-pane="build">建模</button>
         <button type="button" class="st-seg-btn" data-st-pane="export">导出</button>
@@ -2145,36 +2184,39 @@
       <div class="ctx-top">
         <div class="ctx-meta">
           <span class="ctx-floor" id="ctx-obj-floor">1F</span>
-          <span class="ctx-ont" id="ctx-obj-ont">BFO · CustomMillworkElement</span>
+          <span class="ctx-ont" id="ctx-obj-ont" style="display:none;">BFO · CustomMillworkElement</span>
           <span class="ctx-name" id="ctx-obj-name">构件</span>
           <span class="ctx-dims" id="ctx-obj-dims">0 × 0 × 0 mm</span>
         </div>
         <button type="button" class="ctx-close" id="ctx-btn-close" aria-label="取消选中构件">×</button>
       </div>
       <div class="ctx-actions">
+        <a class="ctx-btn" id="ctx-zaowu-link" href="studio.html?mode=zaowu" style="text-decoration:none;border-color:rgba(200,169,110,0.55);color:#E6CFA0;">
+          <span>造物编辑 ↗</span>
+        </a>
         <button type="button" class="ctx-btn" id="ctx-btn-peek" aria-pressed="false">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
-          <span>拖动透视</span>
+          <span>透视</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-interact" aria-pressed="false">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 12h.01"/></svg>
-          <span id="ctx-btn-interact-txt">物件互动</span>
+          <span id="ctx-btn-interact-txt">互动</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-pin">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>标注修改</span>
+          <span>标注</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-tex">
           <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 3-6 6"/><path d="m14 3-11 11"/></svg>
-          <span>换平铺贴图</span>
+          <span>贴图</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-dim" aria-pressed="false">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 6H3"/><path d="M21 18H3"/><path d="M7 6v4"/><path d="M12 6v6"/><path d="M17 6v4"/></svg>
-          <span>改尺寸(mm)</span>
+          <span>尺寸</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-btn-ask">
           <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span>问AI此构件</span>
+          <span>问AI</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-placed-move" style="display:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">
           <span>移动/吸附</span>
@@ -2189,7 +2231,7 @@
           <span>清空多选</span>
         </button>
         <button type="button" class="ctx-btn" id="obj-hide-btn" title="暂时隐藏当前选中的构件（右下角可一键还原）">
-          <span>暂时隐藏</span>
+          <span>隐藏</span>
         </button>
         <button type="button" class="ctx-btn" id="ctx-placed-del" style="display:none;border-color:rgba(244,63,94,0.55);color:#FDA4AF;">
           <span>删除构件</span>
@@ -2243,7 +2285,7 @@
     <!-- Always-Ready Bottom Smart House Q&A Bar -->
     <form id="house-qa-form" role="search" aria-label="房屋智能问答">
       <svg class="svg-icon" style="color:var(--accent-gold);" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M5 18l.9 2.1L8 21l-2.1.9L5 24l-.9-2.1L2 21l2.1-.9L5 18z"/></svg>
-      <input type="text" id="house-qa-input" placeholder="询问这栋房子的尺寸、层高、楼梯、材质、进度或造价…" autocomplete="off" maxlength="300" />
+      <input type="text" id="house-qa-input" placeholder="问尺寸、材质、造价，或输入修改指令…" autocomplete="off" maxlength="300" />
       <button type="submit" id="house-qa-submit">询问</button>
     </form>
   </div>
@@ -2486,7 +2528,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt120';
+    const VIEWER_BUILD = '20261206_opt121';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2760,11 +2802,13 @@
               hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
               matcaps: parsed.matcaps && typeof parsed.matcaps === 'object' ? parsed.matcaps : {},
               doors: parsed.doors && typeof parsed.doors === 'object' ? parsed.doors : {},
+              zaowu: parsed.zaowu && typeof parsed.zaowu === 'object' ? parsed.zaowu : {},
+              planEdits: parsed.planEdits && typeof parsed.planEdits === 'object' ? parsed.planEdits : {},
             };
           }
         }
       } catch (_) {}
-      return { hidden: [], matcaps: {}, doors: {} };
+      return { hidden: [], matcaps: {}, doors: {}, zaowu: {}, planEdits: {} };
     }
 
     function saveLiveEditsStore(store) {
@@ -2821,6 +2865,25 @@
         });
       }
       for (const ch of otherMeshes) {
+        if (st.zaowu && st.zaowu[ch.name]) {
+          const zv = st.zaowu[ch.name];
+          if (Array.isArray(zv.scale) && zv.scale.length === 3) {
+            if (!ch.userData._origScaleZaowu) ch.userData._origScaleZaowu = [ch.scale.x, ch.scale.y, ch.scale.z];
+            const b0 = ch.userData._origScaleZaowu;
+            ch.scale.set(b0[0] * zv.scale[0], b0[1] * zv.scale[1], b0[2] * zv.scale[2]);
+          }
+          if (zv.mat && zv.mat.hex) {
+            const targetMats = Array.isArray(ch.material) ? ch.material : [ch.material];
+            const nextMats = targetMats.map((m) => {
+              const cm = m && typeof m.clone === 'function' ? m.clone() : new THREE.MeshStandardMaterial();
+              if (cm.color) cm.color.set(zv.mat.hex);
+              if (typeof zv.mat.rough === 'number') cm.roughness = zv.mat.rough;
+              if (typeof zv.mat.metal === 'number') cm.metalness = zv.mat.metal;
+              return cm;
+            });
+            ch.material = Array.isArray(ch.material) ? nextMats : nextMats[0];
+          }
+        }
         if (st.matcaps[ch.name] && typeof applyMatcapToMesh === 'function') {
           applyMatcapToMesh(ch, st.matcaps[ch.name], false, true);
         }
@@ -3158,7 +3221,7 @@
       const btn = document.getElementById('btn-enter-collab');
       const txt = document.getElementById('btn-enter-collab-txt');
       btn.setAttribute('aria-pressed', String(open));
-      txt.textContent = open ? '收起协作' : '开始协作';
+      txt.textContent = open ? '收起' : '协作';
       const dBtn = document.getElementById('btn-toggle-delivery');
       if (dBtn) dBtn.setAttribute('aria-pressed', String(open));
       if (open) {
@@ -3219,7 +3282,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt120';
+    const ASSET_VERSION = '20261206_opt121';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3689,6 +3752,8 @@
       }
       document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${name} 等${selectedMeshes.size}件` : name;
       document.getElementById('ctx-obj-dims').textContent = dims;
+      const zaowuLink = document.getElementById('ctx-zaowu-link');
+      if (zaowuLink) zaowuLink.href = `studio.html?mode=zaowu&floor=${encodeURIComponent(fk)}&mesh=${encodeURIComponent(name)}`;
       placedActionIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = placedRoot ? '' : 'none';
@@ -8923,6 +8988,26 @@
       activateTab('create');
       showToast('请在右侧上传图片后点击「原样平铺到选中面」');
     });
+    const hudMoreBtn = document.getElementById('btn-hud-more');
+    const hudMoreMenu = document.getElementById('hud-more-menu');
+    if (hudMoreBtn && hudMoreMenu) {
+      hudMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = hudMoreMenu.classList.toggle('open');
+        hudMoreBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+      hudMoreMenu.addEventListener('click', () => {
+        hudMoreMenu.classList.remove('open');
+        hudMoreBtn.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('click', () => {
+        if (hudMoreMenu.classList.contains('open')) {
+          hudMoreMenu.classList.remove('open');
+          hudMoreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
     document.getElementById('ctx-btn-ask').addEventListener('click', async () => {
       if (!selectedMesh) return;
       await initGraphifyKB();
