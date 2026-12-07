@@ -53,6 +53,11 @@ export function buildModularMillworkGroup({
   craft = {},
   note = '',
   artPreset = 'song',
+  drawers = null,
+  shelves = null,
+  rods = null,
+  mirror = false,
+  zeroGap = false,
   center = { x: 0, z: 0 },
   minY = 0,
 }) {
@@ -63,7 +68,7 @@ export function buildModularMillworkGroup({
 
   const toeH = Math.min(0.085, H * 0.14);
   const doorThick = 0.020;
-  const gap = 0.004;
+  const gap = zeroGap ? 0.0015 : 0.004;
   const bodyD = Math.max(0.12, D - doorThick - 0.002);
   const bodyH = Math.max(0.16, H - toeH);
   const frontZ = D / 2 - doorThick / 2;
@@ -112,10 +117,12 @@ export function buildModularMillworkGroup({
     'carcass'
   ));
 
-  // Determine drawers + doors layout
-  const hasDrawers = H >= 1.40 || /抽屉|五斗|电视|drawer/i.test(note);
-  const drawerRows = hasDrawers ? (H >= 1.85 ? 3 : 2) : 0;
-  const drawerZoneH = drawerRows > 0 ? Math.min(0.66, bodyH * 0.34) : 0;
+  // Determine drawers + doors layout (honoring explicit drawer count if provided)
+  const hasExplicitDrw = typeof drawers === 'number' && !Number.isNaN(drawers);
+  const drawerRows = hasExplicitDrw
+    ? Math.max(0, Math.min(6, drawers))
+    : ((H >= 1.40 || /抽屉|五斗|电视|drawer/i.test(note)) ? (H >= 1.85 ? 3 : 2) : 0);
+  const drawerZoneH = drawerRows > 0 ? Math.min(0.78, bodyH * 0.36) : 0;
   const doorZoneH = Math.max(0.12, bodyH - drawerZoneH - (drawerRows > 0 ? gap : 0));
 
   // 3. Lower Drawers
@@ -172,6 +179,28 @@ export function buildModularMillworkGroup({
         'handle'
       ));
     }
+  }
+
+  // 4b. Internal Shelves / Hanging Rods (visible edge accents when configured)
+  const shelfCnt = typeof shelves === 'number' ? Math.max(0, Math.min(6, shelves)) : 0;
+  for (let sIdx = 1; sIdx <= shelfCnt; sIdx++) {
+    const sy = doorBaseY + (doorZoneH / (shelfCnt + 1)) * sIdx;
+    grp.add(makePart(
+      `${cleanName}_Shelf_${sIdx}`,
+      new THREE.BoxGeometry(Math.max(0.16, W - 0.04), 0.018, Math.max(0.12, bodyD - 0.03)),
+      matBody,
+      [0, sy, bodyZ],
+      'shelf'
+    ));
+  }
+  if (mirror) {
+    grp.add(makePart(
+      `${cleanName}_MirrorAccent`,
+      new THREE.BoxGeometry(Math.max(0.16, W * 0.32), Math.max(0.24, doorZoneH * 0.86), 0.008),
+      matMetal,
+      [0, doorBaseY + doorZoneH / 2, frontZ + doorThick / 2 + 0.004],
+      'trim'
+    ));
   }
 
   // 5. Optional Brass Edge Frame (if craft.edge === '黄铜嵌边')

@@ -1,15 +1,13 @@
 /**
- * Interactive Zero-LLM 2D <-> 3D Structural Floorplan Engine (opt126)
- * Inspired by house-plan-designer, neonplan3d, Blueprint3D & pascalorg/editor:
- *   - Editable existing + newly drawn walls with true point-to-segment hit testing
- *   - Snapshots Undo/Redo stack (Cmd+Z / Cmd+Shift+Z + toolbar buttons)
- *   - Magnetic endpoint + 50mm grid + ortho snapping
- *   - Real-time 3D extrusion with physical door/window cutouts & demolition sync
+ * Interactive Zero-LLM 2D <-> 3D Structural Floorplan Engine (opt128)
+ * Strict 1:1 2D <-> 3D Scope Parity:
+ *   - Renders EVERY active wall (both existing & newly drawn) directly from the 2D wall graph
+ *   - Supports 'all' (full floor shell) AND 'focus' (single local wall zone <= 3.2m) in BOTH 2D & 3D
+ *   - Supports reference underlay image tracing, DXF LINE import, area CSV export & full Undo/Redo
  */
 import * as THREE from 'three';
 
 const WALL_MESH_RE = /(wall|partition|bulkhead|curtain|manifold|墙)/i;
-const CEILING_MESH_RE = /(ceiling|soffit|roof|skylight|吊顶|天花|藻井)/i;
 
 function uid(pfx = 'id') {
   return `${pfx}_${Math.random().toString(36).slice(2, 9)}`;
@@ -59,23 +57,17 @@ export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
       return;
     }
     if (!WALL_MESH_RE.test(n) || sz.y < 1.1) return;
-    const spanX = sz.x, spanZ = sz.z;
-    const maxSpan = Math.max(spanX, spanZ);
-    const minSpan = Math.min(spanX, spanZ);
+    const maxSpan = Math.max(sz.x, sz.z);
+    const minSpan = Math.min(sz.x, sz.z);
     if (maxSpan < 0.45) return;
     bbox.expandByPoint(b.min);
     bbox.expandByPoint(b.max);
 
-    // Axis-aligned centerline extraction
     let x1, z1, x2, z2, thickM;
-    if (spanX >= spanZ) {
-      x1 = b.min.x; x2 = b.max.x;
-      z1 = ctr.z; z2 = ctr.z;
-      thickM = minSpan;
+    if (sz.x >= sz.z) {
+      x1 = b.min.x; x2 = b.max.x; z1 = ctr.z; z2 = ctr.z; thickM = minSpan;
     } else {
-      x1 = ctr.x; x2 = ctr.x;
-      z1 = b.min.z; z2 = b.max.z;
-      thickM = minSpan;
+      x1 = ctr.x; x2 = ctr.x; z1 = b.min.z; z2 = b.max.z; thickM = minSpan;
     }
     const thickMm = Math.max(100, Math.min(450, Math.round((thickM * 1000) / 10) * 10));
     const dup = walls.some(w =>
@@ -98,7 +90,6 @@ export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
     }
   });
 
-  // Fallback perimeter if no individual wall mesh matched
   if (!walls.length && !bbox.isEmpty()) {
     const x0 = +bbox.min.x.toFixed(2), x1 = +bbox.max.x.toFixed(2);
     const z0 = +bbox.min.z.toFixed(2), z1 = +bbox.max.z.toFixed(2);
@@ -124,7 +115,9 @@ export class Plan2DEditor {
 
     this.floorKey = '1F';
     this.floorRoot = null;
-    this.tool = 'wall'; // 'select' | 'wall' | 'door' | 'window' | 'erase'
+    this.tool = 'wall';
+    this.scopeMode = 'all'; // 'all' | 'focus'
+    this.focusWallId = null;
     this.walls = [];
     this.slabs = [];
     this.bbox = new THREE.Box3();
@@ -134,11 +127,13 @@ export class Plan2DEditor {
 
     this.wallThickMm = 200;
     this.wallHeightMm = 2800;
+    this.underlayImg = null;
+    this.underlayOpacity = 0.38;
 
     this.hoverHit = null;
     this.selectedWallId = null;
     this.snapPt = null;
-    this.drag = null; // { kind: 'wall'|'pan'|'handle', ... }
+    this.drag = null;
 
     this.bindEvents();
   }
@@ -149,6 +144,7 @@ export class Plan2DEditor {
     this.history = [];
     this.redoStack = [];
     this.selectedWallId = null;
+    this.focusWallId = null;
     this.hoverHit = null;
 
     const extracted = extractFloorFromGLB(floorRoot, this.wallHeightMm);
@@ -156,7 +152,6 @@ export class Plan2DEditor {
     this.bbox = extracted.bbox;
     this.walls = extracted.walls;
 
-    // Merge saved edits cleanly
     if (Array.isArray(savedPlanItems) && savedPlanItems.length) {
       for (const item of savedPlanItems) {
         if (item.origin === 'existing' && item.meshName) {
@@ -183,25 +178,114 @@ export class Plan2DEditor {
       }
     }
 
+    if (this.walls.length && !this.focusWallId) {
+      this.focusWallId = (this.walls.find(w => w.origin === 'new') || this.walls[0]).id;
+    }
+
     this.fitView();
     this.draw();
     this.emitChange();
   }
 
+  getActiveWalls() {
+    if (this.scopeMode !== 'focus' || !this.walls.length) return this.walls;
+    const anchor = this.walls.find(w => w.id === (this.selectedWallId || this.focusWallId)) || this.walls[0];
+    if (!anchor) return this.walls;
+    const ax = (anchor.x1 + anchor.x2) / 2;
+    const az = (anchor.z1 + anchor.z2) / 2;
+    const near = this.walls.filter((w) => {
+      if (w.id === anchor.id) return true;
+      const d1 = Math.hypot(w.x1 - ax, w.z1 - az);
+      const d2 = Math.hypot(w.x2 - ax, w.z2 - az);
+      const dm = Math.hypot((w.x1 + w.x2) / 2 - ax, (w.z1 + w.z2) / 2 - az);
+      return Math.min(d1, d2, dm) <= 3.6;
+    });
+    return near.length ? near : [anchor];
+  }
+
+  getActiveBounds() {
+    const active = this.getActiveWalls();
+    const b = new THREE.Box3();
+    for (const w of active) {
+      b.expandByPoint(new THREE.Vector3(w.x1, 0, w.z1));
+      b.expandByPoint(new THREE.Vector3(w.x2, (w.heightMm || 2800) / 1000, w.z2));
+    }
+    if (b.isEmpty() && !this.bbox.isEmpty()) return this.bbox.clone();
+    return b;
+  }
+
+  setScopeMode(mode) {
+    this.scopeMode = mode === 'focus' ? 'focus' : 'all';
+    if (this.scopeMode === 'focus' && !this.selectedWallId && !this.focusWallId && this.walls.length) {
+      this.focusWallId = this.walls[0].id;
+    }
+    this.fitView();
+    this.syncPlan3D();
+    this.draw();
+    this.emitChange();
+  }
+
+  setUnderlayImage(img) {
+    this.underlayImg = img || null;
+    this.draw();
+  }
+
+  importDxfText(dxfText) {
+    const tokens = String(dxfText || '').split(/\r?\n/).map(s => s.trim());
+    const parsed = [];
+    for (let i = 0; i < tokens.length - 1; i++) {
+      if (tokens[i] === '0' && tokens[i + 1] === 'LINE') {
+        let x1 = null, y1 = null, x2 = null, y2 = null;
+        let j = i + 2;
+        while (j < tokens.length - 1 && tokens[j] !== '0') {
+          const code = tokens[j], val = tokens[j + 1];
+          if (code === '10') x1 = parseFloat(val);
+          else if (code === '20') y1 = parseFloat(val);
+          else if (code === '11') x2 = parseFloat(val);
+          else if (code === '21') y2 = parseFloat(val);
+          j += 2;
+        }
+        if ([x1, y1, x2, y2].every(Number.isFinite)) {
+          const maxAbs = Math.max(Math.abs(x1), Math.abs(y1), Math.abs(x2), Math.abs(y2));
+          const scale = maxAbs > 50 ? 0.001 : 1.0; // convert mm DXF to meters
+          const wx1 = +(x1 * scale).toFixed(3), wz1 = +(y1 * scale).toFixed(3);
+          const wx2 = +(x2 * scale).toFixed(3), wz2 = +(y2 * scale).toFixed(3);
+          if (Math.hypot(wx2 - wx1, wz2 - wz1) >= 0.2 && parsed.length < 180) {
+            parsed.push({
+              id: uid('w'), x1: wx1, z1: wz1, x2: wx2, z2: wz2,
+              thickMm: this.wallThickMm, heightMm: this.wallHeightMm,
+              origin: 'new', demolished: false, openings: [],
+            });
+          }
+        }
+      }
+    }
+    if (!parsed.length) return 0;
+    this.pushHistory();
+    this.walls.push(...parsed);
+    this.focusWallId = parsed[0].id;
+    this.fitView();
+    this.syncPlan3D();
+    this.draw();
+    this.emitChange();
+    return parsed.length;
+  }
+
   fitView() {
-    if (this.bbox.isEmpty()) {
+    const b = this.getActiveBounds();
+    if (b.isEmpty()) {
       this.cam = { cx: 0, cz: 0, pxPerM: 38 };
       return;
     }
     const rect = this.canvas.parentElement?.getBoundingClientRect();
     const vw = Math.max(300, rect?.width || 700);
     const vh = Math.max(240, rect?.height || 500);
-    const ctr = this.bbox.getCenter(new THREE.Vector3());
-    const sz = this.bbox.getSize(new THREE.Vector3());
+    const ctr = b.getCenter(new THREE.Vector3());
+    const sz = b.getSize(new THREE.Vector3());
     this.cam.cx = ctr.x;
     this.cam.cz = ctr.z;
     const px = Math.min(vw * 0.72 / Math.max(2, sz.x), vh * 0.68 / Math.max(2, sz.z));
-    this.cam.pxPerM = Math.max(18, Math.min(72, px));
+    this.cam.pxPerM = Math.max(18, Math.min(86, px));
   }
 
   setTool(tool) {
@@ -209,24 +293,13 @@ export class Plan2DEditor {
     this.drag = null;
     this.draw();
     const hints = {
-      wall: '按住左键拖拽画墙（自动捕捉 50mm 网格与端点 · 按 Shift 正交）',
-      door: '悬停任意墙体点击插入 900mm 门洞',
-      window: '悬停任意墙体点击插入 1400mm 窗洞',
-      erase: '点击门窗洞口、新建墙或已有墙体进行删除 / 拆除',
-      select: '点击选中墙体拖拽端点调尺，拖拽空白处平移图纸',
+      wall: '按住拖拽画墙（50mm 磁吸 · 双端 2D↔3D 同范围实时立起）',
+      door: '点击 2D 任意墙体开 900mm 门洞（右侧 3D 同步开洞）',
+      window: '点击 2D 任意墙体开 1400mm 窗洞（右侧 3D 同步开窗）',
+      erase: '点谁删谁：点门窗删门窗 · 点新建墙删墙 · 点原墙拆墙',
+      select: '选中墙体可拖拽端点调尺，或切到「当前墙区」仅看局部',
     };
     this.onStatus(hints[tool] || '');
-  }
-
-  setCeilingsVisibleForPlan(inPlanMode) {
-    if (!this.floorRoot) return;
-    this.floorRoot.traverse((ch) => {
-      if (!ch.isMesh) return;
-      if (CEILING_MESH_RE.test(ch.name || '')) {
-        if (ch.userData._origVisPlan === undefined) ch.userData._origVisPlan = ch.visible;
-        ch.visible = inPlanMode ? false : ch.userData._origVisPlan;
-      }
-    });
   }
 
   pushHistory() {
@@ -262,6 +335,8 @@ export class Plan2DEditor {
     this.walls = this.walls
       .filter(w => w.origin === 'existing')
       .map(w => ({ ...w, demolished: false, openings: [] }));
+    this.scopeMode = 'all';
+    this.fitView();
     this.syncPlan3D();
     this.draw();
     this.emitChange();
@@ -284,7 +359,7 @@ export class Plan2DEditor {
   snapWorld(rawPt, anchorPt = null, forceOrtho = false) {
     let best = null;
     let bestDist = 0.24;
-    for (const w of this.walls) {
+    for (const w of this.getActiveWalls()) {
       for (const [px, pz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
         const d = Math.hypot(rawPt.x - px, rawPt.z - pz);
         if (d < bestDist) {
@@ -293,7 +368,7 @@ export class Plan2DEditor {
         }
       }
     }
-    let pt = best || {
+    const pt = best || {
       x: Math.round(rawPt.x * 20) / 20,
       z: Math.round(rawPt.z * 20) / 20,
       snappedEndpoint: false,
@@ -314,9 +389,9 @@ export class Plan2DEditor {
   }
 
   hitTest(rawPt) {
-    // 1. Check openings first
-    for (let i = this.walls.length - 1; i >= 0; i--) {
-      const w = this.walls[i];
+    const active = this.getActiveWalls();
+    for (let i = active.length - 1; i >= 0; i--) {
+      const w = active[i];
       if (w.demolished) continue;
       for (const op of (w.openings || [])) {
         const ox = w.x1 + (w.x2 - w.x1) * op.t;
@@ -326,11 +401,9 @@ export class Plan2DEditor {
         }
       }
     }
-    // 2. Check walls
-    let best = null;
-    let minDist = 1e9;
-    for (let i = this.walls.length - 1; i >= 0; i--) {
-      const w = this.walls[i];
+    let best = null, minDist = 1e9;
+    for (let i = active.length - 1; i >= 0; i--) {
+      const w = active[i];
       const hit = distToSegment(rawPt.x, rawPt.z, w.x1, w.z1, w.x2, w.z2);
       const tol = Math.max(0.26, (w.thickMm / 2000) + 0.14);
       if (hit.dist <= tol && hit.dist < minDist) {
@@ -357,6 +430,7 @@ export class Plan2DEditor {
         const hit = this.hitTest(raw);
         if (hit && hit.wall && !hit.wall.demolished) {
           this.pushHistory();
+          this.focusWallId = hit.wall.id;
           hit.wall.openings = hit.wall.openings || [];
           hit.wall.openings.push({
             id: uid('op'),
@@ -377,6 +451,7 @@ export class Plan2DEditor {
         const hit = this.hitTest(raw);
         if (hit) {
           this.pushHistory();
+          this.focusWallId = hit.wall.id;
           if (hit.target === 'opening') {
             hit.wall.openings = hit.wall.openings.filter(o => o.id !== hit.opening.id);
           } else if (hit.wall.origin === 'new') {
@@ -409,11 +484,12 @@ export class Plan2DEditor {
           }
         }
         const hit = this.hitTest(raw);
-        if (hit && hit.wall && hit.wall.origin === 'new') {
+        if (hit && hit.wall) {
           this.selectedWallId = hit.wall.id;
+          this.focusWallId = hit.wall.id;
           this.draw();
         } else {
-          this.selectedWallId = hit?.wall?.id || null;
+          this.selectedWallId = null;
           this.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, cx0: this.cam.cx, cz0: this.cam.cz };
           this.draw();
         }
@@ -463,8 +539,9 @@ export class Plan2DEditor {
         const len = Math.hypot(this.drag.x2 - this.drag.x1, this.drag.z2 - this.drag.z1);
         if (len >= 0.2) {
           this.pushHistory();
+          const newId = uid('w');
           this.walls.push({
-            id: uid('w'),
+            id: newId,
             x1: this.drag.x1, z1: this.drag.z1, x2: this.drag.x2, z2: this.drag.z2,
             thickMm: this.wallThickMm,
             heightMm: this.wallHeightMm,
@@ -472,6 +549,8 @@ export class Plan2DEditor {
             demolished: false,
             openings: [],
           });
+          this.focusWallId = newId;
+          this.selectedWallId = newId;
           this.syncPlan3D();
           this.emitChange();
         }
@@ -501,6 +580,7 @@ export class Plan2DEditor {
       openingCount: opCount,
       canUndo: this.history.length > 0,
       canRedo: this.redoStack.length > 0,
+      scopeMode: this.scopeMode,
     });
   }
 
@@ -515,7 +595,6 @@ export class Plan2DEditor {
     ctx.fillStyle = '#0D1017';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // 1m Grid
     const step = this.cam.pxPerM;
     const ox = ((-this.cam.cx) * step + this.canvas.width / 2) % step;
     const oy = ((-this.cam.cz) * step + this.canvas.height / 2) % step;
@@ -526,16 +605,19 @@ export class Plan2DEditor {
     for (let y = oy; y < this.canvas.height; y += step) { ctx.moveTo(0, y); ctx.lineTo(this.canvas.width, y); }
     ctx.stroke();
 
-    // Subtle Slab Underlay
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.06)';
-    for (const s of this.slabs) {
-      const p1 = this.worldToScreen(s.minX, s.minZ);
-      const p2 = this.worldToScreen(s.maxX, s.maxZ);
-      ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+    // Optional reference image underlay
+    if (this.underlayImg) {
+      const b = this.bbox.isEmpty() ? new THREE.Box3(new THREE.Vector3(-6, 0, -6), new THREE.Vector3(6, 0, 6)) : this.bbox;
+      const p1 = this.worldToScreen(b.min.x, b.min.z), p2 = this.worldToScreen(b.max.x, b.max.z);
+      ctx.save();
+      ctx.globalAlpha = this.underlayOpacity;
+      ctx.drawImage(this.underlayImg, p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      ctx.restore();
     }
 
-    // Walls
-    for (const w of this.walls) {
+    const active = this.getActiveWalls();
+
+    for (const w of active) {
       const a = this.worldToScreen(w.x1, w.z1);
       const b = this.worldToScreen(w.x2, w.z2);
       const thickPx = Math.max(4, (w.thickMm / 1000) * this.cam.pxPerM);
@@ -564,7 +646,6 @@ export class Plan2DEditor {
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       ctx.restore();
 
-      // Openings on this wall
       if (!w.demolished) {
         const ang = Math.atan2(b.y - a.y, b.x - a.x);
         for (const op of (w.openings || [])) {
@@ -596,7 +677,7 @@ export class Plan2DEditor {
         }
       }
 
-      if (w.origin === 'new' || isSelected) {
+      if (w.origin === 'new' || isSelected || this.scopeMode === 'focus') {
         const lenMm = Math.round(Math.hypot(w.x2 - w.x1, w.z2 - w.z1) * 1000);
         ctx.fillStyle = w.demolished ? '#FCA5A5' : '#FDE68A';
         ctx.font = '11px JetBrains Mono, monospace';
@@ -611,7 +692,6 @@ export class Plan2DEditor {
       }
     }
 
-    // Hover preview for Door / Window placement
     if ((this.tool === 'door' || this.tool === 'window') && this.hoverHit?.wall && !this.hoverHit.wall.demolished) {
       const p = this.worldToScreen(this.hoverHit.cx, this.hoverHit.cz);
       ctx.strokeStyle = this.tool === 'door' ? '#38BDF8' : '#60A5FA';
@@ -619,7 +699,6 @@ export class Plan2DEditor {
       ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Active drag wall preview
     if (this.drag?.kind === 'wall') {
       const a = this.worldToScreen(this.drag.x1, this.drag.z1);
       const b = this.worldToScreen(this.drag.x2, this.drag.z2);
@@ -628,7 +707,6 @@ export class Plan2DEditor {
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
 
-    // Magnetic snap indicator
     if (this.snapPt && this.tool === 'wall') {
       const sp = this.worldToScreen(this.snapPt.x, this.snapPt.z);
       ctx.strokeStyle = this.snapPt.snappedEndpoint ? '#FBBF24' : 'rgba(200, 169, 110, 0.7)';
@@ -637,37 +715,43 @@ export class Plan2DEditor {
     }
   }
 
+  /**
+   * 1:1 Single-Source-of-Truth 3D Extrusion:
+   * Extrudes EVERY wall shown in the 2D canvas cleanly into previewGroup
+   * over a dedicated floor plate — zero unrelated GLB obstructions.
+   */
   syncPlan3D() {
     while (this.previewGroup.children.length) {
       const c = this.previewGroup.children.pop();
       if (c.geometry) c.geometry.dispose();
     }
+
+    const active = this.getActiveWalls();
+    const b = this.getActiveBounds();
     const baseY = this.floorZMap[this.floorKey] ?? 0.0;
-    const matNewWall = syncMats.wall || (syncMats.wall = new THREE.MeshStandardMaterial({ color: 0xE5DFD3, roughness: 0.78, metalness: 0.04 }));
+
+    const matExist = syncMats.exist || (syncMats.exist = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.85, metalness: 0.04 }));
+    const matNewWall = syncMats.wall || (syncMats.wall = new THREE.MeshStandardMaterial({ color: 0xEAE3D4, roughness: 0.76, metalness: 0.04 }));
     const matBrassCap = syncMats.cap || (syncMats.cap = new THREE.MeshStandardMaterial({ color: 0xC8A96E, roughness: 0.35, metalness: 0.72 }));
-    const matDemo = syncMats.demo || (syncMats.demo = new THREE.MeshBasicMaterial({ color: 0xF87171, transparent: true, opacity: 0.55 }));
+    const matSlab = syncMats.slab || (syncMats.slab = new THREE.MeshStandardMaterial({ color: 0x1A1E28, roughness: 0.92, metalness: 0.05 }));
+    const matDemo = syncMats.demo || (syncMats.demo = new THREE.MeshBasicMaterial({ color: 0xF87171, transparent: true, opacity: 0.65 }));
     const matDoor = syncMats.door || (syncMats.door = new THREE.MeshStandardMaterial({ color: 0x8B6F4E, roughness: 0.55, metalness: 0.05 }));
-    const matGlass = syncMats.glass || (syncMats.glass = new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.42 }));
+    const matGlass = syncMats.glass || (syncMats.glass = new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.45 }));
 
-    // Track original GLB walls overridden (demolished or has new openings)
-    const overrideHiddenMeshes = new Set();
-    for (const w of this.walls) {
-      if (w.origin === 'existing' && w.meshName && (w.demolished || (w.openings && w.openings.length > 0))) {
-        overrideHiddenMeshes.add(w.meshName);
-      }
-    }
-    if (this.floorRoot) {
-      this.floorRoot.traverse((ch) => {
-        if (!ch.isMesh) return;
-        if (CEILING_MESH_RE.test(ch.name || '')) return;
-        if (WALL_MESH_RE.test(ch.name || '')) {
-          if (ch.userData._origVisWall === undefined) ch.userData._origVisWall = ch.visible;
-          ch.visible = overrideHiddenMeshes.has(ch.name) ? false : ch.userData._origVisPlan ?? ch.userData._origVisWall;
-        }
-      });
+    // Clean floor plate matching the exact 2D active scope
+    if (!b.isEmpty()) {
+      const sz = b.getSize(new THREE.Vector3());
+      const ctr = b.getCenter(new THREE.Vector3());
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(3, sz.x + 1.4), 0.08, Math.max(3, sz.z + 1.4)),
+        matSlab
+      );
+      slab.position.set(ctr.x, baseY - 0.04, ctr.z);
+      slab.receiveShadow = true;
+      this.previewGroup.add(slab);
     }
 
-    for (const w of this.walls) {
+    for (const w of active) {
       const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
       const len = Math.hypot(dx, dz);
       if (len < 0.1) continue;
@@ -677,25 +761,22 @@ export class Plan2DEditor {
 
       if (w.demolished) {
         const strip = new THREE.Mesh(new THREE.BoxGeometry(len, 0.03, thick), matDemo);
-        strip.position.set((w.x1 + w.x2) / 2, baseY + 0.02, (w.z1 + w.z2) / 2);
+        strip.position.set((w.x1 + w.x2) / 2, baseY + 0.015, (w.z1 + w.z2) / 2);
         strip.rotation.y = -angle;
         this.previewGroup.add(strip);
         continue;
       }
 
-      const needBuild = w.origin === 'new' || (w.openings && w.openings.length > 0);
-      if (!needBuild) continue;
-
       const wallGrp = new THREE.Group();
       wallGrp.position.set(w.x1, baseY, w.z1);
       wallGrp.rotation.y = -angle;
+      const baseMat = w.origin === 'new' ? matNewWall : matExist;
 
-      const ops = [...(w.openings || [])].sort((a, b) => a.t - b.t);
+      const ops = [...(w.openings || [])].sort((a, b2) => a.t - b2.t);
       let cursor = 0;
 
       const addBox = (lx1, lx2, y0, y1, tZ, mat) => {
-        const slen = lx2 - lx1;
-        const sh = y1 - y0;
+        const slen = lx2 - lx1, sh = y1 - y0;
         if (slen <= 0.02 || sh <= 0.02) return;
         const m = new THREE.Mesh(new THREE.BoxGeometry(slen, sh, tZ), mat);
         m.position.set((lx1 + lx2) / 2, (y0 + y1) / 2, 0);
@@ -709,11 +790,11 @@ export class Plan2DEditor {
         const ox0 = Math.max(cursor, cx - ow / 2);
         const ox1 = Math.min(len, cx + ow / 2);
 
-        addBox(cursor, ox0, 0, h, thick, matNewWall);
+        addBox(cursor, ox0, 0, h, thick, baseMat);
         const oh = Math.min(h - 0.12, (op.heightMm || 2150) / 1000);
         const sill = Math.max(0, (op.sillMm || 0) / 1000);
-        if (sill > 0.02) addBox(ox0, ox1, 0, sill, thick, matNewWall);
-        addBox(ox0, ox1, sill + oh, h, thick, matNewWall);
+        if (sill > 0.02) addBox(ox0, ox1, 0, sill, thick, baseMat);
+        addBox(ox0, ox1, sill + oh, h, thick, baseMat);
 
         if (op.kind === 'door') {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ox1 - ox0, oh, 0.045), matDoor);
@@ -727,7 +808,7 @@ export class Plan2DEditor {
         }
         cursor = Math.max(cursor, ox1);
       }
-      addBox(cursor, len, 0, h, thick, matNewWall);
+      addBox(cursor, len, 0, h, thick, baseMat);
 
       if (w.origin === 'new') {
         const cap = new THREE.Mesh(new THREE.BoxGeometry(len, 0.025, thick + 0.01), matBrassCap);
@@ -739,21 +820,20 @@ export class Plan2DEditor {
   }
 
   focusCamera(camera, controls) {
-    if (!this.bbox.isEmpty()) {
-      const ctr = this.bbox.getCenter(new THREE.Vector3());
-      const sz = this.bbox.getSize(new THREE.Vector3());
-      const span = Math.max(sz.x, sz.z, 6);
-      const baseY = this.floorZMap[this.floorKey] ?? ctr.y;
-      controls.target.set(ctr.x, baseY + 1.0, ctr.z);
-      camera.position.set(ctr.x + span * 0.55, baseY + span * 0.92, ctr.z + span * 0.85);
-      camera.lookAt(controls.target);
-      controls.update();
-    }
+    const b = this.getActiveBounds();
+    const ctr = b.isEmpty() ? new THREE.Vector3(0, 0, 0) : b.getCenter(new THREE.Vector3());
+    const sz = b.isEmpty() ? new THREE.Vector3(6, 2.8, 6) : b.getSize(new THREE.Vector3());
+    const span = Math.max(sz.x, sz.z, this.scopeMode === 'focus' ? 3.5 : 6.0);
+    const baseY = this.floorZMap[this.floorKey] ?? ctr.y;
+    controls.target.set(ctr.x, baseY + 1.1, ctr.z);
+    camera.position.set(ctr.x + span * 0.52, baseY + span * 0.88, ctr.z + span * 0.84);
+    camera.lookAt(controls.target);
+    controls.update();
   }
 
   getDxfEntities() {
     const lines = [], texts = [];
-    for (const w of this.walls) {
+    for (const w of this.getActiveWalls()) {
       const layer = w.demolished ? 'A-WALL-DEMO' : (w.origin === 'new' ? 'A-WALL-NEW' : 'A-WALL');
       lines.push({ layer, x1: w.x1 * 1000, y1: w.z1 * 1000, x2: w.x2 * 1000, y2: w.z2 * 1000 });
       for (const op of (w.openings || [])) {
@@ -764,6 +844,21 @@ export class Plan2DEditor {
     }
     texts.push({ layer: 'A-ANNO', x: 0, y: 4000, h: 180, txt: `${this.floorKey} FLOOR PLAN (MM)` });
     return { lines, texts };
+  }
+
+  exportAreaCsv() {
+    const active = this.getActiveWalls();
+    const b = this.getActiveBounds();
+    const sz = b.isEmpty() ? new THREE.Vector3(0, 0, 0) : b.getSize(new THREE.Vector3());
+    const bboxArea = (sz.x * sz.z).toFixed(2);
+    const rows = ['floor,scope,wall_type,length_m,thick_mm,height_mm,openings'];
+    for (const w of active) {
+      const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1).toFixed(3);
+      const kind = w.demolished ? 'demolished' : w.origin;
+      rows.push(`${this.floorKey},${this.scopeMode},${kind},${len},${w.thickMm},${w.heightMm},${(w.openings || []).length}`);
+    }
+    rows.push(`${this.floorKey},${this.scopeMode},bbox_footprint_m2,${bboxArea},0,0,0`);
+    return rows.join('\n');
   }
 }
 
