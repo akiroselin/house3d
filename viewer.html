@@ -1908,8 +1908,8 @@
         </div>
         <div id="forma-cad-box" style="margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(56,189,248,0.35);background:rgba(17,19,24,0.72);display:flex;flex-direction:column;gap:5px;">
           <div class="stitch-row">
-            <strong style="font-size:11px;color:#7DD3FC;">Forma 离线 3D CAD 引擎 (wrong-nebula/forma)</strong>
-            <span style="font-size:9.5px;color:var(--text-secondary);">无大模型直出 B-rep 3D+DXF</span>
+            <strong style="font-size:11px;color:#7DD3FC;">Forma WASM 真 B-rep CAD 引擎 (Rust 0.8MB)</strong>
+            <span style="font-size:9.5px;color:var(--text-secondary);">纯浏览器 B-rep 直出 GLB / STEP / SVG / DXF</span>
           </div>
           <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;font-size:10px;color:var(--text-secondary);">
             <label>构件
@@ -1924,12 +1924,15 @@
             <label>D(mm)<input type="number" id="forma-cad-d" class="clean-input" value="400" min="60" max="6000" style="width:100%;padding:2px 4px;font-size:10px;" /></label>
             <label>H(mm)<input type="number" id="forma-cad-h" class="clean-input" value="2400" min="100" max="5000" style="width:100%;padding:2px 4px;font-size:10px;" /></label>
           </div>
-          <div class="stitch-row">
-            <div style="display:flex;gap:5px;">
-              <button type="button" class="mini-btn" id="forma-cad-build-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">直出 3D CAD</button>
-              <button type="button" class="mini-btn" id="forma-cad-dxf-btn">导出 CAD DXF</button>
+          <textarea id="forma-cad-pipe" rows="2" class="clean-input" placeholder="可选：输入 Forma-Pipe 代码（留空按上方 W/D/H 自动生成真 B-rep）" style="width:100%;padding:4px 6px;font-size:10px;font-family:var(--font-mono);resize:vertical;"></textarea>
+          <div class="stitch-row" style="flex-wrap:wrap;gap:4px;">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="forma-cad-build-btn" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;">直出 3D GLB</button>
+              <button type="button" class="mini-btn" id="forma-cad-step-btn" style="border-color:rgba(200,169,110,0.5);color:#F5E6C4;">导出 STEP</button>
+              <button type="button" class="mini-btn" id="forma-cad-svg-btn">导出工程图 SVG</button>
+              <button type="button" class="mini-btn" id="forma-cad-dxf-btn">导出 R12 DXF</button>
             </div>
-            <span id="forma-cad-status" style="font-size:9.5px;color:#6EE7B7;">离线引擎就绪</span>
+            <span id="forma-cad-status" style="font-size:9.5px;color:#6EE7B7;">WASM 内核待命（按需加载）</span>
           </div>
         </div>
         <div id="area-schedule-box" style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;padding:4px 6px;background:rgba(255,255,255,0.03);border-radius:6px;">正交网格精确面积审计：选择楼层后自动计算房间净面积、墙体/交通占比与得房率。</div>
@@ -2430,7 +2433,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt117';
+    const VIEWER_BUILD = '20261206_opt119';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3163,7 +3166,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt117';
+    const ASSET_VERSION = '20261206_opt119';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10835,17 +10838,79 @@
       markDirty(4);
     });
 
-    // Offline 3D CAD Engine (wrong-nebula/forma B-rep style — works 100% without LLM)
-    function buildFormaOfflineCadMesh(cfg = {}) {
+    // Real wrong-nebula/forma (forma-3d v0.4.6) Rust WASM B-rep CAD Engine in Browser
+    let formaModPromise = null;
+    async function loadFormaWasmRuntime() {
+      if (!formaModPromise) {
+        formaModPromise = (async () => {
+          const mod = await import('./vendor/forma/edge.mjs');
+          const wasmUrl = new URL(`./vendor/forma/forma.wasm?v=${ASSET_VERSION}`, window.location.href).href;
+          await mod.loadForma(wasmUrl);
+          return { mod, wasmUrl };
+        })();
+      }
+      return formaModPromise;
+    }
+
+    function buildFormaPipeFromUI(cfg = {}) {
+      const customPipe = String(cfg.pipe ?? document.getElementById('forma-cad-pipe')?.value ?? '').trim();
       const kind = String(cfg.kind || document.getElementById('forma-cad-kind')?.value || 'cabinet');
       const wM = Math.max(0.1, Number(cfg.wMm ?? document.getElementById('forma-cad-w')?.value ?? 1200) / 1000);
       const dM = Math.max(0.06, Number(cfg.dMm ?? document.getElementById('forma-cad-d')?.value ?? 400) / 1000);
       const hM = Math.max(0.1, Number(cfg.hMm ?? document.getElementById('forma-cad-h')?.value ?? 2400) / 1000);
+      let code = customPipe;
+      if (!code) {
+        if (kind === 'wall') {
+          code = `wall = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0) | mat("plaster", color=(0.91,0.89,0.85), roughness=0.85)\n`
+            + `skirt = box(${wM.toFixed(3)}, ${(dM + 0.012).toFixed(3)}, 0.08, z0=0) | mat("trim", color=(0.24,0.20,0.17), roughness=0.45)`;
+        } else if (kind === 'door') {
+          const iw = Math.max(0.05, wM - 0.11).toFixed(3);
+          const ih = Math.max(0.1, hM - 0.055).toFixed(3);
+          code = `frame = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0) | cut(box(${iw}, ${(dM + 0.04).toFixed(3)}, ${ih}, z0=0)) | mat("frame", color=(0.22,0.18,0.16), roughness=0.4)\n`
+            + `leaf = box(${Math.max(0.04, wM - 0.114).toFixed(3)}, 0.045, ${Math.max(0.08, hM - 0.059).toFixed(3)}, z0=0) | bevel("all", 0.003) | mat("wood", color=(0.85,0.80,0.72), roughness=0.42)`;
+        } else if (kind === 'stair') {
+          const steps = 12;
+          const rad = Math.max(0.25, wM * 0.42);
+          const tw = Math.max(0.25, wM * 0.42).toFixed(3);
+          const rows = [`core = cyl(0.06, ${hM.toFixed(3)}, at=(0,0,0)) | mat("metal", color=(0.22,0.20,0.18), metallic=0.6)`];
+          for (let i = 0; i < steps; i++) {
+            const aDeg = ((i / steps) * 270).toFixed(1);
+            const aRad = (i / steps) * Math.PI * 1.5;
+            const px = (Math.cos(aRad) * rad).toFixed(3);
+            const py = (Math.sin(aRad) * rad).toFixed(3);
+            const pz = (((i + 1) / steps) * hM).toFixed(3);
+            rows.push(`t${i} = box(${tw}, 0.28, 0.036, z0=${pz}, at=(${px},${py},0), rot=(0,0,${aDeg})) | mat("oak", color=(0.82,0.75,0.65))`);
+          }
+          code = rows.join('\n');
+        } else {
+          const bodyH = Math.max(0.08, hM - 0.06).toFixed(3);
+          const doorW = (wM * 0.495).toFixed(3);
+          const doorX = (wM * 0.25).toFixed(3);
+          const doorY = (-(dM * 0.5 + 0.011)).toFixed(3);
+          code = `body = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${bodyH}, z0=0.06) | bevel("vertical", 0.004) | mat("oak", color=(0.82,0.75,0.65), roughness=0.45)\n`
+            + `toe = box(${wM.toFixed(3)}, ${Math.max(0.04, dM - 0.02).toFixed(3)}, 0.06, z0=0.0) | mat("dark", color=(0.14,0.12,0.10), roughness=0.5)\n`
+            + `doorL = box(${doorW}, 0.02, ${Math.max(0.06, hM - 0.08).toFixed(3)}, z0=0.06, at=(-${doorX},${doorY},0)) | bevel("all", 0.002) | mat("trim", color=(0.90,0.88,0.84), roughness=0.42)\n`
+            + `doorR = box(${doorW}, 0.02, ${Math.max(0.06, hM - 0.08).toFixed(3)}, z0=0.06, at=(${doorX},${doorY},0)) | bevel("all", 0.002) | mat("trim", color=(0.90,0.88,0.84), roughness=0.42)`;
+        }
+      }
+      return { kind, wM, dM, hM, code };
+    }
+
+    function downloadFormaArtifact(data, mime, filename) {
+      const blob = new Blob([data], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    }
+
+    function buildFormaOfflineCadMesh(cfg = {}) {
+      const { kind, wM, dM, hM } = buildFormaPipeFromUI(cfg);
       const grp = new THREE.Group();
       const matBody = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.5, metalness: 0.05 });
       const matTrim = new THREE.MeshStandardMaterial({ color: 0x3b332b, roughness: 0.35, metalness: 0.4 });
       const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
-
       const addCadPart = (geo, mat, px, py, pz, nm) => {
         const m = new THREE.Mesh(geo, mat);
         m.position.set(px, py, pz);
@@ -10853,56 +10918,109 @@
         m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
         grp.add(m);
       };
-      if (kind === 'wall') {
-        addCadPart(new THREE.BoxGeometry(wM, hM, dM), matBody, 0, hM * 0.5, 0, 'Forma_Wall_Core');
-        addCadPart(new THREE.BoxGeometry(wM, 0.08, dM + 0.012), matTrim, 0, 0.04, 0, 'Forma_Wall_Skirt');
-      } else if (kind === 'door') {
-        const fw = 0.055;
-        addCadPart(new THREE.BoxGeometry(fw, hM, dM), matTrim, -wM * 0.5 + fw * 0.5, hM * 0.5, 0, 'Forma_Jamb_L');
-        addCadPart(new THREE.BoxGeometry(fw, hM, dM), matTrim, wM * 0.5 - fw * 0.5, hM * 0.5, 0, 'Forma_Jamb_R');
-        addCadPart(new THREE.BoxGeometry(wM, fw, dM), matTrim, 0, hM - fw * 0.5, 0, 'Forma_Head');
-        addCadPart(new THREE.BoxGeometry(wM - fw * 2, hM - fw, 0.045), matBody, 0, (hM - fw) * 0.5, 0, 'Forma_Door_Leaf');
-      } else if (kind === 'stair') {
-        const steps = 12;
-        const r = wM * 0.5;
-        addCadPart(new THREE.CylinderGeometry(0.06, 0.06, hM, 16), matTrim, 0, hM * 0.5, 0, 'Forma_Stair_Core');
-        for (let i = 0; i < steps; i++) {
-          const ang = (i / steps) * Math.PI * 1.5;
-          const tread = new THREE.Mesh(new THREE.BoxGeometry(r * 0.85, 0.036, 0.28), matBody);
-          tread.position.set(Math.cos(ang) * r * 0.5, ((i + 1) / steps) * hM, Math.sin(ang) * r * 0.5);
-          tread.rotation.y = -ang;
-          tread.name = `Forma_Tread_${i + 1}`;
-          tread.add(new THREE.LineSegments(new THREE.EdgesGeometry(tread.geometry), edgeMat));
-          grp.add(tread);
-        }
-      } else {
-        addCadPart(new THREE.BoxGeometry(wM, 0.06, dM - 0.02), matTrim, 0, 0.03, -0.01, 'Forma_Cab_Toe');
-        addCadPart(new THREE.BoxGeometry(wM, hM - 0.06, dM), matBody, 0, 0.06 + (hM - 0.06) * 0.5, 0, 'Forma_Cab_Carcass');
-        addCadPart(new THREE.BoxGeometry(wM * 0.49, hM - 0.08, 0.02), matTrim, -wM * 0.25, 0.06 + (hM - 0.06) * 0.5, dM * 0.5 + 0.012, 'Forma_Cab_DoorL');
-        addCadPart(new THREE.BoxGeometry(wM * 0.49, hM - 0.08, 0.02), matTrim, wM * 0.25, 0.06 + (hM - 0.06) * 0.5, dM * 0.5 + 0.012, 'Forma_Cab_DoorR');
-      }
-      const title = `Forma 3D CAD · ${kind} ${(wM * 1000).toFixed(0)}×${(dM * 1000).toFixed(0)}×${(hM * 1000).toFixed(0)}`;
+      addCadPart(new THREE.BoxGeometry(wM, hM, dM), matBody, 0, hM * 0.5, 0, `Forma_Fallback_${kind}`);
+      const title = `Forma CAD · ${kind} ${(wM * 1000).toFixed(0)}×${(dM * 1000).toFixed(0)}×${(hM * 1000).toFixed(0)}`;
       grp.name = `FormaCAD_${kind}_${Date.now()}`;
       if (typeof registerPlacedAsset === 'function') {
         registerPlacedAsset(grp, { title, floor: activeQuickFloor || '1F', spec: { kind: 'forma_cad', wMm: wM * 1000, dMm: dM * 1000, hMm: hM * 1000 }, autoSnap: true });
       }
-      const st = document.getElementById('forma-cad-status');
-      if (st) st.textContent = `已生成 ${title}`;
-      showToast(`Forma 离线 3D CAD 已生成：${title}`);
       return { ok: true, kind, title, childCount: grp.children.length };
     }
-    window.buildFormaOfflineCadMesh = buildFormaOfflineCadMesh;
-    document.getElementById('forma-cad-build-btn')?.addEventListener('click', () => buildFormaOfflineCadMesh({}));
+
+    async function buildFormaWasmCadMesh(cfg = {}) {
+      const st = document.getElementById('forma-cad-status');
+      const spec = buildFormaPipeFromUI(cfg);
+      if (st) st.textContent = '加载 Forma WASM (0.8MB)...';
+      try {
+        const { mod, wasmUrl } = await loadFormaWasmRuntime();
+        if (st) st.textContent = 'B-rep 建模计算中...';
+        const glbBytes = await mod.exportMesh(spec.code, 'glb', { wasm: wasmUrl, scene: true });
+        const grp = await new Promise((res, rej) => {
+          loader.parse(glbBytes.slice().buffer, '', (gltf) => {
+            const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+            let triCount = 0;
+            gltf.scene.traverse((ch) => {
+              if (ch.isMesh && ch.geometry) {
+                triCount += Math.round((ch.geometry.index ? ch.geometry.index.count : (ch.geometry.attributes.position?.count || 0)) / 3);
+                ch.castShadow = true;
+                ch.receiveShadow = true;
+                ch.add(new THREE.LineSegments(new THREE.EdgesGeometry(ch.geometry, 25), edgeMat));
+              }
+            });
+            gltf.scene.userData._formaTris = triCount;
+            res(gltf.scene);
+          }, rej);
+        });
+        const title = `Forma WASM · ${spec.kind} ${(spec.wM * 1000).toFixed(0)}×${(spec.dM * 1000).toFixed(0)}×${(spec.hM * 1000).toFixed(0)}`;
+        grp.name = `FormaWASM_${spec.kind}_${Date.now()}`;
+        if (typeof registerPlacedAsset === 'function') {
+          registerPlacedAsset(grp, { title, floor: activeQuickFloor || '1F', spec: { kind: 'forma_cad', wMm: spec.wM * 1000, dMm: spec.dM * 1000, hMm: spec.hM * 1000 }, autoSnap: true });
+        }
+        const tris = grp.userData?._formaTris || 0;
+        if (st) st.textContent = `Forma WASM 就绪 (${tris} tris, ${(glbBytes.byteLength / 1024).toFixed(1)} KB)`;
+        showToast(`已通过真 Forma WASM 引擎直出 B-rep 模型：${title}`);
+        return { ok: true, engine: 'forma-wasm', title, tris, bytes: glbBytes.byteLength };
+      } catch (err) {
+        console.warn('Forma WASM fallback:', err);
+        if (st) st.textContent = 'WASM 回退本地构建';
+        return buildFormaOfflineCadMesh(cfg);
+      }
+    }
+    window.buildFormaWasmCadMesh = buildFormaWasmCadMesh;
+    window.buildFormaOfflineCadMesh = buildFormaWasmCadMesh;
+
+    document.getElementById('forma-cad-build-btn')?.addEventListener('click', () => buildFormaWasmCadMesh({}));
+    document.getElementById('forma-cad-step-btn')?.addEventListener('click', async () => {
+      const st = document.getElementById('forma-cad-status');
+      const spec = buildFormaPipeFromUI({});
+      if (st) st.textContent = '生成 STEP (ISO-10303)...';
+      try {
+        const { mod, wasmUrl } = await loadFormaWasmRuntime();
+        const bytes = await mod.exportMesh(spec.code, 'step', { wasm: wasmUrl, scene: true });
+        downloadFormaArtifact(bytes, 'application/octet-stream', `forma_${spec.kind}_${Math.round(spec.wM * 1000)}x${Math.round(spec.dM * 1000)}.step`);
+        if (st) st.textContent = `已导出 STEP (${(bytes.byteLength / 1024).toFixed(1)} KB)`;
+      } catch (e) {
+        if (st) st.textContent = `STEP 导出失败: ${e?.message || e}`;
+      }
+    });
+    document.getElementById('forma-cad-svg-btn')?.addEventListener('click', async () => {
+      const st = document.getElementById('forma-cad-status');
+      const spec = buildFormaPipeFromUI({});
+      if (st) st.textContent = '生成工程三视图 SVG...';
+      try {
+        const { mod, wasmUrl } = await loadFormaWasmRuntime();
+        const svgStr = await mod.drawSvg(spec.code, { wasm: wasmUrl, scene: true });
+        downloadFormaArtifact(svgStr, 'image/svg+xml', `forma_${spec.kind}_${Math.round(spec.wM * 1000)}x${Math.round(spec.dM * 1000)}.svg`);
+        if (st) st.textContent = '已导出工程图 SVG';
+      } catch (e) {
+        if (st) st.textContent = `SVG 导出失败: ${e?.message || e}`;
+      }
+    });
     document.getElementById('forma-cad-dxf-btn')?.addEventListener('click', () => {
       const w = Number(document.getElementById('forma-cad-w')?.value || 1200);
       const d = Number(document.getElementById('forma-cad-d')?.value || 400);
-      const dxf = `0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nA-FORMA-CAD\n90\n5\n70\n1\n10\n0\n20\n0\n10\n${w}\n20\n0\n10\n${w}\n20\n${d}\n10\n0\n20\n${d}\n10\n0\n20\n0\n0\nENDSEC\n0\nEOF\n`;
-      const blob = new Blob([dxf], { type: 'application/dxf' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `forma_cad_${w}x${d}.dxf`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const r12 = [
+        '0', 'SECTION', '2', 'HEADER',
+        '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4',
+        '9', '$EXTMIN', '10', '0.00', '20', '0.00', '30', '0.0',
+        '9', '$EXTMAX', '10', `${w.toFixed(2)}`, '20', `${d.toFixed(2)}`, '30', '0.0',
+        '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'TABLES',
+        '0', 'TABLE', '2', 'LTYPE', '70', '1',
+        '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
+        '0', 'ENDTAB',
+        '0', 'TABLE', '2', 'LAYER', '70', '1',
+        '0', 'LAYER', '2', 'A-FORMA-CAD', '70', '0', '62', '4', '6', 'CONTINUOUS',
+        '0', 'ENDTAB', '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'BLOCKS', '0', 'ENDSEC',
+        '0', 'SECTION', '2', 'ENTITIES',
+        '0', 'LINE', '8', 'A-FORMA-CAD', '10', '0.00', '20', '0.00', '30', '0.0', '11', `${w.toFixed(2)}`, '21', '0.00', '31', '0.0',
+        '0', 'LINE', '8', 'A-FORMA-CAD', '10', `${w.toFixed(2)}`, '20', '0.00', '30', '0.0', '11', `${w.toFixed(2)}`, '21', `${d.toFixed(2)}`, '31', '0.0',
+        '0', 'LINE', '8', 'A-FORMA-CAD', '10', `${w.toFixed(2)}`, '20', `${d.toFixed(2)}`, '30', '0.0', '11', '0.00', '21', `${d.toFixed(2)}`, '31', '0.0',
+        '0', 'LINE', '8', 'A-FORMA-CAD', '10', '0.00', '20', `${d.toFixed(2)}`, '30', '0.0', '11', '0.00', '21', '0.00', '31', '0.0',
+        '0', 'ENDSEC', '0', 'EOF',
+      ].join('\r\n') + '\r\n';
+      downloadFormaArtifact(r12, 'application/dxf', `forma_cad_${w}x${d}.dxf`);
     });
 
     // Sand3D Library (Sandflow-ai/sand3d synced from Google Drive 1TGxsKjmhvfha-YhxvmdJco-fidIldOD4)
