@@ -102,14 +102,31 @@
        ===================================================================== */
     #left-hud-stack {
       position: fixed; top: 16px; left: 16px;
-      width: min(252px, calc(100vw - 180px));
+      width: auto; max-width: min(252px, calc(100vw - 180px));
       z-index: 36;
-      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
       pointer-events: none;
       transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s;
     }
+    #left-hud-stack.hud-expanded {
+      width: min(252px, calc(100vw - 180px));
+      align-items: stretch;
+    }
+    #left-hud-body {
+      display: none; flex-direction: column; align-items: stretch; gap: 6px; width: 100%;
+    }
+    #left-hud-stack.hud-expanded #left-hud-body {
+      display: flex;
+    }
     #left-hud-stack > * { pointer-events: auto; }
     body.collab-open #left-hud-stack { top: 64px; }
+    #bottom-dock #house-qa-form { display: none; }
+    #bottom-dock.qa-open #house-qa-form { display: flex; }
+    #bottom-dock.qa-open #qa-trigger-pill { display: none; }
+    #ctx-detail-drawer { display: none; flex-direction: column; gap: 8px; }
+    #object-context-bar.ctx-expanded #ctx-detail-drawer { display: flex; }
+    #object-context-bar #ctx-obj-dims { display: none; }
+    #object-context-bar.ctx-expanded #ctx-obj-dims { display: inline; }
 
     #minimal-brief-card {
       position: relative; width: 100%; order: 1;
@@ -1368,26 +1385,33 @@
   </div>
   <aside id="bp-left-catalog" aria-label="图纸全屋物类清单" style="display:none;position:fixed;left:14px;top:72px;bottom:82px;width:254px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
   <aside id="bp-right-detail" aria-label="图纸物件详情与维保" style="display:none;position:fixed;right:14px;top:72px;bottom:82px;width:280px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;overflow-y:auto;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
-  <div id="real-render-bar" role="region" aria-label="实景渲染引擎切换" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);border:1px solid rgba(200,169,110,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(10px);">
-    <span style="font-size:10.5px;font-weight:700;color:#F5E6C4;">实景</span>
-    <button type="button" class="mini-btn active" id="btn-real-shader-cinema" style="border-color:rgba(200,169,110,0.65);color:#F5E6C4;font-size:10px;padding:3px 9px;">胶片光影</button>
-    <button type="button" class="mini-btn" id="btn-real-shader-daylight" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">质感日光</button>
-    <button type="button" class="mini-btn" id="btn-real-shader-dusk" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">暮光暖灯</button>
-    <button type="button" class="mini-btn" id="btn-real-cycles" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">标准光照</button>
-    <button type="button" class="mini-btn" id="btn-real-pathtracer" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:10px;padding:3px 9px;">实时光追</button>
-    <a class="mini-btn" href="rt_compare.html" target="_blank" style="border-color:rgba(245,158,11,0.55);color:#FCD34D;font-size:10px;padding:3px 9px;text-decoration:none;">3引擎对比 ↗</a>
-    <span id="real-pt-status" style="font-family:var(--font-mono);font-size:10px;color:#A5F3FC;">胶片光影 · 60fps</span>
+  <div id="real-render-bar" role="region" aria-label="实景渲染引擎切换" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:4px 8px;border-radius:999px;background:rgba(17,19,24,0.88);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(10px);">
+    <button type="button" class="mini-btn" id="real-bar-toggle" aria-expanded="false" style="border-color:rgba(200,169,110,0.45);color:#E6CFA0;font-size:11px;padding:4px 10px;border-radius:999px;">光影 ▾</button>
+    <div id="real-bar-presets" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="mini-btn active" id="btn-real-shader-cinema" style="border-color:rgba(200,169,110,0.65);color:#F5E6C4;font-size:10px;padding:3px 9px;">胶片</button>
+      <button type="button" class="mini-btn" id="btn-real-shader-daylight" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">日光</button>
+      <button type="button" class="mini-btn" id="btn-real-shader-dusk" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">暮光</button>
+      <button type="button" class="mini-btn" id="btn-real-cycles" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">标准</button>
+      <button type="button" class="mini-btn" id="btn-real-pathtracer" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:10px;padding:3px 9px;">光追</button>
+      <a class="mini-btn" href="rt_compare.html" target="_blank" style="border-color:rgba(245,158,11,0.55);color:#FCD34D;font-size:10px;padding:3px 9px;text-decoration:none;">对比 ↗</a>
+      <span id="real-pt-status" style="display:none;font-family:var(--font-mono);font-size:10px;color:#A5F3FC;"></span>
+    </div>
   </div>
   <button type="button" id="restore-hidden-pill" style="display:none;position:fixed;bottom:76px;right:18px;z-index:37;padding:6px 12px;border-radius:999px;background:rgba(17,19,24,0.92);color:#F5E6C4;border:1px solid rgba(200,169,110,0.6);font-size:11px;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,0.4);">恢复隐藏 (<span id="restore-hidden-cnt">0</span>)</button>
 
-  <!-- Left HUD Stack: Compact Studio Masthead + Inline Floor Pills + Presets -->
+  <!-- Left HUD Stack: Collapsed to single pill until clicked -->
   <div id="left-hud-stack">
+    <button type="button" class="hud-pill-btn" id="left-hud-toggle" aria-expanded="false" style="height:34px;padding:0 13px;">
+      <span class="dot" id="brief-status-dot"></span>
+      <span style="font-weight:600;letter-spacing:0.03em;">筑境 4D</span>
+      <span style="color:var(--text-secondary);font-size:11px;">▾</span>
+    </button>
+    <div id="left-hud-body">
     <section id="minimal-brief-card" aria-label="空间概览">
       <div class="studio-masthead-row">
-        <span class="brief-brand-title">筑境 4D</span>
+        <span class="brief-brand-title">楼层</span>
         <div class="studio-status-inline">
-          <span class="dot" id="brief-status-dot"></span>
-          <span class="brief-ellipsis" id="brief-house-status">加载模型中</span>
+          <span class="brief-ellipsis" id="brief-house-status">就绪</span>
         </div>
         <button type="button" class="brief-link-btn" id="btn-toggle-brief-drawer" aria-expanded="false">概况</button>
       </div>
@@ -1490,6 +1514,7 @@
         </button>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- Top-Right Calm Stitch Viewport Capsule + Studio Entry + More + Collab -->
@@ -1505,8 +1530,8 @@
         <span id="btn-neon-plan-txt">图纸</span>
       </button>
     </div>
-    <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="打开独立单品造物与结构平面工作室">
-      <span>造物工作室 ↗</span>
+    <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="单品造物与结构平面">
+      <span>造物 ↗</span>
     </a>
     <div class="hud-more-wrap">
       <button type="button" class="hud-pill-btn" id="btn-hud-more" aria-expanded="false" aria-haspopup="menu">
@@ -1519,6 +1544,7 @@
         <a class="hud-seg-btn" href="materials.html" role="menuitem">材料温度板</a>
         <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" role="menuitem">知识图谱</a>
         <button type="button" class="hud-seg-btn" id="btn-toggle-delivery" aria-pressed="false" role="menuitem">落地 · 造价</button>
+        <a class="hud-seg-btn" id="zj-guide-link" href="guide.html" role="menuitem">使用指南</a>
       </div>
     </div>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
@@ -2191,12 +2217,18 @@
           <span class="ctx-name" id="ctx-obj-name">构件</span>
           <span class="ctx-dims" id="ctx-obj-dims">0 × 0 × 0 mm</span>
         </div>
-        <button type="button" class="ctx-close" id="ctx-btn-close" aria-label="取消选中构件">×</button>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <a class="ctx-btn" id="ctx-zaowu-link" href="studio.html?mode=zaowu" style="text-decoration:none;border-color:rgba(200,169,110,0.55);color:#E6CFA0;">
+            <span>造物 ↗</span>
+          </a>
+          <button type="button" class="ctx-btn" id="ctx-more-toggle" aria-expanded="false">
+            <span>详情 ▾</span>
+          </button>
+          <button type="button" class="ctx-close" id="ctx-btn-close" aria-label="取消选中构件">×</button>
+        </div>
       </div>
+      <div id="ctx-detail-drawer">
       <div class="ctx-actions">
-        <a class="ctx-btn" id="ctx-zaowu-link" href="studio.html?mode=zaowu" style="text-decoration:none;border-color:rgba(200,169,110,0.55);color:#E6CFA0;">
-          <span>造物编辑 ↗</span>
-        </a>
         <button type="button" class="ctx-btn" id="ctx-btn-peek" aria-pressed="false">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
           <span>透视</span>
@@ -2251,6 +2283,7 @@
         <button type="button" class="mini-btn" id="ctx-dim-reset">还原</button>
         <span id="ctx-dim-clearance" style="color:#6EE7B7;"></span>
       </div>
+      </div>
     </div>
 
     <!-- Smart House Q&A Answer Popover (Appears smoothly only after asking) -->
@@ -2285,7 +2318,10 @@
       <button type="button" class="qa-sugg-btn" data-q="1F玻璃花房现在温度多少？B1书房和下沉温泉池灯带开了吗？">全屋智能传感与灯控</button>
     </div>
 
-    <!-- Always-Ready Bottom Smart House Q&A Bar -->
+    <button type="button" class="hud-pill-btn" id="qa-trigger-pill" style="height:34px;padding:0 15px;font-size:12px;">
+      <span>✦ 问房子</span>
+    </button>
+    <!-- Bottom Smart House Q&A Input Bar (Hidden until clicked) -->
     <form id="house-qa-form" role="search" aria-label="房屋智能问答">
       <svg class="svg-icon" style="color:var(--accent-gold);" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M5 18l.9 2.1L8 21l-2.1.9L5 24l-.9-2.1L2 21l2.1-.9L5 18z"/></svg>
       <input type="text" id="house-qa-input" placeholder="问尺寸、材质、造价，或输入修改指令…" autocomplete="off" maxlength="300" />
@@ -2436,7 +2472,7 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt122';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt123';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2532,7 +2568,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt122';
+    const VIEWER_BUILD = '20261206_opt123';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3217,17 +3253,14 @@
 
     function setCollabOpen(open) {
       document.body.classList.toggle('collab-open', open);
-      if (open) {
-        document.body.classList.remove('delivery-collapsed');
-      } else {
-        document.body.classList.remove('delivery-open');
-      }
+      document.body.classList.add('delivery-collapsed');
+      if (!open) document.body.classList.remove('delivery-open');
       const btn = document.getElementById('btn-enter-collab');
       const txt = document.getElementById('btn-enter-collab-txt');
       btn.setAttribute('aria-pressed', String(open));
       txt.textContent = open ? '收起' : '协作';
       const dBtn = document.getElementById('btn-toggle-delivery');
-      if (dBtn) dBtn.setAttribute('aria-pressed', String(open));
+      if (dBtn) dBtn.setAttribute('aria-pressed', 'false');
       if (open) {
         closeGoalPopover();
         closeViewPopover();
@@ -3286,7 +3319,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt122';
+    const ASSET_VERSION = '20261206_opt123';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3754,6 +3787,9 @@
           : `${ont.label} · ${kernelInfo.live ? '内核 ' + kernelInfo.version.split('_')[0] : '本地规则'}`;
         ontEl.title = placedRoot ? '支持拖拽吸附地面/墙面、旋转、删除与撤销 (⌘Z)' : (kernelInfo.live ? `由本体内核运行清单实时识别（${kernelInfo.version}）` : '协作服务器未连接，使用页面内置规则');
       }
+      if (bar) bar.classList.remove('ctx-expanded');
+      const moreBtn = document.getElementById('ctx-more-toggle');
+      if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
       document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${name} 等${selectedMeshes.size}件` : name;
       document.getElementById('ctx-obj-dims').textContent = dims;
       const zaowuLink = document.getElementById('ctx-zaowu-link');
@@ -8992,6 +9028,56 @@
       activateTab('create');
       showToast('请在右侧上传图片后点击「原样平铺到选中面」');
     });
+    document.getElementById('real-bar-toggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const box = document.getElementById('real-bar-presets');
+      const btn = e.currentTarget;
+      if (!box) return;
+      const show = box.style.display === 'none' || !box.style.display;
+      box.style.display = show ? 'flex' : 'none';
+      btn.setAttribute('aria-expanded', String(show));
+    });
+
+    const leftHudStackEl = document.getElementById('left-hud-stack');
+    const leftHudToggleBtn = document.getElementById('left-hud-toggle');
+    if (leftHudStackEl && leftHudToggleBtn) {
+      leftHudToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const exp = leftHudStackEl.classList.toggle('hud-expanded');
+        leftHudToggleBtn.setAttribute('aria-expanded', String(exp));
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (leftHudStackEl.classList.contains('hud-expanded') && !leftHudStackEl.contains(e.target)) {
+          leftHudStackEl.classList.remove('hud-expanded');
+          leftHudToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const bottomDockEl = document.getElementById('bottom-dock');
+    const qaTriggerPill = document.getElementById('qa-trigger-pill');
+    const qaInputEl = document.getElementById('house-qa-input');
+    if (bottomDockEl && qaTriggerPill) {
+      qaTriggerPill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bottomDockEl.classList.add('qa-open');
+        setTimeout(() => qaInputEl?.focus(), 30);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (bottomDockEl.classList.contains('qa-open') && !bottomDockEl.contains(e.target) && !(qaInputEl?.value || '').trim() && !document.getElementById('house-qa-answer')?.classList.contains('open')) {
+          bottomDockEl.classList.remove('qa-open');
+        }
+      });
+    }
+
+    document.getElementById('ctx-more-toggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const bar = document.getElementById('object-context-bar');
+      if (!bar) return;
+      const exp = bar.classList.toggle('ctx-expanded');
+      e.currentTarget.setAttribute('aria-expanded', String(exp));
+    });
+
     const hudMoreBtn = document.getElementById('btn-hud-more');
     const hudMoreMenu = document.getElementById('hud-more-menu');
     if (hudMoreBtn && hudMoreMenu) {
@@ -10639,11 +10725,14 @@
         restoreAllSceneRenderState();
       } else {
         setRealShaderPreset(realShaderPresetKey === 'basic' ? 'cinema' : realShaderPresetKey);
+        const rbp = document.getElementById('real-bar-presets');
+        const rbt = document.getElementById('real-bar-toggle');
+        if (rbp) rbp.style.display = 'none';
+        if (rbt) rbt.setAttribute('aria-expanded', 'false');
       }
       syncRealBarUI();
       syncBodyState();
       markDirty(10);
-      showToast(isReal ? '已启用实景浏览器着色器（天空散射 · 水光波纹 · 胶片级后处理）' : '已切换至【模型】标准视图');
     }
     window.setTopbarRenderMode = setTopbarRenderMode;
     document.getElementById('btn-mode-model')?.addEventListener('click', () => setTopbarRenderMode('model'));
@@ -14231,9 +14320,6 @@
     markDirty(14);
   </script>
 
-<!-- role guide entry + ?tab= deep link (added 2026-11-29) -->
-<a id="zj-guide-link" href="guide.html" title="按身份查看功能与用法" style="position:fixed;left:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#D4AF63;color:#111;font:600 13px/1 -apple-system,'PingFang SC',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>使用指南</a>
 <script>
 (function(){
   var q = new URLSearchParams(location.search), role = q.get('role'), tab = q.get('tab');

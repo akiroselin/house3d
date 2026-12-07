@@ -118,14 +118,14 @@
     }
     .btn-ghost:hover { background: var(--bg-hover); border-color: rgba(255,255,255,0.18); }
 
-    /* Workspace Split */
+    /* Workspace Split — Full-bleed Canvas by default; Inspector opens on click */
     .studio-body {
-      display: grid;
-      grid-template-columns: 1fr 340px;
+      position: relative;
+      display: block;
       min-height: 0; height: 100%;
     }
     .viewport-wrap {
-      position: relative; overflow: hidden;
+      position: relative; width: 100%; height: 100%; overflow: hidden;
       background: radial-gradient(circle at 50% 42%, #191D27 0%, #111318 76%);
     }
     #stage-3d, #stage-cad, #stage-plan {
@@ -192,17 +192,50 @@
     .vp-sep { width: 1px; height: 16px; background: var(--border-hairline); margin: 0 2px; }
 
     .vp-readout {
-      position: absolute; top: 16px; right: 16px; z-index: 10;
-      padding: 6px 11px; border-radius: var(--radius-sm);
-      background: rgba(22, 25, 34, 0.82); border: 1px solid var(--border-hairline);
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+      padding: 5px 11px; border-radius: var(--radius-pill);
+      background: rgba(22, 25, 34, 0.85); border: 1px solid var(--border-hairline);
       font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+      display: none;
     }
+    .vp-readout.show { display: block; }
 
-    /* Right Inspector */
+    /* Vertical Floating Right Rail (Only entry trigger when collapsed) */
+    #studio-rail {
+      position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+      z-index: 16; display: flex; flex-direction: column; gap: 6px;
+      padding: 6px; border-radius: 16px;
+      background: rgba(22, 25, 34, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease;
+    }
+    .rail-btn {
+      padding: 7px 11px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+      text-align: center; white-space: nowrap;
+    }
+    .rail-btn:hover { color: var(--text-primary); background: var(--bg-subtle); }
+    .rail-btn.active { background: var(--bg-card); color: var(--accent-hover); border-color: var(--border-brass); }
+
+    /* Right Inspector Slide-Over Drawer (Hidden by default) */
     .inspector {
+      position: fixed; top: 52px; right: 0; bottom: 0; width: min(320px, 92vw);
+      z-index: 18;
       display: flex; flex-direction: column; min-height: 0;
       background: var(--bg-panel); border-left: 1px solid var(--border-hairline);
+      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .inspector.open { transform: translateX(0); }
+    .insp-close {
+      padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle); color: var(--text-secondary); font-size: 14px; line-height: 1.3;
+    }
+    .insp-close:hover { color: var(--text-primary); }
+    .insp-price { display: none; }
+    .inspector.show-cost .insp-price { display: inline; }
     .insp-head {
       padding: 18px 20px 14px; border-bottom: 1px solid var(--border-hairline);
       display: flex; flex-direction: column; gap: 6px;
@@ -375,7 +408,18 @@
           <div class="mesh-list" id="mesh-list"></div>
         </div>
 
-        <div class="vp-readout" id="vp-readout">加载模型中…</div>
+        <div class="vp-readout show" id="vp-readout">加载中…</div>
+
+        <!-- Floating Right Rail (Click-to-Reveal Triggers) -->
+        <nav id="studio-rail" aria-label="编辑维度">
+          <button type="button" class="rail-btn" data-rail-pane="dims">尺寸</button>
+          <button type="button" class="rail-btn" data-rail-pane="mat">材质</button>
+          <button type="button" class="rail-btn" data-rail-pane="craft">工艺</button>
+          <button type="button" class="rail-btn" data-rail-pane="cost">造价</button>
+          <button type="button" class="rail-btn" data-rail-pane="art">艺术</button>
+          <button type="button" class="rail-btn" data-rail-pane="img">以图</button>
+          <button type="button" class="rail-btn" id="rail-plan-btn" style="display:none;">参数</button>
+        </nav>
 
         <!-- Bottom Bar: Zaowu View Modes -->
         <div class="vp-bottom-bar" id="bar-zaowu">
@@ -400,14 +444,17 @@
         </div>
       </section>
 
-      <!-- Right Inspector -->
-      <aside class="inspector" aria-label="造物参数面板">
+      <!-- Right Inspector Drawer (Collapsed until user clicks rail or object) -->
+      <aside class="inspector" id="studio-inspector" aria-label="造物参数面板">
         <!-- Zaowu Inspector -->
         <div id="insp-zaowu" style="display:flex;flex-direction:column;height:100%;min-height:0;">
           <div class="insp-head">
             <div class="insp-title-row">
               <div class="insp-name" id="insp-obj-name">加载中…</div>
-              <div class="insp-price" id="insp-obj-price">¥ 0</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div class="insp-price" id="insp-obj-price">¥ 0</div>
+                <button type="button" class="insp-close" id="btn-close-insp" aria-label="收起面板">×</button>
+              </div>
             </div>
             <div class="insp-sub" id="insp-obj-dims">0 × 0 × 0 mm</div>
           </div>
@@ -553,9 +600,12 @@
           <div class="insp-head">
             <div class="insp-title-row">
               <div class="insp-name" id="plan-title">1F 结构平面</div>
-              <div class="insp-price" id="plan-wall-count">0 墙体</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div class="insp-price" id="plan-wall-count" style="display:inline;">0 墙体</div>
+                <button type="button" class="insp-close" id="btn-close-insp-plan" aria-label="收起面板">×</button>
+              </div>
             </div>
-            <div class="insp-sub">50 mm 捕捉网格 · 编辑后可一键重建 3D</div>
+            <div class="insp-sub">50 mm 捕捉网格</div>
           </div>
           <div class="insp-scroll">
             <div class="price-card">
@@ -598,7 +648,7 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-    const BUILD_TAG = '20261206_opt121';
+    const BUILD_TAG = '20261206_opt123';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = { '2F': 3.55, '1F': 0.0, 'B1': -2.35, 'B2': -4.65 };
 
@@ -903,7 +953,8 @@
 
       document.getElementById('insp-obj-name').textContent = mesh.name || '未命名构件';
       document.getElementById('pick-mesh-label').textContent = mesh.name || '选择构件';
-      document.getElementById('vp-readout').textContent = `${state.floor} · ${mesh.name}`;
+      const roEl = document.getElementById('vp-readout');
+      if (roEl) roEl.classList.remove('show');
 
       syncDimInputs();
       applyDimsToTarget();
@@ -937,6 +988,7 @@
       document.querySelectorAll('.floor-btn').forEach(b => b.classList.toggle('active', b.dataset.floor === floorKey));
       document.getElementById('plan-title').textContent = `${floorKey} 结构平面`;
       document.getElementById('vp-readout').textContent = `加载 ${floorKey} 模型…`;
+      document.getElementById('vp-readout').classList.add('show');
 
       if (state.floorRoot) {
         scene.remove(state.floorRoot);
@@ -1220,7 +1272,11 @@
         pCtx.lineWidth = 6;
         pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
         const lenMm = Math.round(Math.hypot(planDrag.x2 - planDrag.x1, planDrag.z2 - planDrag.z1) * 1000);
-        document.getElementById('vp-readout').textContent = `新建墙体 ${lenMm} mm`;
+        const ro = document.getElementById('vp-readout');
+        ro.textContent = `新建墙体 ${lenMm} mm`;
+        ro.classList.add('show');
+      } else if (state.mode === 'plan') {
+        document.getElementById('vp-readout')?.classList.remove('show');
       }
     }
 
@@ -1371,6 +1427,22 @@
     }
 
     // --- UI Wiring ---
+    function setInspectorOpen(open, paneKey = null) {
+      const insp = document.getElementById('studio-inspector');
+      if (!insp) return;
+      insp.classList.toggle('open', Boolean(open));
+      document.getElementById('studio-rail').style.opacity = open ? '0' : '1';
+      document.getElementById('studio-rail').style.pointerEvents = open ? 'none' : 'auto';
+      if (paneKey && state.mode === 'zaowu') {
+        document.querySelectorAll('.dim-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === paneKey));
+        document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === `pane-${paneKey}`));
+        document.querySelectorAll('[data-rail-pane]').forEach(b => b.classList.toggle('active', b.dataset.railPane === paneKey && Boolean(open)));
+        insp.classList.toggle('show-cost', paneKey === 'cost');
+      } else if (!open) {
+        document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+      }
+    }
+
     function setMode(m) {
       state.mode = m;
       document.getElementById('mode-zaowu-btn').classList.toggle('active', m === 'zaowu');
@@ -1380,6 +1452,10 @@
       document.getElementById('vp-top-controls').style.display = m === 'zaowu' ? 'flex' : 'none';
       document.getElementById('insp-zaowu').style.display = m === 'zaowu' ? 'flex' : 'none';
       document.getElementById('insp-plan').style.display = m === 'plan' ? 'flex' : 'none';
+      document.querySelectorAll('[data-rail-pane]').forEach(b => b.style.display = m === 'zaowu' ? '' : 'none');
+      const rPlan = document.getElementById('rail-plan-btn');
+      if (rPlan) rPlan.style.display = m === 'plan' ? '' : 'none';
+      setInspectorOpen(false);
       document.getElementById('stage-cad').classList.toggle('active', m === 'zaowu' && state.viewMode === 'cad');
       document.getElementById('stage-plan').classList.toggle('active', m === 'plan' && !state.planShow3d);
       state.planPreviewGroup.visible = m === 'plan' && state.planShow3d;
@@ -1387,6 +1463,13 @@
       if (m === 'plan') drawPlanCanvas();
       else if (state.targetMesh) focusCameraOnObject(state.replacementMesh || state.targetMesh);
     }
+
+    document.querySelectorAll('[data-rail-pane]').forEach(btn => {
+      btn.onclick = () => setInspectorOpen(true, btn.dataset.railPane);
+    });
+    document.getElementById('rail-plan-btn').onclick = () => setInspectorOpen(true);
+    document.getElementById('btn-close-insp').onclick = () => setInspectorOpen(false);
+    document.getElementById('btn-close-insp-plan').onclick = () => setInspectorOpen(false);
 
     document.getElementById('mode-zaowu-btn').onclick = () => setMode('zaowu');
     document.getElementById('mode-plan-btn').onclick = () => setMode('plan');
@@ -1418,12 +1501,23 @@
 
     // 6-tab switching
     document.querySelectorAll('.dim-tab').forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll('.dim-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(`pane-${tab.dataset.pane}`).classList.add('active');
-      };
+      tab.onclick = () => setInspectorOpen(true, tab.dataset.pane);
+    });
+
+    // Click on focused 3D object opens Dimensions drawer cleanly
+    const raycaster3d = new THREE.Raycaster();
+    let ptrDownXY = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => { ptrDownXY = [e.clientX, e.clientY]; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!ptrDownXY || state.mode !== 'zaowu' || Math.hypot(e.clientX - ptrDownXY[0], e.clientY - ptrDownXY[1]) > 5) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster3d.setFromCamera(ndc, camera);
+      const activeObj = state.replacementMesh || state.targetMesh;
+      if (activeObj && raycaster3d.intersectObject(activeObj, true).length) {
+        const insp = document.getElementById('studio-inspector');
+        if (insp && !insp.classList.contains('open')) setInspectorOpen(true, 'dims');
+      }
     });
 
     // View Modes (实景 / 线条 / CAD)
