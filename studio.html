@@ -108,8 +108,16 @@
     #stage-cad, #stage-plan { display: none; }
     #stage-cad.active, #stage-plan.active { display: block; }
     #stage-cad { background: #12151D; padding: 66px 28px 230px; overflow: auto; }
-    #stage-plan { background: #10131A; }
+    #stage-plan { background: #0D1017; }
+    /* 2D/3D Split-Screen Live Sync Layout (house-plan-designer / Blueprint3D pattern) */
+    .viewport-wrap.plan-split #stage-plan {
+      display: block; right: 50%; width: 50%; border-right: 1px solid var(--border-brass); z-index: 6;
+    }
+    .viewport-wrap.plan-split #stage-3d {
+      left: 50%; width: 50%;
+    }
     #plan-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .vp-tab:disabled { opacity: 0.35; cursor: not-allowed; }
 
     /* Top Canvas Bars */
     .vp-top-left {
@@ -386,6 +394,12 @@
           <button type="button" class="vp-tab" id="btn-export-obj-dxf">导出 DXF</button>
         </div>
 
+        <div class="vp-top-right" id="bar-plan-views" style="display:none;">
+          <button type="button" class="vp-tab" data-plan-view="2d">2D 平面</button>
+          <button type="button" class="vp-tab active" data-plan-view="split">分屏联动</button>
+          <button type="button" class="vp-tab" data-plan-view="3d">3D 预览</button>
+        </div>
+
         <div class="mesh-picker-pop" id="mesh-picker-pop">
           <input type="text" class="mesh-search" id="mesh-search" placeholder="搜索构件名称…" />
           <div class="mesh-list" id="mesh-list"></div>
@@ -509,14 +523,16 @@
 
         <!-- Bottom Bar: Plan Editor Tools (only in mode=plan) -->
         <div class="vp-bottom-bar" id="bar-plan" style="display:none;">
-          <button type="button" class="vp-tab active" data-tool="select">选择</button>
-          <button type="button" class="vp-tab" data-tool="wall">画墙</button>
-          <button type="button" class="vp-tab" data-tool="door">开门洞</button>
+          <button type="button" class="vp-tab" data-tool="select">选择</button>
+          <button type="button" class="vp-tab active" data-tool="wall">画墙</button>
+          <button type="button" class="vp-tab" data-tool="door">门洞</button>
+          <button type="button" class="vp-tab" data-tool="window">窗洞</button>
           <button type="button" class="vp-tab" data-tool="erase">橡皮</button>
-          <button type="button" class="vp-tab" id="plan-undo-btn">撤销</button>
           <span class="vp-sep"></span>
-          <button type="button" class="vp-tab" id="plan-toggle-3d-btn">3D 预览</button>
-          <button type="button" class="vp-tab" id="plan-rebuild-btn">重建 3D</button>
+          <button type="button" class="vp-tab" id="plan-undo-btn" disabled>撤销</button>
+          <button type="button" class="vp-tab" id="plan-redo-btn" disabled>重做</button>
+          <button type="button" class="vp-tab" id="plan-reset-btn">复原</button>
+          <span class="vp-sep"></span>
           <button type="button" class="vp-tab" id="plan-dxf-btn">导出 DXF</button>
         </div>
 
@@ -539,7 +555,8 @@
           <div class="insp-scroll">
             <div class="price-card">
               <div class="price-row"><span>新建墙体长度</span><strong id="plan-total-len">0.00 m</strong></div>
-              <div class="price-row"><span>门洞开口数量</span><strong id="plan-door-cnt">0 处</strong></div>
+              <div class="price-row"><span>门窗开口数量</span><strong id="plan-door-cnt">0 处</strong></div>
+              <div class="price-row"><span>拆除已有墙体</span><strong id="plan-demo-cnt">0 段</strong></div>
             </div>
             <label class="z-dim-box">墙体厚度
               <select class="sel-input" id="plan-wall-thick">
@@ -574,9 +591,10 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt125';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt126';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt126';
 
-    const BUILD_TAG = '20261206_opt125';
+    const BUILD_TAG = '20261206_opt126';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -617,9 +635,7 @@
       craft: { edge: '极简平口', edgeMult: 1.0, seam: '免拉手反弹', seamAdd: 380, hw: '进口阻尼', hwAdd: 960 },
       art: { preset: 'song', voidPct: 35, warm: 4000 },
       uploadedImageData: null,
-      planTool: 'select',
-      planWalls: [],
-      planFootprints: [],
+      planLayout: window.innerWidth >= 860 ? 'split' : '2d',
       planPreviewGroup: new THREE.Group(),
     };
 
@@ -950,12 +966,15 @@
       });
 
       state.editableMeshes = candidates.length ? candidates : allMeshes;
-      state.planFootprints = footprints;
 
       const store = readStore();
-      state.planWalls = Array.isArray(store.planEdits[floorKey]) ? store.planEdits[floorKey] : [];
-      renderPlanStats();
-      drawPlanCanvas();
+      const savedPlan = Array.isArray(store.planEdits[floorKey]) ? store.planEdits[floorKey] : [];
+      planEditor.setFloor(floorKey, state.floorRoot, savedPlan);
+      if (state.mode === 'plan') {
+        planEditor.setCeilingsVisibleForPlan(true);
+        planEditor.syncPlan3D();
+        planEditor.focusCamera(camera, controls);
+      }
 
       let chosen = null;
       if (state.requestedMesh) {
@@ -1050,112 +1069,67 @@
       showToast('R12 DXF 已导出');
     }
 
-    // --- 2D Structural Plan Canvas ---
+    // --- Interactive 2D <-> 3D Structural Floorplan Engine ---
     const planCanvas = document.getElementById('plan-canvas');
-    const pCtx = planCanvas.getContext('2d');
-    const planCam = { cx: 0, cz: 0, pxPerM: 42 };
-    let planDrag = null;
-
-    function worldToScreen(wx, wz) {
-      return { x: planCanvas.width / 2 + (wx - planCam.cx) * planCam.pxPerM, y: planCanvas.height / 2 + (wz - planCam.cz) * planCam.pxPerM };
-    }
-    function screenToWorld(sx, sy) {
-      const rect = planCanvas.getBoundingClientRect();
-      const wx = planCam.cx + (sx - rect.left - rect.width / 2) / planCam.pxPerM;
-      const wz = planCam.cz + (sy - rect.top - rect.height / 2) / planCam.pxPerM;
-      return { x: Math.round(wx * 20) / 20, z: Math.round(wz * 20) / 20 };
-    }
+    const planEditor = new Plan2DEditor({
+      canvas: planCanvas,
+      previewGroup: state.planPreviewGroup,
+      floorZMap: FLOOR_Y,
+      onStatus: (msg) => {
+        const ro = document.getElementById('vp-readout');
+        if (!ro) return;
+        if (state.mode === 'plan' && msg) { ro.textContent = msg; ro.classList.add('show'); }
+        else ro.classList.remove('show');
+      },
+      onStateChange: (stats) => {
+        document.getElementById('plan-wall-count').textContent = `${stats.wallCount} 新增`;
+        document.getElementById('plan-total-len').textContent = `${stats.totalLenM.toFixed(2)} m`;
+        document.getElementById('plan-door-cnt').textContent = `${stats.openingCount} 处`;
+        const demoEl = document.getElementById('plan-demo-cnt');
+        if (demoEl) demoEl.textContent = `${stats.demoCount} 段`;
+        const undoBtn = document.getElementById('plan-undo-btn');
+        const redoBtn = document.getElementById('plan-redo-btn');
+        if (undoBtn) undoBtn.disabled = !stats.canUndo;
+        if (redoBtn) redoBtn.disabled = !stats.canRedo;
+        const store = readStore();
+        store.planEdits[state.floor] = planEditor.getPersistableEdits();
+        writeStore(store);
+      },
+    });
 
     function drawPlanCanvas() {
-      const rect = planCanvas.parentElement.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      planCanvas.width = rect.width; planCanvas.height = rect.height;
-      pCtx.fillStyle = '#10131A'; pCtx.fillRect(0, 0, planCanvas.width, planCanvas.height);
-      const stepPx = planCam.pxPerM, offX = ((-planCam.cx) * planCam.pxPerM + planCanvas.width / 2) % stepPx, offY = ((-planCam.cz) * planCam.pxPerM + planCanvas.height / 2) % stepPx;
-      pCtx.strokeStyle = 'rgba(255,255,255,0.045)'; pCtx.lineWidth = 1; pCtx.beginPath();
-      for (let x = offX; x < planCanvas.width; x += stepPx) { pCtx.moveTo(x, 0); pCtx.lineTo(x, planCanvas.height); }
-      for (let y = offY; y < planCanvas.height; y += stepPx) { pCtx.moveTo(0, y); pCtx.lineTo(planCanvas.width, y); }
-      pCtx.stroke();
-
-      pCtx.fillStyle = 'rgba(148, 163, 184, 0.10)'; pCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      for (const fp of state.planFootprints) {
-        const p1 = worldToScreen(fp.minX, fp.minZ), p2 = worldToScreen(fp.maxX, fp.maxZ);
-        pCtx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y); pCtx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-      }
-      for (const w of state.planWalls) {
-        const a = worldToScreen(w.x1, w.z1), b = worldToScreen(w.x2, w.z2);
-        const thickPx = Math.max(4, (w.thickMm / 1000) * planCam.pxPerM);
-        pCtx.strokeStyle = '#C8A96E'; pCtx.lineWidth = thickPx; pCtx.lineCap = 'square';
-        pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
-        for (const dr of (w.doors || [])) {
-          const mx = a.x + (b.x - a.x) * dr.t, my = a.y + (b.y - a.y) * dr.t;
-          pCtx.fillStyle = '#38BDF8'; pCtx.beginPath(); pCtx.arc(mx, my, Math.max(5, thickPx * 0.7), 0, Math.PI * 2); pCtx.fill();
-        }
-        const lenMm = Math.round(Math.hypot(w.x2 - w.x1, w.z2 - w.z1) * 1000);
-        pCtx.fillStyle = '#F2F1ED'; pCtx.font = '11px JetBrains Mono, monospace';
-        pCtx.fillText(`${lenMm}mm`, (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 - 6);
-      }
-      if (planDrag && state.planTool === 'wall') {
-        const a = worldToScreen(planDrag.x1, planDrag.z1), b = worldToScreen(planDrag.x2, planDrag.z2);
-        pCtx.strokeStyle = '#FDE68A'; pCtx.lineWidth = 6; pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
-        const ro = document.getElementById('vp-readout');
-        ro.textContent = `新建墙体 ${Math.round(Math.hypot(planDrag.x2 - planDrag.x1, planDrag.z2 - planDrag.z1) * 1000)} mm`;
-        ro.classList.add('show');
-      } else if (state.mode === 'plan') {
-        document.getElementById('vp-readout')?.classList.remove('show');
-      }
+      planEditor.draw();
     }
 
-    function renderPlanStats() {
-      let totalM = 0, doors = 0;
-      for (const w of state.planWalls) { totalM += Math.hypot(w.x2 - w.x1, w.z2 - w.z1); doors += (w.doors || []).length; }
-      document.getElementById('plan-wall-count').textContent = `${state.planWalls.length} 墙体`;
-      document.getElementById('plan-total-len').textContent = `${totalM.toFixed(2)} m`;
-      document.getElementById('plan-door-cnt').textContent = `${doors} 处`;
+    function applyPlanLayout() {
+      const vpWrap = document.querySelector('.viewport-wrap');
+      const stPlan = document.getElementById('stage-plan');
+      const isPlan = state.mode === 'plan';
+      vpWrap.classList.toggle('plan-split', isPlan && state.planLayout === 'split');
+      stPlan.classList.toggle('active', isPlan && (state.planLayout === '2d' || state.planLayout === 'split'));
+      document.querySelectorAll('#bar-plan-views [data-plan-view]').forEach(b => {
+        b.classList.toggle('active', b.dataset.planView === state.planLayout);
+      });
+      state.planPreviewGroup.visible = isPlan && state.planLayout !== '2d';
+      const w = stage3d.clientWidth || 800, h = stage3d.clientHeight || 600;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+      planEditor.fitView();
+      planEditor.draw();
     }
 
-    async function rebuildPlan3D() {
-      while (state.planPreviewGroup.children.length) {
-        const c = state.planPreviewGroup.children.pop();
-        if (c.geometry) c.geometry.dispose();
-        if (c.material) c.material.dispose();
+    function rebuildPlan3D() {
+      planEditor.syncPlan3D();
+      if (state.planLayout === '2d') {
+        state.planLayout = window.innerWidth >= 860 ? 'split' : '3d';
+        applyPlanLayout();
       }
-      const baseY = FLOOR_Y[state.floor] ?? 0;
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xD8D4CC, roughness: 0.82, metalness: 0.04 });
-      for (const w of state.planWalls) {
-        const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
-        if (len < 0.05) continue;
-        const thick = (w.thickMm || 200) / 1000, h = (w.heightMm || 2800) / 1000;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, thick), wallMat);
-        mesh.position.set((w.x1 + w.x2) / 2, baseY + h / 2, (w.z1 + w.z2) / 2);
-        mesh.rotation.y = -Math.atan2(w.z2 - w.z1, w.x2 - w.x1);
-        mesh.castShadow = true; mesh.receiveShadow = true;
-        state.planPreviewGroup.add(mesh);
-      }
-      if (state.planWalls.length) {
-        try {
-          const { exportMesh, wasm } = await getForma();
-          const w0 = state.planWalls[0];
-          const len = Math.max(0.5, Math.hypot(w0.x2 - w0.x1, w0.z2 - w0.z1));
-          await exportMesh(`wall(${len.toFixed(2)}, ${((w0.thickMm||200)/1000).toFixed(2)}, ${((w0.heightMm||2800)/1000).toFixed(2)})`, 'glb', { wasm, scene: true });
-        } catch {}
-      }
-      const store = readStore(); store.planEdits[state.floor] = state.planWalls; writeStore(store);
-      state.planShow3d = true;
-      document.getElementById('stage-plan').classList.remove('active');
-      document.getElementById('plan-toggle-3d-btn').textContent = '2D 平面';
-      state.planPreviewGroup.visible = true;
-      showToast(`已重建 ${state.floor} 结构 3D`);
+      planEditor.focusCamera(camera, controls);
+      showToast(`已实时重建 ${state.floor} 结构 3D`);
     }
 
     function exportPlanDxf() {
-      const lines = [];
-      for (const fp of state.planFootprints) {
-        const x1 = fp.minX * 1000, y1 = fp.minZ * 1000, x2 = fp.maxX * 1000, y2 = fp.maxZ * 1000;
-        lines.push({ layer: 'A-WALL', x1, y1, x2, y2: y1 }, { layer: 'A-WALL', x1: x2, y1, x2, y2 }, { layer: 'A-WALL', x1: x2, y1: y2, x2: x1, y2 }, { layer: 'A-WALL', x1, y1: y2, x2: x1, y2: y1 });
-      }
-      for (const w of state.planWalls) lines.push({ layer: 'A-WALL', x1: w.x1 * 1000, y1: w.z1 * 1000, x2: w.x2 * 1000, y2: w.z2 * 1000 });
-      downloadText(`${state.floor}_Plan_Edit_R12.dxf`, buildR12Dxf(lines, [{ x: 0, y: 4000, h: 180, txt: `${state.floor} FLOOR PLAN (MM)` }]));
+      const { lines, texts } = planEditor.getDxfEntities();
+      downloadText(`${state.floor}_Plan_Edit_R12.dxf`, buildR12Dxf(lines, texts));
       showToast(`${state.floor} 平面 DXF 已导出`);
     }
 
@@ -1250,16 +1224,23 @@
       document.getElementById('mode-plan-btn').classList.toggle('active', m === 'plan');
       document.getElementById('zaowu-deck-wrap').style.display = m === 'zaowu' ? 'flex' : 'none';
       document.getElementById('bar-zaowu').style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      document.getElementById('bar-plan-views').style.display = m === 'plan' ? 'inline-flex' : 'none';
       document.getElementById('vp-top-controls').style.display = m === 'zaowu' ? 'flex' : 'none';
       document.getElementById('bar-plan').style.display = m === 'plan' ? 'inline-flex' : 'none';
       document.getElementById('rail-plan-btn').style.display = m === 'plan' ? 'block' : 'none';
       setPlanInspectorOpen(false);
       document.getElementById('stage-cad').classList.toggle('active', m === 'zaowu' && state.viewMode === 'cad');
-      document.getElementById('stage-plan').classList.toggle('active', m === 'plan' && !state.planShow3d);
-      state.planPreviewGroup.visible = m === 'plan' && state.planShow3d;
+      planEditor.setCeilingsVisibleForPlan(m === 'plan');
+      applyPlanLayout();
       applyContextDimming();
-      if (m === 'plan') drawPlanCanvas();
-      else if (state.targetMesh) focusCameraOnObject(state.replacementMesh || state.targetMesh);
+      if (m === 'plan') {
+        planEditor.syncPlan3D();
+        planEditor.focusCamera(camera, controls);
+        planEditor.setTool(planEditor.tool);
+      } else {
+        document.getElementById('vp-readout')?.classList.remove('show');
+        if (state.targetMesh) focusCameraOnObject(state.replacementMesh || state.targetMesh);
+      }
     }
 
     document.getElementById('mode-zaowu-btn').onclick = () => setMode('zaowu');
@@ -1419,72 +1400,45 @@
     document.getElementById('btn-pick-mesh').onclick = () => document.getElementById('mesh-picker-pop').classList.toggle('open');
     document.getElementById('mesh-search').oninput = (e) => renderMeshPickerList(e.target.value);
 
-    // Plan Canvas Events
+    // Plan Controls & Shortcuts (0 LLM, instant 2D<->3D live sync)
     document.querySelectorAll('#bar-plan [data-tool]').forEach(btn => {
       btn.onclick = () => {
-        state.planTool = btn.dataset.tool;
         document.querySelectorAll('#bar-plan [data-tool]').forEach(b => b.classList.toggle('active', b === btn));
+        planEditor.setTool(btn.dataset.tool);
       };
     });
-    planCanvas.onmousedown = (e) => {
-      const pt = screenToWorld(e.clientX, e.clientY);
-      if (state.planTool === 'wall') planDrag = { x1: pt.x, z1: pt.z, x2: pt.x, z2: pt.z };
-      else if (state.planTool === 'door') {
-        for (const w of state.planWalls) {
-          if (Math.hypot(pt.x - (w.x1 + w.x2) / 2, pt.z - (w.z1 + w.z2) / 2) < 1.2) {
-            w.doors = w.doors || []; w.doors.push({ t: 0.5, wMm: 900 }); break;
-          }
-        }
-        renderPlanStats(); drawPlanCanvas();
-      } else if (state.planTool === 'erase' && state.planWalls.length) {
-        state.planWalls.pop(); renderPlanStats(); drawPlanCanvas();
-      } else if (state.planTool === 'select') {
-        planDrag = { pan: true, sx: e.clientX, sy: e.clientY, cx0: planCam.cx, cz0: planCam.cz };
-      }
-    };
-    window.addEventListener('mousemove', (e) => {
-      if (!planDrag) return;
-      if (planDrag.pan) {
-        planCam.cx = planDrag.cx0 - (e.clientX - planDrag.sx) / planCam.pxPerM;
-        planCam.cz = planDrag.cz0 - (e.clientY - planDrag.sy) / planCam.pxPerM;
-        drawPlanCanvas();
-      } else {
-        const pt = screenToWorld(e.clientX, e.clientY);
-        if (e.shiftKey) { if (Math.abs(pt.x - planDrag.x1) >= Math.abs(pt.z - planDrag.z1)) pt.z = planDrag.z1; else pt.x = planDrag.x1; }
-        planDrag.x2 = pt.x; planDrag.z2 = pt.z; drawPlanCanvas();
-      }
+    document.querySelectorAll('#bar-plan-views [data-plan-view]').forEach(btn => {
+      btn.onclick = () => {
+        state.planLayout = btn.dataset.planView;
+        applyPlanLayout();
+        if (state.planLayout !== '2d') planEditor.focusCamera(camera, controls);
+      };
     });
-    window.addEventListener('mouseup', () => {
-      if (!planDrag) return;
-      if (!planDrag.pan && Math.hypot(planDrag.x2 - planDrag.x1, planDrag.z2 - planDrag.z1) >= 0.15) {
-        state.planWalls.push({
-          x1: planDrag.x1, z1: planDrag.z1, x2: planDrag.x2, z2: planDrag.z2,
-          thickMm: parseInt(document.getElementById('plan-wall-thick').value, 10) || 200,
-          heightMm: parseInt(document.getElementById('plan-wall-height').value, 10) || 2800,
-          doors: [],
-        });
-        renderPlanStats();
-      }
-      planDrag = null; drawPlanCanvas();
+    document.getElementById('plan-wall-thick')?.addEventListener('change', (e) => {
+      planEditor.wallThickMm = parseInt(e.target.value, 10) || 200;
     });
-    planCanvas.onwheel = (e) => {
-      e.preventDefault();
-      planCam.pxPerM = Math.max(12, Math.min(120, planCam.pxPerM * (e.deltaY > 0 ? 0.9 : 1.1)));
-      drawPlanCanvas();
+    document.getElementById('plan-wall-height')?.addEventListener('change', (e) => {
+      planEditor.wallHeightMm = parseInt(e.target.value, 10) || 2800;
+    });
+    document.getElementById('plan-undo-btn').onclick = () => planEditor.undo();
+    document.getElementById('plan-redo-btn').onclick = () => planEditor.redo();
+    document.getElementById('plan-reset-btn').onclick = () => {
+      planEditor.resetAll();
+      showToast('已复原为原楼层结构墙体');
     };
-    document.getElementById('plan-undo-btn').onclick = () => { state.planWalls.pop(); renderPlanStats(); drawPlanCanvas(); };
-    document.getElementById('plan-toggle-3d-btn').onclick = () => {
-      state.planShow3d = !state.planShow3d;
-      document.getElementById('stage-plan').classList.toggle('active', !state.planShow3d);
-      document.getElementById('plan-toggle-3d-btn').textContent = state.planShow3d ? '2D 平面' : '3D 预览';
-      state.planPreviewGroup.visible = state.planShow3d;
-      applyContextDimming();
-    };
-    document.getElementById('plan-rebuild-btn').onclick = rebuildPlan3D;
     document.getElementById('insp-plan-rebuild').onclick = rebuildPlan3D;
     document.getElementById('plan-dxf-btn').onclick = exportPlanDxf;
     document.getElementById('insp-plan-dxf').onclick = exportPlanDxf;
-    document.getElementById('insp-plan-clear').onclick = () => { state.planWalls = []; renderPlanStats(); drawPlanCanvas(); };
+    document.getElementById('insp-plan-clear').onclick = () => planEditor.resetAll();
+
+    window.addEventListener('keydown', (e) => {
+      if (state.mode !== 'plan') return;
+      const meta = e.metaKey || e.ctrlKey;
+      if (!meta || e.key.toLowerCase() !== 'z') return;
+      e.preventDefault();
+      if (e.shiftKey) planEditor.redo();
+      else planEditor.undo();
+    });
 
     // Apply back to main index.html & Export ReTrace Q3 Patch JSON (Gap B)
     function persistCurrentState() {
@@ -1507,7 +1461,7 @@
           updatedAt: Date.now(),
         };
       }
-      store.planEdits[state.floor] = state.planWalls;
+      store.planEdits[state.floor] = planEditor.getPersistableEdits();
       writeStore(store);
       return store;
     }
@@ -1539,7 +1493,8 @@
 
     window.addEventListener('resize', () => {
       const w = stage3d.clientWidth || 800, h = stage3d.clientHeight || 600;
-      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); drawPlanCanvas();
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+      planEditor.draw();
     });
     function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
     animate();
