@@ -144,6 +144,20 @@
       border-radius: var(--radius-md); box-shadow: 0 20px 48px rgba(0,0,0,0.55); overflow: hidden;
     }
     .mesh-picker-pop.open { display: flex; }
+    #sop-audit-pop {
+      position: absolute; top: 52px; left: 16px; z-index: 22;
+      width: min(360px, 90vw); display: none; flex-direction: column; gap: 7px; padding: 12px 14px;
+      background: var(--bg-panel); border: 1px solid var(--border-brass);
+      border-radius: var(--radius-md); box-shadow: 0 20px 48px rgba(0,0,0,0.62);
+    }
+    #sop-audit-pop.open { display: flex; }
+    .sop-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; flex-shrink: 0; }
+    .sop-dot.warn { background: #FBBF24; }
+    .sop-dot.fail { background: #F87171; }
+    .sop-row { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline); }
+    .sop-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .sop-gate-hdr { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-primary); }
+    .sop-gate-msg { color: var(--text-secondary); padding-left: 13px; line-height: 1.4; }
     .mesh-search {
       padding: 9px 12px; border: none; border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-canvas); color: var(--text-primary); font-size: 12px; outline: none;
@@ -339,6 +353,7 @@
           <button type="button" class="floor-btn" data-floor="B1">B1</button>
           <button type="button" class="floor-btn" data-floor="B2">B2</button>
         </div>
+        <button type="button" class="btn-ghost" id="btn-export-patch" title="导出供本地 ReTrace 同步回主源码/DXF 的补丁包">同步包</button>
         <button type="button" class="btn-brass" id="btn-apply-main">应用回主场景</button>
       </div>
     </header>
@@ -356,6 +371,11 @@
             <span>▾</span>
           </button>
           <button type="button" class="vp-pill active" id="btn-toggle-context">空间背景</button>
+          <button type="button" class="vp-pill" id="sop-gate-pill" aria-expanded="false">
+            <span class="sop-dot" id="sop-dot"></span>
+            <span id="sop-summary">SOP 通过</span>
+            <span>▾</span>
+          </button>
         </div>
 
         <div class="vp-top-right" id="bar-zaowu">
@@ -370,6 +390,7 @@
           <input type="text" class="mesh-search" id="mesh-search" placeholder="搜索构件名称…" />
           <div class="mesh-list" id="mesh-list"></div>
         </div>
+        <div id="sop-audit-pop" role="dialog" aria-label="SOP 实时核验"></div>
 
         <div class="vp-readout show" id="vp-readout">加载中…</div>
 
@@ -394,6 +415,7 @@
                 <button type="button" class="z-chip" data-dim-preset="w_10">宽-10%</button>
                 <button type="button" class="z-chip" data-dim-preset="thin350">薄柜350</button>
                 <button type="button" class="z-chip" data-dim-preset="tall2700">通顶2700</button>
+                <button type="button" class="z-chip" id="btn-modular-rebuild" style="border-color:rgba(200,169,110,0.45);color:var(--accent-hover);">分件重构</button>
               </div>
               <div class="z-card-sub" id="insp-obj-dims">0 × 0 × 0 mm</div>
             </section>
@@ -552,10 +574,11 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt125';
 
-    const BUILD_TAG = '20261206_opt124';
+    const BUILD_TAG = '20261206_opt125';
     const STORAGE_KEY = 'house4d_live_edits_v1';
-    const FLOOR_Y = { '2F': 3.55, '1F': 0.0, 'B1': -2.35, 'B2': -4.65 };
+    const FLOOR_Y = FLOOR_ZBASE;
 
     const SWATCHES = [
       { name: '胡桃木', hex: '#5C4033', rough: 0.56, metal: 0.04, rate: 1680 },
@@ -586,6 +609,7 @@
       targetMesh: null,
       wireOverlay: null,
       replacementMesh: null,
+      lastAudit: null,
       origMatMap: new WeakMap(),
       targetOrig: null,
       dims: { w: 1200, d: 450, h: 2400 },
@@ -681,16 +705,20 @@
     }
 
     function clearWireOverlay() {
-      if (state.wireOverlay && state.wireOverlay.parent) {
-        state.wireOverlay.parent.remove(state.wireOverlay);
-        state.wireOverlay.geometry.dispose();
-        state.wireOverlay.material.dispose();
+      if (state.wireOverlay && state.wireOverlay.length) {
+        for (const seg of state.wireOverlay) {
+          if (seg.parent) seg.parent.remove(seg);
+          seg.geometry.dispose();
+          seg.material.dispose();
+        }
       }
-      state.wireOverlay = null;
+      state.wireOverlay = [];
     }
 
     function applyTargetMaterialToMesh(mesh) {
       if (!mesh) return;
+      if (mesh.userData?.sopRole === 'toekick' || mesh.userData?.sopRole === 'led') return;
+      if (mesh.userData?.sopRole === 'trim' || mesh.userData?.sopRole === 'handle') return;
       mesh.material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(state.mat.hex),
         roughness: state.mat.rough,
@@ -707,12 +735,15 @@
         color: 0x161922, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       }));
 
+      const replSet = new Set();
+      if (state.replacementMesh) state.replacementMesh.traverse(n => { if (n.isMesh) replSet.add(n); });
+
       state.floorRoot.traverse((ch) => {
         if (!ch.isMesh) return;
         if (!state.origMatMap.has(ch)) {
           state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
         }
-        const isTarget = ch === state.targetMesh || ch === state.replacementMesh;
+        const isTarget = ch === state.targetMesh || replSet.has(ch);
         if (isTarget) {
           ch.visible = !(state.replacementMesh && ch === state.targetMesh);
           if (state.viewMode === 'lines') ch.material = lineFillMat;
@@ -726,11 +757,37 @@
       clearWireOverlay();
       const activeObj = state.replacementMesh || state.targetMesh;
       if (state.mode === 'zaowu' && activeObj && state.viewMode === 'lines') {
-        const edges = new THREE.EdgesGeometry(activeObj.geometry, 24);
         const lineMat = new THREE.LineBasicMaterial({ color: 0xE6CFA0, transparent: true, opacity: 0.92 });
-        const seg = new THREE.LineSegments(edges, lineMat);
-        activeObj.add(seg);
-        state.wireOverlay = seg;
+        activeObj.traverse((ch) => {
+          if (!ch.isMesh) return;
+          const edges = new THREE.EdgesGeometry(ch.geometry, 24);
+          const seg = new THREE.LineSegments(edges, lineMat.clone());
+          ch.add(seg);
+          state.wireOverlay.push(seg);
+        });
+      }
+    }
+
+    function runLiveSopAudit() {
+      const activeObj = state.replacementMesh || state.targetMesh;
+      let partCount = 0;
+      if (activeObj) activeObj.traverse(n => { if (n.isMesh) partCount += 1; });
+      const res = auditComponentSOP({
+        floor: state.floor,
+        targetObj: activeObj,
+        floorRoot: state.floorRoot,
+        dimsMm: state.dims,
+        partCount,
+      });
+      state.lastAudit = res;
+      const dot = document.getElementById('sop-dot');
+      const sum = document.getElementById('sop-summary');
+      const pop = document.getElementById('sop-audit-pop');
+      if (dot) dot.className = 'sop-dot' + (res.status === 'fail' ? ' fail' : res.status === 'warn' ? ' warn' : '');
+      if (sum) sum.textContent = res.summary;
+      if (pop) {
+        pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--accent-hover);"><span>SOP 确定性体检 (0 LLM)</span><span style="color:var(--text-muted);font-family:var(--font-mono);">${res.checks.length} 项</span></div>`
+          + res.checks.map(c => `<div class="sop-row"><div class="sop-gate-hdr"><span class="sop-dot ${c.level === 'fail' ? 'fail' : c.level === 'warn' ? 'warn' : ''}"></span><span>${c.gate}</span></div><div class="sop-gate-msg">${c.msg}</div></div>`).join('');
       }
     }
 
@@ -777,6 +834,10 @@
     function applyDimsToTarget() {
       const active = state.replacementMesh || state.targetMesh;
       if (!active || !state.targetOrig) return;
+      if (state.replacementMesh) {
+        buildModularReplacement(false);
+        return;
+      }
       const sx = state.dims.w / Math.max(1, state.targetOrig.w);
       const sy = state.dims.h / Math.max(1, state.targetOrig.h);
       const sz = state.dims.d / Math.max(1, state.targetOrig.d);
@@ -785,6 +846,7 @@
       recalcPricing();
       if (state.viewMode === 'cad') renderCadViewsSvg();
       if (state.viewMode === 'lines') applyContextDimming();
+      runLiveSopAudit();
     }
 
     function selectTargetMesh(mesh) {
@@ -1122,10 +1184,44 @@
       });
     }
 
+    function buildModularReplacement(showNotice = true) {
+      if (!state.targetOrig || !state.targetMesh) return;
+      const note = document.getElementById('img-prompt').value.trim();
+      const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex, '#5C4033'], aspect: state.dims.w / Math.max(1, state.dims.h) };
+      if (state.replacementMesh && state.replacementMesh.parent) state.replacementMesh.parent.remove(state.replacementMesh);
+
+      const grp = buildModularMillworkGroup({
+        baseName: state.targetMesh.name,
+        wMm: state.dims.w,
+        dMm: state.dims.d,
+        hMm: state.dims.h,
+        primaryHex: state.mat.hex,
+        accentHex: info.topColors?.[1] || '#5C4033',
+        rough: state.mat.rough,
+        metal: state.mat.metal,
+        craft: state.craft,
+        note,
+        artPreset: state.art.preset,
+        center: state.targetOrig.center,
+        minY: state.targetOrig.minY,
+      });
+      state.targetMesh.parent.add(grp);
+      state.replacementMesh = grp;
+      document.getElementById('btn-img-restore').style.display = '';
+      applyContextDimming();
+      recalcPricing();
+      if (state.viewMode === 'cad') renderCadViewsSvg();
+      runLiveSopAudit();
+      if (showNotice) {
+        focusCameraOnObject(grp);
+        showToast('已按 L3 规范生成分件模块（门板/抽屉/踢脚线/拉手）');
+      }
+    }
+
     async function rebuildFromImage() {
       if (!state.targetOrig) return;
       const note = document.getElementById('img-prompt').value.trim();
-      const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex], aspect: state.dims.w / Math.max(1, state.dims.h) };
+      const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex, '#5C4033'], aspect: state.dims.w / Math.max(1, state.dims.h) };
       state.mat.hex = info.avgHex;
       if (/亮|烤漆|金属|铜/.test(note)) { state.mat.rough = 0.25; state.mat.metal = 0.55; }
       else { state.mat.rough = 0.62; state.mat.metal = 0.06; }
@@ -1140,22 +1236,7 @@
         await exportMesh(`cabinet(${wM.toFixed(2)}, ${dM.toFixed(2)}, ${hM.toFixed(2)})`, 'glb', { wasm, scene: true });
       } catch {}
 
-      if (state.replacementMesh && state.replacementMesh.parent) state.replacementMesh.parent.remove(state.replacementMesh);
-      const grp = new THREE.Mesh(
-        new THREE.BoxGeometry(state.dims.w / 1000, hM, dM),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(state.mat.hex), roughness: state.mat.rough, metalness: state.mat.metal })
-      );
-      grp.name = state.targetMesh.name;
-      grp.position.set(state.targetOrig.center.x, state.targetOrig.minY + hM / 2, state.targetOrig.center.z);
-      grp.castShadow = true; grp.receiveShadow = true;
-      state.targetMesh.parent.add(grp);
-      state.replacementMesh = grp;
-
-      document.getElementById('btn-img-restore').style.display = '';
-      applyContextDimming();
-      recalcPricing();
-      focusCameraOnObject(grp);
-      showToast('已按参考图重新造物');
+      buildModularReplacement(true);
     }
 
     // --- UI Mode & Interactions ---
@@ -1214,6 +1295,14 @@
         if (p === 'tall2700') state.dims.h = 2700;
         syncDimInputs(); applyDimsToTarget();
       };
+    });
+
+    document.getElementById('btn-modular-rebuild')?.addEventListener('click', () => buildModularReplacement(true));
+    document.getElementById('sop-gate-pill')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById('sop-audit-pop');
+      const open = pop.classList.toggle('open');
+      e.currentTarget.setAttribute('aria-expanded', String(open));
     });
 
     // Card 2: Swatch Grid + Finish Sheen
@@ -1308,6 +1397,7 @@
       }
       document.getElementById('btn-img-restore').style.display = 'none';
       applyContextDimming();
+      runLiveSopAudit();
     };
 
     // Top Viewport Modes
@@ -1396,10 +1486,12 @@
     document.getElementById('insp-plan-dxf').onclick = exportPlanDxf;
     document.getElementById('insp-plan-clear').onclick = () => { state.planWalls = []; renderPlanStats(); drawPlanCanvas(); };
 
-    // Apply back to main index.html
-    document.getElementById('btn-apply-main').onclick = () => {
+    // Apply back to main index.html & Export ReTrace Q3 Patch JSON (Gap B)
+    function persistCurrentState() {
       const store = readStore();
       if (state.targetMesh && state.targetMesh.name && state.targetOrig) {
+        const partNames = [];
+        (state.replacementMesh || state.targetMesh).traverse(n => { if (n.isMesh && n.name) partNames.push(n.name); });
         store.zaowu[state.targetMesh.name] = {
           floor: state.floor, dims: { ...state.dims },
           scale: [
@@ -1410,13 +1502,40 @@
           mat: { hex: state.mat.hex, rough: state.mat.rough, metal: state.mat.metal },
           craft: { ...state.craft },
           price: recalcPricing(),
+          modularParts: partNames,
+          sopStatus: state.lastAudit?.status || 'pass',
           updatedAt: Date.now(),
         };
       }
       store.planEdits[state.floor] = state.planWalls;
       writeStore(store);
+      return store;
+    }
+
+    document.getElementById('btn-apply-main').onclick = () => {
+      persistCurrentState();
       showToast('已应用，返回主场景即可生效');
     };
+
+    document.getElementById('btn-export-patch')?.addEventListener('click', () => {
+      const store = persistCurrentState();
+      const patch = {
+        schema: 'retrace_web_patch_v1',
+        profile: 'current_4floor_house',
+        exportedAt: new Date().toISOString(),
+        llmCalls: 0,
+        zaowu: store.zaowu || {},
+        planEdits: store.planEdits || {},
+      };
+      const blob = new Blob([JSON.stringify(patch, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `retrace_web_patch_${state.floor}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('同步包已下载，运行 apply_web_edits.py 即可回写 DXF 与清单');
+    });
 
     window.addEventListener('resize', () => {
       const w = stage3d.clientWidth || 800, h = stage3d.clientHeight || 600;
