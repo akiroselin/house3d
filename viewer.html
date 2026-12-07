@@ -2472,7 +2472,8 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt123';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt127';
+    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt127';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2568,7 +2569,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt123';
+    const VIEWER_BUILD = '20261206_opt127';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3319,7 +3320,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt123';
+    const ASSET_VERSION = '20261206_opt127';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3790,7 +3791,8 @@
       if (bar) bar.classList.remove('ctx-expanded');
       const moreBtn = document.getElementById('ctx-more-toggle');
       if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
-      document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${name} 等${selectedMeshes.size}件` : name;
+      const friendlyName = placedRec?.title || placedRoot?.userData?.placedTitle || humanizeMeshName(selectedMesh.name, fk);
+      document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${friendlyName} 等${selectedMeshes.size}件` : friendlyName;
       document.getElementById('ctx-obj-dims').textContent = dims;
       const zaowuLink = document.getElementById('ctx-zaowu-link');
       if (zaowuLink) zaowuLink.href = `studio.html?mode=zaowu&floor=${encodeURIComponent(fk)}&mesh=${encodeURIComponent(name)}`;
@@ -3798,7 +3800,7 @@
         const el = document.getElementById(id);
         if (el) el.style.display = placedRoot ? '' : 'none';
       });
-      if (texTarget) texTarget.textContent = `已选定贴图目标：${fk} · ${name} (${ont.cls})`;
+      if (texTarget) texTarget.textContent = `已选定：${fk} · ${friendlyName}`;
       if (typeof syncSelectedMatcapUI === 'function') syncSelectedMatcapUI();
       if (document.getElementById('ctx-dim-panel')?.classList.contains('open') && typeof refreshCtxDimInputs === 'function') {
         refreshCtxDimInputs();
@@ -4713,7 +4715,7 @@
       draftPinBeacon.position.copy(hit.point);
       draftPinBeacon.visible = true;
       const pop = document.getElementById('pin-popover');
-      document.getElementById('pin-pop-loc').textContent = `${floor || '建筑'} · ${meshName} (${hit.point.x.toFixed(2)}, ${hit.point.y.toFixed(2)}, ${(-hit.point.z).toFixed(2)})`;
+      document.getElementById('pin-pop-loc').textContent = `${floor || '建筑'} · ${humanizeMeshName(meshName, floor)}`;
       pop.style.left = `${Math.min(window.innerWidth - 310, Math.max(12, screenX + 12))}px`;
       pop.style.top = `${Math.min(window.innerHeight - 195, Math.max(66, screenY - 24))}px`;
       pop.style.display = 'block';
@@ -10801,23 +10803,24 @@
     let neonPlanActive = false;
     let neonGridVisible = true;
     const NEON_WIRE_MAT = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      wireframe: true,
+      color: 0x162542,
+      wireframe: false,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.14,
+      depthWrite: false,
     });
     const NEON_TWIN_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true, transparent: true, opacity: 0.92 }),
-      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.92 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.90 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, wireframe: true, transparent: true, opacity: 0.92 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.92 }),
+      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: false, transparent: true, opacity: 0.88 }),
+      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: false, transparent: true, opacity: 0.88 }),
+      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: false, transparent: true, opacity: 0.88 }),
+      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, wireframe: false, transparent: true, opacity: 0.90 }),
+      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: false, transparent: true, opacity: 0.88 }),
     };
     const NEON_HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({
       color: 0xffffff,
-      wireframe: true,
+      wireframe: false,
       transparent: true,
-      opacity: 1.0,
+      opacity: 0.96,
     });
     const NEON_TWIN_NODE_MATS = {
       hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.95 }),
@@ -10840,14 +10843,7 @@
     let blueprintHighlightPrevMat = null;
 
     function classifyNeonTwinCategory(name) {
-      const nm = String(name || '');
-      if (/(ac_|_ac|hvac|aircon|vent|fan|dehumid|humid|fcu|freshair|空调|新风)/i.test(nm)) return 'hvac';
-      if (/(water|pipe|plumb|sink|basin|toilet|bath|shower|faucet|drain|pool|washer|laundry|tap|waterfall|水|卫|浴|马桶|台盆|洗衣)/i.test(nm)) return 'water';
-      if (/(light|lamp|led|glow|strip|cove|downlight|spot|chandelier|sconce|pendant|灯)/i.test(nm)) return 'light';
-      if (/(speaker|audio|sound|subwoofer|amp|tv|cinema|karaoke|ktv|fridge|oven|stove|hood|cook|appliance|machine|音箱|音响|电视|冰箱|烟机|灶|电器)/i.test(nm)) return 'audio';
-      if (/(cab|wardrobe|closet|cupboard|drawer|shelf|bookcase|vanity|柜)/i.test(nm)) return null;
-      if (/(door|gate|curtain|shade|cover|门|窗帘)/i.test(nm)) return 'openable';
-      return null;
+      return classifyBlueprintSystem(name);
     }
 
     function mapDeviceDomainToTwinCategory(domain) {
@@ -10881,15 +10877,15 @@
       twinDevices.forEach((dev) => {
         if (dev.floor && floorGroups[dev.floor] && !floorGroups[dev.floor].visible) return;
         const cat = mapDeviceDomainToTwinCategory(dev.domain) || classifyNeonTwinCategory(dev.name) || 'light';
-        const key = `dev:${dev.entityId}`;
+        const label = humanizeMeshName(dev.name || dev.entityId, dev.floor || '');
+        const key = `dev:${dev.floor || 'ALL'}:${cat}:${label}`;
         if (seen.has(key)) return;
         seen.add(key);
         items.push({
           key,
           itemKind: 'device',
           cat,
-          label: dev.name || dev.entityId,
-          rawName: dev.entityId,
+          label,
           floor: dev.floor || '全屋',
           anchor: Array.isArray(dev.anchor) ? dev.anchor : null,
           powerW: dev.powerW,
@@ -10902,17 +10898,15 @@
           if (!ch.isMesh || !ch.name) return;
           const cat = classifyNeonTwinCategory(ch.name);
           if (!cat) return;
-          const base = ch.name.replace(/(_Batch_M\d+|_Trim|_Handle|_Hinge|_Frame|_Pane|_Stile.*|_Rail.*|_Box)$/i, '');
-          const key = `mesh:${fk}:${base}`;
+          const label = humanizeMeshName(ch.name, fk);
+          const key = `mesh:${fk}:${cat}:${label}`;
           if (seen.has(key)) return;
           seen.add(key);
-          const disp = typeof inferComponentDisplayAndPreset === 'function' ? inferComponentDisplayAndPreset(ch.name, fk) : null;
           items.push({
             key,
             itemKind: 'mesh',
             cat,
-            label: disp?.name || ch.name,
-            rawName: ch.name,
+            label,
             floor: fk,
             mesh: ch,
           });
@@ -10933,29 +10927,38 @@
         </div>
       `;
       if (!item) {
-        box.innerHTML = `${legendHtml}<div style="margin-top:10px;font-size:11.5px;line-height:1.6;color:#94A3B8;">点击左侧清单中任意物品，可在 3D 图纸中高亮并查看：<br>• 制作与改造历史<br>• 参与装饰 / 维修人员<br>• 运作能耗参数<br>• 后续维保内容与关联图纸</div>`;
+        box.style.display = 'none';
         return;
       }
+      box.style.display = 'flex';
       const meta = NEON_CAT_META[item.cat] || NEON_CAT_META.light;
-      const gf = item.itemKind === 'mesh' ? item.rawName : '';
-      const qGraph = gf ? `graphify.html?focus=${encodeURIComponent(gf)}` : 'graphify.html';
+      const qGraph = `graphify.html?q=${encodeURIComponent(item.label)}`;
       const powerDisplay = item.powerW ? `${item.powerW} W · ${item.stateText || '运行中'}` : `${meta.power}（${meta.kwh}）`;
       box.innerHTML = `
-        ${legendHtml}
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
-          <strong style="font-size:12.5px;color:#F8FAFC;word-break:break-all;">${escapeHtml(item.label)}</strong>
-          <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}66;white-space:nowrap;">${meta.label}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <strong style="font-size:13px;color:#F8FAFC;">${escapeHtml(item.label)}</strong>
+          <button type="button" id="bp-detail-close" style="background:transparent;border:none;color:#94A3B8;font-size:16px;cursor:pointer;line-height:1;">×</button>
         </div>
-        <div style="font-size:10.5px;color:#94A3B8;font-family:var(--font-mono);">${escapeHtml(item.floor)} · ${escapeHtml(item.rawName)}</div>
-        <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:8px;font-size:11px;line-height:1.55;display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+          <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}66;">${meta.label}</span>
+          <span style="font-size:10.5px;color:#94A3B8;">${escapeHtml(item.floor)}</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:8px;font-size:11px;line-height:1.55;display:flex;flex-direction:column;gap:6px;margin-top:6px;">
           <div><b style="color:#7DD3FC;">制作历史：</b>${escapeHtml(meta.history)}</div>
           <div><b style="color:#6EE7B7;">参与人员：</b>${escapeHtml(meta.workers)} · 业主确认</div>
           <div><b style="color:#FDE047;">运作能耗：</b>${escapeHtml(powerDisplay)}</div>
           <div><b style="color:#FDBA74;">后续维保：</b>${escapeHtml(meta.maint)}</div>
           <div><b style="color:#C4B5FD;">关联图纸：</b>${escapeHtml(meta.cad)}</div>
         </div>
-        <a href="${qGraph}" target="_blank" class="mini-btn" style="margin-top:6px;text-align:center;text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:11px;padding:5px 10px;">在知识图谱查看构件与图纸 ↗</a>
+        <a href="${qGraph}" target="_blank" class="mini-btn" style="margin-top:6px;text-align:center;text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:11px;padding:5px 10px;">在知识图谱查看详情 ↗</a>
+        <div style="border-top:1px solid rgba(56,189,248,0.16);padding-top:6px;margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;">
+          ${Object.entries(NEON_CAT_META).map(([, m]) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#CBD5E1;"><i style="width:7px;height:7px;border-radius:50%;background:${m.color};display:inline-block;"></i>${m.label}</span>`).join('')}
+        </div>
       `;
+      document.getElementById('bp-detail-close')?.addEventListener('click', () => {
+        clearBlueprintHighlight();
+        box.style.display = 'none';
+      });
     }
 
     function focusBlueprintItem(key) {
@@ -10993,8 +10996,28 @@
       markDirty(8);
     }
 
+    function applyBlueprint3DFilter(filterCat = 'ALL') {
+      if (!neonPlanActive) return;
+      Object.values(floorGroups).forEach((fg) => {
+        if (!fg.visible) return;
+        fg.traverse((child) => {
+          if (!child.isMesh) return;
+          const cat = classifyNeonTwinCategory(child.name);
+          const match = Boolean(cat && (filterCat === 'ALL' || cat === filterCat));
+          child.material = match ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
+        });
+      });
+      neonPlanOverlayGroup.children.forEach((c) => {
+        if (c.userData?._bpCat) {
+          c.visible = filterCat === 'ALL' || c.userData._bpCat === filterCat;
+        }
+      });
+      markDirty(6);
+    }
+
     function renderBlueprintLeftCatalog(filterCat = blueprintFilterCat) {
       blueprintFilterCat = filterCat || 'ALL';
+      applyBlueprint3DFilter(blueprintFilterCat);
       const box = document.getElementById('bp-left-catalog');
       if (!box) return;
       const counts = { ALL: blueprintCatalogItems.length, hvac: 0, water: 0, openable: 0, light: 0, audio: 0 };
@@ -11041,7 +11064,7 @@
       if (btn) { btn.classList.toggle('active', neonPlanActive); btn.setAttribute('aria-pressed', String(neonPlanActive)); }
       if (bar) bar.style.display = neonPlanActive ? 'flex' : 'none';
       if (leftP) leftP.style.display = neonPlanActive ? 'flex' : 'none';
-      if (rightP) rightP.style.display = neonPlanActive ? 'flex' : 'none';
+      if (rightP) rightP.style.display = 'none';
       if (!neonPlanActive) {
         clearNeonPlanOverlay();
         applySceneShadingMode();
@@ -11079,11 +11102,13 @@
         const node = new THREE.Mesh(nodeGeo, nodeMat);
         node.position.set(dev.anchor[0], dev.anchor[1], dev.anchor[2]);
         node.userData._npDisposeGeo = true;
+        node.userData._bpCat = cat;
         const ringGeo = new THREE.RingGeometry(0.18, 0.23, 18);
         const ring = new THREE.Mesh(ringGeo, nodeMat);
         ring.rotation.x = -Math.PI * 0.5;
         ring.position.set(dev.anchor[0], dev.anchor[1], dev.anchor[2]);
         ring.userData._npDisposeGeo = true;
+        ring.userData._bpCat = cat;
         neonPlanOverlayGroup.add(node, ring);
       });
 
@@ -11091,7 +11116,6 @@
       renderBlueprintLeftCatalog('ALL');
       renderBlueprintRightDetail(null);
       markDirty(8);
-      showToast('已进入图纸模式（左侧清单点选高亮 · 右侧维保与能耗详情）');
       return true;
     }
     window.setNeonPlanMode = setNeonPlanMode;

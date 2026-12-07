@@ -591,10 +591,11 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt126';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt126';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt127';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt127';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt127';
 
-    const BUILD_TAG = '20261206_opt126';
+    const BUILD_TAG = '20261206_opt127';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -899,9 +900,10 @@
         if (saved.mat) state.mat = { ...state.mat, ...saved.mat };
       }
 
+      const friendlyLabel = humanizeMeshName(mesh.name, state.floor);
       document.getElementById('mat-color-picker').value = state.mat.hex;
-      document.getElementById('insp-obj-name').textContent = mesh.name || '未命名构件';
-      document.getElementById('pick-mesh-label').textContent = mesh.name || '选择构件';
+      document.getElementById('insp-obj-name').textContent = friendlyLabel;
+      document.getElementById('pick-mesh-label').textContent = friendlyLabel;
       document.getElementById('vp-readout')?.classList.remove('show');
 
       syncDimInputs();
@@ -914,15 +916,18 @@
     function renderMeshPickerList(filter = '') {
       const box = document.getElementById('mesh-list');
       const q = filter.trim().toLowerCase();
-      const items = state.editableMeshes.filter(m => !q || (m.name || '').toLowerCase().includes(q)).slice(0, 60);
+      const items = state.editableMeshes
+        .map(m => ({ m, cn: humanizeMeshName(m.name, state.floor) }))
+        .filter(({ m, cn }) => !q || cn.toLowerCase().includes(q) || (m.name || '').toLowerCase().includes(q))
+        .slice(0, 60);
       box.innerHTML = '';
-      for (const m of items) {
+      for (const { m, cn } of items) {
         const b = new THREE.Box3().setFromObject(m);
         const s = b.getSize(new THREE.Vector3());
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'mesh-item' + (state.targetMesh === m ? ' active' : '');
-        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.name}</span><span class="mesh-item-dim">${Math.round(s.x*1000)}×${Math.round(s.z*1000)}×${Math.round(s.y*1000)}</span>`;
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cn}</span><span class="mesh-item-dim">${Math.round(s.x*1000)}×${Math.round(s.z*1000)}×${Math.round(s.y*1000)}</span>`;
         btn.onclick = () => {
           document.getElementById('mesh-picker-pop').classList.remove('open');
           selectTargetMesh(m);
@@ -988,7 +993,7 @@
     function renderCadViewsSvg() {
       const box = document.getElementById('stage-cad');
       const { w, d, h } = state.dims;
-      const name = state.targetMesh?.name || '单品构件';
+      const name = humanizeMeshName(state.targetMesh?.name, state.floor);
       const maxSpan = Math.max(w, d, h, 400);
       const sc = 170 / maxSpan;
       const fw = Math.round(w * sc), fh = Math.round(h * sc);
