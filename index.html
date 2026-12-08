@@ -1976,11 +1976,13 @@
           <span style="font-size:10px;color:#C8A96E;">已集中迁移</span>
         </div>
         <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">
-          参数建模 · 2D↔3D同范围改图 · 导入底图/DXF · 导出CAD/GLB · SOP尺寸校核已全部迁入造物工作室。
+          拆解构件 · 电器剖解 · 装修流程 · 2D↔3D同范围改图 · 演示录制与导出已全部迁入造物工作室。
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <a class="st-cta" href="studio.html?mode=zaowu" style="text-align:center;text-decoration:none;display:block;font-size:11.5px;padding:8px;">单品造物 ↗</a>
+          <a class="st-cta" href="studio.html?mode=zaowu" style="text-align:center;text-decoration:none;display:block;font-size:11.5px;padding:8px;">单品造物 / 拆解 ↗</a>
           <a class="mini-btn" href="studio.html?mode=plan" style="justify-content:center;font-size:11.5px;padding:8px;">结构平面 ↗</a>
+          <a class="mini-btn" href="studio.html?mode=appliance" style="justify-content:center;font-size:11.5px;padding:8px;">电器剖解 ↗</a>
+          <a class="mini-btn" href="studio.html?mode=flow" style="justify-content:center;font-size:11.5px;padding:8px;">装修流程 ↗</a>
         </div>
       </div>
       <details style="margin-top:4px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px 8px;background:rgba(15,21,30,0.45);">
@@ -2478,8 +2480,8 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt128';
-    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt128';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt129';
+    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt129';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2575,7 +2577,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt128';
+    const VIEWER_BUILD = '20261206_opt129';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3326,7 +3328,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt128';
+    const ASSET_VERSION = '20261206_opt129';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;

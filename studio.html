@@ -208,6 +208,48 @@
     }
     .vp-readout.show { display: block; }
 
+    /* Skill Floating Bars (opt129: Teardown / Machine / Factory + WebM Recorder) */
+    .skill-bottom-bar {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 16;
+      display: none; flex-direction: column; gap: 8px; padding: 10px 14px;
+      width: min(820px, calc(100% - 32px));
+      border-radius: var(--radius-md); background: var(--bg-card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-brass); box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+    }
+    .skill-bottom-bar.open { display: flex; }
+    .skill-bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .skill-slider-grp { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-secondary); flex: 1; min-width: 170px; }
+    .skill-slider-grp input[type="range"] { flex: 1; accent-color: var(--accent-brass); cursor: pointer; }
+    .skill-chips-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+    .skill-chips-row::-webkit-scrollbar { display: none; }
+    .telemetry-strip { display: flex; gap: 10px; align-items: center; }
+    .tele-box {
+      padding: 4px 9px; border-radius: 7px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-hairline); display: flex; flex-direction: column; min-width: 82px;
+    }
+    .tele-lbl { font-size: 9.5px; color: var(--text-muted); }
+    .tele-val { font-family: var(--font-mono); font-size: 12px; color: var(--accent-hover); font-weight: 600; }
+    .station-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 780px) { .station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .st-chip {
+      padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 4px;
+    }
+    .st-chip.bottleneck { border-color: #F59E0B; background: rgba(245,158,11,0.1); }
+    .st-chip-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-primary); font-weight: 600; }
+    .st-chip-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .st-crew-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .crew-btn {
+      width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border-hairline);
+      background: #1C202B; color: var(--text-primary); font-size: 12px; line-height: 1; padding: 0;
+    }
+    .crew-btn:hover { border-color: var(--border-brass); color: var(--accent-hover); }
+    .rec-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #F87171; }
+    .rec-btn.recording { border-color: #F87171; color: #FCA5A5; background: rgba(248,113,113,0.12); }
+    .rec-btn.recording .rec-dot { animation: recPulse 1s infinite; }
+    @keyframes recPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
     /* Plan Bar */
     .vp-bottom-bar {
       position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
@@ -372,6 +414,8 @@
       <div class="seg-bar" role="tablist" aria-label="工作模式">
         <button type="button" class="seg-btn active" id="mode-zaowu-btn">单品造物</button>
         <button type="button" class="seg-btn" id="mode-plan-btn">结构平面</button>
+        <button type="button" class="seg-btn" id="mode-appliance-btn">电器剖解</button>
+        <button type="button" class="seg-btn" id="mode-flow-btn">装修流程</button>
       </div>
 
       <div class="top-right">
@@ -430,11 +474,25 @@
           <button type="button" class="vp-pill" id="btn-plan-ref">原建筑参照</button>
         </div>
 
+        <div class="vp-top-left" id="appliance-top-pills" style="display:none;">
+          <button type="button" class="vp-pill active" data-app="ac">中央空调</button>
+          <button type="button" class="vp-pill" data-app="erv">新风主机</button>
+          <button type="button" class="vp-pill" data-app="floorheat">地暖盘管</button>
+          <button type="button" class="vp-pill" data-app="purifier">RO 净水</button>
+        </div>
+
+        <div class="vp-top-left" id="flow-top-readout" style="display:none;">
+          <span class="vp-pill" id="flow-bn-pill">瓶颈工位：水电暖通</span>
+          <span class="vp-pill" id="flow-days-pill">预计总工期：— 天</span>
+          <span class="vp-pill" id="flow-done-pill">已完工：0 空间</span>
+        </div>
+
         <div class="vp-top-right" id="bar-zaowu">
           <button type="button" class="vp-tab active" data-view="real">实景</button>
           <button type="button" class="vp-tab" data-view="lines">线条</button>
           <button type="button" class="vp-tab" data-view="cad">CAD</button>
           <span class="vp-sep"></span>
+          <button type="button" class="vp-tab" id="btn-teardown-toggle">拆解</button>
           <button type="button" class="vp-tab" id="btn-export-obj-dxf">导出 DXF</button>
         </div>
 
@@ -594,6 +652,49 @@
           </div>
         </div>
 
+        <!-- Click-to-reveal Teardown Overlay (mode=zaowu, when 拆解 toggled) -->
+        <div class="skill-bottom-bar" id="teardown-bar" style="bottom:192px;z-index:18;">
+          <div class="skill-bar-row">
+            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">构件炸开拆解</span>
+            <label class="skill-slider-grp">展开度 <input type="range" id="td-slider" min="0" max="100" value="0" /> <span id="td-pct" style="font-family:var(--font-mono);width:34px;">0%</span></label>
+            <span id="td-part-info" style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);"></span>
+            <button type="button" class="btn-ghost rec-btn" id="btn-td-record"><span class="rec-dot"></span><span>自动拆解录制</span></button>
+            <button type="button" class="z-chip" id="btn-td-reset">复原</button>
+            <button type="button" class="z-chip" id="btn-td-close">×</button>
+          </div>
+          <div class="skill-chips-row" id="td-part-chips"></div>
+        </div>
+
+        <!-- Bottom Bar: Appliance Cutaway & Live Telemetry (mode=appliance) -->
+        <div class="skill-bottom-bar" id="appliance-bar">
+          <div class="skill-bar-row">
+            <div style="display:flex;flex-direction:column;min-width:130px;">
+              <span id="app-title" style="font-size:12px;font-weight:600;color:var(--text-primary);">中央空调内机</span>
+              <span id="app-sub" style="font-size:10px;color:var(--text-muted);">贯流风机 · 铜管翅片蒸发器</span>
+            </div>
+            <label class="skill-slider-grp">剖切壳体 <input type="range" id="app-cut-slider" min="0" max="100" value="55" /></label>
+            <label class="skill-slider-grp"><span id="app-ctrl-label">风速档位</span> <input type="range" id="app-ctrl-slider" min="20" max="100" step="5" value="60" /> <span id="app-ctrl-val" style="font-family:var(--font-mono);font-size:10.5px;color:var(--accent-hover);">60%</span></label>
+            <div class="telemetry-strip" id="app-telemetry"></div>
+            <button type="button" class="btn-ghost rec-btn" id="btn-app-record"><span class="rec-dot"></span><span>录制演示</span></button>
+          </div>
+        </div>
+
+        <!-- Bottom Bar: Renovation Pipeline & Bottleneck Control (mode=flow) -->
+        <div class="skill-bottom-bar" id="flow-bar">
+          <div class="skill-bar-row" style="justify-content:space-between;">
+            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">全屋六大工序动态产线 (点击 +/- 增减班组消瓶颈)</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="z-chip active" data-flow-speed="1">1×</button>
+              <button type="button" class="z-chip" data-flow-speed="2">2×</button>
+              <button type="button" class="z-chip" data-flow-speed="4">4×</button>
+              <button type="button" class="z-chip" id="btn-flow-pause">暂停</button>
+              <button type="button" class="z-chip" id="btn-flow-reset">重置</button>
+              <button type="button" class="btn-ghost rec-btn" id="btn-flow-record"><span class="rec-dot"></span><span>录制演示</span></button>
+            </div>
+          </div>
+          <div class="station-grid" id="flow-station-grid"></div>
+        </div>
+
         <!-- Bottom Bar: Plan Editor Tools (only in mode=plan) -->
         <div class="vp-bottom-bar" id="bar-plan" style="display:none;">
           <button type="button" class="vp-tab" data-tool="select">选择</button>
@@ -665,11 +766,15 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt128';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt128';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt128';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt129';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt129';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt129';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt129';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt129';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt129';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt129';
 
-    const BUILD_TAG = '20261206_opt128';
+    const BUILD_TAG = '20261206_opt129';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -690,8 +795,9 @@
     };
 
     const params = new URLSearchParams(window.location.search);
+    const initModeRaw = params.get('mode');
     const state = {
-      mode: params.get('mode') === 'plan' ? 'plan' : 'zaowu',
+      mode: ['zaowu', 'plan', 'appliance', 'flow'].includes(initModeRaw) ? initModeRaw : 'zaowu',
       floor: ['2F', '1F', 'B1', 'B2'].includes(params.get('floor')) ? params.get('floor') : '1F',
       requestedMesh: params.get('mesh') || '',
       viewMode: 'real',
@@ -714,11 +820,14 @@
       uploadedImageData: null,
       planLayout: window.innerWidth >= 860 ? 'split' : '2d',
       planPreviewGroup: new THREE.Group(),
+      applianceGroup: new THREE.Group(),
+      flowGroup: new THREE.Group(),
+      teardownActive: false,
     };
 
     // --- Three.js Setup ---
     const stage3d = document.getElementById('stage-3d');
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(stage3d.clientWidth || 800, stage3d.clientHeight || 600);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -750,6 +859,27 @@
     scene.add(rimLight);
     scene.add(state.planPreviewGroup);
     state.planPreviewGroup.visible = false;
+    scene.add(state.applianceGroup);
+    state.applianceGroup.visible = false;
+    scene.add(state.flowGroup);
+    state.flowGroup.visible = false;
+
+    const recorder = createCanvasRecorder(renderer.domElement, {
+      fps: 30,
+      onStateChange: ({ recording, detail }) => {
+        document.querySelectorAll('.rec-btn').forEach((btn) => {
+          btn.classList.toggle('recording', recording);
+          const lbl = btn.querySelector('span:last-child');
+          if (lbl) lbl.textContent = recording ? '停止录制' : (btn.id === 'btn-td-record' ? '自动拆解录制' : '录制演示');
+        });
+        if (detail) showToast(detail);
+      },
+    });
+    const teardownCtrl = createTeardownController(scene);
+    const applianceSim = createApplianceSim(THREE, state.applianceGroup);
+    const flowSim = createRenovationFlowSim(THREE, state.flowGroup);
+    let flowInitialized = false;
+    let applianceInitialized = false;
 
     const loader = new GLTFLoader();
     let formaRuntimePromise = null;
@@ -827,7 +957,7 @@
 
     function applyContextDimming() {
       if (!state.floorRoot) return;
-      state.floorRoot.visible = state.mode === 'plan' ? state.planShowOrigRef : true;
+      state.floorRoot.visible = state.mode === 'zaowu' ? true : (state.mode === 'plan' ? state.planShowOrigRef : false);
       const ghostMat = applyContextDimming._ghost || (applyContextDimming._ghost = new THREE.MeshStandardMaterial({
         color: 0x566070, roughness: 0.9, metalness: 0.0, transparent: true, opacity: 0.14, depthWrite: false,
       }));
@@ -1029,6 +1159,7 @@
       applyContextDimming();
       focusCameraOnObject(mesh);
       renderMeshPickerList();
+      if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
     }
 
     function renderMeshPickerList(filter = '') {
@@ -1350,26 +1481,159 @@
       document.getElementById('studio-inspector')?.classList.toggle('open', Boolean(open));
     }
 
+    function refreshTeardownUI(reattach = false) {
+      const target = state.replacementMesh || state.targetMesh;
+      if (reattach && target) teardownCtrl.attach(target);
+      const sum = teardownCtrl.getSummary();
+      const chipsEl = document.getElementById('td-part-chips');
+      const infoEl = document.getElementById('td-part-info');
+      const sl = document.getElementById('td-slider');
+      const pct = document.getElementById('td-pct');
+      if (sl) sl.value = String(Math.round(sum.progress * 100));
+      if (pct) pct.textContent = `${Math.round(sum.progress * 100)}%`;
+      if (infoEl) {
+        infoEl.textContent = sum.selected
+          ? `${sum.selected.name} · ${sum.selected.dimsMm.join('×')}mm`
+          : `共 ${sum.partCount} 个分件 (点击高亮)`;
+      }
+      if (chipsEl) {
+        chipsEl.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'z-chip' + (sum.isolatedIdx === null ? ' active' : '');
+        allBtn.textContent = '全部构件';
+        allBtn.onclick = () => { teardownCtrl.isolatePart(null); refreshTeardownUI(false); };
+        chipsEl.appendChild(allBtn);
+        sum.parts.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'z-chip' + (sum.isolatedIdx === p.index ? ' active' : '');
+          b.textContent = p.name;
+          b.onclick = () => { teardownCtrl.isolatePart(p.index); refreshTeardownUI(false); };
+          chipsEl.appendChild(b);
+        });
+      }
+    }
+
+    function refreshApplianceUI(def) {
+      const cat = def || APPLIANCE_CATALOG.find(a => a.id === applianceSim.getCurrentId()) || APPLIANCE_CATALOG[0];
+      document.getElementById('app-title').textContent = cat.name;
+      document.getElementById('app-sub').textContent = cat.sub;
+      document.getElementById('app-ctrl-label').textContent = cat.sliderLabel;
+      const sl = document.getElementById('app-ctrl-slider');
+      sl.min = String(cat.min);
+      sl.max = String(cat.max);
+      sl.step = String(cat.step);
+      sl.value = String(cat.defaultVal);
+      document.getElementById('app-ctrl-val').textContent = `${cat.defaultVal}${cat.unit}`;
+      document.querySelectorAll('#appliance-top-pills [data-app]').forEach(b => b.classList.toggle('active', b.dataset.app === cat.id));
+      renderApplianceTelemetry();
+    }
+
+    function renderApplianceTelemetry() {
+      const strip = document.getElementById('app-telemetry');
+      if (!strip) return;
+      const metrics = applianceSim.getTelemetry();
+      strip.innerHTML = metrics.map(m => `<div class="tele-box"><span class="tele-lbl">${m.label}</span><span class="tele-val">${m.value}</span></div>`).join('');
+    }
+
+    let lastFlowRenderTs = 0;
+    function renderFlowUI(force = false) {
+      const now = performance.now();
+      if (!force && now - lastFlowRenderTs < 240) return;
+      lastFlowRenderTs = now;
+      const st = flowSim.getState();
+      document.getElementById('flow-bn-pill').textContent = `瓶颈工位：${st.bottleneckName}`;
+      document.getElementById('flow-days-pill').textContent = `预计总工期：${st.estimatedTotalDays} 天`;
+      document.getElementById('flow-done-pill').textContent = `已完工：${st.completedCount} 空间`;
+      const grid = document.getElementById('flow-station-grid');
+      if (!grid) return;
+      if (!grid.children.length || force) {
+        grid.innerHTML = st.stations.map(s => `
+          <div class="st-chip ${s.index === st.bottleneckIdx ? 'bottleneck' : ''}" data-st-idx="${s.index}">
+            <div class="st-chip-top"><span>${s.name}</span><span class="st-q">${s.queueLen}待</span></div>
+            <div class="st-chip-sub">节拍 ${s.cycleDays}天/间</div>
+            <div class="st-crew-ctrl">
+              <button type="button" class="crew-btn" data-crew-idx="${s.index}" data-delta="-1">−</button>
+              <span class="st-crews" style="font-family:var(--font-mono);font-size:11px;color:var(--accent-hover);">${s.crews}班组</span>
+              <button type="button" class="crew-btn" data-crew-idx="${s.index}" data-delta="1">+</button>
+            </div>
+          </div>
+        `).join('');
+        grid.querySelectorAll('.crew-btn').forEach(btn => {
+          btn.onclick = () => {
+            flowSim.adjustCrew(Number(btn.dataset.crewIdx), Number(btn.dataset.delta));
+            renderFlowUI(true);
+          };
+        });
+      } else {
+        st.stations.forEach(s => {
+          const card = grid.querySelector(`[data-st-idx="${s.index}"]`);
+          if (!card) return;
+          card.classList.toggle('bottleneck', s.index === st.bottleneckIdx);
+          const q = card.querySelector('.st-q');
+          const sub = card.querySelector('.st-chip-sub');
+          const cr = card.querySelector('.st-crews');
+          if (q) q.textContent = `${s.queueLen}待`;
+          if (sub) sub.textContent = `节拍 ${s.cycleDays}天/间`;
+          if (cr) cr.textContent = `${s.crews}班组`;
+        });
+      }
+    }
+
     function setMode(m) {
+      if (state.mode === 'zaowu' && m !== 'zaowu' && state.teardownActive) {
+        state.teardownActive = false;
+        teardownCtrl.detach();
+        document.getElementById('btn-teardown-toggle')?.classList.remove('active');
+        document.getElementById('teardown-bar')?.classList.remove('open');
+      }
       state.mode = m;
       document.getElementById('mode-zaowu-btn').classList.toggle('active', m === 'zaowu');
       document.getElementById('mode-plan-btn').classList.toggle('active', m === 'plan');
+      document.getElementById('mode-appliance-btn')?.classList.toggle('active', m === 'appliance');
+      document.getElementById('mode-flow-btn')?.classList.toggle('active', m === 'flow');
+
       document.getElementById('zaowu-deck-wrap').style.display = m === 'zaowu' ? 'flex' : 'none';
       document.getElementById('bar-zaowu').style.display = m === 'zaowu' ? 'inline-flex' : 'none';
       document.getElementById('bar-plan-views').style.display = m === 'plan' ? 'inline-flex' : 'none';
       document.getElementById('vp-top-controls').style.display = m === 'zaowu' ? 'flex' : 'none';
       const pTop = document.getElementById('plan-top-controls');
       if (pTop) pTop.style.display = m === 'plan' ? 'flex' : 'none';
+      document.getElementById('appliance-top-pills').style.display = m === 'appliance' ? 'flex' : 'none';
+      document.getElementById('flow-top-readout').style.display = m === 'flow' ? 'flex' : 'none';
+      document.getElementById('appliance-bar').classList.toggle('open', m === 'appliance');
+      document.getElementById('flow-bar').classList.toggle('open', m === 'flow');
       document.getElementById('bar-plan').style.display = m === 'plan' ? 'inline-flex' : 'none';
       document.getElementById('rail-plan-btn').style.display = m === 'plan' ? 'block' : 'none';
+
+      state.applianceGroup.visible = m === 'appliance';
+      state.flowGroup.visible = m === 'flow';
       setPlanInspectorOpen(false);
       document.getElementById('stage-cad').classList.toggle('active', m === 'zaowu' && state.viewMode === 'cad');
       applyPlanLayout();
       applyContextDimming();
+
       if (m === 'plan') {
         planEditor.syncPlan3D();
         planEditor.focusCamera(camera, controls);
         planEditor.setTool(planEditor.tool);
+      } else if (m === 'appliance') {
+        document.getElementById('vp-readout')?.classList.remove('show');
+        if (!applianceInitialized) {
+          applianceInitialized = true;
+          const def = applianceSim.loadAppliance('ac');
+          refreshApplianceUI(def);
+        }
+        applianceSim.focusCamera(camera, controls);
+      } else if (m === 'flow') {
+        document.getElementById('vp-readout')?.classList.remove('show');
+        if (!flowInitialized) {
+          flowInitialized = true;
+          flowSim.init();
+        }
+        flowSim.focusCamera(camera, controls);
+        renderFlowUI(true);
       } else {
         document.getElementById('vp-readout')?.classList.remove('show');
         if (state.targetMesh) focusCameraOnObject(state.replacementMesh || state.targetMesh);
@@ -1378,6 +1642,93 @@
 
     document.getElementById('mode-zaowu-btn').onclick = () => setMode('zaowu');
     document.getElementById('mode-plan-btn').onclick = () => setMode('plan');
+    document.getElementById('mode-appliance-btn').onclick = () => setMode('appliance');
+    document.getElementById('mode-flow-btn').onclick = () => setMode('flow');
+
+    // Teardown (teardown skill) controls
+    document.getElementById('btn-teardown-toggle')?.addEventListener('click', () => {
+      state.teardownActive = !state.teardownActive;
+      document.getElementById('btn-teardown-toggle').classList.toggle('active', state.teardownActive);
+      document.getElementById('teardown-bar').classList.toggle('open', state.teardownActive);
+      if (state.teardownActive) refreshTeardownUI(true);
+      else teardownCtrl.detach();
+    });
+    document.getElementById('btn-td-close')?.addEventListener('click', () => {
+      state.teardownActive = false;
+      document.getElementById('btn-teardown-toggle')?.classList.remove('active');
+      document.getElementById('teardown-bar')?.classList.remove('open');
+      teardownCtrl.detach();
+    });
+    document.getElementById('td-slider')?.addEventListener('input', (e) => {
+      const t = Number(e.target.value) / 100;
+      teardownCtrl.setProgress(t);
+      document.getElementById('td-pct').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('btn-td-reset')?.addEventListener('click', () => {
+      teardownCtrl.reset();
+      refreshTeardownUI(false);
+    });
+    document.getElementById('btn-td-record')?.addEventListener('click', () => {
+      if (recorder.isRecording()) { recorder.stop(); return; }
+      if (!state.teardownActive) {
+        state.teardownActive = true;
+        document.getElementById('btn-teardown-toggle')?.classList.add('active');
+        document.getElementById('teardown-bar')?.classList.add('open');
+        refreshTeardownUI(true);
+      }
+      if (recorder.start('house4d_teardown', 4600)) {
+        teardownCtrl.playDemoCycle(4400, (v) => {
+          const pct = Math.round(v * 100);
+          document.getElementById('td-slider').value = String(pct);
+          document.getElementById('td-pct').textContent = `${pct}%`;
+        });
+      }
+    });
+
+    // Appliance Cutaway (machine-skill) controls
+    document.querySelectorAll('#appliance-top-pills [data-app]').forEach(btn => {
+      btn.onclick = () => {
+        const def = applianceSim.loadAppliance(btn.dataset.app);
+        applianceSim.setCutaway(Number(document.getElementById('app-cut-slider').value) / 100);
+        refreshApplianceUI(def);
+        applianceSim.focusCamera(camera, controls);
+      };
+    });
+    document.getElementById('app-cut-slider')?.addEventListener('input', (e) => {
+      applianceSim.setCutaway(Number(e.target.value) / 100);
+    });
+    document.getElementById('app-ctrl-slider')?.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      applianceSim.setControlValue(v);
+      const cat = APPLIANCE_CATALOG.find(a => a.id === applianceSim.getCurrentId()) || APPLIANCE_CATALOG[0];
+      document.getElementById('app-ctrl-val').textContent = `${v}${cat.unit}`;
+      renderApplianceTelemetry();
+    });
+    document.getElementById('btn-app-record')?.addEventListener('click', () => {
+      if (recorder.isRecording()) recorder.stop();
+      else recorder.start(`house4d_${applianceSim.getCurrentId()}`, 5000);
+    });
+
+    // Renovation Flow (factory-skill) controls
+    document.querySelectorAll('[data-flow-speed]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-flow-speed]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        flowSim.setSpeed(Number(btn.dataset.flowSpeed));
+      };
+    });
+    document.getElementById('btn-flow-pause')?.addEventListener('click', (e) => {
+      const paused = flowSim.togglePause();
+      e.currentTarget.textContent = paused ? '继续' : '暂停';
+    });
+    document.getElementById('btn-flow-reset')?.addEventListener('click', () => {
+      flowSim.reset();
+      renderFlowUI(true);
+    });
+    document.getElementById('btn-flow-record')?.addEventListener('click', () => {
+      if (recorder.isRecording()) recorder.stop();
+      else recorder.start('house4d_renovation_flow', 6000);
+    });
     document.getElementById('rail-plan-btn').onclick = () => setPlanInspectorOpen(true);
     document.getElementById('btn-close-insp-plan').onclick = () => setPlanInspectorOpen(false);
     document.querySelectorAll('.floor-btn').forEach(btn => { btn.onclick = () => loadFloor(btn.dataset.floor); });
@@ -1792,7 +2143,21 @@
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
       planEditor.draw();
     });
-    function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+    let prevAnimTs = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = (now - prevAnimTs) / 1000;
+      prevAnimTs = now;
+      if (state.mode === 'appliance' && applianceInitialized) {
+        applianceSim.update(dt);
+      } else if (state.mode === 'flow' && flowInitialized) {
+        flowSim.update(dt);
+        renderFlowUI(false);
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
     animate();
 
     setMode(state.mode);
