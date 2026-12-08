@@ -767,16 +767,16 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt133';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt133';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt133';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt133';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt133';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt134';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt134';
-    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt134';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt135';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt135';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt135';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt135';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt135';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt135';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt135';
+    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt135';
 
-    const BUILD_TAG = '20261206_opt134';
+    const BUILD_TAG = '20261206_opt135';
     const GLB_VERSION = '20261206';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1501,7 +1501,7 @@
       });
     }
 
-    function buildModularReplacement(showNotice = true) {
+    function buildModularReplacement(showNotice = true, categoryOverride = 'cabinet') {
       ensureReal3DView();
       const note = document.getElementById('img-prompt').value.trim();
       const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex, '#5C4033'], aspect: state.dims.w / Math.max(1, state.dims.h) };
@@ -1517,28 +1517,45 @@
         minY: 0,
       };
       const baseName = state.targetMesh?.name || `定制造物_${state.floor}`;
-      const grp = buildModularMillworkGroup({
-        baseName,
-        wMm: state.dims.w,
-        dMm: state.dims.d,
-        hMm: state.dims.h,
-        primaryHex: state.mat.hex,
-        accentHex: info.topColors?.[1] || '#5C4033',
-        rough: state.mat.rough,
-        metal: state.mat.metal,
-        craft: state.craft,
-        note,
-        artPreset: state.art.preset,
-        drawers: Number.isNaN(drwVal) ? null : drwVal,
-        shelves: Number.isNaN(shfVal) ? null : shfVal,
-        mirror: mirVal,
-        zeroGap: zeroVal,
-        center: anchor.center,
-        minY: anchor.minY,
-      });
+      const cat = String(categoryOverride || 'cabinet').toLowerCase();
+      const grp = cat === 'cabinet'
+        ? buildModularMillworkGroup({
+            baseName,
+            wMm: state.dims.w,
+            dMm: state.dims.d,
+            hMm: state.dims.h,
+            primaryHex: state.mat.hex,
+            accentHex: info.topColors?.[1] || '#5C4033',
+            rough: state.mat.rough,
+            metal: state.mat.metal,
+            craft: state.craft,
+            note,
+            artPreset: state.art.preset,
+            drawers: Number.isNaN(drwVal) ? null : drwVal,
+            shelves: Number.isNaN(shfVal) ? null : shfVal,
+            mirror: mirVal,
+            zeroGap: zeroVal,
+            center: anchor.center,
+            minY: anchor.minY,
+          })
+        : buildCategoryFurnitureGroup({
+            category: cat,
+            baseName,
+            wMm: state.dims.w,
+            dMm: state.dims.d,
+            hMm: state.dims.h,
+            primaryHex: state.mat.hex,
+            accentHex: info.topColors?.[1] || '#5C4033',
+            rough: state.mat.rough,
+            metal: state.mat.metal,
+            craft: state.craft,
+            note,
+            center: anchor.center,
+            minY: anchor.minY,
+            imageTextureUrl: state.uploadedImageUrl,
+          });
       (state.targetMesh?.parent || scene).add(grp);
       state.replacementMesh = grp;
-      applyUploadedTextureBadge(grp);
       document.getElementById('btn-img-restore').style.display = '';
       applyContextDimming();
       recalcPricing();
@@ -1546,8 +1563,20 @@
       runLiveSopAudit();
       if (showNotice) {
         focusCameraOnObject(grp);
-        showToast('已按 L3 规范生成分件 3D 模型');
+        showToast(`已生成 ${cat === 'cabinet' ? 'L3 分件柜体' : cat} 3D 模型`);
       }
+    }
+
+    function inferCategoryFromHint(text) {
+      const s = String(text || '').toLowerCase();
+      if (/sofa|couch|沙发|贵妃/.test(s)) return 'sofa';
+      if (/chair|stool|bench|椅|凳/.test(s)) return 'chair';
+      if (/table|desk|console|coffee|桌|茶几|书桌/.test(s)) return 'table';
+      if (/bed|mattress|tatami|床|榻榻米/.test(s)) return 'bed';
+      if (/lamp|light|chandelier|sconce|灯/.test(s)) return 'lamp';
+      if (/tub|bathtub|basin|sink|shower|浴缸|台盆|淋浴/.test(s)) return 'bathtub';
+      if (/art|painting|mural|frame|sculpture|vase|画|艺术|雕塑|挂画/.test(s)) return 'artwork';
+      return 'cabinet';
     }
 
     async function rebuildFromImage() {
@@ -1624,8 +1653,10 @@
             if (bridge.mirage?.raw) {
               const desc = bridge.mirage.raw.objects?.[0]?.description || {};
               const promptEl = document.getElementById('img-prompt');
+              const catDec = bridge.category_decision || {};
+              const decidedCat = catDec.category || inferCategoryFromHint(`${bridge.mirage.summary} ${note} ${state.uploadedFilename}`);
               if (promptEl && !promptEl.value.trim() && bridge.mirage.summary) {
-                promptEl.value = `${bridge.mirage.summary}`;
+                promptEl.value = `[${decidedCat}] ${bridge.mirage.summary}`;
               }
               if (/metal|steel|brass|chrome/i.test(desc.material || '')) {
                 state.mat.rough = 0.25; state.mat.metal = 0.72;
@@ -1634,9 +1665,10 @@
               } else if (/wood/i.test(desc.material || '')) {
                 state.mat.rough = 0.56; state.mat.metal = 0.04;
               }
-              buildModularReplacement(false);
+              buildModularReplacement(false, decidedCat);
               focusCameraOnObject(state.replacementMesh || state.targetMesh);
-              showToast(`Mirage 离线识别 (${bridge.mirage.latency_ms}ms) → 已生成 3D 模型`);
+              const srcTag = catDec.source === 'strands-decider-http' ? `Decider ${(catDec.confidence * 100).toFixed(0)}%` : '本地归类';
+              showToast(`Mirage (${bridge.mirage.latency_ms}ms) · ${srcTag} → ${decidedCat}`);
               return;
             }
           }
@@ -1645,7 +1677,8 @@
         }
       }
 
-      buildModularReplacement(true);
+      const fallbackCat = inferCategoryFromHint(`${note} ${state.uploadedFilename} ${state.targetMesh?.name || ''}`);
+      buildModularReplacement(true, fallbackCat);
     }
 
     // --- UI Mode & Interactions ---

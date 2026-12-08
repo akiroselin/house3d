@@ -327,3 +327,172 @@ export function auditComponentSOP({ floor = '1F', targetObj, floorRoot, dimsMm, 
   const summary = status === 'pass' ? 'SOP 通过' : `${warnCount} 项提示`;
   return { status, summary, checks, llmCalls: 0 };
 }
+
+/**
+ * Category-Aware Procedural 3D Furniture Builder (opt135)
+ * Generates distinct architectural silhouettes for sofa, chair, table, bed, lamp,
+ * bathtub, artwork (only artwork maps photo texture), and cabinet.
+ */
+export function buildCategoryFurnitureGroup({
+  category = 'cabinet',
+  baseName = '定制造物',
+  wMm = 1200,
+  dMm = 600,
+  hMm = 900,
+  primaryHex = '#C8A97E',
+  accentHex = '#5C4033',
+  rough = 0.55,
+  metal = 0.08,
+  craft = { edge: '极简平口', edgeMult: 1.0, seam: '免拉手反弹', hw: '进口阻尼' },
+  note = '',
+  center = new THREE.Vector3(0, 0.45, 0),
+  minY = 0,
+  imageTextureUrl = null,
+}) {
+  const cat = String(category || 'cabinet').toLowerCase();
+  if (cat === 'cabinet') {
+    return buildModularMillworkGroup({
+      baseName,
+      wMm,
+      dMm,
+      hMm,
+      primaryHex,
+      accentHex,
+      rough,
+      metal,
+      craft,
+      note,
+      center,
+      minY,
+    });
+  }
+
+  const grp = new THREE.Group();
+  grp.name = `${baseName}_cat_${cat}`;
+
+  const W = Math.max(0.24, (wMm || 1200) / 1000);
+  const D = Math.max(0.24, (dMm || 600) / 1000);
+  const H = Math.max(0.24, (hMm || 850) / 1000);
+
+  const primaryMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(primaryHex),
+    roughness: rough,
+    metalness: metal,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(accentHex),
+    roughness: Math.min(0.9, rough + 0.12),
+    metalness: 0.04,
+  });
+  accentMat.userData = {};
+
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: 0xb89b62,
+    roughness: 0.28,
+    metalness: 0.85,
+  });
+  const cushionMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f0e8,
+    roughness: 0.85,
+    metalness: 0.0,
+  });
+
+  const addBox = (name, w, h, d, x, y, z, mat, preserve = false) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.015, w), Math.max(0.015, h), Math.max(0.015, d)), mat);
+    m.name = `${baseName}_${name}`;
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    if (preserve) m.userData.preserveMat = true;
+    grp.add(m);
+    return m;
+  };
+
+  const addCyl = (name, rt, rb, h, x, y, z, mat, preserve = true) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 20), mat);
+    m.name = `${baseName}_${name}`;
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    if (preserve) m.userData.preserveMat = true;
+    grp.add(m);
+    return m;
+  };
+
+  if (cat === 'sofa') {
+    const sW = Math.max(1.4, W), sD = Math.max(0.75, D), sH = Math.min(0.95, Math.max(0.68, H));
+    const legH = 0.08, deckH = 0.14, seatH = 0.20, armW = 0.14, backD = 0.18;
+    [[-sW / 2 + 0.08, -sD / 2 + 0.08], [sW / 2 - 0.08, -sD / 2 + 0.08], [-sW / 2 + 0.08, sD / 2 - 0.08], [sW / 2 - 0.08, sD / 2 - 0.08]].forEach(([lx, lz], i) => {
+      addCyl(`leg_${i}`, 0.024, 0.018, legH, lx, legH / 2, lz, brassMat, true);
+    });
+    addBox('plinth', sW - 0.04, deckH, sD - 0.04, 0, legH + deckH / 2, 0, accentMat, true);
+    addBox('seat_cushion', sW - armW * 2, seatH, sD - backD, 0, legH + deckH + seatH / 2, backD * 0.5, primaryMat, false);
+    addBox('backrest', sW, sH - legH - deckH, backD, 0, legH + deckH + (sH - legH - deckH) / 2, -sD / 2 + backD / 2, primaryMat, false);
+    addBox('arm_left', armW, sH * 0.62, sD, -sW / 2 + armW / 2, legH + deckH + (sH * 0.62) / 2, 0, primaryMat, false);
+    addBox('arm_right', armW, sH * 0.62, sD, sW / 2 - armW / 2, legH + deckH + (sH * 0.62) / 2, 0, primaryMat, false);
+  } else if (cat === 'chair') {
+    const cW = Math.min(0.85, Math.max(0.42, W)), cD = Math.min(0.85, Math.max(0.42, D)), cH = Math.min(1.05, Math.max(0.72, H));
+    const seatY = 0.44;
+    [[-cW / 2 + 0.04, -cD / 2 + 0.04], [cW / 2 - 0.04, -cD / 2 + 0.04], [-cW / 2 + 0.04, cD / 2 - 0.04], [cW / 2 - 0.04, cD / 2 - 0.04]].forEach(([lx, lz], i) => {
+      addCyl(`leg_${i}`, 0.02, 0.014, seatY, lx, seatY / 2, lz, accentMat, true);
+    });
+    addBox('seat', cW, 0.06, cD, 0, seatY + 0.03, 0, primaryMat, false);
+    addBox('backrest', cW * 0.92, cH - seatY - 0.06, 0.045, 0, seatY + 0.06 + (cH - seatY - 0.06) / 2, -cD / 2 + 0.03, primaryMat, false);
+  } else if (cat === 'table') {
+    const tW = Math.max(0.8, W), tD = Math.max(0.55, D), tH = Math.min(1.05, Math.max(0.42, H));
+    const topT = 0.045, legH = tH - topT;
+    [[-tW / 2 + 0.07, -tD / 2 + 0.07], [tW / 2 - 0.07, -tD / 2 + 0.07], [-tW / 2 + 0.07, tD / 2 - 0.07], [tW / 2 - 0.07, tD / 2 - 0.07]].forEach(([lx, lz], i) => {
+      addCyl(`leg_${i}`, 0.028, 0.02, legH, lx, legH / 2, lz, brassMat, true);
+    });
+    addBox('apron', tW - 0.16, 0.05, tD - 0.16, 0, legH - 0.025, 0, accentMat, true);
+    addBox('tabletop', tW, topT, tD, 0, legH + topT / 2, 0, primaryMat, false);
+  } else if (cat === 'bed') {
+    const bW = Math.max(1.5, Math.min(2.3, W)), bD = Math.max(1.9, Math.min(2.3, D)), bH = Math.min(1.3, Math.max(0.95, H));
+    addBox('platform', bW, 0.24, bD, 0, 0.12, 0, accentMat, true);
+    addBox('mattress', bW - 0.08, 0.22, bD - 0.14, 0, 0.35, 0.05, cushionMat, true);
+    addBox('headboard', bW + 0.06, bH, 0.12, 0, bH / 2, -bD / 2 + 0.06, primaryMat, false);
+    addBox('pillow_l', (bW - 0.28) * 0.46, 0.11, 0.36, -bW * 0.23, 0.515, -bD / 2 + 0.36, primaryMat, false);
+    addBox('pillow_r', (bW - 0.28) * 0.46, 0.11, 0.36, bW * 0.23, 0.515, -bD / 2 + 0.36, primaryMat, false);
+  } else if (cat === 'lamp') {
+    const lH = Math.min(2.1, Math.max(0.45, H));
+    const r = Math.min(0.32, Math.max(0.16, W * 0.25));
+    addCyl('base', r * 0.65, r * 0.72, 0.04, 0, 0.02, 0, brassMat, true);
+    addCyl('stem', 0.015, 0.018, lH - 0.32, 0, 0.04 + (lH - 0.32) / 2, 0, brassMat, true);
+    const shadeMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(primaryHex),
+      emissive: 0xffd79a,
+      emissiveIntensity: 0.45,
+      roughness: 0.5,
+    });
+    const shade = addCyl('shade', r * 0.65, r, 0.28, 0, lH - 0.14, 0, shadeMat, true);
+    shade.userData.sopRole = 'led';
+  } else if (cat === 'bathtub') {
+    const tW = Math.max(1.3, Math.min(2.0, W)), tD = Math.max(0.72, Math.min(1.1, D)), tH = Math.min(0.75, Math.max(0.52, H));
+    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f3, roughness: 0.18, metalness: 0.04 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, transparent: true, opacity: 0.55 });
+    addBox('shell_base', tW, tH * 0.86, tD, 0, tH * 0.43, 0, ceramicMat, true);
+    addBox('rim', tW + 0.04, 0.06, tD + 0.04, 0, tH - 0.03, 0, primaryMat, false);
+    addBox('water', tW - 0.16, 0.04, tD - 0.16, 0, tH * 0.76, 0, waterMat, true);
+    addCyl('faucet_col', 0.024, 0.03, tH + 0.22, -tW / 2 - 0.08, (tH + 0.22) / 2, 0, brassMat, true);
+  } else {
+    // 'artwork' — framed wall painting/relief displaying uploaded reference photo
+    const aW = Math.max(0.5, Math.min(2.6, W)), aH = Math.max(0.5, Math.min(2.2, H));
+    const frameY = Math.max(1.2, aH / 2 + 0.45);
+    addBox('frame_backing', aW + 0.06, aH + 0.06, 0.045, 0, frameY, -0.02, brassMat, true);
+    const canvasMesh = addBox('canvas', aW, aH, 0.025, 0, frameY, 0.015, primaryMat, Boolean(imageTextureUrl));
+    if (imageTextureUrl) {
+      new THREE.TextureLoader().load(imageTextureUrl, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        canvasMesh.userData.preserveMat = true;
+        canvasMesh.material = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.65,
+          metalness: 0.04,
+        });
+      });
+    }
+  }
+
+  grp.position.set(center.x, minY, center.z);
+  return grp;
+}

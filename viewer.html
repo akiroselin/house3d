@@ -8,9 +8,16 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./config.js"></script>
   <title>ArchiSpace 4D | Online 3D Home Tour and Spatial Analysis</title>
-  <meta name="description" content="Explore a four-storey home in 3D, follow a guided room-to-room tour, check door-swing clearances and measure in millimetres. No sign-up required." />
+  <meta name="description" content="Explore a four-storey home in 3D, take a guided room-to-room tour and measure in millimetres. No sign-up required." />
   <meta property="og:title" content="ArchiSpace 4D | Interactive Home Tour and Design Collaboration" />
   <meta property="og:description" content="Open an interactive 3D home tour with room navigation, spatial checks, revision pins and precise measurements." />
+  <link rel="canonical" href="https://archiart.web.app/" />
+  <meta property="og:url" content="https://archiart.web.app/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ArchiSpace 4D | Interactive Home Tour" />
+  <meta name="twitter:description" content="Open an interactive 3D home tour with room navigation, spatial checks and precise measurements." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://archiart.web.app/#website", "url": "https://archiart.web.app/", "name": "ArchiSpace 4D", "inLanguage": "en"}, {"@type": "WebApplication", "@id": "https://archiart.web.app/#app", "url": "https://archiart.web.app/", "name": "ArchiSpace 4D", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "description": "Interactive 3D home tour with room navigation, door-swing clearance checks, millimetre measurements and revision pins.", "isAccessibleForFree": true}]}</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0F12'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23D4AF63' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script type="importmap">
   {
@@ -1337,6 +1344,7 @@
   </style>
 </head>
 <body>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">ArchiSpace 4D: Interactive 3D Home Tour and Spatial Analysis</h1>
   <a class="skip-link" href="#house-qa-input">Skip to smart home search</a>
   <div id="canvas-container"></div>
   <div id="overlay-layer"></div>
@@ -2477,8 +2485,8 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt134';
-    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt134';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt135';
+    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt135';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2574,7 +2582,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt134';
+    const VIEWER_BUILD = '20261206_opt135';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3325,7 +3333,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt134';
+    const ASSET_VERSION = '20261206_opt135';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
