@@ -35,8 +35,9 @@ function distToSegment(px, pz, x1, z1, x2, z2) {
 export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
   const walls = [];
   const slabs = [];
+  const ySamples = [];
   const bbox = new THREE.Box3();
-  if (!floorRoot) return { walls, slabs, bbox };
+  if (!floorRoot) return { walls, slabs, bbox, baseY: null };
 
   floorRoot.updateWorldMatrix(true, true);
   const b = new THREE.Box3();
@@ -51,7 +52,8 @@ export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
     b.getCenter(ctr);
     const n = ch.name || '';
     if (/(slab|floor|ground|terrain|底板|楼板)/i.test(n) && sz.x > 1.0 && sz.z > 1.0 && sz.y < 0.8) {
-      slabs.push({ minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+      slabs.push({ minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z, topY: b.max.y, minY: b.min.y });
+      ySamples.push(b.max.y);
       bbox.expandByPoint(b.min);
       bbox.expandByPoint(b.max);
       return;
@@ -60,6 +62,7 @@ export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
     const maxSpan = Math.max(sz.x, sz.z);
     const minSpan = Math.min(sz.x, sz.z);
     if (maxSpan < 0.45) return;
+    ySamples.push(b.min.y);
     bbox.expandByPoint(b.min);
     bbox.expandByPoint(b.max);
 
@@ -101,7 +104,18 @@ export function extractFloorFromGLB(floorRoot, defaultHeightMm = 2800) {
     });
   }
 
-  return { walls, slabs, bbox };
+  let baseY = null;
+  if (slabs.length) {
+    const slabTops = slabs.map(s => s.topY).sort((a, c) => a - c);
+    baseY = slabTops[Math.floor(slabTops.length / 2)];
+  } else if (ySamples.length) {
+    const sorted = [...ySamples].sort((a, c) => a - c);
+    baseY = sorted[Math.floor(sorted.length / 2)];
+  } else if (!bbox.isEmpty()) {
+    baseY = bbox.min.y;
+  }
+
+  return { walls, slabs, bbox, baseY };
 }
 
 export class Plan2DEditor {
@@ -115,6 +129,7 @@ export class Plan2DEditor {
 
     this.floorKey = '1F';
     this.floorRoot = null;
+    this.floorBaseY = 0;
     this.tool = 'wall';
     this.scopeMode = 'all'; // 'all' | 'focus'
     this.focusWallId = null;
@@ -151,6 +166,9 @@ export class Plan2DEditor {
     this.slabs = extracted.slabs;
     this.bbox = extracted.bbox;
     this.walls = extracted.walls;
+    this.floorBaseY = (extracted.baseY !== null && Number.isFinite(extracted.baseY))
+      ? +extracted.baseY.toFixed(3)
+      : (this.floorZMap[floorKey] ?? 0.0);
 
     if (Array.isArray(savedPlanItems) && savedPlanItems.length) {
       for (const item of savedPlanItems) {
@@ -713,6 +731,18 @@ export class Plan2DEditor {
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(sp.x, sp.y, this.snapPt.snappedEndpoint ? 7 : 4, 0, Math.PI * 2); ctx.stroke();
     }
+
+    // Concise real floor badge anchored at top-left of 2D canvas
+    const labelTxt = `${this.floorKey} 实测楼层平面 · ${this.walls.length} 道墙体`;
+    ctx.font = '600 11px sans-serif';
+    const tw = ctx.measureText(labelTxt).width;
+    ctx.fillStyle = 'rgba(17, 19, 24, 0.84)';
+    ctx.fillRect(14, this.canvas.height - 34, tw + 18, 22);
+    ctx.strokeStyle = 'rgba(200, 169, 110, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14, this.canvas.height - 34, tw + 18, 22);
+    ctx.fillStyle = '#E6CFA0';
+    ctx.fillText(labelTxt, 23, this.canvas.height - 19);
   }
 
   /**
@@ -728,7 +758,7 @@ export class Plan2DEditor {
 
     const active = this.getActiveWalls();
     const b = this.getActiveBounds();
-    const baseY = this.floorZMap[this.floorKey] ?? 0.0;
+    const baseY = Number.isFinite(this.floorBaseY) ? this.floorBaseY : (this.floorZMap[this.floorKey] ?? 0.0);
 
     const matExist = syncMats.exist || (syncMats.exist = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.85, metalness: 0.04 }));
     const matNewWall = syncMats.wall || (syncMats.wall = new THREE.MeshStandardMaterial({ color: 0xEAE3D4, roughness: 0.76, metalness: 0.04 }));
@@ -824,7 +854,7 @@ export class Plan2DEditor {
     const ctr = b.isEmpty() ? new THREE.Vector3(0, 0, 0) : b.getCenter(new THREE.Vector3());
     const sz = b.isEmpty() ? new THREE.Vector3(6, 2.8, 6) : b.getSize(new THREE.Vector3());
     const span = Math.max(sz.x, sz.z, this.scopeMode === 'focus' ? 3.5 : 6.0);
-    const baseY = this.floorZMap[this.floorKey] ?? ctr.y;
+    const baseY = Number.isFinite(this.floorBaseY) ? this.floorBaseY : (this.floorZMap[this.floorKey] ?? ctr.y);
     controls.target.set(ctr.x, baseY + 1.1, ctr.z);
     camera.position.set(ctr.x + span * 0.52, baseY + span * 0.88, ctr.z + span * 0.84);
     camera.lookAt(controls.target);

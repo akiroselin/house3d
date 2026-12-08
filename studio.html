@@ -8,9 +8,6 @@
   <meta http-equiv="Expires" content="0" />
   <title>造物工作室 · ArchiSpace</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Cpath d='M16 44V26l16-11 16 11v18H36V32h-8v12H16z' fill='none' stroke='%23C8A96E' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="importmap">
   {
     "imports": {
@@ -471,7 +468,7 @@
 
         <div class="vp-top-left" id="plan-top-controls" style="display:none;">
           <button type="button" class="vp-pill" id="btn-plan-scope">范围：全层</button>
-          <button type="button" class="vp-pill" id="btn-plan-ref">原建筑参照</button>
+          <button type="button" class="vp-pill active" id="btn-plan-ref">原建筑参照</button>
         </div>
 
         <div class="vp-top-left" id="appliance-top-pills" style="display:none;">
@@ -766,15 +763,16 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt131';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt131';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt131';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt131';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt131';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt131';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt131';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt132';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt132';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt132';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt132';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt132';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt132';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt132';
 
-    const BUILD_TAG = '20261206_opt131';
+    const BUILD_TAG = '20261206_opt132';
+    const GLB_VERSION = '20261206';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -803,7 +801,7 @@
       viewMode: 'real',
       showRoomContext: true,
       clayMode: false,
-      planShowOrigRef: false,
+      planShowOrigRef: true,
       planShow3d: false,
       floorRoot: null,
       editableMeshes: [],
@@ -831,12 +829,13 @@
     // --- Three.js Setup ---
     const stage3d = document.getElementById('stage-3d');
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(stage3d.clientWidth || 800, stage3d.clientHeight || 600);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     stage3d.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -848,7 +847,14 @@
     camera.position.set(4, 3.2, 5);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
+    controls.dampingFactor = 0.09;
+
+    let dirtyFrames = 12;
+    function markDirty(frames = 8) {
+      dirtyFrames = Math.max(dirtyFrames, frames);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    controls.addEventListener('change', () => { dirtyFrames = Math.max(dirtyFrames, 4); });
 
     const hemiLight = new THREE.HemisphereLight(0xf6f3ec, 0x262934, 0.72);
     scene.add(hemiLight);
@@ -1000,6 +1006,7 @@
           state.wireOverlay.push(seg);
         });
       }
+      markDirty(8);
     }
 
     function runLiveSopAudit() {
@@ -1201,10 +1208,11 @@
       clearWireOverlay();
 
       const gltf = await new Promise((resolve, reject) => {
-        loader.load(`./models/${floorKey}.glb?v=${BUILD_TAG}`, resolve, undefined, reject);
+        loader.load(`./models/${floorKey}.glb?v=${GLB_VERSION}`, resolve, undefined, reject);
       });
       state.floorRoot = gltf.scene;
       scene.add(state.floorRoot);
+      markDirty(12);
 
       const candidates = [], allMeshes = [], footprints = [];
       state.floorRoot.updateWorldMatrix(true, true);
@@ -1340,6 +1348,7 @@
         else ro.classList.remove('show');
       },
       onStateChange: (stats) => {
+        markDirty(6);
         document.getElementById('plan-wall-count').textContent = `${stats.wallCount} 新增`;
         document.getElementById('plan-total-len').textContent = `${stats.totalLenM.toFixed(2)} m`;
         document.getElementById('plan-door-cnt').textContent = `${stats.openingCount} 处`;
@@ -1724,6 +1733,12 @@
       document.getElementById('stage-cad').classList.toggle('active', m === 'zaowu' && state.viewMode === 'cad');
       applyPlanLayout();
       applyContextDimming();
+      markDirty(12);
+
+      if ((m === 'zaowu' || m === 'plan') && (!state.floorRoot || state.loadedFloor !== state.floor)) {
+        state.loadedFloor = state.floor;
+        loadFloor(state.floor);
+      }
 
       if (m === 'plan') {
         planEditor.syncPlan3D();
@@ -2259,6 +2274,7 @@
       const w = stage3d.clientWidth || 800, h = stage3d.clientHeight || 600;
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
       planEditor.draw();
+      markDirty(6);
     });
     let prevAnimTs = performance.now();
     function animate() {
@@ -2266,6 +2282,9 @@
       const now = performance.now();
       const dt = (now - prevAnimTs) / 1000;
       prevAnimTs = now;
+      const continuous = state.mode === 'appliance' || state.mode === 'flow' || recorder.isRecording() || state.teardownActive;
+      if (!continuous && dirtyFrames <= 0) return;
+      if (dirtyFrames > 0) dirtyFrames -= 1;
       if (state.mode === 'appliance' && applianceInitialized) {
         applianceSim.update(dt);
       } else if (state.mode === 'flow' && flowInitialized) {
@@ -2278,7 +2297,10 @@
     animate();
 
     setMode(state.mode);
-    loadFloor(state.floor);
+    if (state.mode === 'zaowu' || state.mode === 'plan') {
+      state.loadedFloor = state.floor;
+      loadFloor(state.floor);
+    }
   </script>
 </body>
 </html>
