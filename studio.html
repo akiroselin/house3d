@@ -766,15 +766,15 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt130';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt130';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt130';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt130';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt130';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt130';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt130';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt131';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt131';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt131';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt131';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt131';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt131';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt131';
 
-    const BUILD_TAG = '20261206_opt130';
+    const BUILD_TAG = '20261206_opt131';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -819,6 +819,7 @@
       art: { preset: 'song', voidPct: 35, warm: 4000 },
       uploadedImageData: null,
       uploadedImageBase64: null,
+      uploadedImageUrl: null,
       uploadedFilename: '',
       planLayout: window.innerWidth >= 860 ? 'split' : '2d',
       planPreviewGroup: new THREE.Group(),
@@ -948,6 +949,7 @@
         }));
         return;
       }
+      if (mesh.userData?.preserveMat) return;
       if (mesh.userData?.sopRole === 'toekick' || mesh.userData?.sopRole === 'led') return;
       if (mesh.userData?.sopRole === 'trim' || mesh.userData?.sopRole === 'handle') return;
       mesh.material = new THREE.MeshStandardMaterial({
@@ -1414,8 +1416,32 @@
       });
     }
 
+    function ensureReal3DView() {
+      if (state.mode !== 'zaowu') setMode('zaowu');
+      if (state.viewMode !== 'real') {
+        state.viewMode = 'real';
+        document.querySelectorAll('#bar-zaowu [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === 'real'));
+        document.getElementById('stage-cad')?.classList.remove('active');
+      }
+    }
+
+    function applyUploadedTextureBadge(grp) {
+      if (!grp || !state.uploadedImageUrl) return;
+      const frontDoor = grp.children.find(ch => ch.isMesh && (ch.userData?.sopRole === 'door' || ch.userData?.sopRole === 'body'));
+      if (!frontDoor) return;
+      new THREE.TextureLoader().load(state.uploadedImageUrl, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        frontDoor.userData.preserveMat = true;
+        frontDoor.material = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: state.mat.rough,
+          metalness: state.mat.metal,
+        });
+      });
+    }
+
     function buildModularReplacement(showNotice = true) {
-      if (!state.targetOrig || !state.targetMesh) return;
+      ensureReal3DView();
       const note = document.getElementById('img-prompt').value.trim();
       const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex, '#5C4033'], aspect: state.dims.w / Math.max(1, state.dims.h) };
       if (state.replacementMesh && state.replacementMesh.parent) state.replacementMesh.parent.remove(state.replacementMesh);
@@ -1425,8 +1451,13 @@
       const mirVal = Boolean(document.getElementById('st-mirror')?.checked);
       const zeroVal = Boolean(document.getElementById('st-zerogap')?.checked);
 
+      const anchor = state.targetOrig || {
+        center: new THREE.Vector3(0, (state.dims.h || 2400) / 2000, 0),
+        minY: 0,
+      };
+      const baseName = state.targetMesh?.name || `定制造物_${state.floor}`;
       const grp = buildModularMillworkGroup({
-        baseName: state.targetMesh.name,
+        baseName,
         wMm: state.dims.w,
         dMm: state.dims.d,
         hMm: state.dims.h,
@@ -1441,11 +1472,12 @@
         shelves: Number.isNaN(shfVal) ? null : shfVal,
         mirror: mirVal,
         zeroGap: zeroVal,
-        center: state.targetOrig.center,
-        minY: state.targetOrig.minY,
+        center: anchor.center,
+        minY: anchor.minY,
       });
-      state.targetMesh.parent.add(grp);
+      (state.targetMesh?.parent || scene).add(grp);
       state.replacementMesh = grp;
+      applyUploadedTextureBadge(grp);
       document.getElementById('btn-img-restore').style.display = '';
       applyContextDimming();
       recalcPricing();
@@ -1453,12 +1485,13 @@
       runLiveSopAudit();
       if (showNotice) {
         focusCameraOnObject(grp);
-        showToast('已按 L3 规范生成分件模块（门板/抽屉/踢脚线/拉手）');
+        showToast('已按 L3 规范生成分件 3D 模型');
       }
     }
 
     async function rebuildFromImage() {
-      if (!state.targetOrig) return;
+      ensureReal3DView();
+      showToast('正在生成 3D 模型…');
       const note = document.getElementById('img-prompt').value.trim();
       const info = state.uploadedImageData || { avgHex: state.mat.hex, topColors: [state.mat.hex, '#5C4033'], aspect: state.dims.w / Math.max(1, state.dims.h) };
       state.mat.hex = info.avgHex;
@@ -1466,12 +1499,18 @@
       else { state.mat.rough = 0.62; state.mat.metal = 0.06; }
 
       const wM = Math.max(0.3, Math.round(state.dims.h * info.aspect) / 1000);
-      const dM = state.dims.d / 1000, hM = state.dims.h / 1000;
       state.dims.w = Math.max(240, Math.min(4800, Math.round(wM * 1000)));
       syncDimInputs();
 
+      const anchor = state.targetOrig || {
+        center: new THREE.Vector3(0, (state.dims.h || 2400) / 2000, 0),
+        minY: 0,
+      };
+
       // Offline Image -> Generate Mesh -> Add to Scene (Mirage + optional Modly)
       if (state.uploadedImageBase64) {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 1800);
         try {
           const resp = await fetch('http://127.0.0.1:8765/generate-mesh', {
             method: 'POST',
@@ -1480,8 +1519,9 @@
               image_base64: state.uploadedImageBase64,
               filename: state.uploadedFilename || 'upload.png',
             }),
-            signal: AbortSignal.timeout(2500),
+            signal: ac.signal,
           });
+          clearTimeout(timer);
           if (resp.ok) {
             const bridge = await resp.json();
             if (bridge.mode === 'modly-gpu' && bridge.glb_base64) {
@@ -1501,13 +1541,14 @@
                 (state.dims.d / 1000) / Math.max(0.05, sz.z)
               );
               obj.scale.setScalar(tgtScale);
+              obj.traverse(ch => { if (ch.isMesh) ch.userData.preserveMat = true; });
               obj.updateWorldMatrix(true, true);
               const b2 = new THREE.Box3().setFromObject(obj);
               const c2 = b2.getCenter(new THREE.Vector3());
               obj.position.set(
-                state.targetOrig.center.x - c2.x,
-                state.targetOrig.minY - b2.min.y,
-                state.targetOrig.center.z - c2.z
+                anchor.center.x - c2.x,
+                anchor.minY - b2.min.y,
+                anchor.center.z - c2.z
               );
               (state.targetMesh?.parent || scene).add(obj);
               state.replacementMesh = obj;
@@ -1534,17 +1575,14 @@
               }
               buildModularReplacement(false);
               focusCameraOnObject(state.replacementMesh || state.targetMesh);
-              showToast(`Mirage 离线识别 (${bridge.mirage.latency_ms}ms) → 已参数造物`);
+              showToast(`Mirage 离线识别 (${bridge.mirage.latency_ms}ms) → 已生成 3D 模型`);
               return;
             }
           }
-        } catch {}
+        } catch {
+          clearTimeout(timer);
+        }
       }
-
-      try {
-        const { exportMesh, wasm } = await getForma();
-        await exportMesh(`cabinet(${wM.toFixed(2)}, ${dM.toFixed(2)}, ${hM.toFixed(2)})`, 'glb', { wasm, scene: true });
-      } catch {}
 
       buildModularReplacement(true);
     }
@@ -1921,7 +1959,9 @@
       fr.onload = () => { state.uploadedImageBase64 = typeof fr.result === 'string' ? fr.result : null; };
       fr.readAsDataURL(file);
       const preview = document.getElementById('img-preview');
-      preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+      const objUrl = URL.createObjectURL(file);
+      state.uploadedImageUrl = objUrl;
+      preview.src = objUrl; preview.style.display = 'block';
       const info = await analyzeImageFile(file);
       state.uploadedImageData = info;
       const palRow = document.getElementById('img-palette');
