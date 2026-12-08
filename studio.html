@@ -454,10 +454,14 @@
         <div id="stage-plan"><canvas id="plan-canvas"></canvas></div>
 
         <div class="vp-top-left" id="vp-top-controls">
-          <button type="button" class="vp-pill" id="btn-pick-mesh">
-            <span id="pick-mesh-label">选择构件</span>
-            <span>▾</span>
-          </button>
+          <div style="display:inline-flex;align-items:center;gap:4px;">
+            <button type="button" class="vp-pill" id="btn-prev-mesh" title="上一个单品" style="padding:6px 9px;">‹</button>
+            <button type="button" class="vp-pill" id="btn-pick-mesh">
+              <span id="pick-mesh-label">选择构件</span>
+              <span>▾</span>
+            </button>
+            <button type="button" class="vp-pill" id="btn-next-mesh" title="下一个单品" style="padding:6px 9px;">›</button>
+          </div>
           <button type="button" class="vp-pill active" id="btn-toggle-context">空间背景</button>
           <button type="button" class="vp-pill" id="sop-gate-pill" aria-expanded="false">
             <span class="sop-dot" id="sop-dot"></span>
@@ -763,15 +767,15 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt132';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt132';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt132';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt132';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt132';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt132';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt132';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt133';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt133';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt133';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt133';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt133';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt133';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt133';
 
-    const BUILD_TAG = '20261206_opt132';
+    const BUILD_TAG = '20261206_opt133';
     const GLB_VERSION = '20261206';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -792,11 +796,24 @@
       quiet:      { hex: '#8F887D', rough: 0.60, metal: 0.14, warm: 3500, voidPct: 45 },
     };
 
+    const LAST_SEL_KEY = 'house4d_studio_last_v1';
+    function readLastSel() {
+      try { return JSON.parse(localStorage.getItem(LAST_SEL_KEY) || '{}') || {}; } catch { return {}; }
+    }
+    function writeLastSel(floor, meshName) {
+      try { localStorage.setItem(LAST_SEL_KEY, JSON.stringify({ floor, mesh: meshName })); } catch {}
+    }
+
     const params = new URLSearchParams(window.location.search);
     const initModeRaw = params.get('mode');
+    const savedLast = readLastSel();
+    const urlFloor = params.get('floor');
+    const initFloor = ['2F', '1F', 'B1', 'B2'].includes(urlFloor)
+      ? urlFloor
+      : (['2F', '1F', 'B1', 'B2'].includes(savedLast.floor) ? savedLast.floor : '1F');
     const state = {
       mode: ['zaowu', 'plan', 'appliance', 'flow'].includes(initModeRaw) ? initModeRaw : 'zaowu',
-      floor: ['2F', '1F', 'B1', 'B2'].includes(params.get('floor')) ? params.get('floor') : '1F',
+      floor: initFloor,
       requestedMesh: params.get('mesh') || '',
       viewMode: 'real',
       showRoomContext: true,
@@ -1164,6 +1181,7 @@
       document.getElementById('insp-obj-name').textContent = friendlyLabel;
       document.getElementById('pick-mesh-label').textContent = friendlyLabel;
       document.getElementById('vp-readout')?.classList.remove('show');
+      if (mesh.name) writeLastSel(state.floor, mesh.name);
 
       syncDimInputs();
       applyDimsToTarget();
@@ -1246,6 +1264,12 @@
       if (state.requestedMesh) {
         chosen = allMeshes.find(m => m.name === state.requestedMesh) || null;
         state.requestedMesh = '';
+      }
+      if (!chosen) {
+        const last = readLastSel();
+        if (last.floor === floorKey && last.mesh) {
+          chosen = allMeshes.find(m => m.name === last.mesh) || null;
+        }
       }
       if (!chosen) chosen = state.editableMeshes[0] || allMeshes[0];
       if (chosen) selectTargetMesh(chosen);
@@ -2013,8 +2037,38 @@
       e.currentTarget.classList.toggle('active', state.showRoomContext);
       applyContextDimming();
     };
+    function cycleEditableMesh(delta) {
+      if (!state.editableMeshes.length) return;
+      const curIdx = state.editableMeshes.indexOf(state.targetMesh);
+      const nextIdx = (curIdx < 0 ? 0 : (curIdx + delta + state.editableMeshes.length) % state.editableMeshes.length);
+      selectTargetMesh(state.editableMeshes[nextIdx]);
+    }
+    document.getElementById('btn-prev-mesh')?.addEventListener('click', () => cycleEditableMesh(-1));
+    document.getElementById('btn-next-mesh')?.addEventListener('click', () => cycleEditableMesh(1));
     document.getElementById('btn-pick-mesh').onclick = () => document.getElementById('mesh-picker-pop').classList.toggle('open');
     document.getElementById('mesh-search').oninput = (e) => renderMeshPickerList(e.target.value);
+
+    // Direct 3D click-to-switch item in zaowu mode
+    const raycaster = new THREE.Raycaster();
+    let ptrDown = null;
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      ptrDown = { x: ev.clientX, y: ev.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', (ev) => {
+      if (!ptrDown || state.mode !== 'zaowu' || state.viewMode === 'cad') return;
+      if (Math.hypot(ev.clientX - ptrDown.x, ev.clientY - ptrDown.y) > 5) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+        -((ev.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(state.editableMeshes, false);
+      if (hits.length && hits[0].object && hits[0].object !== state.targetMesh) {
+        selectTargetMesh(hits[0].object);
+        showToast(`已切换至：${humanizeMeshName(hits[0].object.name, state.floor)}`);
+      }
+    });
 
     // Plan Controls & Shortcuts (0 LLM, instant 2D<->3D live sync)
     document.querySelectorAll('#bar-plan [data-tool]').forEach(btn => {
@@ -2247,7 +2301,10 @@
 
     document.getElementById('btn-apply-main').onclick = () => {
       persistCurrentState();
-      showToast('已应用，返回主场景即可生效');
+      showToast('已保存并应用，正在返回主场景…');
+      setTimeout(() => {
+        window.location.href = `index.html?floor=${encodeURIComponent(state.floor)}&applied=1`;
+      }, 350);
     };
 
     document.getElementById('btn-export-patch')?.addEventListener('click', () => {
