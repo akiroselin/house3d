@@ -772,10 +772,11 @@
     import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt133';
     import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt133';
     import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt133';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt133';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt133';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt134';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt134';
+    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt134';
 
-    const BUILD_TAG = '20261206_opt133';
+    const BUILD_TAG = '20261206_opt134';
     const GLB_VERSION = '20261206';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -816,6 +817,7 @@
       floor: initFloor,
       requestedMesh: params.get('mesh') || '',
       viewMode: 'real',
+      cadPlateMode: 'house4d',
       showRoomContext: true,
       clayMode: false,
       planShowOrigRef: true,
@@ -1285,29 +1287,55 @@
       const pw = Math.round(w * sc), pd = Math.round(d * sc);
       const sw = Math.round(d * sc), sh = Math.round(h * sc);
 
-      box.innerHTML = `
-        <svg viewBox="0 0 920 500" style="width:100%;max-width:940px;margin:0 auto;display:block;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+      const barHtml = `
+        <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">正交三视图</button>
+          ${ARCH_STYLE_CATALOG.map(s => `<button type="button" class="z-chip ${state.cadPlateMode === s.id ? 'active' : ''}" data-cad-plate="${s.id}">${s.name}</button>`).join('')}
+          <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出装裱 SVG</button>
+        </div>
+      `;
+
+      const plateSvg = state.cadPlateMode === 'ortho' ? `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" style="width:100%;max-width:940px;margin:0 auto;display:block;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
           <defs><pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/></pattern></defs>
           <rect width="920" height="500" fill="url(#cadGrid)"/>
-          <text x="28" y="34" fill="#F2F1ED" font-size="14" font-family="Outfit, sans-serif" font-weight="600">${name} · 正交三视图 (mm)</text>
-          <text x="28" y="54" fill="#989DA8" font-size="11" font-family="JetBrains Mono, monospace">W ${w} × D ${d} × H ${h} | ${state.mat.hex} | ${state.craft.edge}</text>
+          <text x="28" y="34" fill="#F2F1ED" font-size="14" font-family="sans-serif" font-weight="600">${name} · 正交三视图 (mm)</text>
+          <text x="28" y="54" fill="#989DA8" font-size="11" font-family="monospace">W ${w} × D ${d} × H ${h} | ${state.mat.hex} | ${state.craft.edge}</text>
           <g transform="translate(80, 100)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">正立面 FRONT</text>
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">正立面 FRONT</text>
             <rect x="0" y="0" width="${fw}" height="${fh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
-            <text x="${fw/2}" y="${fh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">W = ${w}</text>
-            <text x="-20" y="${fh/2}" text-anchor="end" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">${h}</text>
+            <text x="${fw/2}" y="${fh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">W = ${w}</text>
+            <text x="-20" y="${fh/2}" text-anchor="end" fill="#F2F1ED" font-size="11" font-family="monospace">${h}</text>
           </g>
           <g transform="translate(360, 100)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">侧立面 SIDE</text>
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">侧立面 SIDE</text>
             <rect x="0" y="0" width="${sw}" height="${sh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
-            <text x="${sw/2}" y="${sh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">D = ${d}</text>
+            <text x="${sw/2}" y="${sh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">D = ${d}</text>
           </g>
           <g transform="translate(80, 310)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="JetBrains Mono, monospace">平面图 PLAN</text>
+            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">平面图 PLAN</text>
             <rect x="0" y="0" width="${pw}" height="${pd}" fill="rgba(56,189,248,0.05)" stroke="#7DD3FC" stroke-width="1.6"/>
-            <text x="${pw/2}" y="${pd+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="JetBrains Mono, monospace">${w} × ${d}</text>
+            <text x="${pw/2}" y="${pd+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">${w} × ${d}</text>
           </g>
-        </svg>`;
+        </svg>` : renderGenerativeArchSvg(state.cadPlateMode, {
+          floor: state.floor,
+          objectName: name,
+          dimsMm: [w, d, h],
+        });
+
+      box.innerHTML = barHtml + plateSvg;
+      box.querySelectorAll('[data-cad-plate]').forEach(btn => {
+        btn.onclick = () => {
+          state.cadPlateMode = btn.dataset.cadPlate;
+          renderCadViewsSvg();
+        };
+      });
+      box.querySelector('#btn-export-framed-svg')?.addEventListener('click', () => {
+        const svgEl = box.querySelector('svg');
+        if (!svgEl) return;
+        downloadText(`${state.floor}_${state.cadPlateMode}_Plate.svg`, svgEl.outerHTML);
+        showToast('纯 JS 轴测图板 SVG 已导出');
+      });
     }
 
     function buildR12Dxf(lines, texts = []) {
