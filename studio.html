@@ -766,15 +766,15 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt129';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt129';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt129';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt129';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt129';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt129';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt129';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt130';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt130';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt130';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt130';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt130';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt130';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt130';
 
-    const BUILD_TAG = '20261206_opt129';
+    const BUILD_TAG = '20261206_opt130';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -818,6 +818,8 @@
       craft: { edge: '极简平口', edgeMult: 1.0, seam: '免拉手反弹', seamAdd: 380, hw: '进口阻尼', hwAdd: 960 },
       art: { preset: 'song', voidPct: 35, warm: 4000 },
       uploadedImageData: null,
+      uploadedImageBase64: null,
+      uploadedFilename: '',
       planLayout: window.innerWidth >= 860 ? 'split' : '2d',
       planPreviewGroup: new THREE.Group(),
       applianceGroup: new THREE.Group(),
@@ -1468,6 +1470,77 @@
       state.dims.w = Math.max(240, Math.min(4800, Math.round(wM * 1000)));
       syncDimInputs();
 
+      // Offline Image -> Generate Mesh -> Add to Scene (Mirage + optional Modly)
+      if (state.uploadedImageBase64) {
+        try {
+          const resp = await fetch('http://127.0.0.1:8765/generate-mesh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              image_base64: state.uploadedImageBase64,
+              filename: state.uploadedFilename || 'upload.png',
+            }),
+            signal: AbortSignal.timeout(2500),
+          });
+          if (resp.ok) {
+            const bridge = await resp.json();
+            if (bridge.mode === 'modly-gpu' && bridge.glb_base64) {
+              const bin = atob(bridge.glb_base64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              const gltf = await new Promise((res, rej) => loader.parse(bytes.buffer, '', res, rej));
+              const obj = gltf.scene;
+              if (state.replacementMesh && state.replacementMesh.parent) {
+                state.replacementMesh.parent.remove(state.replacementMesh);
+              }
+              const box = new THREE.Box3().setFromObject(obj);
+              const sz = box.getSize(new THREE.Vector3());
+              const tgtScale = Math.min(
+                (state.dims.w / 1000) / Math.max(0.05, sz.x),
+                (state.dims.h / 1000) / Math.max(0.05, sz.y),
+                (state.dims.d / 1000) / Math.max(0.05, sz.z)
+              );
+              obj.scale.setScalar(tgtScale);
+              obj.updateWorldMatrix(true, true);
+              const b2 = new THREE.Box3().setFromObject(obj);
+              const c2 = b2.getCenter(new THREE.Vector3());
+              obj.position.set(
+                state.targetOrig.center.x - c2.x,
+                state.targetOrig.minY - b2.min.y,
+                state.targetOrig.center.z - c2.z
+              );
+              (state.targetMesh?.parent || scene).add(obj);
+              state.replacementMesh = obj;
+              document.getElementById('btn-img-restore').style.display = '';
+              applyContextDimming();
+              recalcPricing();
+              runLiveSopAudit();
+              focusCameraOnObject(obj);
+              showToast(`Modly 本地生成 3D 网格完成 (${bridge.mirage?.latency_ms || 0}ms)`);
+              return;
+            }
+            if (bridge.mirage?.raw) {
+              const desc = bridge.mirage.raw.objects?.[0]?.description || {};
+              const promptEl = document.getElementById('img-prompt');
+              if (promptEl && !promptEl.value.trim() && bridge.mirage.summary) {
+                promptEl.value = `${bridge.mirage.summary}`;
+              }
+              if (/metal|steel|brass|chrome/i.test(desc.material || '')) {
+                state.mat.rough = 0.25; state.mat.metal = 0.72;
+              } else if (/glass/i.test(desc.material || '')) {
+                state.mat.rough = 0.14; state.mat.metal = 0.22;
+              } else if (/wood/i.test(desc.material || '')) {
+                state.mat.rough = 0.56; state.mat.metal = 0.04;
+              }
+              buildModularReplacement(false);
+              focusCameraOnObject(state.replacementMesh || state.targetMesh);
+              showToast(`Mirage 离线识别 (${bridge.mirage.latency_ms}ms) → 已参数造物`);
+              return;
+            }
+          }
+        } catch {}
+      }
+
       try {
         const { exportMesh, wasm } = await getForma();
         await exportMesh(`cabinet(${wM.toFixed(2)}, ${dM.toFixed(2)}, ${hM.toFixed(2)})`, 'glb', { wasm, scene: true });
@@ -1843,6 +1916,10 @@
     document.getElementById('img-upload').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      state.uploadedFilename = file.name || 'upload.png';
+      const fr = new FileReader();
+      fr.onload = () => { state.uploadedImageBase64 = typeof fr.result === 'string' ? fr.result : null; };
+      fr.readAsDataURL(file);
       const preview = document.getElementById('img-preview');
       preview.src = URL.createObjectURL(file); preview.style.display = 'block';
       const info = await analyzeImageFile(file);
