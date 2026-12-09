@@ -143,22 +143,35 @@ export function humanizeMeshName(rawName, floorHint = '') {
   return result || '空间定制构件';
 }
 
-// Strict exclusion for blueprint MEP/opening color overlay
+// Strict exclusion for blueprint MEP/opening & non-appliance surface overlay
 const BP_EXCLUDE_RE = /(Batch_M\d+|_Walls_|Wall|Slab|Floor|Ceiling|Soffit|Bulkhead|Stair|Tread|Riser|Balustrade|BackGarden_Edible|DogHouse|Rock|Moss|Bamboo|Scallion|Wardrobe|OpenCab|OppCab|TallCab|SideCab|Cab_|Mod\d+|AluWineRack|Foyer_Mid|Foyer_West|Grid_Door|WIC_N_Door|WIC_S_Door|Mirror_Door|Drawer|InDrw|Drw|Pull|Hinge|Trim|Stile|Rail|Shelf|BackWall|HeadWall)/i;
+const BP_APPLIANCE_EXCLUDE_RE = /(TVCab_|Wallpaper|MoonGateWall|Coffee_Table|Side_Table|Headboard|Door_SW_LaundryEntry|Soffit|UpperDoor)/i;
+const BP_HVAC_RE = /(VentShaft|HVAC|AirCon|FreshAir|FCU|Dehumid|空调|新风)/i;
+const BP_AUDIO_APPLIANCE_RE = /(Fridge|OvenTower|Oven|Hood|Stove|Cooktop|Dishwash|Microwave|Washer|Dryer|WaterPurif|WineCooler|Appliance|B2_TV_Batch|TV_Screen|Projector|Speaker|Audio|Subwoofer|B2_Fireplace_Batch|Fireplace_Flame|电视|冰箱|烟机|灶|洗碗机|洗衣机|烘干机|蒸烤箱|壁炉|音箱|音响|电器)/i;
 
 /**
- * Strictly classify genuine MEP & building-envelope elements into the 5 blueprint twin colors.
- * Cabinets, batch wall/floor meshes, and garden foliage return `null` (rendered as calm glass base lines).
+ * Strictly identify genuine electrical/MEP appliances so ONLY appliances render yellow (#FACC15).
+ */
+export function isBlueprintAppliance(rawName) {
+  const nm = String(rawName || '');
+  if (!nm || BP_APPLIANCE_EXCLUDE_RE.test(nm)) return false;
+  return BP_HVAC_RE.test(nm) || BP_AUDIO_APPLIANCE_RE.test(nm);
+}
+
+/**
+ * Strictly classify genuine MEP & building-envelope elements into the 5 blueprint twin categories.
+ * Cabinets, batch wall/floor meshes, and garden foliage return `null` (rendered as neon cyan wireframe).
  */
 export function classifyBlueprintSystem(rawName) {
   const nm = String(rawName || '');
   if (!nm) return null;
 
-  // Allow specific genuine architectural MEP / openings even if nested under a room prefix
-  if (/VentShaft|HVAC|AirCon|FreshAir|FCU|Dehumid|(空调|新风)/i.test(nm) && !/Batch_M\d+/i.test(nm)) return 'hvac';
-  if (/(Onsen|WaterSurface|SpoutStream|FishPond|Waterfall|Trough_Water|Sink|Basin|Bathtub|Shower|Toilet_Bowl|Washer|水龙头|台盆|淋浴|马桶|洗衣机|温泉|鱼池)/i.test(nm) && !/Backdrop|Wallpaper/i.test(nm)) return 'water';
+  if (!BP_APPLIANCE_EXCLUDE_RE.test(nm)) {
+    if (BP_HVAC_RE.test(nm)) return 'hvac';
+    if (BP_AUDIO_APPLIANCE_RE.test(nm)) return 'audio';
+  }
+  if (/(Onsen|WaterSurface|SpoutStream|FishPond|Waterfall|Trough_Water|Sink|Basin|Bathtub|Shower|Toilet_Bowl|水龙头|台盆|淋浴|马桶|温泉|鱼池)/i.test(nm) && !/Backdrop|Wallpaper/i.test(nm)) return 'water';
   if (/(LED|Lamp|Light|Chandelier|Pendant|Sconce|Downlight|Spot|灯带|灯具|主灯)/i.test(nm) && !/Skylight|Batch_M\d+/i.test(nm)) return 'light';
-  if (/(TV_Screen|B2_TV|Projector|Speaker|Audio|Subwoofer|Fridge|Oven|Hood|Stove|Fireplace_Flame|音响|音箱|电视|冰箱|烟机|壁炉)/i.test(nm) && !/Wallpaper/i.test(nm)) return 'audio';
 
   if (BP_EXCLUDE_RE.test(nm)) return null;
 

@@ -1377,15 +1377,11 @@
     </div>
   </div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
-  <div id="neonplan-toolbar" role="region" aria-label="图纸与数字孪生图示栏" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(4,7,13,0.92);border:1px solid rgba(56,189,248,0.55);box-shadow:0 0 22px rgba(0,240,255,0.2);align-items:center;gap:8px;flex-wrap:wrap;backdrop-filter:blur(10px);">
-    <span style="font-size:10.5px;font-weight:700;color:#38BDF8;letter-spacing:0.04em;">图纸 · 数字孪生</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#FCA5A5;"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;"></span>空调</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#D8B4FE;"><span style="width:8px;height:8px;border-radius:50%;background:#A855F7;display:inline-block;"></span>水</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#FEF08A;"><span style="width:8px;height:8px;border-radius:50%;background:#FACC15;display:inline-block;"></span>门/柜</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#86EFAC;"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block;"></span>灯光</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#FDBA74;"><span style="width:8px;height:8px;border-radius:50%;background:#FB923C;display:inline-block;"></span>音箱</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7DD3FC;"><span style="width:8px;height:8px;border-radius:50%;background:#38BDF8;display:inline-block;"></span>线条</span>
-    <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(56,189,248,0.45);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
+  <div id="neonplan-toolbar" role="region" aria-label="图纸与数字孪生图示栏" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(4,7,13,0.92);border:1px solid rgba(0,240,255,0.65);box-shadow:0 0 22px rgba(0,240,255,0.22);align-items:center;gap:8px;flex-wrap:wrap;backdrop-filter:blur(10px);">
+    <span style="font-size:10.5px;font-weight:700;color:#00F0FF;letter-spacing:0.04em;">图纸 · 霓虹实景</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#A5F3FC;"><span style="width:8px;height:8px;border-radius:50%;background:#00F0FF;display:inline-block;"></span>霓虹线条</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#FEF08A;"><span style="width:8px;height:8px;border-radius:50%;background:#FACC15;display:inline-block;"></span>电器</span>
+    <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(0,240,255,0.45);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
     <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出图纸</button>
   </div>
   <aside id="bp-left-catalog" aria-label="图纸全屋物类清单" style="display:none;position:fixed;left:14px;top:72px;bottom:82px;width:254px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
@@ -2485,8 +2481,8 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt143';
-    import { humanizeMeshName, classifyBlueprintSystem } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt143';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt144';
+    import { humanizeMeshName, classifyBlueprintSystem, isBlueprintAppliance } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt144';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2582,7 +2578,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt143';
+    const VIEWER_BUILD = '20261206_opt144';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3333,7 +3329,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt143';
+    const ASSET_VERSION = '20261206_opt144';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10816,18 +10812,29 @@
     let neonPlanActive = false;
     let neonGridVisible = true;
     const NEON_WIRE_MAT = new THREE.MeshBasicMaterial({
-      color: 0x162542,
+      color: 0x00f0ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const NEON_APPLIANCE_MAT = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
       wireframe: false,
       transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
+      opacity: 0.88,
+    });
+    const NEON_CYAN_FOCUS_MAT = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.90,
     });
     const NEON_TWIN_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: false, transparent: true, opacity: 0.88 }),
-      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: false, transparent: true, opacity: 0.88 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: false, transparent: true, opacity: 0.88 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, wireframe: false, transparent: true, opacity: 0.90 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: false, transparent: true, opacity: 0.88 }),
+      hvac: NEON_APPLIANCE_MAT,
+      water: NEON_CYAN_FOCUS_MAT,
+      openable: NEON_CYAN_FOCUS_MAT,
+      light: NEON_CYAN_FOCUS_MAT,
+      audio: NEON_APPLIANCE_MAT,
     };
     const NEON_HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({
       color: 0xffffff,
@@ -10836,18 +10843,18 @@
       opacity: 0.96,
     });
     const NEON_TWIN_NODE_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.95 }),
-      water: new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.95 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.95 }),
+      hvac: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
+      water: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
+      openable: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
+      light: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
+      audio: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
     };
     const NEON_CAT_META = {
-      hvac: { label: '空调 / 新风', color: '#EF4444', power: '450–1200 W', kwh: '3.2 kWh/日', workers: '暖通工程师 · 施工作业班', history: '预埋 RS485 总线 + 隐蔽吊顶风道调平验收', maint: '每 3 个月清洗回风滤网 · 每年冷媒与风速校准', cad: '全屋暖通新风管线点位图' },
-      water: { label: '水 / 给排水', color: '#A855F7', power: '120–650 W', kwh: '0.8 kWh/日', workers: '水电班组 · 卫浴安装师', history: 'PPR 冷热水 0.8MPa 打压 + 湿区 48h 闭水验收', maint: '每 6 个月清理地漏水封 · 巡检角阀与防水硅胶', cad: '全屋给排水及湿区坡度图纸' },
-      openable: { label: '通道门 / 窗帘', color: '#FACC15', power: '45 W（电动）', kwh: '0.05 kWh/日', workers: '门窗木作师 · 智能调试员', history: '天地轴 / 隐形合页 2mm 留缝调试 + 静音轨道定位', maint: '每年润滑合页 / 校准电动窗帘行程限位', cad: '门窗洞口尺寸与开启方向详图' },
-      light: { label: '灯光照明', color: '#22C55E', power: '18–45 W', kwh: '0.3 kWh/日', workers: '灯光设计师 · 弱电电工', history: '24V 线性硅胶灯槽预埋 + DALI 调光驱动老化测试', maint: '每年巡检驱动器散热与调光频闪状态', cad: '全屋照明回路与色温图纸' },
-      audio: { label: '电器 / 音箱', color: '#FB923C', power: '80–1800 W', kwh: '1.6 kWh/日', workers: '影音/电器工程师 · 定制木工', history: '独立 16A 专路供电 + 音响线管暗敷与声学标定', maint: '每 6 个月清洁散热口 · 校准声场及温控曲线', cad: '全屋强电点位与影音预埋图' },
+      hvac: { label: '空调 / 新风', color: '#FACC15', power: '450–1200 W', kwh: '3.2 kWh/日', workers: '暖通工程师 · 施工作业班', history: '预埋 RS485 总线 + 隐蔽吊顶风道调平验收', maint: '每 3 个月清洗回风滤网 · 每年冷媒与风速校准', cad: '全屋暖通新风管线点位图' },
+      water: { label: '水 / 给排水', color: '#00F0FF', power: '120–650 W', kwh: '0.8 kWh/日', workers: '水电班组 · 卫浴安装师', history: 'PPR 冷热水 0.8MPa 打压 + 湿区 48h 闭水验收', maint: '每 6 个月清理地漏水封 · 巡检角阀与防水硅胶', cad: '全屋给排水及湿区坡度图纸' },
+      openable: { label: '通道门 / 窗帘', color: '#38BDF8', power: '45 W（电动）', kwh: '0.05 kWh/日', workers: '门窗木作师 · 智能调试员', history: '天地轴 / 隐形合页 2mm 留缝调试 + 静音轨道定位', maint: '每年润滑合页 / 校准电动窗帘行程限位', cad: '门窗洞口尺寸与开启方向详图' },
+      light: { label: '灯光照明', color: '#67E8F9', power: '18–45 W', kwh: '0.3 kWh/日', workers: '灯光设计师 · 弱电电工', history: '24V 线性硅胶灯槽预埋 + DALI 调光驱动老化测试', maint: '每年巡检驱动器散热与调光频闪状态', cad: '全屋照明回路与色温图纸' },
+      audio: { label: '电器 / 音箱', color: '#FACC15', power: '80–1800 W', kwh: '1.6 kWh/日', workers: '影音/电器工程师 · 定制木工', history: '独立 16A 专路供电 + 音响线管暗敷与声学标定', maint: '每 6 个月清洁散热口 · 校准声场及温控曲线', cad: '全屋强电点位与影音预埋图' },
     };
 
     let blueprintCatalogItems = [];
@@ -11015,9 +11022,13 @@
         if (!fg.visible) return;
         fg.traverse((child) => {
           if (!child.isMesh) return;
-          const cat = classifyNeonTwinCategory(child.name);
-          const match = Boolean(cat && (filterCat === 'ALL' || cat === filterCat));
-          child.material = match ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
+          if (filterCat === 'ALL') {
+            child.material = isBlueprintAppliance(child.name) ? NEON_APPLIANCE_MAT : NEON_WIRE_MAT;
+          } else {
+            const cat = classifyNeonTwinCategory(child.name);
+            const match = Boolean(cat && cat === filterCat);
+            child.material = match ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
+          }
         });
       });
       neonPlanOverlayGroup.children.forEach((c) => {
@@ -11089,7 +11100,7 @@
 
       clearNeonPlanOverlay();
       scene.background = new THREE.Color(0x04070d);
-      const grid = new THREE.GridHelper(36, 36, 0x38bdf8, 0x0d2847);
+      const grid = new THREE.GridHelper(36, 36, 0x00f0ff, 0x0d2847);
       grid.position.y = 0.01;
       grid.visible = neonGridVisible;
       grid.userData._npGrid = true;
@@ -11100,8 +11111,7 @@
         fg.traverse((child) => {
           if (!child.isMesh) return;
           if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
-          const cat = classifyNeonTwinCategory(child.name);
-          child.material = (cat && NEON_TWIN_MATS[cat]) ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
+          child.material = isBlueprintAppliance(child.name) ? NEON_APPLIANCE_MAT : NEON_WIRE_MAT;
         });
       });
 
