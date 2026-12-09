@@ -1,6 +1,6 @@
 /**
- * AutoCAD R12 (AC1009) DXF Writer + Real 3D -> 4-View Orthographic Projection Kernel (opt146)
- * Verified against AutoCAD 2024 AcCoreConsole (AUDIT 0 errors / RC=0).
+ * R12 (AC1009) DXF Writer + Real 3D -> 4-View Orthographic Projection Kernel (opt147)
+ * Verified against CADCraft (storytold/cadcraft, pure Rust) & R12 AC1009 standard.
  */
 
 const BASE_LAYER_COLORS = {
@@ -289,7 +289,7 @@ export function renderOrthoFourViewSvg(proj, meta = {}) {
 }
 
 /**
- * Convert real projected 4-view segments into AutoCAD 2024 compliant R12 DXF.
+ * Convert real projected 4-view segments into CADCraft-compatible (storytold/cadcraft, pure Rust) R12 AC1009 DXF.
  */
 export function buildObjectFourViewDxf(proj, meta = {}) {
   const { w, d, h } = proj.dimsMm;

@@ -817,20 +817,20 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt146';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt146';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt146';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt146';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt146';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt146';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt146';
-    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt146';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt146';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt146';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt146';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt147';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt147';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt147';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt147';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt147';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt147';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt147';
+    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt147';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt147';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt147';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt147';
 
-    const BUILD_TAG = '20261206_opt146';
-    const GLB_VERSION = '20261206_opt146';
+    const BUILD_TAG = '20261206_opt147';
+    const GLB_VERSION = '20261206_opt147';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -2389,6 +2389,7 @@
             <div style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono);">${d.w || 0}×${d.d || 0}×${d.h || 0}mm · ${rec.engine || 'L3'} · ${((rec.exports || []).join('/') || '未导出')}</div>
             <div class="kept-row-acts">
               <button type="button" class="z-chip" data-kept-handoff="cadcraft" data-kept-key="${rec.meshKey}">送 CADCraft</button>
+              <button type="button" class="z-chip" data-kept-handoff="solidcraft" data-kept-key="${rec.meshKey}">送 SolidCraft</button>
               <button type="button" class="z-chip" data-kept-handoff="sawhorse" data-kept-key="${rec.meshKey}">送 Sawhorse</button>
             </div>
           </div>
@@ -2410,7 +2411,7 @@
         btn.onclick = async (e) => {
           e.stopPropagation();
           const tool = btn.dataset.keptHandoff;
-          const file = tool === 'sawhorse' ? await exportRealStepEntity(tool) : exportFocusedObjectDxf(tool);
+          const file = (tool === 'sawhorse' || tool === 'solidcraft') ? await exportRealStepEntity(tool) : exportFocusedObjectDxf(tool);
           const cmd = getHandoffCommand(tool, file);
           try { await navigator.clipboard.writeText(cmd); } catch {}
           showToast(`已导出 ${file} 并复制终端启动命令：${cmd}`);

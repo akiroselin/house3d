@@ -1,7 +1,7 @@
 /**
- * Kept Inventory Lifecycle Ledger (keptinventory/kept pattern, opt146)
+ * Kept Inventory Lifecycle Ledger (keptinventory/kept pattern, opt147)
  * Tracks every component across: designing -> drafted -> refined -> ordered -> installed
- * plus CADCraft / Sawhorse desktop app handoff actions.
+ * plus CADCraft (8.9k★ Rust 2D) / SolidCraft (20.7k★ Rust 3D) / Sawhorse desktop app handoff actions.
  */
 
 export const KEPT_STAGES = [
@@ -100,6 +100,9 @@ export function advanceKeptStage(meshKey, nextStage = null) {
 
 export function getHandoffCommand(tool, filename) {
   const safeFile = String(filename || 'object_R12.dxf').replace(/["'`]/g, '');
+  if (tool === 'solidcraft') {
+    return `open -a "SolidCraft" "$HOME/Downloads/${safeFile}"`;
+  }
   if (tool === 'sawhorse') {
     return `open -a "Sawhorse" "$HOME/Downloads/${safeFile}"`;
   }
