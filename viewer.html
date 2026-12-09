@@ -1377,15 +1377,19 @@
     </div>
   </div>
   <div id="toast-banner" role="status" aria-live="polite"></div>
-  <div id="neonplan-toolbar" role="region" aria-label="图纸与数字孪生图示栏" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(4,7,13,0.92);border:1px solid rgba(0,240,255,0.65);box-shadow:0 0 22px rgba(0,240,255,0.22);align-items:center;gap:8px;flex-wrap:wrap;backdrop-filter:blur(10px);">
-    <span style="font-size:10.5px;font-weight:700;color:#00F0FF;letter-spacing:0.04em;">图纸 · 霓虹实景</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#A5F3FC;"><span style="width:8px;height:8px;border-radius:50%;background:#00F0FF;display:inline-block;"></span>霓虹线条</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#FEF08A;"><span style="width:8px;height:8px;border-radius:50%;background:#FACC15;display:inline-block;"></span>电器</span>
+  <div id="neonplan-toolbar" role="region" aria-label="透视与五大系统图示栏" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:6px 12px;border-radius:999px;background:rgba(4,7,13,0.92);border:1px solid rgba(0,240,255,0.65);box-shadow:0 0 22px rgba(0,240,255,0.22);align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(10px);">
+    <span style="font-size:10.5px;font-weight:700;color:#00F0FF;letter-spacing:0.04em;">透视 · 五大系统</span>
+    <button type="button" class="mini-btn" data-np-bar-filter="plumbing" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(168,85,247,0.45);color:#E9D5FF;background:transparent;"><span style="width:8px;height:8px;border-radius:50%;background:#A855F7;display:inline-block;"></span>水电管道</button>
+    <button type="button" class="mini-btn" data-np-bar-filter="hvac" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(239,68,68,0.45);color:#FECACA;background:transparent;"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;"></span>暖通</button>
+    <button type="button" class="mini-btn" data-np-bar-filter="appliance" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(250,204,21,0.45);color:#FEF08A;background:transparent;"><span style="width:8px;height:8px;border-radius:50%;background:#FACC15;display:inline-block;"></span>电器电气</button>
+    <button type="button" class="mini-btn" data-np-bar-filter="smart" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(34,197,94,0.45);color:#BBF7D0;background:transparent;"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block;"></span>智能设备</button>
+    <button type="button" class="mini-btn" data-np-bar-filter="network" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(251,146,60,0.45);color:#FED7AA;background:transparent;"><span style="width:8px;height:8px;border-radius:50%;background:#FB923C;display:inline-block;"></span>网络设施</button>
+    <button type="button" class="mini-btn" data-np-bar-filter="ALL" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-color:rgba(0,240,255,0.45);color:#A5F3FC;background:rgba(0,240,255,0.16);"><span style="width:8px;height:8px;border-radius:50%;background:#00F0FF;display:inline-block;"></span>建筑线框</button>
     <button type="button" class="mini-btn" id="np-grid-btn" style="border-color:rgba(0,240,255,0.45);color:#A5F3FC;font-size:10px;padding:3px 8px;">网格切换</button>
-    <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出图纸</button>
+    <button type="button" class="mini-btn danger" id="np-exit-btn" style="font-size:10px;padding:3px 8px;">退出透视</button>
   </div>
-  <aside id="bp-left-catalog" aria-label="图纸全屋物类清单" style="display:none;position:fixed;left:14px;top:72px;bottom:82px;width:254px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
-  <aside id="bp-right-detail" aria-label="图纸物件详情与维保" style="display:none;position:fixed;right:14px;top:72px;bottom:82px;width:280px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;overflow-y:auto;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
+  <aside id="bp-left-catalog" aria-label="全屋五大系统透视清单" style="display:none;position:fixed;left:14px;top:72px;bottom:82px;width:254px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
+  <aside id="bp-right-detail" aria-label="透视系统详情与维保" style="display:none;position:fixed;right:14px;top:72px;bottom:82px;width:280px;z-index:39;background:rgba(4,7,13,0.9);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:10px;flex-direction:column;gap:8px;overflow-y:auto;backdrop-filter:blur(10px);color:#E2E8F0;box-shadow:0 12px 32px rgba(0,0,0,0.55);"></aside>
   <div id="real-render-bar" role="region" aria-label="实景渲染引擎切换" style="display:none;position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:38;padding:4px 8px;border-radius:999px;background:rgba(17,19,24,0.88);border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;gap:6px;flex-wrap:wrap;backdrop-filter:blur(10px);">
     <button type="button" class="mini-btn" id="real-bar-toggle" aria-expanded="false" style="border-color:rgba(200,169,110,0.45);color:#E6CFA0;font-size:11px;padding:4px 10px;border-radius:999px;">光影 ▾</button>
     <div id="real-bar-presets" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1527,8 +1531,8 @@
       <button type="button" class="hud-seg-btn" id="btn-mode-real" aria-pressed="false" title="真实物理光影">
         <span>实景</span>
       </button>
-      <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="建筑线条与图纸">
-        <span id="btn-neon-plan-txt">图纸</span>
+      <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="全屋水电/暖通/电器/智能/网络透视">
+        <span id="btn-neon-plan-txt">透视</span>
       </button>
     </div>
     <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="单品造物与结构平面">
@@ -2481,8 +2485,9 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt144';
-    import { humanizeMeshName, classifyBlueprintSystem, isBlueprintAppliance } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt144';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt145';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt145';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt145';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2578,7 +2583,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt144';
+    const VIEWER_BUILD = '20261206_opt145';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3096,6 +3101,9 @@
         const pill = document.querySelector(`.quick-floor-pill[data-quick-floor="${key}"]`);
         if (pill) pill.classList.toggle('active', cb.checked);
       });
+      if (typeof neonPlanActive !== 'undefined' && neonPlanActive && typeof setNeonPlanMode === 'function') {
+        setNeonPlanMode(true);
+      }
       refreshShadows();
       markDirty(4);
     }
@@ -3329,7 +3337,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt144';
+    const ASSET_VERSION = '20261206_opt145';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -10805,7 +10813,7 @@
     window.applyTimeOfDayLighting = applyTimeOfDayLighting;
     document.getElementById('time-light-range')?.addEventListener('input', (e) => applyTimeOfDayLighting(e.target.value));
 
-    // NeonPlan3D Dark Night Blueprint Mode (Mastershort/neonplan3d inspired)
+    // 5-System 3D X-Ray MEP & Tech Infrastructure Mode (透视)
     const neonPlanOverlayGroup = new THREE.Group();
     neonPlanOverlayGroup.name = 'NeonPlan3D_Overlay';
     scene.add(neonPlanOverlayGroup);
@@ -10815,66 +10823,28 @@
       color: 0x00f0ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.24,
+      depthWrite: false,
     });
-    const NEON_APPLIANCE_MAT = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      wireframe: false,
-      transparent: true,
-      opacity: 0.88,
-    });
-    const NEON_CYAN_FOCUS_MAT = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.90,
-    });
-    const NEON_TWIN_MATS = {
-      hvac: NEON_APPLIANCE_MAT,
-      water: NEON_CYAN_FOCUS_MAT,
-      openable: NEON_CYAN_FOCUS_MAT,
-      light: NEON_CYAN_FOCUS_MAT,
-      audio: NEON_APPLIANCE_MAT,
-    };
+    const NEON_CAT_META = XRAY_SYSTEM_META;
+    const NEON_TWIN_MATS = Object.fromEntries(
+      Object.entries(XRAY_SYSTEM_META).map(([k, meta]) => [
+        k,
+        new THREE.MeshBasicMaterial({ color: meta.hex, wireframe: false, transparent: true, opacity: 0.90 }),
+      ])
+    );
     const NEON_HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       wireframe: false,
       transparent: true,
       opacity: 0.96,
     });
-    const NEON_TWIN_NODE_MATS = {
-      hvac: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
-      water: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
-      openable: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
-      light: new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.92 }),
-      audio: new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.95 }),
-    };
-    const NEON_CAT_META = {
-      hvac: { label: '空调 / 新风', color: '#FACC15', power: '450–1200 W', kwh: '3.2 kWh/日', workers: '暖通工程师 · 施工作业班', history: '预埋 RS485 总线 + 隐蔽吊顶风道调平验收', maint: '每 3 个月清洗回风滤网 · 每年冷媒与风速校准', cad: '全屋暖通新风管线点位图' },
-      water: { label: '水 / 给排水', color: '#00F0FF', power: '120–650 W', kwh: '0.8 kWh/日', workers: '水电班组 · 卫浴安装师', history: 'PPR 冷热水 0.8MPa 打压 + 湿区 48h 闭水验收', maint: '每 6 个月清理地漏水封 · 巡检角阀与防水硅胶', cad: '全屋给排水及湿区坡度图纸' },
-      openable: { label: '通道门 / 窗帘', color: '#38BDF8', power: '45 W（电动）', kwh: '0.05 kWh/日', workers: '门窗木作师 · 智能调试员', history: '天地轴 / 隐形合页 2mm 留缝调试 + 静音轨道定位', maint: '每年润滑合页 / 校准电动窗帘行程限位', cad: '门窗洞口尺寸与开启方向详图' },
-      light: { label: '灯光照明', color: '#67E8F9', power: '18–45 W', kwh: '0.3 kWh/日', workers: '灯光设计师 · 弱电电工', history: '24V 线性硅胶灯槽预埋 + DALI 调光驱动老化测试', maint: '每年巡检驱动器散热与调光频闪状态', cad: '全屋照明回路与色温图纸' },
-      audio: { label: '电器 / 音箱', color: '#FACC15', power: '80–1800 W', kwh: '1.6 kWh/日', workers: '影音/电器工程师 · 定制木工', history: '独立 16A 专路供电 + 音响线管暗敷与声学标定', maint: '每 6 个月清洁散热口 · 校准声场及温控曲线', cad: '全屋强电点位与影音预埋图' },
-    };
 
     let blueprintCatalogItems = [];
     let blueprintFilterCat = 'ALL';
     let blueprintHighlightedMesh = null;
     let blueprintHighlightPrevMat = null;
-
-    function classifyNeonTwinCategory(name) {
-      return classifyBlueprintSystem(name);
-    }
-
-    function mapDeviceDomainToTwinCategory(domain) {
-      const dm = String(domain || '').toLowerCase();
-      if (dm === 'climate' || dm === 'fan' || dm === 'humidifier') return 'hvac';
-      if (dm === 'water' || dm === 'valve') return 'water';
-      if (dm === 'cover' || dm === 'lock' || dm === 'door') return 'openable';
-      if (dm === 'light') return 'light';
-      if (dm === 'media_player' || dm === 'speaker' || dm === 'audio') return 'audio';
-      return null;
-    }
+    let xrayBuiltItems = [];
 
     function clearBlueprintHighlight() {
       if (blueprintHighlightedMesh && blueprintHighlightPrevMat) {
@@ -10891,39 +10861,20 @@
     }
 
     function collectBlueprintCatalog() {
-      const items = [];
-      const seen = new Set();
-      const twinDevices = typeof smarthomeState !== 'undefined' && Array.isArray(smarthomeState?.devices) ? smarthomeState.devices : [];
-      twinDevices.forEach((dev) => {
-        if (dev.floor && floorGroups[dev.floor] && !floorGroups[dev.floor].visible) return;
-        const cat = mapDeviceDomainToTwinCategory(dev.domain) || classifyNeonTwinCategory(dev.name) || 'light';
-        const label = humanizeMeshName(dev.name || dev.entityId, dev.floor || '');
-        const key = `dev:${dev.floor || 'ALL'}:${cat}:${label}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        items.push({
-          key,
-          itemKind: 'device',
-          cat,
-          label,
-          floor: dev.floor || '全屋',
-          anchor: Array.isArray(dev.anchor) ? dev.anchor : null,
-          powerW: dev.powerW,
-          stateText: dev.value || dev.state || '在线',
-        });
-      });
+      const items = [...xrayBuiltItems];
+      const seen = new Set(items.map((x) => `${x.floor}:${x.cat}:${x.label}`));
       Object.entries(floorGroups).forEach(([fk, fg]) => {
         if (!fg.visible) return;
         fg.traverse((ch) => {
           if (!ch.isMesh || !ch.name) return;
-          const cat = classifyNeonTwinCategory(ch.name);
+          const cat = classifyXrayMesh(ch);
           if (!cat) return;
           const label = humanizeMeshName(ch.name, fk);
-          const key = `mesh:${fk}:${cat}:${label}`;
-          if (seen.has(key)) return;
-          seen.add(key);
+          const dupKey = `${fk}:${cat}:${label}`;
+          if (seen.has(dupKey)) return;
+          seen.add(dupKey);
           items.push({
-            key,
+            key: `mesh:${dupKey}`,
             itemKind: 'mesh',
             cat,
             label,
@@ -10939,19 +10890,12 @@
     function renderBlueprintRightDetail(item = null) {
       const box = document.getElementById('bp-right-detail');
       if (!box) return;
-      const legendHtml = `
-        <div style="font-size:11px;font-weight:700;color:#7DD3FC;margin-bottom:4px;">图纸功能色标对照</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;padding-bottom:8px;border-bottom:1px solid rgba(56,189,248,0.22);">
-          ${Object.entries(NEON_CAT_META).map(([, m]) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#E2E8F0;"><i style="width:9px;height:9px;border-radius:50%;background:${m.color};display:inline-block;"></i>${m.label}</span>`).join('')}
-          <span style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#94A3B8;"><i style="width:9px;height:9px;border-radius:50%;background:#38BDF8;display:inline-block;"></i>墙体/柜体底线</span>
-        </div>
-      `;
       if (!item) {
         box.style.display = 'none';
         return;
       }
       box.style.display = 'flex';
-      const meta = NEON_CAT_META[item.cat] || NEON_CAT_META.light;
+      const meta = NEON_CAT_META[item.cat] || NEON_CAT_META.plumbing;
       const qGraph = `graphify.html?q=${encodeURIComponent(item.label)}`;
       const powerDisplay = item.powerW ? `${item.powerW} W · ${item.stateText || '运行中'}` : `${meta.power}（${meta.kwh}）`;
       box.innerHTML = `
@@ -10964,15 +10908,19 @@
           <span style="font-size:10.5px;color:#94A3B8;">${escapeHtml(item.floor)}</span>
         </div>
         <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:8px;font-size:11px;line-height:1.55;display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-          <div><b style="color:#7DD3FC;">制作历史：</b>${escapeHtml(meta.history)}</div>
-          <div><b style="color:#6EE7B7;">参与人员：</b>${escapeHtml(meta.workers)} · 业主确认</div>
-          <div><b style="color:#FDE047;">运作能耗：</b>${escapeHtml(powerDisplay)}</div>
-          <div><b style="color:#FDBA74;">后续维保：</b>${escapeHtml(meta.maint)}</div>
+          <div><b style="color:#7DD3FC;">系统规范：</b>${escapeHtml(meta.history)}</div>
+          <div><b style="color:#6EE7B7;">实施班组：</b>${escapeHtml(meta.workers)} · 业主确认</div>
+          <div><b style="color:#FDE047;">规格功耗：</b>${escapeHtml(powerDisplay)}</div>
+          <div><b style="color:#FDBA74;">维保要点：</b>${escapeHtml(meta.maint)}</div>
           <div><b style="color:#C4B5FD;">关联图纸：</b>${escapeHtml(meta.cad)}</div>
         </div>
         <a href="${qGraph}" target="_blank" class="mini-btn" style="margin-top:6px;text-align:center;text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:11px;padding:5px 10px;">在知识图谱查看详情 ↗</a>
-        <div style="border-top:1px solid rgba(56,189,248,0.16);padding-top:6px;margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;">
-          ${Object.entries(NEON_CAT_META).map(([, m]) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#CBD5E1;"><i style="width:7px;height:7px;border-radius:50%;background:${m.color};display:inline-block;"></i>${m.label}</span>`).join('')}
+        <div style="border-top:1px solid rgba(56,189,248,0.16);padding-top:6px;margin-top:4px;">
+          <div style="font-size:10.5px;font-weight:700;color:#7DD3FC;margin-bottom:4px;">透视五系统色标对照</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;">
+            ${Object.entries(NEON_CAT_META).map(([, m]) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#CBD5E1;"><i style="width:7px;height:7px;border-radius:50%;background:${m.color};display:inline-block;"></i>${m.label}</span>`).join('')}
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#94A3B8;"><i style="width:7px;height:7px;border-radius:50%;background:#00F0FF;display:inline-block;"></i>建筑线框</span>
+          </div>
         </div>
       `;
       document.getElementById('bp-detail-close')?.addEventListener('click', () => {
@@ -10986,16 +10934,17 @@
       if (!item) return;
       clearBlueprintHighlight();
       let targetPt = null;
-      if (item.itemKind === 'mesh' && item.mesh) {
+      if (item.mesh) {
         blueprintHighlightedMesh = item.mesh;
         blueprintHighlightPrevMat = item.mesh.material;
         item.mesh.material = NEON_HIGHLIGHT_MAT;
         item.mesh.updateMatrixWorld(true);
         const bb = new THREE.Box3().setFromObject(item.mesh);
         if (!bb.isEmpty()) targetPt = bb.getCenter(new THREE.Vector3());
-      } else if (item.anchor) {
-        targetPt = new THREE.Vector3(item.anchor[0], item.anchor[1], item.anchor[2]);
-        const ringGeo = new THREE.RingGeometry(0.28, 0.36, 24);
+      }
+      if (item.anchor) {
+        if (!targetPt) targetPt = new THREE.Vector3(item.anchor[0], item.anchor[1], item.anchor[2]);
+        const ringGeo = new THREE.RingGeometry(0.28, 0.38, 24);
         const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
         ring.rotation.x = -Math.PI * 0.5;
         ring.position.copy(targetPt);
@@ -11022,19 +10971,22 @@
         if (!fg.visible) return;
         fg.traverse((child) => {
           if (!child.isMesh) return;
-          if (filterCat === 'ALL') {
-            child.material = isBlueprintAppliance(child.name) ? NEON_APPLIANCE_MAT : NEON_WIRE_MAT;
-          } else {
-            const cat = classifyNeonTwinCategory(child.name);
-            const match = Boolean(cat && cat === filterCat);
-            child.material = match ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
-          }
+          const cat = classifyXrayMesh(child);
+          const match = Boolean(cat && (filterCat === 'ALL' || cat === filterCat));
+          child.material = match ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
         });
       });
       neonPlanOverlayGroup.children.forEach((c) => {
         if (c.userData?._bpCat) {
           c.visible = filterCat === 'ALL' || c.userData._bpCat === filterCat;
         }
+      });
+      document.querySelectorAll('#neonplan-toolbar [data-np-bar-filter]').forEach((btn) => {
+        const k = btn.getAttribute('data-np-bar-filter');
+        const active = k === filterCat;
+        const c = NEON_CAT_META[k]?.color || '#00F0FF';
+        btn.style.background = active ? `${c}33` : 'transparent';
+        btn.style.boxShadow = active ? `0 0 8px ${c}55` : 'none';
       });
       markDirty(6);
     }
@@ -11044,21 +10996,21 @@
       applyBlueprint3DFilter(blueprintFilterCat);
       const box = document.getElementById('bp-left-catalog');
       if (!box) return;
-      const counts = { ALL: blueprintCatalogItems.length, hvac: 0, water: 0, openable: 0, light: 0, audio: 0 };
+      const counts = { ALL: blueprintCatalogItems.length, plumbing: 0, hvac: 0, appliance: 0, smart: 0, network: 0 };
       blueprintCatalogItems.forEach((it) => { if (counts[it.cat] !== undefined) counts[it.cat]++; });
       const shown = blueprintFilterCat === 'ALL'
         ? blueprintCatalogItems
         : blueprintCatalogItems.filter((it) => it.cat === blueprintFilterCat);
       const chipBtns = [
-        `<button type="button" data-bp-filter="ALL" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === 'ALL' ? '#38BDF8' : 'rgba(148,163,184,0.3)'};background:${blueprintFilterCat === 'ALL' ? 'rgba(56,189,248,0.25)' : 'transparent'};color:#E2E8F0;">全部 ${counts.ALL}</button>`,
-        ...Object.entries(NEON_CAT_META).map(([k, m]) => `<button type="button" data-bp-filter="${k}" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === k ? m.color : 'rgba(148,163,184,0.28)'};background:${blueprintFilterCat === k ? `${m.color}33` : 'transparent'};color:${m.color};">${m.label.split(' ')[0]} ${counts[k]}</button>`),
+        `<button type="button" data-bp-filter="ALL" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === 'ALL' ? '#00F0FF' : 'rgba(148,163,184,0.3)'};background:${blueprintFilterCat === 'ALL' ? 'rgba(0,240,255,0.22)' : 'transparent'};color:#E2E8F0;">全部 ${counts.ALL}</button>`,
+        ...Object.entries(NEON_CAT_META).map(([k, m]) => `<button type="button" data-bp-filter="${k}" style="font-size:10px;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid ${blueprintFilterCat === k ? m.color : 'rgba(148,163,184,0.28)'};background:${blueprintFilterCat === k ? `${m.color}33` : 'transparent'};color:${m.color};">${m.short} ${counts[k]}</button>`),
       ].join('');
       const rows = shown.map((it) => {
-        const m = NEON_CAT_META[it.cat] || NEON_CAT_META.light;
+        const m = NEON_CAT_META[it.cat] || NEON_CAT_META.plumbing;
         return `<button type="button" data-bp-key="${escapeHtml(it.key)}" style="width:100%;text-align:left;padding:6px 8px;border-radius:7px;border:1px solid rgba(56,189,248,0.22);background:rgba(15,23,42,0.55);color:#F1F5F9;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i style="width:8px;height:8px;border-radius:50%;background:${m.color};flex:none;"></i>${escapeHtml(it.label)}</span><span style="font-size:9.5px;color:#94A3B8;flex:none;">${escapeHtml(it.floor)}</span></button>`;
       }).join('');
       box.innerHTML = `
-        <div style="font-size:11.5px;font-weight:700;color:#7DD3FC;">全屋能源与功能物类清单</div>
+        <div style="font-size:11.5px;font-weight:700;color:#7DD3FC;">全屋五大系统透视清单</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">${chipBtns}</div>
         <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px;">${rows || '<div style="font-size:11px;color:#94A3B8;">当前过滤下暂无物件</div>'}</div>
       `;
@@ -11072,6 +11024,7 @@
 
     function clearNeonPlanOverlay() {
       clearBlueprintHighlight();
+      xrayBuiltItems = [];
       while (neonPlanOverlayGroup.children.length > 0) {
         const ch = neonPlanOverlayGroup.children.pop();
         if (ch.geometry && ch.userData._npDisposeGeo) ch.geometry.dispose();
@@ -11094,7 +11047,7 @@
         applySceneShadingMode();
         scene.background = null;
         markDirty(8);
-        showToast('已退出图纸模式');
+        showToast('已退出透视模式');
         return false;
       }
 
@@ -11106,37 +11059,28 @@
       grid.userData._npGrid = true;
       neonPlanOverlayGroup.add(grid);
 
-      Object.values(floorGroups).forEach((fg) => {
+      const floorVisibility = {};
+      Object.entries(floorGroups).forEach(([fk, fg]) => {
+        floorVisibility[fk] = Boolean(fg.visible);
         if (!fg.visible) return;
         fg.traverse((child) => {
           if (!child.isMesh) return;
           if (!child.userData.origMaterial) child.userData.origMaterial = child.material;
-          child.material = isBlueprintAppliance(child.name) ? NEON_APPLIANCE_MAT : NEON_WIRE_MAT;
+          const cat = classifyXrayMesh(child);
+          child.material = (cat && NEON_TWIN_MATS[cat]) ? NEON_TWIN_MATS[cat] : NEON_WIRE_MAT;
         });
       });
 
       const twinDevices = typeof smarthomeState !== 'undefined' && Array.isArray(smarthomeState?.devices) ? smarthomeState.devices : [];
-      twinDevices.forEach((dev) => {
-        if (dev.floor && floorGroups[dev.floor] && !floorGroups[dev.floor].visible) return;
-        if (!Array.isArray(dev.anchor) || dev.anchor.length !== 3) return;
-        const cat = mapDeviceDomainToTwinCategory(dev.domain) || classifyNeonTwinCategory(dev.name) || 'light';
-        const nodeMat = NEON_TWIN_NODE_MATS[cat] || NEON_TWIN_NODE_MATS.light;
-        const nodeGeo = new THREE.OctahedronGeometry(0.14, 0);
-        const node = new THREE.Mesh(nodeGeo, nodeMat);
-        node.position.set(dev.anchor[0], dev.anchor[1], dev.anchor[2]);
-        node.userData._npDisposeGeo = true;
-        node.userData._bpCat = cat;
-        const ringGeo = new THREE.RingGeometry(0.18, 0.23, 18);
-        const ring = new THREE.Mesh(ringGeo, nodeMat);
-        ring.rotation.x = -Math.PI * 0.5;
-        ring.position.set(dev.anchor[0], dev.anchor[1], dev.anchor[2]);
-        ring.userData._npDisposeGeo = true;
-        ring.userData._bpCat = cat;
-        neonPlanOverlayGroup.add(node, ring);
+      xrayBuiltItems = buildXrayMepOverlay({
+        THREE,
+        overlayGroup: neonPlanOverlayGroup,
+        floorVisibility,
+        smarthomeDevices: twinDevices,
       });
 
       collectBlueprintCatalog();
-      renderBlueprintLeftCatalog('ALL');
+      renderBlueprintLeftCatalog(blueprintFilterCat || 'ALL');
       renderBlueprintRightDetail(null);
       markDirty(8);
       return true;
@@ -11145,6 +11089,13 @@
 
     document.getElementById('btn-neon-plan-edit')?.addEventListener('click', () => setNeonPlanMode(!neonPlanActive));
     document.getElementById('np-exit-btn')?.addEventListener('click', () => setNeonPlanMode(false));
+    document.querySelectorAll('#neonplan-toolbar [data-np-bar-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const k = b.getAttribute('data-np-bar-filter') || 'ALL';
+        const next = (k !== 'ALL' && blueprintFilterCat === k) ? 'ALL' : k;
+        renderBlueprintLeftCatalog(next);
+      });
+    });
     document.getElementById('np-grid-btn')?.addEventListener('click', () => {
       neonGridVisible = !neonGridVisible;
       neonPlanOverlayGroup.children.forEach((c) => { if (c.userData._npGrid) c.visible = neonGridVisible; });
