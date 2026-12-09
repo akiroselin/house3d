@@ -169,59 +169,103 @@ export function buildR12Dxf(lines = [], texts = []) {
   return out.join('\r\n') + '\r\n';
 }
 
-function clusterAxisBreaks(rawValues, span, maxBreaks = 7) {
+function pickWeightedAxisBreaks(weightedSamples, span, maxBreaks = 9, mergeTol = 28) {
   if (!Number.isFinite(span) || span < 80) return [0, Math.max(10, Math.round(span || 100))];
-  const tol = Math.max(24, span * 0.038);
-  const minStep = Math.max(48, span * 0.068);
-  const sorted = rawValues
-    .filter((v) => Number.isFinite(v))
-    .map((v) => Math.max(0, Math.min(span, Math.round(v))))
-    .sort((a, b) => a - b);
+  const edgeGuard = Math.max(mergeTol, Math.min(48, span * 0.025));
+  const clean = (weightedSamples || [])
+    .filter((s) => Number.isFinite(s?.pos) && Number.isFinite(s?.weight) && s.weight > 0)
+    .map((s) => ({ pos: Math.max(0, Math.min(span, s.pos)), weight: s.weight }))
+    .filter((s) => s.pos > edgeGuard && span - s.pos > edgeGuard)
+    .sort((a, b) => a.pos - b.pos);
 
-  const clustered = [0];
-  for (const v of sorted) {
-    if (v <= tol || span - v <= tol) continue;
-    if (v - clustered[clustered.length - 1] >= minStep) {
-      clustered.push(v);
+  if (!clean.length) return [0, Math.round(span)];
+
+  // Merge neighboring board faces (e.g. left+right edges of 18-22mm divider) into ONE weighted centerline
+  const clusters = [];
+  let grp = [clean[0]];
+  for (let i = 1; i < clean.length; i += 1) {
+    if (clean[i].pos - grp[grp.length - 1].pos <= mergeTol) {
+      grp.push(clean[i]);
+    } else {
+      const wSum = grp.reduce((a, b) => a + b.weight, 0);
+      const pAvg = grp.reduce((a, b) => a + b.pos * b.weight, 0) / wSum;
+      clusters.push({ pos: Math.round(pAvg), weight: wSum });
+      grp = [clean[i]];
     }
   }
-  clustered.push(Math.round(span));
-
-  if (clustered.length > maxBreaks) {
-    const inner = clustered.slice(1, -1);
-    const step = inner.length / (maxBreaks - 2);
-    const reduced = [0];
-    for (let i = 0; i < maxBreaks - 2; i++) {
-      reduced.push(inner[Math.min(inner.length - 1, Math.floor(i * step))]);
-    }
-    reduced.push(Math.round(span));
-    return reduced;
+  {
+    const wSum = grp.reduce((a, b) => a + b.weight, 0);
+    const pAvg = grp.reduce((a, b) => a + b.pos * b.weight, 0) / wSum;
+    clusters.push({ pos: Math.round(pAvg), weight: wSum });
   }
-  return clustered;
+
+  // Pick strongest architectural axes first, dropping weak noise (< 28% of primary divider weight)
+  const minSpacing = Math.max(85, span * 0.048);
+  clusters.sort((a, b) => b.weight - a.weight);
+  const maxWeight = clusters[0].weight;
+  const weightFloor = maxWeight * 0.28;
+  const picked = [];
+  const limitInner = Math.max(1, maxBreaks - 2);
+  for (const c of clusters) {
+    if (picked.length >= limitInner) break;
+    if (c.weight < weightFloor) break;
+    if (c.pos < minSpacing || span - c.pos < minSpacing) continue;
+    if (picked.some((p) => Math.abs(p - c.pos) < minSpacing)) continue;
+    picked.push(c.pos);
+  }
+  picked.sort((a, b) => a - b);
+  return [0, ...picked, Math.round(span)];
 }
 
 function extractSubDimensions(parts, front, side, w, h, d) {
-  const fxVals = [];
-  const fyVals = [];
-  const szVals = [];
+  const CAB_LAYERS = new Set(['A-CAB-OUT', 'A-CAB-IN', 'A-GLAZ', 'A-DRW']);
+  const SKIP_DIM_LAYERS = new Set(['A-HDW', 'A-LIGHT']);
+  const fxSamples = [];
+  const fySamples = [];
+  const szSamples = [];
 
-  for (const p of parts) {
-    if (p.w >= 35) { fxVals.push(p.x0, p.x1); }
-    if (p.h >= 35) { fyVals.push(p.y0, p.y1); }
-    if (p.d >= 35) { szVals.push(p.z0, p.z1); }
-  }
   for (const s of front) {
-    if (Math.abs(s.x1 - s.x2) <= 3 && Math.abs(s.y2 - s.y1) >= h * 0.16) fxVals.push(s.x1);
-    if (Math.abs(s.y1 - s.y2) <= 3 && Math.abs(s.x2 - s.x1) >= w * 0.16) fyVals.push(s.y1);
+    if (SKIP_DIM_LAYERS.has(s.layer)) continue;
+    const boost = CAB_LAYERS.has(s.layer) ? 1.4 : 1.0;
+    const dx = Math.abs(s.x2 - s.x1);
+    const dy = Math.abs(s.y2 - s.y1);
+    if (dx <= 4 && dy >= h * 0.22) {
+      fxSamples.push({ pos: (s.x1 + s.x2) * 0.5, weight: dy * boost });
+    }
+    if (dy <= 4 && dx >= w * 0.18) {
+      fySamples.push({ pos: (s.y1 + s.y2) * 0.5, weight: dx * boost });
+    }
   }
   for (const s of side) {
-    if (Math.abs(s.x1 - s.x2) <= 3 && Math.abs(s.y2 - s.y1) >= h * 0.16) szVals.push(s.x1);
+    if (SKIP_DIM_LAYERS.has(s.layer)) continue;
+    const dx = Math.abs(s.x2 - s.x1);
+    const dy = Math.abs(s.y2 - s.y1);
+    if (dx <= 4 && dy >= h * 0.22) {
+      szSamples.push({ pos: (s.x1 + s.x2) * 0.5, weight: dy });
+    }
+  }
+
+  if (fxSamples.length < 2) {
+    for (const p of parts) {
+      if (p.w >= 35 && p.h >= h * 0.18) {
+        const pw = Math.max(10, p.h * 0.6);
+        fxSamples.push({ pos: p.x0, weight: pw }, { pos: p.x1, weight: pw });
+      }
+    }
+  }
+  if (fySamples.length < 2) {
+    for (const p of parts) {
+      if (p.h >= 35 && p.w >= w * 0.18) {
+        const pw = Math.max(10, p.w * 0.6);
+        fySamples.push({ pos: p.y0, weight: pw }, { pos: p.y1, weight: pw });
+      }
+    }
   }
 
   return {
-    frontX: clusterAxisBreaks(fxVals, w, 7),
-    frontY: clusterAxisBreaks(fyVals, h, 7),
-    sideZ: clusterAxisBreaks(szVals, d, 5),
+    frontX: pickWeightedAxisBreaks(fxSamples, w, 9, 28),
+    frontY: pickWeightedAxisBreaks(fySamples, h, 8, 28),
+    sideZ: pickWeightedAxisBreaks(szSamples, d, 5, 28),
   };
 }
 
@@ -450,7 +494,7 @@ function renderDatumFlag(x, y, label, color = '#38BDF8') {
 }
 
 /**
- * Render professional architectural 4-view orthographic CAD fabrication sheet (viewBox 1440×940).
+ * Render professional GB/T-aligned A3 architectural 4-view orthographic CAD sheet (viewBox 1440×940).
  */
 export function renderOrthoFourViewSvg(proj, meta = {}) {
   const { w, d, h } = proj.dimsMm;
@@ -458,38 +502,58 @@ export function renderOrthoFourViewSvg(proj, meta = {}) {
   const isoH = proj.isoDims?.h || h;
   const sub = proj.subDims || { frontX: [0, w], frontY: [0, h], sideZ: [0, d] };
 
-  // Aligned 3-view orthographic scale: Front (W×H) + Side (D×H) + Plan (W×D)
-  const sc = Math.min(540 / Math.max(w + d, 420), 330 / Math.max(h, 280), 210 / Math.max(d, 220), 0.38);
+  // Unified scale across Zone 01 (Front), Zone 02 (Side), and Zone 03 (Plan) with generous dim margins
+  const sc = Math.min(
+    415 / Math.max(w, 220),
+    190 / Math.max(d, 180),
+    296 / Math.max(h, 240),
+    185 / Math.max(d, 180),
+    0.36
+  );
   const fw = w * sc, fh = h * sc;
   const sw = d * sc;
   const pd = d * sc;
 
-  const frontX = 115;
-  const frontY = 148;
-  const sideX = frontX + fw + 168;
+  const frontX = 114 + Math.max(0, (415 - fw) * 0.42);
+  const frontY = 192 + Math.max(0, (296 - fh) * 0.5);
+  const sideX = 674 + Math.max(0, (190 - sw) * 0.38);
   const sideY = frontY;
   const planX = frontX;
-  const planY = Math.max(frontY + fh + 92, 558);
+  const planY = 616 + Math.max(0, (185 - pd) * 0.32);
 
-  // Hero Isometric in right bay [915..1404, 96..550]
-  const isoSc = Math.min(430 / Math.max(isoW, 240), 360 / Math.max(isoH, 240), 0.35);
+  // Hero Isometric inside Zone 04 upper bay [932..1406, 78..468]
+  const isoSc = Math.min(410 / Math.max(isoW, 240), 320 / Math.max(isoH, 240), 0.34);
   const iw = isoW * isoSc, ih = isoH * isoSc;
-  const isoX = 928 + Math.max(0, (460 - iw) * 0.5);
-  const isoY = 122 + Math.max(0, (390 - ih) * 0.5);
+  const isoX = 944 + Math.max(0, (450 - iw) * 0.5);
+  const isoY = 118 + Math.max(0, (336 - ih) * 0.5);
 
   const pFrontSvg = renderLayeredSvgPaths(proj.front, frontX, frontY, sc, fh);
   const pSideSvg = renderLayeredSvgPaths(proj.side, sideX, sideY, sc, fh);
   const pPlanSvg = renderLayeredSvgPaths(proj.plan, planX, planY, sc, pd);
   const pIsoSvg = renderLayeredSvgPaths(proj.iso.length ? proj.iso : proj.front, isoX, isoY, isoSc, ih);
 
+  // Architectural axis bubbles (① ② ③ ...) aligned strictly to sub.frontX bay dividers
+  let axisSvg = '';
+  const axisY = frontY - 68;
+  sub.frontX.forEach((axVal, idx) => {
+    const cx = frontX + axVal * sc;
+    const isOuter = idx === 0 || idx === sub.frontX.length - 1;
+    const col = isOuter ? '#C8A96E' : '#38BDF8';
+    axisSvg += `
+      <line x1="${cx.toFixed(1)}" y1="${(axisY + 9).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(frontY - 2).toFixed(1)}" stroke="${col}" stroke-width="0.65" stroke-dasharray="3 3" stroke-opacity="0.34"/>
+      <circle cx="${cx.toFixed(1)}" cy="${axisY.toFixed(1)}" r="8.5" fill="#0B111B" stroke="${col}" stroke-width="1"/>
+      <text x="${cx.toFixed(1)}" y="${(axisY + 3.2).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="9.5" font-family="monospace" font-weight="700">${idx + 1}</text>
+    `;
+  });
+
   // 2-tier Front horizontal dimensions (Tier 1 inner bays, Tier 2 total W)
   let dimsSvg = '';
   if (sub.frontX.length >= 3) {
     for (let i = 0; i < sub.frontX.length - 1; i++) {
       const a = sub.frontX[i], b = sub.frontX[i + 1];
-      dimsSvg += svgDimH(frontX + a * sc, frontX + b * sc, frontY - 20, frontY, `${b - a}`, '#38BDF8', true);
+      dimsSvg += svgDimH(frontX + a * sc, frontX + b * sc, frontY - 19, frontY, `${b - a}`, '#38BDF8', true);
     }
-    dimsSvg += svgDimH(frontX, frontX + fw, frontY - 46, frontY, `总宽 ${w}`, '#FACC15', true);
+    dimsSvg += svgDimH(frontX, frontX + fw, frontY - 43, frontY, `总宽 ${w}`, '#FACC15', true);
   } else {
     dimsSvg += svgDimH(frontX, frontX + fw, frontY - 24, frontY, `总宽 W = ${w} mm`, '#FACC15', true);
   }
@@ -498,31 +562,46 @@ export function renderOrthoFourViewSvg(proj, meta = {}) {
   if (sub.frontY.length >= 3) {
     for (let i = 0; i < sub.frontY.length - 1; i++) {
       const a = sub.frontY[i], b = sub.frontY[i + 1];
-      dimsSvg += svgDimV(frontY + fh - b * sc, frontY + fh - a * sc, frontX + fw + 24, frontX + fw, `${b - a}`, '#38BDF8', true);
+      dimsSvg += svgDimV(frontY + fh - b * sc, frontY + fh - a * sc, frontX + fw + 22, frontX + fw, `${b - a}`, '#38BDF8', true);
     }
-    dimsSvg += svgDimV(frontY, frontY + fh, frontX + fw + 54, frontX + fw, `总高 ${h}`, '#FACC15', true);
+    dimsSvg += svgDimV(frontY, frontY + fh, frontX + fw + 50, frontX + fw, `总高 ${h}`, '#FACC15', true);
   } else {
-    dimsSvg += svgDimV(frontY, frontY + fh, frontX + fw + 28, frontX + fw, `总高 H = ${h} mm`, '#FACC15', true);
+    dimsSvg += svgDimV(frontY, frontY + fh, frontX + fw + 26, frontX + fw, `总高 H = ${h} mm`, '#FACC15', true);
   }
 
   // Side depth dimensions (Tier 1 + Tier 2)
   if (sub.sideZ.length >= 3) {
     for (let i = 0; i < sub.sideZ.length - 1; i++) {
       const a = sub.sideZ[i], b = sub.sideZ[i + 1];
-      dimsSvg += svgDimH(sideX + a * sc, sideX + b * sc, sideY - 20, sideY, `${b - a}`, '#38BDF8', true);
+      dimsSvg += svgDimH(sideX + a * sc, sideX + b * sc, sideY - 19, sideY, `${b - a}`, '#38BDF8', true);
     }
-    dimsSvg += svgDimH(sideX, sideX + sw, sideY - 46, sideY, `总深 ${d}`, '#FACC15', true);
+    dimsSvg += svgDimH(sideX, sideX + sw, sideY - 43, sideY, `总深 ${d}`, '#FACC15', true);
   } else {
     dimsSvg += svgDimH(sideX, sideX + sw, sideY - 24, sideY, `深 D = ${d} mm`, '#FACC15', true);
   }
 
-  // Plan outer dims + rear datum wall line
-  dimsSvg += svgDimH(planX, planX + fw, planY + pd + 26, planY + pd, `${w} mm`, '#7DD3FC', false);
+  // Plan outer dims + vertical sub-ticks echoed onto Plan for direct projection verification
+  if (sub.frontX.length >= 3) {
+    for (let i = 0; i < sub.frontX.length - 1; i++) {
+      const a = sub.frontX[i], b = sub.frontX[i + 1];
+      dimsSvg += svgDimH(planX + a * sc, planX + b * sc, planY + pd + 19, planY + pd, `${b - a}`, '#7DD3FC', false);
+    }
+    dimsSvg += svgDimH(planX, planX + fw, planY + pd + 42, planY + pd, `W = ${w} mm`, '#FACC15', false);
+  } else {
+    dimsSvg += svgDimH(planX, planX + fw, planY + pd + 24, planY + pd, `${w} mm`, '#7DD3FC', false);
+  }
   dimsSvg += svgDimV(planY, planY + pd, planX - 24, planX, `D=${d}`, '#7DD3FC', false);
 
-  // Elevation datum markers & A-A section cut indicator
+  // Elevation datum markers
   dimsSvg += renderDatumFlag(frontX - 10, frontY + fh, '±0.000');
   dimsSvg += renderDatumFlag(frontX - 10, frontY, `+${(h / 1000).toFixed(2)}m`);
+
+  const baySegsX = [];
+  for (let i = 0; i < sub.frontX.length - 1; i++) baySegsX.push(sub.frontX[i + 1] - sub.frontX[i]);
+  const baySegsY = [];
+  for (let i = 0; i < sub.frontY.length - 1; i++) baySegsY.push(sub.frontY[i + 1] - sub.frontY[i]);
+  const baySummaryX = baySegsX.length ? baySegsX.join(' + ') + ' mm' : `${w} mm`;
+  const baySummaryY = baySegsY.length ? baySegsY.join(' + ') + ' mm' : `${h} mm`;
 
   const name = escXml(meta.objectName || '选中构件');
   const floor = escXml(meta.floor || '1F');
@@ -530,85 +609,115 @@ export function renderOrthoFourViewSvg(proj, meta = {}) {
   const ratioEst = Math.max(5, Math.round(1 / Math.max(0.01, sc * 0.28)));
   const zoomPct = Math.max(80, Math.min(260, Number(meta.zoomPct) || 100));
   const totalEdges = proj.front.length + proj.side.length + proj.plan.length;
+  const scale500Px = Math.max(24, Math.min(90, Math.round(500 * sc)));
 
   return `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 940" style="width:${zoomPct}%;min-width:100%;height:auto;margin:0 auto;display:block;background:#060A10;border:1px solid rgba(148,163,184,0.22);border-radius:10px;">
       <defs>
         <pattern id="cadRealGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="0.8"/>
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.055)" stroke-width="0.75"/>
+        </pattern>
+        <pattern id="floorGroundHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(148,163,184,0.34)" stroke-width="1"/>
         </pattern>
       </defs>
       <rect width="1440" height="940" fill="#060A10"/>
-      <rect x="16" y="16" width="1408" height="908" fill="url(#cadRealGrid)" stroke="#334155" stroke-width="1.8"/>
-      <rect x="22" y="22" width="1396" height="896" fill="none" stroke="rgba(200,169,110,0.42)" stroke-width="0.8"/>
+      <rect x="14" y="14" width="1412" height="912" fill="url(#cadRealGrid)" stroke="#334155" stroke-width="2"/>
+      <rect x="20" y="20" width="1400" height="900" fill="none" stroke="rgba(200,169,110,0.48)" stroke-width="0.9"/>
 
-      <!-- Sheet Header -->
-      <line x1="22" y1="68" x2="1418" y2="68" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
-      <line x1="900" y1="68" x2="900" y2="918" stroke="rgba(148,163,184,0.20)" stroke-width="0.9" stroke-dasharray="5 4"/>
-      <text x="38" y="45" fill="#F8FAFC" font-size="16" font-family="PingFang SC, sans-serif" font-weight="600">${floor} · ${name} · 建筑施工深化图 (1:1 MM 实测投影)</text>
-      <text x="38" y="61" fill="#94A3B8" font-size="10.5" font-family="monospace">实体零件 ${proj.partCount} 件 · 投影边线 ${totalEdges} 条 · ${matInfo}</text>
-      <text x="1400" y="48" text-anchor="end" fill="#C8A96E" font-size="12" font-family="monospace" font-weight="600">SHEET A3 · 1:${ratioEst} · R12 AC1009</text>
+      <!-- Sheet Header Band -->
+      <rect x="20" y="20" width="1400" height="48" fill="rgba(15,23,42,0.72)"/>
+      <line x1="20" y1="68" x2="1420" y2="68" stroke="rgba(200,169,110,0.38)" stroke-width="1"/>
+      <text x="36" y="43" fill="#F8FAFC" font-size="15.5" font-family="PingFang SC, sans-serif" font-weight="600">${floor} · ${name} · 定制深化施工图 (1:1 MM 实测正交投影)</text>
+      <text x="36" y="59" fill="#94A3B8" font-size="10" font-family="monospace">实体分件 ${proj.partCount} 件 · 投影边线 ${totalEdges} 条 · ${matInfo}</text>
+      <rect x="1192" y="28" width="212" height="32" rx="4" fill="rgba(200,169,110,0.10)" stroke="rgba(200,169,110,0.45)"/>
+      <text x="1298" y="48" text-anchor="middle" fill="#E6CFA0" font-size="11.5" font-family="monospace" font-weight="700">A-301 · A3 · 1:${ratioEst} · R12</text>
 
-      <!-- 01 FRONT ELEVATION -->
-      <text x="${frontX}" y="94" fill="#22D3EE" font-size="12" font-family="monospace" font-weight="600">01 正立面大样 FRONT ELEVATION (${w} × ${h} mm)</text>
-      <line x1="${(frontX - 24).toFixed(1)}" y1="${(frontY + fh).toFixed(1)}" x2="${(sideX + sw + 24).toFixed(1)}" y2="${(frontY + fh).toFixed(1)}" stroke="#475569" stroke-width="0.9" stroke-dasharray="6 4"/>
+      <!-- Framed Viewports: Zone 01 Front, Zone 02 Side, Zone 03 Plan, Zone 04 Iso + Legend + TitleBlock -->
+      <rect x="30" y="78" width="590" height="470" rx="6" fill="rgba(10,15,25,0.45)" stroke="rgba(148,163,184,0.22)"/>
+      <rect x="30" y="78" width="590" height="24" rx="6" fill="rgba(30,41,59,0.52)"/>
+      <text x="42" y="94" fill="#22D3EE" font-size="11.5" font-family="monospace" font-weight="700">01 正立面大样 FRONT ELEVATION (${w} × ${h} mm)</text>
+
+      <rect x="630" y="78" width="290" height="470" rx="6" fill="rgba(10,15,25,0.45)" stroke="rgba(148,163,184,0.22)"/>
+      <rect x="630" y="78" width="290" height="24" rx="6" fill="rgba(30,41,59,0.52)"/>
+      <text x="642" y="94" fill="#22D3EE" font-size="11.5" font-family="monospace" font-weight="700">02 侧立面 / 剖面 SIDE (${d} × ${h})</text>
+
+      <rect x="30" y="558" width="890" height="352" rx="6" fill="rgba(10,15,25,0.45)" stroke="rgba(148,163,184,0.22)"/>
+      <rect x="30" y="558" width="890" height="24" rx="6" fill="rgba(30,41,59,0.52)"/>
+      <text x="42" y="574" fill="#38BDF8" font-size="11.5" font-family="monospace" font-weight="700">03 平面俯视图 PLAN VIEW (${w} × ${d} mm · d=0 靠墙完成面基准)</text>
+
+      <rect x="930" y="78" width="476" height="390" rx="6" fill="rgba(10,15,25,0.45)" stroke="rgba(148,163,184,0.22)"/>
+      <rect x="930" y="78" width="476" height="24" rx="6" fill="rgba(30,41,59,0.52)"/>
+      <text x="942" y="94" fill="#C4B5FD" font-size="11.5" font-family="monospace" font-weight="700">04 等轴测三维结构透视 ISOMETRIC (${proj.iso.length} 边)</text>
+
+      <!-- Floor Baseline + Ground Hatch across Zone 01 & Zone 02 -->
+      <line x1="48" y1="${(frontY + fh).toFixed(1)}" x2="904" y2="${(frontY + fh).toFixed(1)}" stroke="#64748B" stroke-width="1"/>
+      <rect x="48" y="${(frontY + fh).toFixed(1)}" width="856" height="8" fill="url(#floorGroundHatch)"/>
+
+      <!-- Plan Wall Backing Strip along d=0 -->
+      <rect x="${(planX - 10).toFixed(1)}" y="${(planY - 8).toFixed(1)}" width="${(fw + 20).toFixed(1)}" height="8" fill="url(#floorGroundHatch)"/>
+      <line x1="${(planX - 16).toFixed(1)}" y1="${planY.toFixed(1)}" x2="${(planX + fw + 16).toFixed(1)}" y2="${planY.toFixed(1)}" stroke="#94A3B8" stroke-width="1.4"/>
+
+      <!-- Orthographic Geometry + Axes + Dimensions -->
+      ${axisSvg}
       ${pFrontSvg}
-
-      <!-- Section Cut Arrow between Front and Side -->
-      <line x1="${(frontX + fw * 0.5).toFixed(1)}" y1="${(frontY - 6).toFixed(1)}" x2="${(frontX + fw * 0.5).toFixed(1)}" y2="${(frontY + fh + 14).toFixed(1)}" stroke="#F87171" stroke-width="0.7" stroke-dasharray="6 4" stroke-opacity="0.6"/>
-      <text x="${(frontX + fw * 0.5 + 5).toFixed(1)}" y="${(frontY + fh + 15).toFixed(1)}" fill="#F87171" font-size="9.5" font-family="monospace">A—A</text>
-
-      <!-- 02 SIDE / SECTION VIEW -->
-      <text x="${sideX.toFixed(1)}" y="94" fill="#22D3EE" font-size="12" font-family="monospace" font-weight="600">02 侧立面/剖面 SIDE (${d} × ${h})</text>
       ${pSideSvg}
-
-      <!-- 03 TOP PLAN VIEW (Aligned under Front) -->
-      <text x="${planX}" y="${(planY - 22).toFixed(1)}" fill="#38BDF8" font-size="12" font-family="monospace" font-weight="600">03 平面俯视图 PLAN VIEW (${w} × ${d} mm · d=0 贴墙基准)</text>
-      <line x1="${(planX - 18).toFixed(1)}" y1="${planY.toFixed(1)}" x2="${(planX + fw + 24).toFixed(1)}" y2="${planY.toFixed(1)}" stroke="#94A3B8" stroke-width="1.3"/>
       ${pPlanSvg}
-
       ${dimsSvg}
 
-      <!-- 04 ISOMETRIC + LAYER LEGEND + FORMAL TITLE BLOCK -->
-      <text x="920" y="94" fill="#C4B5FD" font-size="12" font-family="monospace" font-weight="600">04 等轴测三维结构透视 ISOMETRIC (${proj.iso.length} 边)</text>
+      <!-- Section Cut Arrow A-A -->
+      <line x1="${(frontX + fw * 0.5).toFixed(1)}" y1="${(frontY - 6).toFixed(1)}" x2="${(frontX + fw * 0.5).toFixed(1)}" y2="${(frontY + fh + 22).toFixed(1)}" stroke="#F87171" stroke-width="0.8" stroke-dasharray="6 4" stroke-opacity="0.7"/>
+      <circle cx="${(frontX + fw * 0.5).toFixed(1)}" cy="${(frontY + fh + 26).toFixed(1)}" r="7.5" fill="#0B111B" stroke="#F87171" stroke-width="1"/>
+      <text x="${(frontX + fw * 0.5).toFixed(1)}" y="${(frontY + fh + 29).toFixed(1)}" text-anchor="middle" fill="#F87171" font-size="8.5" font-family="monospace" font-weight="700">A</text>
+
+      <!-- Isometric Geometry -->
       ${pIsoSvg}
 
-      <!-- Architectural Layer Legend -->
-      <rect x="920" y="566" width="482" height="106" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(148,163,184,0.22)"/>
-      <text x="936" y="588" fill="#E2E8F0" font-size="11" font-family="monospace" font-weight="600">图层线型图例 LAYER LEGEND</text>
-      <line x1="936" y1="608" x2="968" y2="608" stroke="#22D3EE" stroke-width="2"/><text x="976" y="612" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-CAB-OUT 外框主轮廓</text>
-      <line x1="1156" y1="608" x2="1188" y2="608" stroke="#E2E8F0" stroke-width="1.2"/><text x="1196" y="612" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-CAB-IN 层板/博古内格</text>
-      <line x1="936" y1="632" x2="968" y2="632" stroke="#4ADE80" stroke-width="1.6"/><text x="976" y="636" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-DRW 抽屉立面与分缝</text>
-      <line x1="1156" y1="632" x2="1188" y2="632" stroke="#38BDF8" stroke-width="1.1" stroke-dasharray="5 3"/><text x="1196" y="636" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-GLAZ 玻璃/镜面/拉丝门</text>
-      <line x1="936" y1="656" x2="968" y2="656" stroke="#FACC15" stroke-width="1.5"/><text x="976" y="660" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-STONE / A-DIM 石材与标注</text>
-      <line x1="1156" y1="656" x2="1188" y2="656" stroke="#F87171" stroke-width="1.3"/><text x="1196" y="660" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-LIGHT 照明灯带 / 剖切</text>
+      <!-- Zone 05: Layer Legend & Bay Schedule (930..1406, 478..682) -->
+      <rect x="930" y="478" width="476" height="204" rx="6" fill="rgba(15,23,42,0.52)" stroke="rgba(148,163,184,0.24)"/>
+      <text x="944" y="499" fill="#E6CFA0" font-size="11" font-family="monospace" font-weight="700">图层线型图例 &amp; 格位模数 SCHEDULE</text>
+      <line x1="944" y1="518" x2="974" y2="518" stroke="#22D3EE" stroke-width="2"/><text x="982" y="522" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-CAB-OUT 外框主轮廓</text>
+      <line x1="1166" y1="518" x2="1196" y2="518" stroke="#E2E8F0" stroke-width="1.2"/><text x="1204" y="522" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-CAB-IN 层板/格栅</text>
+      <line x1="944" y1="540" x2="974" y2="540" stroke="#4ADE80" stroke-width="1.6"/><text x="982" y="544" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-DRW 抽屉与分缝</text>
+      <line x1="1166" y1="540" x2="1196" y2="540" stroke="#38BDF8" stroke-width="1.1" stroke-dasharray="5 3"/><text x="1204" y="544" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-GLAZ 玻璃/镜门</text>
+      <line x1="944" y1="562" x2="974" y2="562" stroke="#FACC15" stroke-width="1.5"/><text x="982" y="566" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-STONE / A-DIM 标注</text>
+      <line x1="1166" y1="562" x2="1196" y2="562" stroke="#F87171" stroke-width="1.3"/><text x="1204" y="566" fill="#CBD5E1" font-size="10.5" font-family="sans-serif">A-LIGHT 照明 / A-A剖面</text>
+      <line x1="944" y1="582" x2="1392" y2="582" stroke="rgba(148,163,184,0.2)"/>
+      <text x="944" y="601" fill="#94A3B8" font-size="9.5" font-family="monospace">X 向格位分布 (轴 ①–${sub.frontX.length}):</text>
+      <text x="944" y="618" fill="#38BDF8" font-size="10.5" font-family="monospace">${escXml(baySummaryX.slice(0, 56))}</text>
+      <text x="944" y="640" fill="#94A3B8" font-size="9.5" font-family="monospace">Y 向层高分段 (${sub.frontY.length - 1} 段):</text>
+      <text x="944" y="657" fill="#38BDF8" font-size="10.5" font-family="monospace">${escXml(baySummaryY.slice(0, 56))}</text>
 
-      <!-- Formal Engineering Title Block -->
-      <rect x="920" y="688" width="482" height="214" rx="6" fill="rgba(200,169,110,0.04)" stroke="#C8A96E" stroke-width="1.1"/>
-      <line x1="920" y1="730" x2="1402" y2="730" stroke="rgba(200,169,110,0.35)"/>
-      <line x1="920" y1="774" x2="1402" y2="774" stroke="rgba(200,169,110,0.35)"/>
-      <line x1="920" y1="818" x2="1402" y2="818" stroke="rgba(200,169,110,0.35)"/>
-      <line x1="920" y1="860" x2="1402" y2="860" stroke="rgba(200,169,110,0.35)"/>
-      <line x1="1160" y1="730" x2="1160" y2="902" stroke="rgba(200,169,110,0.35)"/>
+      <!-- Formal Engineering Title Block + Graphic Scale Bar (930..1406, 692..910) -->
+      <rect x="930" y="692" width="476" height="218" rx="6" fill="rgba(200,169,110,0.045)" stroke="#C8A96E" stroke-width="1.15"/>
+      <line x1="930" y1="730" x2="1406" y2="730" stroke="rgba(200,169,110,0.35)"/>
+      <line x1="930" y1="774" x2="1406" y2="774" stroke="rgba(200,169,110,0.35)"/>
+      <line x1="930" y1="818" x2="1406" y2="818" stroke="rgba(200,169,110,0.35)"/>
+      <line x1="930" y1="862" x2="1406" y2="862" stroke="rgba(200,169,110,0.35)"/>
+      <line x1="1168" y1="730" x2="1168" y2="910" stroke="rgba(200,169,110,0.35)"/>
 
-      <text x="936" y="714" fill="#E6CFA0" font-size="13" font-family="sans-serif" font-weight="700">ARCHISPACE 4D STUDIO · 造物深化工程图签</text>
-      <text x="936" y="749" fill="#94A3B8" font-size="9.5" font-family="monospace">项目楼层 FLOOR</text>
-      <text x="936" y="766" fill="#F8FAFC" font-size="12" font-family="sans-serif">${floor} · 实景深化模型</text>
-      <text x="1174" y="749" fill="#94A3B8" font-size="9.5" font-family="monospace">构件图名 TITLE</text>
-      <text x="1174" y="766" fill="#F8FAFC" font-size="12" font-family="sans-serif">${name.slice(0, 14)}</text>
+      <text x="946" y="716" fill="#E6CFA0" font-size="12.5" font-family="sans-serif" font-weight="700">ARCHISPACE 4D · GB/T 14689 深化施工图签</text>
+      <text x="946" y="749" fill="#94A3B8" font-size="9" font-family="monospace">工程楼层 FLOOR</text>
+      <text x="946" y="765" fill="#F8FAFC" font-size="11.5" font-family="sans-serif">${floor} · 实景深化模型</text>
+      <text x="1182" y="749" fill="#94A3B8" font-size="9" font-family="monospace">构件图名 TITLE</text>
+      <text x="1182" y="765" fill="#F8FAFC" font-size="11.5" font-family="sans-serif">${name.slice(0, 14)}</text>
 
-      <text x="936" y="793" fill="#94A3B8" font-size="9.5" font-family="monospace">总控外廓 W×D×H</text>
-      <text x="936" y="810" fill="#FACC15" font-size="12" font-family="monospace" font-weight="600">${w} × ${d} × ${h} mm</text>
-      <text x="1174" y="793" fill="#94A3B8" font-size="9.5" font-family="monospace">实测分件 PARTS</text>
-      <text x="1174" y="810" fill="#22D3EE" font-size="12" font-family="monospace">${proj.partCount} 件 (${totalEdges} 边)</text>
+      <text x="946" y="793" fill="#94A3B8" font-size="9" font-family="monospace">外廓尺寸 W×D×H</text>
+      <text x="946" y="809" fill="#FACC15" font-size="11.5" font-family="monospace" font-weight="600">${w} × ${d} × ${h} mm</text>
+      <text x="1182" y="793" fill="#94A3B8" font-size="9" font-family="monospace">CAD / STEP 校验</text>
+      <text x="1182" y="809" fill="#4ADE80" font-size="11" font-family="monospace">CADCraft Rust · R12</text>
 
-      <text x="936" y="837" fill="#94A3B8" font-size="9.5" font-family="monospace">分格模数 SUB-DIMS (X/Y)</text>
-      <text x="936" y="852" fill="#CBD5E1" font-size="10.5" font-family="monospace">${sub.frontX.length - 1}段宽 × ${sub.frontY.length - 1}段高</text>
-      <text x="1174" y="837" fill="#94A3B8" font-size="9.5" font-family="monospace">导出规范 STANDARD</text>
-      <text x="1174" y="852" fill="#4ADE80" font-size="10.5" font-family="monospace">R12 AC1009 / CADCraft</text>
+      <text x="946" y="837" fill="#94A3B8" font-size="9" font-family="monospace">分格模数 GRID</text>
+      <text x="946" y="853" fill="#CBD5E1" font-size="10.5" font-family="monospace">${sub.frontX.length - 1}段宽 × ${sub.frontY.length - 1}段高</text>
+      <text x="1182" y="837" fill="#94A3B8" font-size="9" font-family="monospace">比例尺 SCALE BAR (MM)</text>
+      <!-- Graphic 0 - 500 mm scale bar -->
+      <rect x="1182" y="845" width="${(scale500Px * 0.5).toFixed(1)}" height="5" fill="#C8A96E"/>
+      <rect x="${(1182 + scale500Px * 0.5).toFixed(1)}" y="845" width="${(scale500Px * 0.5).toFixed(1)}" height="5" fill="#1E293B" stroke="#C8A96E" stroke-width="0.7"/>
+      <text x="1182" y="858" fill="#94A3B8" font-size="8.5" font-family="monospace">0</text>
+      <text x="${(1182 + scale500Px).toFixed(1)}" y="858" fill="#C8A96E" font-size="8.5" font-family="monospace">500mm (1:${ratioEst})</text>
 
-      <text x="936" y="886" fill="#94A3B8" font-size="10" font-family="monospace">工艺参数: ${matInfo.slice(0, 26)}</text>
-      <text x="1174" y="886" fill="#C8A96E" font-size="10" font-family="monospace">SCALE 1:${ratioEst} · UNIT: MM</text>
+      <text x="946" y="891" fill="#94A3B8" font-size="10" font-family="monospace">工艺: ${matInfo.slice(0, 22)}</text>
+      <text x="1182" y="891" fill="#E6CFA0" font-size="10" font-family="monospace">SHEET A-301 · UNIT: MM</text>
     </svg>
   `;
 }
