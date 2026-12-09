@@ -19,6 +19,7 @@ export function analyzeComponentImpact({
   partCount = 1,
   regionCount = 0,
   audit = null,
+  violations = [],
   nearbyClashes = [],
 } = {}) {
   const safeName = String(meshName || 'object').replace(/[^a-zA-Z0-9_-]+/g, '_');
@@ -52,19 +53,31 @@ export function analyzeComponentImpact({
   ];
 
   const clashItems = [];
-  if (audit && Array.isArray(audit.checks)) {
+  if (Array.isArray(violations) && violations.length) {
+    violations.forEach((v, idx) => {
+      clashItems.push({
+        level: v.severity || 'fail',
+        title: v.title,
+        detail: v.detail,
+        violationIndex: idx,
+      });
+    });
+  } else if (audit && Array.isArray(audit.checks)) {
     audit.checks.forEach((c) => {
       clashItems.push({ level: c.level || 'pass', title: c.gate, detail: c.msg });
     });
   }
   (nearbyClashes || []).forEach((nc) => {
-    clashItems.push({
-      level: nc.gapMm < 0 ? 'fail' : (nc.gapMm < 20 ? 'warn' : 'pass'),
-      title: `邻近构件 · ${nc.label}`,
-      detail: nc.gapMm < 0
-        ? `空间干涉 ${Math.abs(nc.gapMm)} mm，请内缩或微调外框尺寸`
-        : `净距 ${nc.gapMm} mm（${nc.gapMm < 20 ? '偏紧，注意收口间隙' : '安全净空'}）`,
-    });
+    const alreadyShown = clashItems.some((ci) => ci.detail && ci.detail.includes(nc.label));
+    if (!alreadyShown) {
+      clashItems.push({
+        level: nc.gapMm < 0 ? 'fail' : (nc.gapMm < 20 ? 'warn' : 'pass'),
+        title: `邻近构件 · ${nc.label}`,
+        detail: nc.gapMm < 0
+          ? `空间干涉 ${Math.abs(nc.gapMm)} mm，请内缩或微调外框尺寸`
+          : `净距 ${nc.gapMm} mm（${nc.gapMm < 20 ? '偏紧，注意收口间隙' : '安全净空'}）`,
+      });
+    }
   });
   if (!clashItems.length) {
     clashItems.push({ level: 'pass', title: '周边净空检测', detail: '未检测到与结构墙梁柱的明显几何穿插' });
@@ -191,7 +204,10 @@ export function renderImpactDrawerHtml(rep, activeTab = 'files', activeFlowStep 
         <div class="kept-row">
           <div class="kept-row-top">
             <span style="font-weight:600;color:var(--text-primary);">${esc(c.title)}</span>
-            <span class="sop-dot" style="background:${col};"></span>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              ${Number.isInteger(c.violationIndex) ? `<button type="button" class="z-chip" data-focus-viol-idx="${c.violationIndex}" style="padding:1px 6px;font-size:9.5px;border-color:${col};color:${col};">模型定位</button>` : ''}
+              <span class="sop-dot" style="background:${col};"></span>
+            </div>
           </div>
           <div style="font-size:10.5px;color:var(--text-secondary);line-height:1.45;">${esc(c.detail)}</div>
         </div>

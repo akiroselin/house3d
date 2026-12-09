@@ -179,6 +179,24 @@
     .sop-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; flex-shrink: 0; }
     .sop-dot.warn { background: #FBBF24; }
     .sop-dot.fail { background: #F87171; }
+    .sop-pill-alert { border-color: rgba(255,59,48,0.82) !important; color: #FCA5A5 !important; box-shadow: 0 0 14px rgba(255,59,48,0.34); }
+    @keyframes violPinPulse {
+      0%, 100% { box-shadow: 0 4px 14px rgba(255,59,48,0.38); border-color: rgba(255,59,48,0.92); }
+      50% { box-shadow: 0 0 20px rgba(255,59,48,0.72); border-color: #FF6B63; }
+    }
+    .viol-pin {
+      position: absolute; transform: translate(-50%, -115%);
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(22, 12, 14, 0.90); backdrop-filter: blur(8px);
+      border: 1.2px solid rgba(255,59,48,0.85); color: #FEE2E2;
+      font-size: 10.5px; font-weight: 600; white-space: nowrap;
+      pointer-events: auto; cursor: pointer;
+      animation: violPinPulse 1.15s ease-in-out infinite;
+    }
+    .viol-pin.warn { border-color: rgba(245,158,11,0.88); color: #FEF3C7; background: rgba(24,18,10,0.90); animation: none; }
+    .viol-pin.boost { transform: translate(-50%, -115%) scale(1.08); }
+    .viol-pin-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .sop-row { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline); }
     .sop-row:last-child { padding-bottom: 0; border-bottom: none; }
     .sop-gate-hdr { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-primary); }
@@ -989,22 +1007,23 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt150';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt150';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt150';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt150';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt150';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt150';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt150';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt150';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt150';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt150';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt150';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt150';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt150';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt150';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt151';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt151';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt151';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt151';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt151';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt151';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt151';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt151';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt151';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt151';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt151';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt151';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt151';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt151';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt151';
 
-    const BUILD_TAG = '20261206_opt150';
+    const BUILD_TAG = '20261206_opt151';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1174,6 +1193,9 @@
       },
     });
     const teardownCtrl = createTeardownController(scene);
+    const violationOverlay = createViolationOverlay(THREE, scene, stage3d, {
+      onSelectViolation: (idx) => focusViolationByIndex(idx),
+    });
     const applianceSim = createApplianceSim(THREE, state.applianceGroup);
     const flowSim = createRenovationFlowSim(THREE, state.flowGroup);
     let flowInitialized = false;
@@ -1413,29 +1435,75 @@
       markDirty(8);
     }
 
+    function focusViolationByIndex(idx) {
+      const list = violationOverlay.getViolations();
+      const v = list[idx];
+      if (!v) return;
+      ensureReal3DView();
+      violationOverlay.setVisible(true);
+      violationOverlay.boostViolation(idx);
+      if (v.box && !v.box.isEmpty()) focusCameraOnBox(v.box);
+      markDirty(24);
+      showToast(`${v.title} · ${v.detail}`);
+    }
+
     function runLiveSopAudit() {
+      const prevCount = state.lastAudit?.violations?.length || 0;
       const activeObj = state.replacementMesh || state.targetMesh;
+      const activeMeshes = getActiveAssemblyMeshes();
       let partCount = 0;
-      if (activeObj) activeObj.traverse(n => { if (n.isMesh) partCount += 1; });
+      activeMeshes.forEach((root) => root.traverse(n => { if (n.isMesh) partCount += 1; }));
       const res = auditComponentSOP({
         floor: state.floor,
         targetObj: activeObj,
+        activeMeshes,
+        excludeSet: getOriginalSelectedSet(),
         floorRoot: state.floorRoot,
         dimsMm: state.dims,
         partCount,
       });
+      if (Array.isArray(res.violations)) {
+        res.violations.forEach((v) => {
+          if (v.rawMeshName) {
+            const cn = humanizeMeshName(v.rawMeshName, state.floor);
+            v.title = v.title.replace(v.rawMeshName, cn);
+            v.detail = v.detail.replace(v.rawMeshName, cn);
+          }
+        });
+      }
       state.lastAudit = res;
+      violationOverlay.setViolations(res.violations || []);
+      markDirty(18);
+      if ((res.violations?.length || 0) > prevCount && state.mode === 'zaowu' && state.viewMode !== 'cad') {
+        showToast(`检测到 ${res.violations.length} 处规则/安全/碰撞冲突，已在 3D 模型标红闪烁`);
+      }
+
+      const pill = document.getElementById('sop-gate-pill');
       const dot = document.getElementById('sop-dot');
       const sum = document.getElementById('sop-summary');
       const pop = document.getElementById('sop-audit-pop');
+      if (pill) pill.classList.toggle('sop-pill-alert', (res.violations?.length || 0) > 0);
       if (dot) dot.className = 'sop-dot' + (res.status === 'fail' ? ' fail' : res.status === 'warn' ? ' warn' : '');
       if (sum) sum.textContent = res.summary;
       if (pop) {
+        const violList = res.violations || [];
         pop.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-hairline);padding-bottom:6px;">
-            <span style="font-size:12px;font-weight:600;color:var(--accent-hover);">SOP 实时体检与校核</span>
-            <button type="button" class="z-chip ${state.clayMode ? 'active' : ''}" id="btn-toggle-clay">白模对比</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-hairline);padding-bottom:6px;gap:6px;">
+            <span style="font-size:12px;font-weight:600;color:var(--accent-hover);">SOP 实时体检 (${violList.length ? violList.length + '处红闪' : '通过'})</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="z-chip ${violationOverlay.isVisible() ? 'active' : ''}" id="btn-toggle-viol-3d">模型红闪:${violationOverlay.isVisible() ? '开' : '关'}</button>
+              <button type="button" class="z-chip ${state.clayMode ? 'active' : ''}" id="btn-toggle-clay">白模</button>
+            </div>
           </div>
+          ${violList.length ? violList.map((v, vi) => `
+            <div class="sop-row">
+              <div class="sop-gate-hdr" style="justify-content:space-between;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span class="sop-dot ${v.severity === 'fail' ? 'fail' : 'warn'}"></span><span>${v.title}</span></span>
+                <button type="button" class="z-chip" data-pop-viol-idx="${vi}" style="padding:1px 6px;font-size:9.5px;border-color:#F87171;color:#FCA5A5;">3D定位</button>
+              </div>
+              <div class="sop-gate-msg">${v.detail}</div>
+            </div>
+          `).join('') : ''}
           ${res.checks.map(c => `<div class="sop-row"><div class="sop-gate-hdr"><span class="sop-dot ${c.level === 'fail' ? 'fail' : c.level === 'warn' ? 'warn' : ''}"></span><span>${c.gate}</span></div><div class="sop-gate-msg">${c.msg}</div></div>`).join('')}
           <div style="border-top:1px solid var(--border-hairline);padding-top:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
             <label class="z-dim-box">层高<input type="number" class="num-input" id="chk-h" value="2800" /></label>
@@ -1448,6 +1516,14 @@
             <button type="button" class="z-chip" id="btn-run-metric-chk">校核数值</button>
           </div>
         `;
+        document.getElementById('btn-toggle-viol-3d')?.addEventListener('click', () => {
+          violationOverlay.setVisible(!violationOverlay.isVisible());
+          markDirty(10);
+          runLiveSopAudit();
+        });
+        pop.querySelectorAll('[data-pop-viol-idx]').forEach((b) => {
+          b.onclick = () => focusViolationByIndex(Number(b.dataset.popViolIdx));
+        });
         document.getElementById('btn-toggle-clay')?.addEventListener('click', () => {
           state.clayMode = !state.clayMode;
           applyContextDimming();
@@ -3324,9 +3400,13 @@
         partCount,
         regionCount: state.regionMeshes.length,
         audit: state.lastAudit,
+        violations: state.lastAudit?.violations || [],
         nearbyClashes: computeNearbyClashes(),
       });
       drawer.innerHTML = renderImpactDrawerHtml(report, state.impactTab, state.impactFlowStep);
+      drawer.querySelectorAll('[data-focus-viol-idx]').forEach((btn) => {
+        btn.onclick = () => focusViolationByIndex(Number(btn.dataset.focusViolIdx));
+      });
       drawer.querySelector('#btn-close-impact')?.addEventListener('click', () => {
         drawer.classList.remove('open');
         if (state.impactFlowTimer) { clearInterval(state.impactFlowTimer); state.impactFlowTimer = null; }
@@ -3714,8 +3794,12 @@
           dirtyFrames = Math.max(dirtyFrames, 4);
         }
       }
-      const continuous = state.mode === 'appliance' || state.mode === 'flow' || recorder.isRecording() || state.teardownActive || navKeys.size > 0;
-      if (!continuous && dirtyFrames <= 0) return;
+      const violActive = violationOverlay.hasActive() && state.mode === 'zaowu' && state.viewMode !== 'cad';
+      const continuous = state.mode === 'appliance' || state.mode === 'flow' || recorder.isRecording() || state.teardownActive || navKeys.size > 0 || violActive;
+      if (!continuous && dirtyFrames <= 0) {
+        violationOverlay.update(now / 1000, camera, stage3d.clientWidth || 800, stage3d.clientHeight || 600, state.mode === 'zaowu' && state.viewMode !== 'cad');
+        return;
+      }
       if (dirtyFrames > 0) dirtyFrames -= 1;
       if (state.mode === 'appliance' && applianceInitialized) {
         applianceSim.update(dt);
@@ -3724,6 +3808,7 @@
         renderFlowUI(false);
       }
       controls.update();
+      violationOverlay.update(now / 1000, camera, stage3d.clientWidth || 800, stage3d.clientHeight || 600, state.mode === 'zaowu' && state.viewMode !== 'cad');
       renderer.render(scene, camera);
     }
     animate();

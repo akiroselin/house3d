@@ -20,6 +20,7 @@ export const FLOOR_CAB_DATUM_MM = {
 };
 
 const STRUCTURAL_NAME_RE = /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|soffit|bulkhead|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i;
+const FLOOR_IGNORE_RE = /(^|_)floor$|floor_|slab_wood|marble_floor|carpet|rug|terrain|ground|ceiling_slab/i;
 
 function makePart(name, geom, mat, pos, tag) {
   const mesh = new THREE.Mesh(geom, mat);
@@ -237,28 +238,81 @@ export function buildModularMillworkGroup({
 }
 
 /**
- * Deterministic Zero-LLM Q4 / Q5 / Q7 Audit
+ * Deterministic Zero-LLM Q4 / Q5 / Q7 + Safety Audit with 3D Spatial Violation Volumes (opt151)
  */
-export function auditComponentSOP({ floor = '1F', targetObj, floorRoot, dimsMm, partCount = 1 }) {
+export function auditComponentSOP({
+  floor = '1F',
+  targetObj,
+  activeMeshes = null,
+  excludeSet = null,
+  floorRoot,
+  dimsMm,
+  partCount = 1,
+}) {
   const checks = [];
-  if (!targetObj) {
-    return { status: 'pass', summary: '就绪', checks: [], llmCalls: 0 };
+  const violations = [];
+  const roots = Array.isArray(activeMeshes) && activeMeshes.length
+    ? activeMeshes.filter(Boolean)
+    : (targetObj ? [targetObj] : []);
+
+  if (!roots.length) {
+    return { status: 'pass', summary: '就绪', checks: [], violations: [], llmCalls: 0 };
   }
 
-  targetObj.updateWorldMatrix(true, true);
-  const box = new THREE.Box3().setFromObject(targetObj);
+  const box = new THREE.Box3();
+  const selfSet = new Set(excludeSet ? Array.from(excludeSet) : []);
+  const activeLeafMeshes = [];
+  for (const r of roots) {
+    r.updateWorldMatrix(true, true);
+    r.traverse((n) => {
+      selfSet.add(n);
+      if (n.isMesh && n.visible && !n.userData?._nlHidden) {
+        box.expandByObject(n);
+        activeLeafMeshes.push(n);
+      }
+    });
+  }
+  if (box.isEmpty() && targetObj) box.setFromObject(targetObj);
+  if (box.isEmpty()) {
+    return { status: 'pass', summary: '就绪', checks: [], violations: [], llmCalls: 0 };
+  }
+
+  const sz = box.getSize(new THREE.Vector3());
+  const wMm = Math.round(dimsMm?.w || sz.x * 1000);
+  const dMm = Math.round(dimsMm?.d || sz.z * 1000);
+  const hMm = Math.round(dimsMm?.h || sz.y * 1000);
+
   const zBase = FLOOR_ZBASE[floor] ?? 0.0;
   const datumMm = FLOOR_CAB_DATUM_MM[floor] ?? 2450;
   const topRelMm = Math.round((box.max.y - zBase) * 1000);
+  const botRelMm = Math.round((box.min.y - zBase) * 1000);
 
-  // Q4: Height Datum Check
+  // 1. Q4: Height Datum Check (Rule)
   if (Number.isFinite(topRelMm)) {
     const delta = topRelMm - datumMm;
     if (delta > 60) {
+      const datumY = zBase + datumMm / 1000;
+      const topBox = new THREE.Box3(
+        new THREE.Vector3(box.min.x, Math.min(datumY, box.max.y - 0.04), box.min.z),
+        box.max.clone()
+      );
+      const topAnchor = topBox.getCenter(new THREE.Vector3());
+      topAnchor.y = topBox.max.y;
+      const sev = delta > 120 ? 'fail' : 'warn';
+      violations.push({
+        id: 'q4_height_overrun',
+        category: 'rule',
+        severity: sev,
+        title: `顶标高越界 +${delta}mm`,
+        detail: `顶标高 +${topRelMm}mm 超出 ${floor} 标准线 (${datumMm}mm)，需核对吊顶/梁底`,
+        box: topBox,
+        anchor: topAnchor,
+        offendingMesh: null,
+      });
       checks.push({
         gate: 'Q4 标高净空',
         ok: false,
-        level: 'warn',
+        level: sev,
         msg: `顶标高 +${topRelMm}mm 超出 ${floor} 标准线 (${datumMm}mm) ${delta}mm，需核对吊顶/梁底`,
       });
     } else {
@@ -271,46 +325,179 @@ export function auditComponentSOP({ floor = '1F', targetObj, floorRoot, dimsMm, 
     }
   }
 
-  // Q5: Sibling Collision Check (>20mm non-structural penetration)
+  // 2. Floor Embedment Safety Check (Safety)
+  if (Number.isFinite(botRelMm) && botRelMm < -20) {
+    const botBox = new THREE.Box3(
+      box.min.clone(),
+      new THREE.Vector3(box.max.x, Math.max(box.min.y + 0.04, zBase), box.max.z)
+    );
+    const botAnchor = botBox.getCenter(new THREE.Vector3());
+    botAnchor.y = botBox.min.y;
+    violations.push({
+      id: 'safety_floor_embed',
+      category: 'safety',
+      severity: 'fail',
+      title: `底面嵌入地面 ${Math.abs(botRelMm)}mm`,
+      detail: `底标高 ${botRelMm}mm 低于 ${floor} 完成面，影响门扇开启与施工放线`,
+      box: botBox,
+      anchor: botAnchor,
+      offendingMesh: null,
+    });
+    checks.push({
+      gate: '安全标高防沉降',
+      ok: false,
+      level: 'fail',
+      msg: `底面嵌入 ${floor} 地面 ${Math.abs(botRelMm)}mm`,
+    });
+  }
+
+  // 3. Q5: Real 3D Collision Check (>22mm overlap with non-floor siblings & structural walls/columns)
   const clashes = [];
-  const expanded = box.clone().expandByScalar(-0.02);
+  const rawClashes = [];
+  const expanded = box.clone().expandByScalar(-0.018);
   if (floorRoot && !expanded.isEmpty()) {
-    const childSet = new Set();
-    targetObj.traverse(n => childSet.add(n));
     const sibBox = new THREE.Box3();
     floorRoot.traverse((ch) => {
-      if (!ch.isMesh || !ch.visible || childSet.has(ch)) return;
+      if (!ch.isMesh || !ch.visible || selfSet.has(ch) || !ch.geometry) return;
       const n = ch.name || '';
-      if (STRUCTURAL_NAME_RE.test(n)) return;
+      if (FLOOR_IGNORE_RE.test(n)) return;
       sibBox.setFromObject(ch);
+      if (sibBox.isEmpty()) return;
       if (expanded.intersectsBox(sibBox)) {
         const inter = expanded.clone().intersect(sibBox);
-        const sz = inter.getSize(new THREE.Vector3());
-        if (Math.min(sz.x, sz.y, sz.z) > 0.025) {
-          clashes.push(n || '邻近构件');
+        const isz = inter.getSize(new THREE.Vector3());
+        const minOverlap = Math.min(isz.x, isz.y, isz.z);
+        if (minOverlap > 0.022) {
+          const vol = isz.x * isz.y * isz.z;
+          const isStruct = STRUCTURAL_NAME_RE.test(n);
+          rawClashes.push({
+            name: n || '邻近构件',
+            mesh: ch,
+            box: inter,
+            vol,
+            overlapMm: Math.round(minOverlap * 1000),
+            isStruct,
+          });
         }
       }
     });
   }
+  rawClashes.sort((a, b) => b.vol - a.vol);
+  const topClashes = rawClashes.slice(0, 5);
+  topClashes.forEach((c, idx) => {
+    clashes.push(c.name);
+    const anc = c.box.getCenter(new THREE.Vector3());
+    violations.push({
+      id: `q5_clash_${idx}`,
+      category: 'collision',
+      severity: 'fail',
+      title: c.isStruct ? `碰撞结构: ${c.name}` : `实体穿模: ${c.name}`,
+      detail: `与「${c.name}」发生 ${c.overlapMm}mm 实体穿插重叠`,
+      box: c.box,
+      anchor: anc,
+      offendingMesh: c.mesh,
+      rawMeshName: c.name,
+    });
+  });
+
   if (clashes.length) {
     checks.push({
       gate: 'Q5 实体碰撞',
       ok: false,
       level: 'fail',
-      msg: `与 ${clashes.slice(0, 2).join(' / ')} 等 ${clashes.length} 件存在 >20mm 重叠`,
+      msg: `与 ${clashes.slice(0, 2).join(' / ')} 等 ${clashes.length} 件存在 >22mm 穿插碰撞`,
     });
   } else {
     checks.push({
       gate: 'Q5 实体碰撞',
       ok: true,
       level: 'pass',
-      msg: '与周边家具及门扇无 >20mm 穿插碰撞',
+      msg: '与周边家具及结构墙柱无 >22mm 穿插碰撞',
     });
   }
 
-  // Q7: Finite geometry + modular separability
-  const minMm = Math.min(dimsMm?.w || 0, dimsMm?.d || 0, dimsMm?.h || 0);
+  // 4. Anti-Tipping Slenderness Safety (Safety)
+  if (hMm >= 1500 && dMm > 0 && dMm <= 360 && (hMm / dMm) >= 5.2) {
+    const aspect = (hMm / dMm).toFixed(1);
+    const sev = (hMm / dMm) >= 6.8 ? 'fail' : 'warn';
+    const anchorBand = new THREE.Box3(
+      new THREE.Vector3(box.min.x, Math.max(box.min.y, box.max.y - 0.14), box.min.z),
+      box.max.clone()
+    );
+    const anc = anchorBand.getCenter(new THREE.Vector3());
+    anc.y = anchorBand.max.y;
+    violations.push({
+      id: 'safety_tip_over',
+      category: 'safety',
+      severity: sev,
+      title: `倾覆风险 (${aspect}:1)`,
+      detail: `高度 ${hMm}mm / 进深 ${dMm}mm，需加装墙体防倾倒锚固件`,
+      box: anchorBand,
+      anchor: anc,
+      offendingMesh: null,
+    });
+    checks.push({
+      gate: '抗倾覆安全',
+      ok: false,
+      level: sev,
+      msg: `高厚比 ${aspect}:1 (高 ${hMm}mm / 深 ${dMm}mm)，需设防倾倒墙体锚固`,
+    });
+  }
+
+  // 5. Tall Glass / Door Safety Check (Safety)
+  const glassMeshes = activeLeafMeshes.filter((m) => /glass|glaz|mirror|door|门|玻|镜/i.test(m.name || ''));
+  if (glassMeshes.length) {
+    let worstGlassBox = null;
+    let wideDoorMm = 0;
+    for (const gm of glassMeshes) {
+      const gb = new THREE.Box3().setFromObject(gm);
+      if (gb.isEmpty()) continue;
+      const gsz = gb.getSize(new THREE.Vector3());
+      const gwMm = Math.round(gsz.x * 1000);
+      const ghMm = Math.round(gsz.y * 1000);
+      if (ghMm > 2350 || gwMm > 950) {
+        worstGlassBox = gb;
+        wideDoorMm = Math.max(wideDoorMm, gwMm);
+        break;
+      }
+    }
+    if (worstGlassBox || hMm > 2350) {
+      const gBox = worstGlassBox || box.clone();
+      const gAnc = gBox.getCenter(new THREE.Vector3());
+      violations.push({
+        id: 'safety_tall_glass_door',
+        category: 'safety',
+        severity: 'warn',
+        title: wideDoorMm > 950 ? `门扇过宽 (${wideDoorMm}mm)` : '超高门扇/玻璃安全',
+        detail: `高 ${hMm}mm${wideDoorMm > 950 ? ` / 宽 ${wideDoorMm}mm` : ''}，建议钢化夹胶并加装防变形拉直器`,
+        box: gBox,
+        anchor: gAnc,
+        offendingMesh: null,
+      });
+      checks.push({
+        gate: '门扇/玻璃安全',
+        ok: false,
+        level: 'warn',
+        msg: `超高或宽幅门扇 (${hMm}mm)，建议钢化夹胶或加拉直器`,
+      });
+    }
+  }
+
+  // 6. Q7: Finite geometry + minimum thickness rule
+  const minMm = Math.min(wMm, dMm, hMm);
   const finiteOk = Number.isFinite(box.min.x) && Number.isFinite(box.max.y) && minMm >= 18;
+  if (!finiteOk) {
+    violations.push({
+      id: 'q7_min_thickness',
+      category: 'rule',
+      severity: 'fail',
+      title: `尺寸过薄违规 (${minMm}mm)`,
+      detail: '最小外廓尺寸低于 18mm 加工红线',
+      box: box.clone(),
+      anchor: box.getCenter(new THREE.Vector3()),
+      offendingMesh: null,
+    });
+  }
   checks.push({
     gate: 'Q7 模块与几何',
     ok: finiteOk && partCount >= 1,
@@ -320,12 +507,11 @@ export function auditComponentSOP({ floor = '1F', targetObj, floorRoot, dimsMm, 
       : '存在 <18mm 过薄或异常几何边长',
   });
 
-  const hasFail = checks.some(c => c.level === 'fail');
-  const hasWarn = checks.some(c => c.level === 'warn');
-  const warnCount = checks.filter(c => c.level === 'fail' || c.level === 'warn').length;
+  const hasFail = violations.some(v => v.severity === 'fail') || checks.some(c => c.level === 'fail');
+  const hasWarn = violations.some(v => v.severity === 'warn') || checks.some(c => c.level === 'warn');
   const status = hasFail ? 'fail' : (hasWarn ? 'warn' : 'pass');
-  const summary = status === 'pass' ? 'SOP 通过' : `${warnCount} 项提示`;
-  return { status, summary, checks, llmCalls: 0 };
+  const summary = violations.length ? `${violations.length} 处红闪预警` : 'SOP 通过';
+  return { status, summary, checks, violations, llmCalls: 0 };
 }
 
 /**
