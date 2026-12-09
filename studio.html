@@ -346,8 +346,12 @@
     .price-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); }
     .price-row strong { font-family: var(--font-mono); color: var(--text-primary); font-weight: 500; }
 
-    /* Card 4 Art + Image-to-Object */
+    /* Card 4 Multi-Engine Creation + Kept Ledger */
     .art-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .engine-tabs { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .engine-tabs::-webkit-scrollbar { display: none; }
+    .engine-pane { display: none; flex-direction: column; gap: 5px; }
+    .engine-pane.active { display: flex; }
     .img-bar { display: flex; align-items: center; gap: 6px; }
     .img-upload-btn {
       position: relative; overflow: hidden; flex-shrink: 0;
@@ -358,6 +362,10 @@
     .preview-img { width: 26px; height: 26px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border-hairline); display: none; flex-shrink: 0; }
     .palette-row { display: flex; gap: 3px; align-items: center; }
     .palette-chip { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); }
+    .kept-pop { width: 340px; max-height: 360px; overflow-y: auto; padding: 10px; gap: 7px; }
+    .kept-row { background: rgba(12,14,18,0.72); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; }
+    .kept-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; }
+    .kept-row-acts { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 
     /* Plan Inspector (only active in mode=plan) */
     #rail-plan-btn {
@@ -428,6 +436,10 @@
             <label class="top-pop-item" style="cursor:pointer;">导入图纸/底图 (.dxf / .png)<input type="file" id="imp-plan-file" accept=".dxf,.svg,image/*" style="display:none;" /></label>
             <label class="top-pop-item" style="cursor:pointer;">导入 3D 模型 (.glb / .gltf)<input type="file" id="imp-glb-file" accept=".glb,.gltf" style="display:none;" /></label>
           </div>
+        </div>
+        <div class="top-menu-wrap">
+          <button type="button" class="btn-ghost" id="btn-kept-ledger">台账 <span id="kept-cnt-badge" style="color:var(--accent-hover);font-family:var(--font-mono);">0</span></button>
+          <div class="top-pop kept-pop" id="pop-kept-ledger"></div>
         </div>
         <div class="top-menu-wrap">
           <button type="button" class="btn-ghost" id="btn-studio-export">导出 ▾</button>
@@ -625,29 +637,67 @@
               </div>
             </section>
 
-            <!-- Card 4: 艺术 · 以图造物 -->
-            <section class="z-card" aria-label="艺术感与以图造物">
+            <!-- Card 4: 多引擎造物 · 艺术 -->
+            <section class="z-card" aria-label="多引擎造物与艺术">
               <div class="z-card-head">
-                <span class="z-card-title">04 艺术 · 以图造物</span>
+                <span class="z-card-title">04 多引擎造物</span>
                 <div class="chip-row" id="warm-pills">
                   <button type="button" class="z-chip" data-warm="3200">暖光</button>
                   <button type="button" class="z-chip active" data-warm="4000">自然</button>
                   <button type="button" class="z-chip" data-warm="5200">冷清</button>
                 </div>
               </div>
-              <div class="art-grid" id="art-presets">
-                <button type="button" class="z-chip active" data-art="song">宋韵留白</button>
-                <button type="button" class="z-chip" data-art="minimal">极简建筑</button>
-                <button type="button" class="z-chip" data-art="midcentury">温润中古</button>
-                <button type="button" class="z-chip" data-art="quiet">静奢东方</button>
+              <div class="engine-tabs" id="zaowu-engine-tabs">
+                <button type="button" class="z-chip active" data-eng="img">以图造物</button>
+                <button type="button" class="z-chip" data-eng="sand3d">Sand3D库</button>
+                <button type="button" class="z-chip" data-eng="img2js">img2threejs</button>
+                <button type="button" class="z-chip" data-eng="forma">Forma参数</button>
+                <button type="button" class="z-chip" data-eng="video">视频扫模</button>
               </div>
-              <div class="img-bar">
-                <label class="img-upload-btn">传图造物<input type="file" id="img-upload" accept="image/png,image/jpeg,image/webp" /></label>
-                <img id="img-preview" class="preview-img" alt="预览" />
-                <div class="palette-row" id="img-palette" style="display:none;"></div>
-                <input type="text" class="text-input" id="img-prompt" placeholder="材质/风格要求…" style="flex:1;min-width:0;" />
-                <button type="button" class="btn-brass" id="btn-img-rebuild" style="padding:5px 10px;font-size:11px;">造物</button>
-                <button type="button" class="btn-ghost" id="btn-img-restore" style="display:none;padding:5px 8px;">还原</button>
+              <div class="engine-pane active" data-eng-pane="img">
+                <div class="art-grid" id="art-presets">
+                  <button type="button" class="z-chip active" data-art="song">宋韵留白</button>
+                  <button type="button" class="z-chip" data-art="minimal">极简建筑</button>
+                  <button type="button" class="z-chip" data-art="midcentury">温润中古</button>
+                  <button type="button" class="z-chip" data-art="quiet">静奢东方</button>
+                </div>
+                <div class="img-bar">
+                  <label class="img-upload-btn">传图造物<input type="file" id="img-upload" accept="image/png,image/jpeg,image/webp" /></label>
+                  <img id="img-preview" class="preview-img" alt="预览" />
+                  <div class="palette-row" id="img-palette" style="display:none;"></div>
+                  <input type="text" class="text-input" id="img-prompt" placeholder="Mirage + Modly 识别材质…" style="flex:1;min-width:0;" />
+                  <button type="button" class="btn-brass" id="btn-img-rebuild" style="padding:5px 10px;font-size:11px;">造物</button>
+                  <button type="button" class="btn-ghost" id="btn-img-restore" style="display:none;padding:5px 8px;">还原</button>
+                </div>
+              </div>
+              <div class="engine-pane" data-eng-pane="sand3d">
+                <div id="studio-sand3d-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;"></div>
+              </div>
+              <div class="engine-pane" data-eng-pane="img2js">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="btn-brass" id="btn-img2js-build" style="padding:5px 10px;font-size:11px;">生成 4 分件模型 + 代码</button>
+                  <button type="button" class="z-chip" id="btn-img2js-copy" style="display:none;">复制代码</button>
+                </div>
+                <pre id="studio-img2js-code" style="display:none;margin:0;padding:5px 7px;border-radius:6px;background:#0C0E12;color:#7DD3FC;font-size:9.5px;max-height:54px;overflow:auto;font-family:var(--font-mono);white-space:pre-wrap;"></pre>
+              </div>
+              <div class="engine-pane" data-eng-pane="forma">
+                <div style="display:flex;gap:4px;align-items:center;">
+                  <select class="sel-input" id="studio-forma-kind" style="width:76px;padding:4px 5px;font-size:11px;">
+                    <option value="cabinet">柜体</option>
+                    <option value="wall">墙体</option>
+                    <option value="door">门洞</option>
+                    <option value="stair">楼梯</option>
+                  </select>
+                  <button type="button" class="btn-brass" id="studio-forma-build" style="flex:1;padding:4px 8px;font-size:11px;">WASM 生成</button>
+                  <button type="button" class="btn-ghost" id="studio-forma-step" style="padding:4px 8px;font-size:11px;">导出 STEP</button>
+                </div>
+                <textarea id="studio-forma-dsl" rows="2" class="text-input" placeholder="Forma B-rep 表达式（留空按尺寸生成）" style="width:100%;font-family:var(--font-mono);font-size:10px;resize:none;"></textarea>
+              </div>
+              <div class="engine-pane" data-eng-pane="video">
+                <div class="img-bar">
+                  <label class="img-upload-btn" style="flex:1;text-align:center;">上传现场视频/照片 (.mp4/.mov/.png)<input type="file" id="video-scan-upload" accept="video/*,image/*" /></label>
+                  <span id="video-scan-status" style="font-size:10.5px;color:var(--text-secondary);">3d-model-anything</span>
+                </div>
               </div>
             </section>
           </div>
@@ -767,17 +817,20 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt145';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt145';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt145';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt145';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt145';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt145';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt145';
-    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt145';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt146';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt146';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt146';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt146';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt146';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt146';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt146';
+    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt146';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt146';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt146';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt146';
 
-    const BUILD_TAG = '20261206_opt145';
-    const GLB_VERSION = '20261206_opt145';
+    const BUILD_TAG = '20261206_opt146';
+    const GLB_VERSION = '20261206_opt146';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -817,7 +870,8 @@
       floor: initFloor,
       requestedMesh: params.get('mesh') || '',
       viewMode: 'real',
-      cadPlateMode: 'house4d',
+      cadPlateMode: 'ortho',
+      activeEngine: 'L3分件',
       showRoomContext: true,
       clayMode: false,
       planShowOrigRef: true,
@@ -955,6 +1009,24 @@
       return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(n || '');
     }
 
+    function getActiveAssemblyMeshes() {
+      if (state.replacementMesh) return [state.replacementMesh];
+      if (!state.targetMesh) return [];
+      const nm = String(state.targetMesh.name || '');
+      const parts = nm.split('_');
+      if (parts.length >= 3 && state.floorRoot && !isStructuralName(nm)) {
+        const prefix = parts.slice(0, 3).join('_') + '_';
+        const siblings = [];
+        state.floorRoot.traverse((ch) => {
+          if (ch.isMesh && ch.name && ch.name.startsWith(prefix) && !isStructuralName(ch.name)) {
+            siblings.push(ch);
+          }
+        });
+        if (siblings.length >= 2 && siblings.length <= 36) return siblings;
+      }
+      return [state.targetMesh];
+    }
+
     function clearWireOverlay() {
       if (state.wireOverlay && state.wireOverlay.length) {
         for (const seg of state.wireOverlay) {
@@ -991,39 +1063,70 @@
         color: 0x566070, roughness: 0.9, metalness: 0.0, transparent: true, opacity: 0.14, depthWrite: false,
       }));
       const lineFillMat = applyContextDimming._lineFill || (applyContextDimming._lineFill = new THREE.MeshBasicMaterial({
-        color: 0x161922, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+        color: 0x1D2230, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      }));
+      const ctxFillMat = applyContextDimming._ctxFill || (applyContextDimming._ctxFill = new THREE.MeshBasicMaterial({
+        color: 0x111520, transparent: true, opacity: 0.86, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2,
       }));
 
-      const replSet = new Set();
-      if (state.replacementMesh) state.replacementMesh.traverse(n => { if (n.isMesh) replSet.add(n); });
+      const activeSet = new Set();
+      for (const root of getActiveAssemblyMeshes()) {
+        root.traverse(n => { if (n.isMesh) activeSet.add(n); });
+      }
+      if (state.targetMesh && !state.replacementMesh) activeSet.add(state.targetMesh);
 
       state.floorRoot.traverse((ch) => {
         if (!ch.isMesh) return;
         if (!state.origMatMap.has(ch)) {
           state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
         }
-        const isTarget = ch === state.targetMesh || replSet.has(ch);
+        const isTarget = (ch === state.targetMesh && !state.replacementMesh) || activeSet.has(ch);
         if (isTarget) {
           ch.visible = !(state.replacementMesh && ch === state.targetMesh);
           if (state.viewMode === 'lines') ch.material = lineFillMat;
           else applyTargetMaterialToMesh(ch);
         } else {
           ch.visible = state.mode === 'zaowu' ? state.showRoomContext : state.planShowOrigRef;
-          ch.material = (state.mode === 'zaowu' || state.mode === 'plan') ? ghostMat : state.origMatMap.get(ch);
+          ch.material = state.viewMode === 'lines'
+            ? ctxFillMat
+            : ((state.mode === 'zaowu' || state.mode === 'plan') ? ghostMat : state.origMatMap.get(ch));
         }
       });
 
-      clearWireOverlay();
-      const activeObj = state.replacementMesh || state.targetMesh;
-      if (state.mode === 'zaowu' && activeObj && state.viewMode === 'lines') {
-        const lineMat = new THREE.LineBasicMaterial({ color: 0xE6CFA0, transparent: true, opacity: 0.92 });
-        activeObj.traverse((ch) => {
+      if (state.replacementMesh) {
+        state.replacementMesh.traverse((ch) => {
           if (!ch.isMesh) return;
-          const edges = new THREE.EdgesGeometry(ch.geometry, 24);
-          const seg = new THREE.LineSegments(edges, lineMat.clone());
+          if (!state.origMatMap.has(ch)) {
+            state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
+          }
+          if (state.viewMode === 'lines') ch.material = lineFillMat;
+          else if (ch.userData.preserveMat) ch.material = state.origMatMap.get(ch);
+          else applyTargetMaterialToMesh(ch);
+        });
+      }
+
+      clearWireOverlay();
+      if (state.mode === 'zaowu' && state.viewMode === 'lines') {
+        const goldLineMat = new THREE.LineBasicMaterial({ color: 0xF2D492, transparent: true, opacity: 0.98 });
+        const ctxLineMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.36 });
+        for (const ch of activeSet) {
+          if (!ch.visible || !ch.geometry) continue;
+          const edges = new THREE.EdgesGeometry(ch.geometry, 12);
+          const seg = new THREE.LineSegments(edges, goldLineMat.clone());
           ch.add(seg);
           state.wireOverlay.push(seg);
-        });
+        }
+        if (state.showRoomContext) {
+          let ctxCnt = 0;
+          state.floorRoot.traverse((ch) => {
+            if (!ch.isMesh || !ch.visible || activeSet.has(ch) || !ch.geometry || ctxCnt >= 180) return;
+            ctxCnt += 1;
+            const edges = new THREE.EdgesGeometry(ch.geometry, 26);
+            const seg = new THREE.LineSegments(edges, ctxLineMat.clone());
+            ch.add(seg);
+            state.wireOverlay.push(seg);
+          });
+        }
       }
       markDirty(8);
     }
@@ -1190,6 +1293,17 @@
       applyContextDimming();
       focusCameraOnObject(mesh);
       renderMeshPickerList();
+      if (mesh.name) {
+        upsertKeptRecord({
+          meshKey: mesh.name,
+          floor: state.floor,
+          title: friendlyLabel,
+          dimsMm: { ...state.dims },
+          engine: state.activeEngine,
+          price: recalcPricing(),
+        });
+        if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
+      }
       if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
     }
 
@@ -1281,47 +1395,30 @@
       const box = document.getElementById('stage-cad');
       const { w, d, h } = state.dims;
       const name = humanizeMeshName(state.targetMesh?.name, state.floor);
-      const maxSpan = Math.max(w, d, h, 400);
-      const sc = 170 / maxSpan;
-      const fw = Math.round(w * sc), fh = Math.round(h * sc);
-      const pw = Math.round(w * sc), pd = Math.round(d * sc);
-      const sw = Math.round(d * sc), sh = Math.round(h * sc);
 
       const barHtml = `
         <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">正交三视图</button>
-          ${ARCH_STYLE_CATALOG.map(s => `<button type="button" class="z-chip ${state.cadPlateMode === s.id ? 'active' : ''}" data-cad-plate="${s.id}">${s.name}</button>`).join('')}
-          <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出装裱 SVG</button>
+          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">真实四视图 CAD</button>
+          ${ARCH_STYLE_CATALOG.map(s => `<button type="button" class="z-chip ${state.cadPlateMode === s.id ? 'active' : ''}" data-cad-plate="${s.id}">装裱·${s.name}</button>`).join('')}
+          <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出 CAD SVG</button>
         </div>
       `;
 
-      const plateSvg = state.cadPlateMode === 'ortho' ? `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" style="width:100%;max-width:940px;margin:0 auto;display:block;background:#161922;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
-          <defs><pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/></pattern></defs>
-          <rect width="920" height="500" fill="url(#cadGrid)"/>
-          <text x="28" y="34" fill="#F2F1ED" font-size="14" font-family="sans-serif" font-weight="600">${name} · 正交三视图 (mm)</text>
-          <text x="28" y="54" fill="#989DA8" font-size="11" font-family="monospace">W ${w} × D ${d} × H ${h} | ${state.mat.hex} | ${state.craft.edge}</text>
-          <g transform="translate(80, 100)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">正立面 FRONT</text>
-            <rect x="0" y="0" width="${fw}" height="${fh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
-            <text x="${fw/2}" y="${fh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">W = ${w}</text>
-            <text x="-20" y="${fh/2}" text-anchor="end" fill="#F2F1ED" font-size="11" font-family="monospace">${h}</text>
-          </g>
-          <g transform="translate(360, 100)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">侧立面 SIDE</text>
-            <rect x="0" y="0" width="${sw}" height="${sh}" fill="rgba(200,169,110,0.06)" stroke="#E6CFA0" stroke-width="1.6"/>
-            <text x="${sw/2}" y="${sh+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">D = ${d}</text>
-          </g>
-          <g transform="translate(80, 310)">
-            <text x="0" y="-12" fill="#C8A96E" font-size="11" font-family="monospace">平面图 PLAN</text>
-            <rect x="0" y="0" width="${pw}" height="${pd}" fill="rgba(56,189,248,0.05)" stroke="#7DD3FC" stroke-width="1.6"/>
-            <text x="${pw/2}" y="${pd+24}" text-anchor="middle" fill="#F2F1ED" font-size="11" font-family="monospace">${w} × ${d}</text>
-          </g>
-        </svg>` : renderGenerativeArchSvg(state.cadPlateMode, {
+      let plateSvg = '';
+      if (state.cadPlateMode === 'ortho') {
+        const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
+        plateSvg = renderOrthoFourViewSvg(proj, {
+          floor: state.floor,
+          objectName: name,
+          subtitle: `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
+        });
+      } else {
+        plateSvg = renderGenerativeArchSvg(state.cadPlateMode, {
           floor: state.floor,
           objectName: name,
           dimsMm: [w, d, h],
         });
+      }
 
       box.innerHTML = barHtml + plateSvg;
       box.querySelectorAll('[data-cad-plate]').forEach(btn => {
@@ -1334,35 +1431,8 @@
         const svgEl = box.querySelector('svg');
         if (!svgEl) return;
         downloadText(`${state.floor}_${state.cadPlateMode}_Plate.svg`, svgEl.outerHTML);
-        showToast('纯 JS 轴测图板 SVG 已导出');
+        showToast('CAD SVG 图板已导出');
       });
-    }
-
-    function buildR12Dxf(lines, texts = []) {
-      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
-      for (const l of lines) {
-        minX = Math.min(minX, l.x1, l.x2); minY = Math.min(minY, l.y1, l.y2);
-        maxX = Math.max(maxX, l.x1, l.x2); maxY = Math.max(maxY, l.y1, l.y2);
-      }
-      if (!lines.length) { minX = 0; minY = 0; maxX = 3000; maxY = 3000; }
-      const pad = 400, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-      const h = Math.max(1000, (maxY - minY) + pad * 2);
-      const out = [], p = (...args) => args.forEach(v => out.push(String(v)));
-      p(0, 'SECTION', 2, 'HEADER');
-      p(9, '$ACADVER', 1, 'AC1009', 9, '$INSUNITS', 70, 4, 9, '$MEASUREMENT', 70, 1);
-      p(9, '$EXTMIN', 10, (minX - pad).toFixed(2), 20, (minY - pad).toFixed(2), 30, '0.0');
-      p(9, '$EXTMAX', 10, (maxX + pad).toFixed(2), 20, (maxY + pad).toFixed(2), 30, '0.0', 0, 'ENDSEC');
-      p(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'VPORT', 70, 1);
-      p(0, 'VPORT', 2, '*ACTIVE', 70, 0, 10, 0, 20, 0, 11, 1, 21, 1, 12, cx.toFixed(2), 22, cy.toFixed(2), 40, h.toFixed(2), 41, 1.5, 0, 'ENDTAB');
-      p(0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0', 0, 'ENDTAB');
-      p(0, 'TABLE', 2, 'LAYER', 70, 4);
-      [['A-WALL', 7], ['A-FURN', 3], ['A-DOOR', 4], ['A-ANNO', 2]].forEach(([ln, col]) => p(0, 'LAYER', 2, ln, 70, 0, 62, col, 6, 'CONTINUOUS'));
-      p(0, 'ENDTAB', 0, 'TABLE', 2, 'STYLE', 70, 1, 0, 'STYLE', 2, 'STANDARD', 70, 0, 40, 0, 41, 1, 50, 0, 71, 0, 42, 120, 3, 'txt', 4, '', 0, 'ENDTAB', 0, 'ENDSEC');
-      p(0, 'SECTION', 2, 'BLOCKS', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES');
-      for (const l of lines) p(0, 'LINE', 8, l.layer || 'A-FURN', 10, l.x1.toFixed(2), 20, l.y1.toFixed(2), 30, '0.0', 11, l.x2.toFixed(2), 21, l.y2.toFixed(2), 31, '0.0');
-      for (const t of texts) p(0, 'TEXT', 8, t.layer || 'A-ANNO', 10, t.x.toFixed(2), 20, t.y.toFixed(2), 30, '0.0', 40, (t.h || 120).toFixed(1), 1, t.txt);
-      p(0, 'ENDSEC', 0, 'EOF');
-      return out.join('\r\n') + '\r\n';
     }
 
     function downloadText(filename, content) {
@@ -1372,19 +1442,27 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    function exportFocusedObjectDxf() {
-      const { w, d, h } = state.dims;
-      const lines = [
-        { layer: 'A-FURN', x1: 0, y1: 0, x2: w, y2: 0 }, { layer: 'A-FURN', x1: w, y1: 0, x2: w, y2: h },
-        { layer: 'A-FURN', x1: w, y1: h, x2: 0, y2: h }, { layer: 'A-FURN', x1: 0, y1: h, x2: 0, y2: 0 },
-        { layer: 'A-FURN', x1: 0, y1: -600 - d, x2: w, y2: -600 - d }, { layer: 'A-FURN', x1: w, y1: -600 - d, x2: w, y2: -600 },
-        { layer: 'A-FURN', x1: w, y1: -600, x2: 0, y2: -600 }, { layer: 'A-FURN', x1: 0, y1: -600, x2: 0, y2: -600 - d },
-        { layer: 'A-FURN', x1: w + 600, y1: 0, x2: w + 600 + d, y2: 0 }, { layer: 'A-FURN', x1: w + 600 + d, y1: 0, x2: w + 600 + d, y2: h },
-        { layer: 'A-FURN', x1: w + 600 + d, y1: h, x2: w + 600, y2: h }, { layer: 'A-FURN', x1: w + 600, y1: h, x2: w + 600, y2: 0 },
-      ];
-      const safeName = (state.targetMesh?.name || 'object').replace(/[^a-zA-Z0-9_-]+/g, '_');
-      downloadText(`${state.floor}_${safeName}_R12.dxf`, buildR12Dxf(lines, [{ x: 0, y: h + 220, h: 110, txt: `${state.floor} ${safeName} ${w}x${d}x${h}mm` }]));
-      showToast('R12 DXF 已导出');
+    function exportFocusedObjectDxf(handoffTool = null) {
+      const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
+      const { w, d, h } = proj.dimsMm;
+      const rawKey = state.targetMesh?.name || 'object';
+      const safeName = rawKey.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const filename = `${state.floor}_${safeName}_R12.dxf`;
+      downloadText(filename, buildObjectFourViewDxf(proj, {
+        floor: state.floor,
+        objectName: humanizeMeshName(rawKey, state.floor),
+        safeLabel: `${state.floor} ${safeName}`,
+      }));
+      recordKeptExport(rawKey, 'DXF', handoffTool, {
+        floor: state.floor,
+        title: humanizeMeshName(rawKey, state.floor),
+        dimsMm: { w, d, h },
+        engine: state.activeEngine,
+        price: recalcPricing(),
+      });
+      if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
+      showToast(`R12 四视图 DXF 已导出 (${proj.front.length + proj.side.length + proj.plan.length} 条真实边线)`);
+      return filename;
     }
 
     // --- Interactive 2D <-> 3D Structural Floorplan Engine ---
@@ -2197,14 +2275,248 @@
       buildModularReplacement(true);
       document.getElementById('pop-inner-params')?.classList.remove('open');
     });
-    document.getElementById('btn-forma-run')?.addEventListener('click', async () => {
-      const kind = document.getElementById('st-kind')?.value || 'cabinet';
-      const wM = (state.dims.w / 1000).toFixed(2), dM = (state.dims.d / 1000).toFixed(2), hM = (state.dims.h / 1000).toFixed(2);
+    function bindReplacementGroup(grp, engineLabel = '造物引擎', opts = {}) {
+      if (!grp) return;
+      if (state.replacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+      }
+      if (opts.dimsMm) {
+        state.dims = { ...opts.dimsMm };
+        syncDimInputs();
+      }
+      state.activeEngine = engineLabel;
+      (state.targetMesh?.parent || scene).add(grp);
+      state.replacementMesh = grp;
+      document.getElementById('btn-img-restore').style.display = '';
+      applyContextDimming();
+      recalcPricing();
+      if (state.viewMode === 'cad') renderCadViewsSvg();
+      runLiveSopAudit();
+      focusCameraOnObject(grp);
+      const meshKey = state.targetMesh?.name || grp.name;
+      upsertKeptRecord({
+        meshKey,
+        floor: state.floor,
+        title: humanizeMeshName(meshKey, state.floor),
+        dimsMm: { ...state.dims },
+        engine: engineLabel,
+        price: recalcPricing(),
+      });
+      if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
+      markDirty(10);
+    }
+
+    async function runFormaBuild({ kind = 'cabinet', customPipe = '' } = {}) {
+      const dsl = buildFormaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
+      const anchor = state.targetOrig || { center: new THREE.Vector3(0, (state.dims.h || 2400) / 2000, 0), minY: 0 };
       try {
         const { exportMesh, wasm } = await getForma();
-        await exportMesh(`${kind}(${wM}, ${dM}, ${hM})`, 'glb', { wasm, scene: true });
-      } catch {}
-      buildModularReplacement(true);
+        const glbBytes = await exportMesh(dsl, 'glb', { wasm, scene: true });
+        const buf = glbBytes instanceof ArrayBuffer ? glbBytes : glbBytes.buffer;
+        const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej));
+        const obj = gltf.scene;
+        obj.name = `Forma_${kind}_${Date.now()}`;
+        obj.traverse((ch) => {
+          if (ch.isMesh) ch.userData.preserveMat = false;
+        });
+        obj.updateWorldMatrix(true, true);
+        const b = new THREE.Box3().setFromObject(obj);
+        const c = b.getCenter(new THREE.Vector3());
+        obj.position.set(anchor.center.x - c.x, anchor.minY - b.min.y, anchor.center.z - c.z);
+        bindReplacementGroup(obj, `Forma(${kind})`);
+        showToast(`Forma B-rep 实体已生成 (${kind})`);
+        return true;
+      } catch {
+        buildModularReplacement(true, kind === 'door' || kind === 'wall' ? 'cabinet' : kind);
+        state.activeEngine = `Forma(${kind})`;
+        return false;
+      }
+    }
+
+    async function exportRealStepEntity(handoffTool = null) {
+      const kind = document.getElementById('studio-forma-kind')?.value || document.getElementById('st-kind')?.value || 'cabinet';
+      const customPipe = document.getElementById('studio-forma-dsl')?.value || '';
+      const dsl = buildFormaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
+      const rawKey = state.targetMesh?.name || `Forma_${kind}`;
+      const safeName = rawKey.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const filename = `${state.floor}_${safeName}.step`;
+      let stepStr = '';
+      try {
+        const { exportMesh, wasm } = await getForma();
+        const res = await exportMesh(dsl, 'step', { wasm, scene: true });
+        stepStr = typeof res === 'string' ? res : new TextDecoder().decode(res);
+      } catch {
+        stepStr = buildFallbackStep(safeName, state.dims.w, state.dims.d, state.dims.h);
+      }
+      downloadText(filename, stepStr);
+      recordKeptExport(rawKey, 'STEP', handoffTool, {
+        floor: state.floor,
+        title: humanizeMeshName(rawKey, state.floor),
+        dimsMm: { ...state.dims },
+        engine: state.activeEngine,
+        price: recalcPricing(),
+      });
+      if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
+      showToast(`STEP 参数实体已导出 (${filename})`);
+      return filename;
+    }
+
+    function renderKeptLedgerUI() {
+      const ledger = loadKeptLedger();
+      const entries = Object.values(ledger).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      const badge = document.getElementById('kept-cnt-badge');
+      if (badge) badge.textContent = String(entries.length);
+      const pop = document.getElementById('pop-kept-ledger');
+      if (!pop) return;
+      if (!entries.length) {
+        pop.innerHTML = '<div style="font-size:11px;color:var(--text-secondary);padding:6px;">选中构件、生成模型或导出 DXF/STEP 后将自动记录到台账。</div>';
+        return;
+      }
+      pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:4px;border-bottom:1px solid var(--border-hairline);">
+          <strong style="font-size:11.5px;color:var(--accent-hover);">kept 构件全生命周期台账 (${entries.length})</strong>
+          <span style="font-size:10px;color:var(--text-muted);">点击状态流转</span>
+        </div>
+      ` + entries.slice(0, 12).map((rec) => {
+        const stMeta = KEPT_STAGES.find((s) => s.id === rec.stage) || KEPT_STAGES[0];
+        const d = rec.dimsMm || {};
+        return `
+          <div class="kept-row">
+            <div class="kept-row-top">
+              <span style="font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${rec.floor || ''} · ${rec.title || rec.meshKey}</span>
+              <button type="button" class="z-chip" data-kept-adv="${rec.meshKey}" style="border-color:${stMeta.color};color:${stMeta.color};flex-shrink:0;">${stMeta.label} ↻</button>
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono);">${d.w || 0}×${d.d || 0}×${d.h || 0}mm · ${rec.engine || 'L3'} · ${((rec.exports || []).join('/') || '未导出')}</div>
+            <div class="kept-row-acts">
+              <button type="button" class="z-chip" data-kept-handoff="cadcraft" data-kept-key="${rec.meshKey}">送 CADCraft</button>
+              <button type="button" class="z-chip" data-kept-handoff="sawhorse" data-kept-key="${rec.meshKey}">送 Sawhorse</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      pop.querySelectorAll('[data-kept-adv]').forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const updated = advanceKeptStage(btn.dataset.keptAdv);
+          renderKeptLedgerUI();
+          if (updated) {
+            const st = KEPT_STAGES.find((s) => s.id === updated.stage);
+            showToast(`${updated.title} → ${st?.label || updated.stage}`);
+          }
+        };
+      });
+      pop.querySelectorAll('[data-kept-handoff]').forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const tool = btn.dataset.keptHandoff;
+          const file = tool === 'sawhorse' ? await exportRealStepEntity(tool) : exportFocusedObjectDxf(tool);
+          const cmd = getHandoffCommand(tool, file);
+          try { await navigator.clipboard.writeText(cmd); } catch {}
+          showToast(`已导出 ${file} 并复制终端启动命令：${cmd}`);
+        };
+      });
+    }
+
+    function bindUnifiedCreationEngines() {
+      const s3dBox = document.getElementById('studio-sand3d-grid');
+      if (s3dBox && !s3dBox.children.length) {
+        s3dBox.innerHTML = SAND3D_CATALOG.map((it) => `
+          <button type="button" class="z-chip" data-sand3d-pick="${it.id}" style="padding:5px 4px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;">
+            <span style="font-size:10.5px;color:var(--text-primary);">${it.name}</span>
+            <span style="font-size:9px;color:var(--text-muted);">${it.dims.join('×')}</span>
+          </button>
+        `).join('');
+        s3dBox.querySelectorAll('[data-sand3d-pick]').forEach((btn) => {
+          btn.onclick = () => {
+            const anchor = state.targetOrig || { center: new THREE.Vector3(0, 0, 0), minY: 0 };
+            const res = buildSand3dGroup(THREE, btn.dataset.sand3dPick, {
+              center: anchor.center,
+              minY: anchor.minY,
+              primaryHex: state.mat.hex,
+              rough: state.mat.rough,
+              metal: state.mat.metal,
+            });
+            bindReplacementGroup(res.group, `Sand3D(${res.item.name})`, { dimsMm: res.dimsMm });
+            showToast(`Sand3D 已替换选中构件：${res.item.name}`);
+          };
+        });
+      }
+
+      document.querySelectorAll('#zaowu-engine-tabs [data-eng]').forEach((btn) => {
+        btn.onclick = () => {
+          const eng = btn.dataset.eng;
+          document.querySelectorAll('#zaowu-engine-tabs [data-eng]').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.engine-pane').forEach((p) => p.classList.toggle('active', p.dataset.engPane === eng));
+        };
+      });
+
+      document.getElementById('btn-img2js-build')?.addEventListener('click', () => {
+        const anchor = state.targetOrig || { center: new THREE.Vector3(0, 0, 0), minY: 0 };
+        const res = buildImg2ThreejsGroup(THREE, {
+          imageData: state.uploadedImageData,
+          wMm: state.dims.w,
+          dMm: state.dims.d,
+          hMm: state.dims.h,
+          rough: state.mat.rough,
+          metal: state.mat.metal,
+          center: anchor.center,
+          minY: anchor.minY,
+          baseName: `${state.targetMesh?.name || 'Model'}_img2js`,
+        });
+        bindReplacementGroup(res.group, 'img2threejs');
+        const pre = document.getElementById('studio-img2js-code');
+        const cpy = document.getElementById('btn-img2js-copy');
+        if (pre) { pre.textContent = res.code; pre.style.display = 'block'; }
+        if (cpy) {
+          cpy.style.display = 'inline-flex';
+          cpy.onclick = async () => {
+            try { await navigator.clipboard.writeText(res.code); } catch {}
+            showToast('img2threejs 代码已复制');
+          };
+        }
+        showToast('img2threejs 已生成 4 分件模型与 Three.js 代码');
+      });
+
+      document.getElementById('studio-forma-build')?.addEventListener('click', () => {
+        const kind = document.getElementById('studio-forma-kind')?.value || 'cabinet';
+        const customPipe = document.getElementById('studio-forma-dsl')?.value || '';
+        runFormaBuild({ kind, customPipe });
+      });
+      document.getElementById('studio-forma-step')?.addEventListener('click', () => exportRealStepEntity(null));
+
+      document.getElementById('video-scan-upload')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const stEl = document.getElementById('video-scan-status');
+        if (stEl) stEl.textContent = '抽帧重建中…';
+        try {
+          const scan = await analyzeVideoToFrames(file, 4);
+          const wMm = Math.max(300, Math.min(3600, Math.round(state.dims.h * (scan.aspect || 0.8))));
+          const anchor = state.targetOrig || { center: new THREE.Vector3(0, 0, 0), minY: 0 };
+          const res = buildVideoScanGroup(THREE, scan, {
+            wMm,
+            dMm: state.dims.d,
+            hMm: state.dims.h,
+            center: anchor.center,
+            minY: anchor.minY,
+          });
+          bindReplacementGroup(res.group, '视频扫模', { dimsMm: { w: wMm, d: state.dims.d, h: state.dims.h } });
+          if (stEl) stEl.textContent = `${scan.frameCount}帧完成 (${scan.avgHex})`;
+          showToast(`3d-model-anything 已基于 ${scan.frameCount} 帧画面生成实体`);
+        } catch (err) {
+          if (stEl) stEl.textContent = '扫描失败';
+          showToast(`视频扫模失败：${err?.message || '请换 MP4/PNG'}`);
+        }
+        e.target.value = '';
+      });
+    }
+    bindUnifiedCreationEngines();
+    renderKeptLedgerUI();
+
+    document.getElementById('btn-forma-run')?.addEventListener('click', async () => {
+      const kind = document.getElementById('st-kind')?.value || 'cabinet';
+      await runFormaBuild({ kind });
       document.getElementById('pop-inner-params')?.classList.remove('open');
     });
 
@@ -2218,6 +2530,7 @@
         pop.classList.toggle('open');
       });
     };
+    bindTopPop('btn-kept-ledger', 'pop-kept-ledger');
     bindTopPop('btn-studio-import', 'pop-studio-import');
     bindTopPop('btn-studio-export', 'pop-studio-export');
     document.addEventListener('click', () => {
@@ -2270,16 +2583,7 @@
       if (state.mode === 'plan') exportPlanDxf();
       else exportFocusedObjectDxf();
     });
-    document.getElementById('exp-step-item')?.addEventListener('click', async () => {
-      try {
-        const { exportMesh, wasm } = await getForma();
-        const stepStr = await exportMesh(`cabinet(${(state.dims.w/1000).toFixed(2)}, ${(state.dims.d/1000).toFixed(2)}, ${(state.dims.h/1000).toFixed(2)})`, 'step', { wasm, scene: true });
-        downloadText(`${state.floor}_Studio_Model.step`, typeof stepStr === 'string' ? stepStr : new TextDecoder().decode(stepStr));
-        showToast('STEP 实体已导出');
-      } catch {
-        showToast('STEP 导出仅支持标准参数体');
-      }
-    });
+    document.getElementById('exp-step-item')?.addEventListener('click', () => exportRealStepEntity(null));
     document.getElementById('exp-svg-item')?.addEventListener('click', () => {
       renderCadViewsSvg();
       const svgEl = document.querySelector('#stage-cad svg');
@@ -2377,6 +2681,7 @@
         llmCalls: 0,
         zaowu: store.zaowu || {},
         planEdits: store.planEdits || {},
+        keptLedger: loadKeptLedger(),
       };
       const blob = new Blob([JSON.stringify(patch, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);

@@ -2485,9 +2485,9 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt145';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt145';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt145';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt146';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt146';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt146';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2583,7 +2583,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt145';
+    const VIEWER_BUILD = '20261206_opt146';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3337,7 +3337,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt145';
+    const ASSET_VERSION = '20261206_opt146';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -9672,7 +9672,6 @@
       const lines = [
         '0', 'SECTION', '2', 'HEADER',
         '9', '$ACADVER', '1', 'AC1009',
-        '9', '$INSUNITS', '70', '4',
         '9', '$MEASUREMENT', '70', '1',
         '9', '$LIMMIN', '10', fx0.toFixed(1), '20', fy0.toFixed(1),
         '9', '$LIMMAX', '10', fx1.toFixed(1), '20', fy1.toFixed(1),
@@ -9683,7 +9682,15 @@
         '0', 'TABLE', '2', 'VPORT', '70', '1',
         '0', 'VPORT', '2', '*ACTIVE', '70', '0',
         '10', '0.0', '20', '0.0', '11', '1.0', '21', '1.0',
-        '12', cx, '22', cy, '40', vh, '41', '1.414',
+        '12', cx, '22', cy,
+        '13', '0.0', '23', '0.0',
+        '14', '10.0', '24', '10.0',
+        '15', '10.0', '25', '10.0',
+        '16', '0.0', '26', '0.0', '36', '1.0',
+        '17', '0.0', '27', '0.0', '37', '0.0',
+        '40', vh, '41', '1.414', '42', '50.0', '43', '0.0', '44', '0.0',
+        '50', '0.0', '51', '0.0',
+        '71', '0', '72', '100', '73', '1', '74', '3', '75', '0', '76', '0', '77', '0', '78', '0',
         '0', 'ENDTAB',
         '0', 'TABLE', '2', 'LTYPE', '70', '1',
         '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
