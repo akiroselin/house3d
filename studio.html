@@ -486,7 +486,7 @@
     <!-- Top Bar -->
     <header class="studio-topbar">
       <div class="top-left">
-        <a class="back-link" href="index.html">← 返回全屋</a>
+        <a class="back-link" id="btn-exit-home" href="index.html" title="不保存本次修改，返回主页选择其他构件">← 放弃退出</a>
         <span class="brand-mark">造物工作室</span>
       </div>
 
@@ -520,7 +520,7 @@
             <button type="button" class="top-pop-item" id="btn-export-patch">导出回写同步包 JSON</button>
           </div>
         </div>
-        <button type="button" class="btn-brass" id="btn-apply-main">应用回主场景</button>
+        <button type="button" class="btn-brass" id="btn-apply-main" title="保存修改并同步回主场景">保存并应用</button>
       </div>
     </header>
 
@@ -534,12 +534,11 @@
 
         <div class="vp-top-left" id="vp-top-controls">
           <div style="display:inline-flex;align-items:center;gap:4px;">
-            <button type="button" class="vp-pill" id="btn-prev-mesh" title="上一个单品" style="padding:6px 9px;">‹</button>
-            <button type="button" class="vp-pill" id="btn-pick-mesh">
-              <span id="pick-mesh-label">选择构件</span>
-              <span>▾</span>
+            <button type="button" class="vp-pill" id="btn-prev-mesh" title="上一个单品" style="display:none;padding:6px 9px;">‹</button>
+            <button type="button" class="vp-pill active" id="btn-pick-mesh" title="点击聚焦当前锁定单品（更换构件请返回主页）">
+              <span id="pick-mesh-label">当前单品</span>
             </button>
-            <button type="button" class="vp-pill" id="btn-next-mesh" title="下一个单品" style="padding:6px 9px;">›</button>
+            <button type="button" class="vp-pill" id="btn-next-mesh" title="下一个单品" style="display:none;padding:6px 9px;">›</button>
           </div>
           <button type="button" class="vp-pill" id="btn-box-select" title="拖拽或 Shift+拖拽框选 3D 区域">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2"/></svg>
@@ -594,7 +593,7 @@
           <button type="button" class="vp-tab" data-plan-view="3d">3D 预览</button>
         </div>
 
-        <div class="mesh-picker-pop" id="mesh-picker-pop">
+        <div class="mesh-picker-pop" id="mesh-picker-pop" style="display:none;">
           <input type="text" class="mesh-search" id="mesh-search" placeholder="搜索构件名称…" />
           <div class="mesh-list" id="mesh-list"></div>
         </div>
@@ -1007,23 +1006,23 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt151';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt151';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt151';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt151';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt151';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt151';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt151';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt151';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt151';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt151';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt151';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt151';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt151';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt151';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt151';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt152';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt152';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt152';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt152';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt152';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt152';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt152';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt152';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt152';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt152';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt152';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt152';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt152';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt152';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt152';
 
-    const BUILD_TAG = '20261206_opt151';
+    const BUILD_TAG = '20261206_opt152';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1070,6 +1069,8 @@
       floorRoot: null,
       editableMeshes: [],
       targetMesh: null,
+      lockedTargetMesh: null,
+      lockedAssemblySet: new Set(),
       regionMeshes: [],
       boxSelectMode: false,
       matUserEdited: false,
@@ -1215,7 +1216,7 @@
       return formaRuntimePromise;
     }
 
-    function showToast(msg, actionHref = 'index.html', actionLabel = '返回主场景查看 →') {
+    function showToast(msg, actionHref = 'index.html', actionLabel = '查看主场景 →') {
       const el = document.getElementById('studio-toast');
       document.getElementById('toast-msg').textContent = msg;
       const lnk = el.querySelector('a');
@@ -1281,6 +1282,9 @@
       if (state.regionMeshes && state.regionMeshes.length) {
         state.regionMeshes.forEach((m) => { if (m) set.add(m); });
         return set;
+      }
+      if (state.lockedAssemblySet && state.lockedAssemblySet.size > 0 && state.targetMesh === state.lockedTargetMesh) {
+        return new Set(state.lockedAssemblySet);
       }
       if (!state.targetMesh) return set;
       const nm = String(state.targetMesh.name || '');
@@ -1793,7 +1797,7 @@
       const hn = document.getElementById('mat-hero-name');
       if (hn) hn.textContent = friendlyLabel.slice(0, 6);
       document.getElementById('insp-obj-name').textContent = friendlyLabel;
-      document.getElementById('pick-mesh-label').textContent = friendlyLabel;
+      document.getElementById('pick-mesh-label').textContent = `当前单品 · ${friendlyLabel}`;
       document.getElementById('vp-readout')?.classList.remove('show');
       if (mesh.name) writeLastSel(state.floor, mesh.name);
 
@@ -1857,6 +1861,10 @@
 
     async function loadFloor(floorKey) {
       state.floor = floorKey;
+      const exitEl = document.getElementById('btn-exit-home');
+      if (exitEl) exitEl.href = `index.html?floor=${encodeURIComponent(floorKey)}`;
+      state.lockedTargetMesh = null;
+      state.lockedAssemblySet = new Set();
       document.querySelectorAll('.floor-btn').forEach(b => b.classList.toggle('active', b.dataset.floor === floorKey));
       document.getElementById('plan-title').textContent = `${floorKey} 结构平面`;
       const ro = document.getElementById('vp-readout');
@@ -1921,7 +1929,13 @@
         }
       }
       if (!chosen) chosen = state.editableMeshes[0] || allMeshes[0];
-      if (chosen) selectTargetMesh(chosen);
+      if (chosen) {
+        selectTargetMesh(chosen);
+        state.lockedTargetMesh = chosen;
+        state.lockedAssemblySet = getOriginalSelectedSet();
+        const lockLbl = document.getElementById('pick-mesh-label');
+        if (lockLbl) lockLbl.textContent = `当前单品 · ${humanizeMeshName(chosen.name, floorKey)}`;
+      }
       if (typeof renderMoodboardPane === 'function') renderMoodboardPane(true);
     }
 
@@ -2928,12 +2942,14 @@
       const nextIdx = (curIdx < 0 ? 0 : (curIdx + delta + state.editableMeshes.length) % state.editableMeshes.length);
       selectTargetMesh(state.editableMeshes[nextIdx]);
     }
-    document.getElementById('btn-prev-mesh')?.addEventListener('click', () => cycleEditableMesh(-1));
-    document.getElementById('btn-next-mesh')?.addEventListener('click', () => cycleEditableMesh(1));
-    document.getElementById('btn-pick-mesh').onclick = () => document.getElementById('mesh-picker-pop').classList.toggle('open');
+    document.getElementById('btn-pick-mesh').onclick = () => {
+      const tgt = state.replacementMesh || state.targetMesh;
+      if (tgt) { focusCameraOnObject(tgt); markDirty(8); }
+      showToast('单品造物已锁定当前构件；如需切换构件请先退出返回主页');
+    };
     document.getElementById('mesh-search').oninput = (e) => renderMeshPickerList(e.target.value);
 
-    // Direct 3D click & Marquee Box-Select (框选区域) in zaowu mode
+    // Direct 3D click & Marquee Box-Select (scoped strictly to locked assembly) in zaowu mode
     const raycaster = new THREE.Raycaster();
     const marqueeBoxEl = document.getElementById('marquee-box');
     const btnBoxSel = document.getElementById('btn-box-select');
@@ -2941,12 +2957,13 @@
       state.boxSelectMode = !state.boxSelectMode;
       btnBoxSel.classList.toggle('active', state.boxSelectMode);
       renderer.domElement.style.cursor = state.boxSelectMode ? 'crosshair' : '';
-      if (state.boxSelectMode) showToast('在画布上拖拽框选 3D 区域，或在底部一句话改造');
+      if (state.boxSelectMode) showToast('拖拽框选当前单品局部构件，或在底部一句话改造');
     });
     document.getElementById('btn-clear-region')?.addEventListener('click', () => {
       state.regionMeshes = [];
       document.getElementById('region-sel-pill').style.display = 'none';
-      if (state.targetMesh) selectTargetMesh(state.targetMesh);
+      const baseTgt = state.lockedTargetMesh || state.targetMesh;
+      if (baseTgt) selectTargetMesh(baseTgt);
     });
 
     let ptrDown = null;
@@ -2989,7 +3006,10 @@
           const rect = renderer.domElement.getBoundingClientRect();
           const v = new THREE.Vector3();
           const picked = [];
-          for (const m of state.editableMeshes) {
+          const lockScope = (state.lockedAssemblySet && state.lockedAssemblySet.size)
+            ? Array.from(state.lockedAssemblySet)
+            : state.editableMeshes;
+          for (const m of lockScope) {
             if (!m.geometry || !m.visible || m.userData?._nlHidden) continue;
             m.updateWorldMatrix(true, true);
             const mb = new THREE.Box3().setFromObject(m);
@@ -3060,7 +3080,7 @@
             if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
             showToast(`已框选 ${picked.length} 个构件 (${rw}×${rd}×${rh} mm)，可在底部一句话改造`);
           } else {
-            showToast('框选区域内无可选家具构件');
+            showToast('框选仅限当前锁定单品子件；切换其他构件请先退出返回主页');
           }
         }
         ptrDown = null;
@@ -3077,9 +3097,14 @@
       );
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(state.editableMeshes, false);
-      if (hits.length && hits[0].object && hits[0].object !== state.targetMesh) {
-        selectTargetMesh(hits[0].object);
-        showToast(`已切换至：${humanizeMeshName(hits[0].object.name, state.floor)}`);
+      if (!hits.length || !hits[0].object) return;
+      const hitObj = hits[0].object;
+      let inLocked = state.lockedAssemblySet?.has(hitObj);
+      if (!inLocked && state.replacementMesh) {
+        state.replacementMesh.traverse((n) => { if (n === hitObj) inLocked = true; });
+      }
+      if (!inLocked) {
+        showToast('单品造物已锁定当前构件；如需编辑其他构件请点击左上角「放弃退出」返回主页');
       }
     });
 
