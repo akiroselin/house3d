@@ -237,8 +237,102 @@ export function buildModularMillworkGroup({
   return grp;
 }
 
+function clipPolyAgainstPlane(poly, axis, val, keepGreater) {
+  if (!poly.length) return poly;
+  const out = [];
+  const inside = (p) => (keepGreater ? p[axis] >= val - 1e-6 : p[axis] <= val + 1e-6);
+  for (let i = 0; i < poly.length; i += 1) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const aIn = inside(a);
+    const bIn = inside(b);
+    if (aIn && bIn) {
+      out.push(b);
+    } else if (aIn && !bIn) {
+      const denom = b[axis] - a[axis];
+      const t = Math.abs(denom) > 1e-9 ? (val - a[axis]) / denom : 0;
+      out.push({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+      });
+    } else if (!aIn && bIn) {
+      const denom = b[axis] - a[axis];
+      const t = Math.abs(denom) > 1e-9 ? (val - a[axis]) / denom : 0;
+      out.push({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+      });
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+function computeTrueMeshBoxIntersection(mesh, testBox) {
+  const pos = mesh?.geometry?.attributes?.position;
+  if (!pos || pos.count < 3) return null;
+  mesh.updateWorldMatrix(true, false);
+  const mw = mesh.matrixWorld;
+  const idx = mesh.geometry.index;
+  const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
+  if (triCount <= 0) return null;
+
+  const bxMinX = testBox.min.x, bxMaxX = testBox.max.x;
+  const bxMinY = testBox.min.y, bxMaxY = testBox.max.y;
+  const bxMinZ = testBox.min.z, bxMaxZ = testBox.max.z;
+
+  const vA = new THREE.Vector3();
+  const vB = new THREE.Vector3();
+  const vC = new THREE.Vector3();
+  const tri = new THREE.Triangle(vA, vB, vC);
+  const hitBox = new THREE.Box3();
+  let hitCount = 0;
+
+  for (let t = 0; t < triCount; t += 1) {
+    const i0 = idx ? idx.getX(t * 3) : t * 3;
+    const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+
+    vA.fromBufferAttribute(pos, i0).applyMatrix4(mw);
+    vB.fromBufferAttribute(pos, i1).applyMatrix4(mw);
+    vC.fromBufferAttribute(pos, i2).applyMatrix4(mw);
+
+    if (Math.max(vA.x, vB.x, vC.x) < bxMinX || Math.min(vA.x, vB.x, vC.x) > bxMaxX) continue;
+    if (Math.max(vA.y, vB.y, vC.y) < bxMinY || Math.min(vA.y, vB.y, vC.y) > bxMaxY) continue;
+    if (Math.max(vA.z, vB.z, vC.z) < bxMinZ || Math.min(vA.z, vB.z, vC.z) > bxMaxZ) continue;
+
+    if (!testBox.intersectsTriangle(tri)) continue;
+
+    let poly = [
+      { x: vA.x, y: vA.y, z: vA.z },
+      { x: vB.x, y: vB.y, z: vB.z },
+      { x: vC.x, y: vC.y, z: vC.z },
+    ];
+    poly = clipPolyAgainstPlane(poly, 'x', bxMinX, true);
+    poly = clipPolyAgainstPlane(poly, 'x', bxMaxX, false);
+    poly = clipPolyAgainstPlane(poly, 'y', bxMinY, true);
+    poly = clipPolyAgainstPlane(poly, 'y', bxMaxY, false);
+    poly = clipPolyAgainstPlane(poly, 'z', bxMinZ, true);
+    poly = clipPolyAgainstPlane(poly, 'z', bxMaxZ, false);
+    if (!poly.length) continue;
+
+    hitCount += 1;
+    for (let k = 0; k < poly.length; k += 1) {
+      hitBox.expandByPoint(new THREE.Vector3(poly[k].x, poly[k].y, poly[k].z));
+    }
+  }
+
+  if (!hitCount || hitBox.isEmpty()) return null;
+  const hsz = hitBox.getSize(new THREE.Vector3());
+  // Ensure meaningful intersection footprint (not a sub-cm edge graze)
+  if (Math.max(hsz.x, hsz.y, hsz.z) < 0.03) return null;
+  return hitBox;
+}
+
 /**
- * Deterministic Zero-LLM Q4 / Q5 / Q7 + Safety Audit with 3D Spatial Violation Volumes (opt151)
+ * Deterministic Zero-LLM Q4 / Q5 / Q7 + Safety Audit with 3D Spatial Violation Volumes (opt151 + opt157 triangle narrow-phase)
  */
 export function auditComponentSOP({
   floor = '1F',
@@ -351,11 +445,39 @@ export function auditComponentSOP({
     });
   }
 
-  // 3. Q5: Real 3D Collision Check (>22mm overlap with non-floor siblings & structural walls/columns)
+  // 3. Q5: Real 3D Collision Check (per-leaf AABB + triangle-exact narrow-phase against hollow room walls)
   const clashes = [];
   const rawClashes = [];
-  const expanded = box.clone().expandByScalar(-0.018);
-  if (floorRoot && !expanded.isEmpty()) {
+  const leafWallBoxes = [];
+  const leafSibBoxes = [];
+  const shrinkBoxForCheck = (srcBox, margin) => {
+    const s = srcBox.getSize(new THREE.Vector3());
+    const dx = Math.min(margin, s.x * 0.2);
+    const dy = Math.min(margin, s.y * 0.2);
+    const dz = Math.min(margin, s.z * 0.2);
+    return new THREE.Box3(
+      new THREE.Vector3(srcBox.min.x + dx, srcBox.min.y + dy, srcBox.min.z + dz),
+      new THREE.Vector3(srcBox.max.x - dx, srcBox.max.y - dy, srcBox.max.z - dz)
+    );
+  };
+
+  for (const lm of activeLeafMeshes) {
+    const lb = new THREE.Box3().setFromObject(lm);
+    if (lb.isEmpty()) continue;
+    const ls = lb.getSize(new THREE.Vector3());
+    if (Math.max(ls.x, ls.y, ls.z) > 0.05) {
+      const wb = shrinkBoxForCheck(lb, 0.025);
+      if (!wb.isEmpty()) leafWallBoxes.push(wb);
+      const sb = shrinkBoxForCheck(lb, 0.018);
+      if (!sb.isEmpty()) leafSibBoxes.push(sb);
+    }
+  }
+  if (!leafSibBoxes.length) {
+    const fallbackBox = box.clone().expandByScalar(-0.018);
+    if (!fallbackBox.isEmpty()) leafSibBoxes.push(fallbackBox);
+  }
+
+  if (floorRoot && (leafWallBoxes.length || leafSibBoxes.length)) {
     const sibBox = new THREE.Box3();
     floorRoot.traverse((ch) => {
       if (!ch.isMesh || !ch.visible || selfSet.has(ch) || !ch.geometry) return;
@@ -363,23 +485,35 @@ export function auditComponentSOP({
       if (FLOOR_IGNORE_RE.test(n)) return;
       sibBox.setFromObject(ch);
       if (sibBox.isEmpty()) return;
-      if (expanded.intersectsBox(sibBox)) {
-        const inter = expanded.clone().intersect(sibBox);
-        const isz = inter.getSize(new THREE.Vector3());
-        const minOverlap = Math.min(isz.x, isz.y, isz.z);
-        if (minOverlap > 0.022) {
-          const vol = isz.x * isz.y * isz.z;
-          const isStruct = STRUCTURAL_NAME_RE.test(n);
-          rawClashes.push({
-            name: n || '邻近构件',
-            mesh: ch,
-            box: inter,
-            vol,
-            overlapMm: Math.round(minOverlap * 1000),
-            isStruct,
-          });
+
+      const isStruct = STRUCTURAL_NAME_RE.test(n);
+      const testList = isStruct ? leafWallBoxes : leafSibBoxes;
+      let mergedHit = null;
+      for (let bi = 0; bi < testList.length; bi += 1) {
+        const tb = testList[bi];
+        if (!tb.intersectsBox(sibBox)) continue;
+        const hit = computeTrueMeshBoxIntersection(ch, tb);
+        if (hit && !hit.isEmpty()) {
+          if (!mergedHit) mergedHit = hit.clone();
+          else mergedHit.union(hit);
         }
       }
+      if (!mergedHit || mergedHit.isEmpty()) return;
+
+      const isz = mergedHit.getSize(new THREE.Vector3());
+      const overlapMm = isStruct
+        ? Math.max(25, Math.round(Math.max(isz.x, isz.y, isz.z) * 200))
+        : Math.round(Math.min(isz.x, isz.y, isz.z) * 1000);
+      if (!isStruct && overlapMm <= 22) return;
+      const vol = Math.max(1e-5, isz.x * isz.y * isz.z);
+      rawClashes.push({
+        name: n || '邻近构件',
+        mesh: ch,
+        box: mergedHit,
+        vol,
+        overlapMm,
+        isStruct,
+      });
     });
   }
   rawClashes.sort((a, b) => b.vol - a.vol);
