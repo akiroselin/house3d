@@ -1011,23 +1011,23 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt154';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt154';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt154';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt154';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt154';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt154';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt154';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt154';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt154';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt154';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt154';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt154';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt154';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt154';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt154';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt155';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt155';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt155';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt155';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt155';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt155';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt155';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt155';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt155';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt155';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt155';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt155';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt155';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt155';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt155';
 
-    const BUILD_TAG = '20261206_opt154';
+    const BUILD_TAG = '20261206_opt155';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1273,11 +1273,12 @@
 
     function refreshExportQuotaLabels() {
       const q = getDxfQuotaStatus();
+      const mq = get3DModelQuotaStatus();
       const paid = isPaidUser();
       const glbEl = document.getElementById('exp-glb-item');
       const objEl = document.getElementById('exp-obj-item');
-      if (glbEl) glbEl.textContent = paid ? '导出 GLB 3D 模型' : '导出 GLB 3D 模型 (付费版)';
-      if (objEl) objEl.textContent = paid ? '导出 OBJ 网格模型' : '导出 OBJ 网格模型 (付费版)';
+      if (glbEl) glbEl.textContent = paid ? `导出 GLB 3D 模型 (${mq.remaining}/${mq.limit})` : '导出 GLB 3D 模型 (付费版)';
+      if (objEl) objEl.textContent = paid ? `导出 OBJ 网格模型 (${mq.remaining}/${mq.limit})` : '导出 OBJ 网格模型 (付费版)';
       const planBtn = document.getElementById('plan-dxf-btn');
       if (planBtn) planBtn.textContent = `导出平面 DXF (${q.remaining}/${q.limit})`;
       const cadBtn = document.getElementById('btn-cad-export-dxf');
@@ -3902,30 +3903,33 @@
     });
 
     document.getElementById('exp-glb-item')?.addEventListener('click', () => {
-      const gate = canExport3DModel();
-      if (!gate.allowed) {
-        showToast(gate.reason, 'index.html#pricing', '解锁付费版 →');
+      const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh || state.floorRoot);
+      if (!src) return;
+      const quota = consume3DModelQuota();
+      if (!quota.allowed) {
+        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '解锁付费版 →');
+        refreshExportQuotaLabels();
         return;
       }
       const exp = new GLTFExporter();
-      const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh || state.floorRoot);
-      if (!src) return;
       exp.parse(src, (res) => {
         const blob = res instanceof ArrayBuffer ? new Blob([res], { type: 'model/gltf-binary' }) : new Blob([JSON.stringify(res)], { type: 'model/gltf+json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `${state.floor}_Studio_Export.glb`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('GLB 模型已导出');
+        refreshExportQuotaLabels();
+        showToast(`GLB 模型已导出 · 今日 3D 剩余 ${quota.remaining}/${quota.limit} 个`);
       }, undefined, { binary: true });
     });
     document.getElementById('exp-obj-item')?.addEventListener('click', () => {
-      const gate = canExport3DModel();
-      if (!gate.allowed) {
-        showToast(gate.reason, 'index.html#pricing', '解锁付费版 →');
-        return;
-      }
       const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh);
       if (!src) return;
+      const quota = consume3DModelQuota();
+      if (!quota.allowed) {
+        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '解锁付费版 →');
+        refreshExportQuotaLabels();
+        return;
+      }
       const out = ['# ArchiSpace Studio OBJ Export'];
       let vOff = 1;
       src.updateWorldMatrix(true, true);
@@ -3950,7 +3954,8 @@
         vOff += pos.count;
       });
       downloadText(`${state.floor}_Studio_Export.obj`, out.join('\n'));
-      showToast('OBJ 模型已导出');
+      refreshExportQuotaLabels();
+      showToast(`OBJ 模型已导出 · 今日 3D 剩余 ${quota.remaining}/${quota.limit} 个`);
     });
     document.getElementById('exp-csv-item')?.addEventListener('click', () => {
       downloadText(`${state.floor}_Area_Schedule.csv`, '\uFEFF' + planEditor.exportAreaCsv());
