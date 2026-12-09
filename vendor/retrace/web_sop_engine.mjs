@@ -21,6 +21,7 @@ export const FLOOR_CAB_DATUM_MM = {
 
 const STRUCTURAL_NAME_RE = /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|soffit|bulkhead|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i;
 const FLOOR_IGNORE_RE = /(^|_)floor$|floor_|slab_wood|marble_floor|carpet|rug|terrain|ground|ceiling_slab/i;
+const SOFT_PROP_IGNORE_RE = /(garment|pillow|cushion|throw|blanket|towel|teapot|teacup|vase|book|plant|bamboo|moss|flower|leaf)/i;
 
 function makePart(name, geom, mat, pos, tag) {
   const mesh = new THREE.Mesh(geom, mat);
@@ -445,11 +446,10 @@ export function auditComponentSOP({
     });
   }
 
-  // 3. Q5: Real 3D Collision Check (per-leaf AABB + triangle-exact narrow-phase against hollow room walls)
+  // 3. Q5: Real 3D Collision Check (two-way triangle narrow-phase eliminating hollow-carcass/garment false clashes)
   const clashes = [];
   const rawClashes = [];
-  const leafWallBoxes = [];
-  const leafSibBoxes = [];
+  const leafItems = [];
   const shrinkBoxForCheck = (srcBox, margin) => {
     const s = srcBox.getSize(new THREE.Vector3());
     const dx = Math.min(margin, s.x * 0.2);
@@ -462,40 +462,54 @@ export function auditComponentSOP({
   };
 
   for (const lm of activeLeafMeshes) {
+    if (SOFT_PROP_IGNORE_RE.test(lm.name || '')) continue;
     const lb = new THREE.Box3().setFromObject(lm);
     if (lb.isEmpty()) continue;
     const ls = lb.getSize(new THREE.Vector3());
     if (Math.max(ls.x, ls.y, ls.z) > 0.05) {
       const wb = shrinkBoxForCheck(lb, 0.025);
-      if (!wb.isEmpty()) leafWallBoxes.push(wb);
       const sb = shrinkBoxForCheck(lb, 0.018);
-      if (!sb.isEmpty()) leafSibBoxes.push(sb);
+      if (!wb.isEmpty() || !sb.isEmpty()) {
+        leafItems.push({ mesh: lm, wallBox: wb, sibBox: sb });
+      }
     }
   }
-  if (!leafSibBoxes.length) {
+  if (!leafItems.length) {
     const fallbackBox = box.clone().expandByScalar(-0.018);
-    if (!fallbackBox.isEmpty()) leafSibBoxes.push(fallbackBox);
+    if (!fallbackBox.isEmpty()) leafItems.push({ mesh: null, wallBox: fallbackBox, sibBox: fallbackBox });
   }
 
-  if (floorRoot && (leafWallBoxes.length || leafSibBoxes.length)) {
+  if (floorRoot && leafItems.length) {
     const sibBox = new THREE.Box3();
     floorRoot.traverse((ch) => {
       if (!ch.isMesh || !ch.visible || selfSet.has(ch) || !ch.geometry) return;
       const n = ch.name || '';
-      if (FLOOR_IGNORE_RE.test(n)) return;
+      if (FLOOR_IGNORE_RE.test(n) || SOFT_PROP_IGNORE_RE.test(n)) return;
       sibBox.setFromObject(ch);
       if (sibBox.isEmpty()) return;
 
       const isStruct = STRUCTURAL_NAME_RE.test(n);
-      const testList = isStruct ? leafWallBoxes : leafSibBoxes;
+      const shrunkenSib = shrinkBoxForCheck(sibBox, isStruct ? 0.025 : 0.018);
+      if (shrunkenSib.isEmpty()) return;
+
       let mergedHit = null;
-      for (let bi = 0; bi < testList.length; bi += 1) {
-        const tb = testList[bi];
-        if (!tb.intersectsBox(sibBox)) continue;
-        const hit = computeTrueMeshBoxIntersection(ch, tb);
-        if (hit && !hit.isEmpty()) {
-          if (!mergedHit) mergedHit = hit.clone();
-          else mergedHit.union(hit);
+      for (let bi = 0; bi < leafItems.length; bi += 1) {
+        const item = leafItems[bi];
+        const tb = isStruct ? item.wallBox : item.sibBox;
+        if (!tb || tb.isEmpty() || !tb.intersectsBox(sibBox)) continue;
+        const hitFwd = computeTrueMeshBoxIntersection(ch, tb);
+        if (!hitFwd || hitFwd.isEmpty()) continue;
+        // Reverse check: if active leaf itself has triangles inside hollow sibling (e.g., chairs wrapping table, cabinet wrapping shelf), verify leaf triangles hit sibBox too
+        if (item.mesh?.geometry?.attributes?.position) {
+          const hitRev = computeTrueMeshBoxIntersection(item.mesh, shrunkenSib);
+          if (!hitRev || hitRev.isEmpty()) continue;
+          const comb = hitFwd.clone().intersect(hitRev);
+          if (comb.isEmpty()) continue;
+          if (!mergedHit) mergedHit = comb;
+          else mergedHit.union(comb);
+        } else {
+          if (!mergedHit) mergedHit = hitFwd.clone();
+          else mergedHit.union(hitFwd);
         }
       }
       if (!mergedHit || mergedHit.isEmpty()) return;

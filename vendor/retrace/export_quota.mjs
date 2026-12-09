@@ -1,14 +1,14 @@
 /**
  * Tiered Export & Daily Quota Enforcement (opt155)
  * Shared between index.html and studio.html via localStorage:
- *   - Free tier: free 3D/CAD import, CAD viewing, max 2 DXF exports/day, NO GLB/OBJ/USDZ export
+ *   - Free tier: free 3D/CAD import, CAD viewing, max 5 DXF exports/day, NO GLB/OBJ/USDZ export
  *   - Paid tier ('pro_trial' | 'pro' | 'paid'): GLB/OBJ/USDZ export unlocked (10/day) + 10 DXF exports/day
  */
 
 export const PLAN_TIER_KEY = 'house3d_plan_tier';
 export const DXF_QUOTA_KEY = 'house3d_dxf_quota_v1';
 export const MODEL3D_QUOTA_KEY = 'house3d_model3d_quota_v1';
-export const FREE_DXF_DAILY_LIMIT = 2;
+export const FREE_DXF_DAILY_LIMIT = 5;
 export const PAID_DXF_DAILY_LIMIT = 10;
 export const PAID_MODEL3D_DAILY_LIMIT = 10;
 
@@ -101,7 +101,7 @@ export function consume3DModelQuota(now = new Date()) {
     return {
       allowed: false,
       code: 'paid_required',
-      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 2 张 DXF 导出',
+      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
       ...status,
     };
   }
@@ -135,7 +135,7 @@ export function canExport3DModel() {
       isPaid: false,
       remaining: 0,
       limit: 0,
-      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 2 张 DXF 导出',
+      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
     };
   }
   return {
