@@ -592,32 +592,34 @@ export function auditComponentSOP({
     });
   }
 
-  // 5. Tall Glass / Door Safety Check (Safety)
-  const glassMeshes = activeLeafMeshes.filter((m) => /glass|glaz|mirror|door|门|玻|镜/i.test(m.name || ''));
+  // 5. Tall Glass / Door Safety Check (Safety) — skip short horizontal flap/drawer doors (<900mm tall) and test individual tall leaves
+  const glassMeshes = activeLeafMeshes.filter((m) => /glass|glaz|mirror|door|门|玻|镜/i.test(m.name || '') && !/flap/i.test(m.name || ''));
   if (glassMeshes.length) {
     let worstGlassBox = null;
     let wideDoorMm = 0;
+    let tallDoorMm = 0;
     for (const gm of glassMeshes) {
       const gb = new THREE.Box3().setFromObject(gm);
       if (gb.isEmpty()) continue;
       const gsz = gb.getSize(new THREE.Vector3());
       const gwMm = Math.round(gsz.x * 1000);
       const ghMm = Math.round(gsz.y * 1000);
-      if (ghMm > 2350 || gwMm > 950) {
+      if (ghMm >= 900 && (ghMm > 2350 || gwMm > 950)) {
         worstGlassBox = gb;
         wideDoorMm = Math.max(wideDoorMm, gwMm);
+        tallDoorMm = Math.max(tallDoorMm, ghMm);
         break;
       }
     }
-    if (worstGlassBox || hMm > 2350) {
-      const gBox = worstGlassBox || box.clone();
+    if (worstGlassBox) {
+      const gBox = worstGlassBox;
       const gAnc = gBox.getCenter(new THREE.Vector3());
       violations.push({
         id: 'safety_tall_glass_door',
         category: 'safety',
         severity: 'warn',
         title: wideDoorMm > 950 ? `门扇过宽 (${wideDoorMm}mm)` : '超高门扇/玻璃安全',
-        detail: `高 ${hMm}mm${wideDoorMm > 950 ? ` / 宽 ${wideDoorMm}mm` : ''}，建议钢化夹胶并加装防变形拉直器`,
+        detail: `单扇高 ${tallDoorMm}mm${wideDoorMm > 950 ? ` / 宽 ${wideDoorMm}mm` : ''}，建议钢化夹胶并加装防变形拉直器`,
         box: gBox,
         anchor: gAnc,
         offendingMesh: null,
@@ -626,7 +628,7 @@ export function auditComponentSOP({
         gate: '门扇/玻璃安全',
         ok: false,
         level: 'warn',
-        msg: `超高或宽幅门扇 (${hMm}mm)，建议钢化夹胶或加拉直器`,
+        msg: `超高或宽幅单扇门 (${tallDoorMm}mm)，建议钢化夹胶或加拉直器`,
       });
     }
   }
