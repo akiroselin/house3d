@@ -93,7 +93,8 @@
       border: 1px solid var(--border-hairline); background: var(--bg-chip);
       color: var(--text-primary); font-size: 11.5px;
     }
-    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--border-brass); background: var(--bg-hover); }
+    .btn-ghost:disabled { opacity: 0.36; cursor: not-allowed; }
 
     /* Fullscreen Canvas */
     .studio-body { position: relative; min-height: 0; height: 100%; }
@@ -486,7 +487,7 @@
     <!-- Top Bar -->
     <header class="studio-topbar">
       <div class="top-left">
-        <a class="back-link" id="btn-exit-home" href="index.html" title="不保存本次修改，返回主页选择其他构件">← 放弃退出</a>
+        <a class="back-link" id="btn-exit-home" href="index.html" title="返回全屋主场景选择其他构件">← 返回主页</a>
         <span class="brand-mark">造物工作室</span>
       </div>
 
@@ -498,6 +499,8 @@
       </div>
 
       <div class="top-right">
+        <button type="button" class="btn-ghost" id="btn-studio-undo" disabled title="撤销上一步造物改动 (⌘Z)">↶ 撤销</button>
+        <button type="button" class="btn-ghost" id="btn-studio-redo" disabled title="重做 (⌘⇧Z)">↷ 重做</button>
         <div class="floor-group" aria-label="楼层切换" style="display:none;">
           <button type="button" class="floor-btn" data-floor="2F">2F</button>
           <button type="button" class="floor-btn active" data-floor="1F">1F</button>
@@ -520,7 +523,7 @@
             <button type="button" class="top-pop-item" id="btn-export-patch">导出回写同步包 JSON</button>
           </div>
         </div>
-        <button type="button" class="btn-brass" id="btn-apply-main" title="保存修改并同步回主场景">保存并应用</button>
+        <button type="button" class="btn-brass" id="btn-apply-main" title="保存并应用全部造物改动至主场景">应用</button>
       </div>
     </header>
 
@@ -1006,23 +1009,23 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt152';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt152';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt152';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt152';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt152';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt152';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt152';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt152';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt152';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt152';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt152';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt152';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt152';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt152';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt152';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt153';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt153';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt153';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt153';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt153';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt153';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt153';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt153';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt153';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt153';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt153';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt153';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt153';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt153';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt153';
 
-    const BUILD_TAG = '20261206_opt152';
+    const BUILD_TAG = '20261206_opt153';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1072,6 +1075,10 @@
       lockedTargetMesh: null,
       lockedAssemblySet: new Set(),
       regionMeshes: [],
+      undoStack: [],
+      redoStack: [],
+      isRestoringHistory: false,
+      hasAppliedLatest: true,
       boxSelectMode: false,
       matUserEdited: false,
       formArch: 'bogu',
@@ -1142,7 +1149,19 @@
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
     }
     window.addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(document.activeElement)) return;
+      if (isTypingTarget(document.activeElement)) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyZ' && state.mode === 'zaowu') {
+        e.preventDefault();
+        if (e.shiftKey) redoStudioHistory();
+        else undoStudioHistory();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyY' && state.mode === 'zaowu') {
+        e.preventDefault();
+        redoStudioHistory();
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code === 'KeyF' && state.mode === 'zaowu' && state.viewMode !== 'cad') {
         const tgt = state.replacementMesh || state.targetMesh;
         if (tgt) { focusCameraOnObject(tgt); markDirty(8); }
@@ -1742,7 +1761,157 @@
       if (state.viewMode === 'cad') renderCadViewsSvg();
       runLiveSopAudit();
       if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+      if (!state.isRestoringHistory) commitStudioHistory('还原初始');
       showToast('已完全还原至初始 3D 原貌');
+    }
+
+    function captureStudioSnapshot(label = '修改') {
+      const meshes = state.lockedAssemblySet && state.lockedAssemblySet.size
+        ? Array.from(state.lockedAssemblySet)
+        : Array.from(getOriginalSelectedSet());
+      const origStates = meshes.map((m) => ({
+        mesh: m,
+        pos: m.position.clone(),
+        rot: m.rotation.clone(),
+        scale: m.scale.clone(),
+        visible: m.visible,
+        nlHidden: Boolean(m.userData?._nlHidden),
+        nlMatOverride: m.userData?._nlMatOverride || null,
+      }));
+      return {
+        label,
+        dims: { ...state.dims },
+        mat: { ...state.mat },
+        matUserEdited: state.matUserEdited,
+        clayMode: state.clayMode,
+        craft: { ...state.craft },
+        formArch: state.formArch,
+        activeEngine: state.activeEngine,
+        targetOrig: state.targetOrig ? {
+          ...state.targetOrig,
+          scale: state.targetOrig.scale?.clone?.() || null,
+          center: state.targetOrig.center?.clone?.() || null,
+        } : null,
+        replacementMesh: state.replacementMesh || null,
+        origStates,
+      };
+    }
+
+    function refreshHistoryButtons() {
+      const uBtn = document.getElementById('btn-studio-undo');
+      const rBtn = document.getElementById('btn-studio-redo');
+      const aBtn = document.getElementById('btn-apply-main');
+      const undoSteps = Math.max(0, state.undoStack.length - 1);
+      if (uBtn) {
+        uBtn.disabled = undoSteps <= 0;
+        uBtn.textContent = undoSteps > 0 ? `↶ 撤销 (${undoSteps})` : '↶ 撤销';
+      }
+      if (rBtn) rBtn.disabled = state.redoStack.length === 0;
+      if (aBtn) aBtn.textContent = state.hasAppliedLatest ? '✓ 已应用' : '应用';
+    }
+
+    function resetStudioHistory(label = '初始原貌') {
+      state.undoStack = [captureStudioSnapshot(label)];
+      state.redoStack = [];
+      state.hasAppliedLatest = true;
+      refreshHistoryButtons();
+    }
+
+    function commitStudioHistory(label = '修改') {
+      if (state.isRestoringHistory) return;
+      state.undoStack.push(captureStudioSnapshot(label));
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      state.redoStack = [];
+      state.hasAppliedLatest = false;
+      refreshHistoryButtons();
+    }
+
+    function restoreStudioSnapshot(snap) {
+      if (!snap) return;
+      state.isRestoringHistory = true;
+      try {
+        if (state.replacementMesh && state.replacementMesh !== snap.replacementMesh && state.replacementMesh.parent) {
+          state.replacementMesh.parent.remove(state.replacementMesh);
+        }
+        state.replacementMesh = snap.replacementMesh || null;
+        if (state.replacementMesh) {
+          (state.targetMesh?.parent || scene).add(state.replacementMesh);
+        }
+        state.dims = { ...snap.dims };
+        state.mat = { ...snap.mat };
+        state.matUserEdited = snap.matUserEdited;
+        state.clayMode = snap.clayMode;
+        state.craft = { ...snap.craft };
+        state.formArch = snap.formArch;
+        state.activeEngine = snap.activeEngine;
+        if (snap.targetOrig) {
+          state.targetOrig = {
+            ...snap.targetOrig,
+            scale: snap.targetOrig.scale?.clone?.() || null,
+            center: snap.targetOrig.center?.clone?.() || null,
+          };
+        }
+        for (const st of (snap.origStates || [])) {
+          const m = st.mesh;
+          if (!m) continue;
+          m.position.copy(st.pos);
+          m.rotation.copy(st.rot);
+          m.scale.copy(st.scale);
+          m.visible = st.visible;
+          if (!m.userData) m.userData = {};
+          if (st.nlHidden) m.userData._nlHidden = true;
+          else delete m.userData._nlHidden;
+          if (st.nlMatOverride) m.userData._nlMatOverride = st.nlMatOverride;
+          else delete m.userData._nlMatOverride;
+          m.updateWorldMatrix(true, true);
+        }
+        syncDimInputs();
+        document.getElementById('mat-color-picker').value = state.mat.hex;
+        document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', state.mat.hex);
+        document.querySelectorAll('[data-form-arch]').forEach(b => b.classList.toggle('active', b.dataset.formArch === state.formArch));
+        document.querySelectorAll('#sheen-pills [data-sheen]').forEach((b) => {
+          const mr = parseFloat(b.dataset.r), mm = parseFloat(b.dataset.m);
+          b.classList.toggle('active', Math.abs(mr - state.mat.rough) < 0.05 && Math.abs(mm - state.mat.metal) < 0.05);
+        });
+        const imgR = document.getElementById('btn-img-restore');
+        if (imgR) imgR.style.display = state.replacementMesh ? '' : 'none';
+        const nlR = document.getElementById('btn-nl-restore');
+        if (nlR) nlR.style.display = (state.replacementMesh || (snap.origStates || []).some(s => s.nlHidden || s.nlMatOverride)) ? '' : 'none';
+        renderFormSchematicSvg();
+        applyContextDimming();
+        recalcPricing();
+        if (state.viewMode === 'cad') renderCadViewsSvg();
+        runLiveSopAudit();
+        if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+        if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
+        markDirty(12);
+      } finally {
+        state.isRestoringHistory = false;
+      }
+    }
+
+    function undoStudioHistory() {
+      if (state.undoStack.length <= 1) {
+        showToast('已回到当前单品初始状态');
+        return;
+      }
+      const popped = state.undoStack.pop();
+      state.redoStack.push(popped);
+      const prev = state.undoStack[state.undoStack.length - 1];
+      restoreStudioSnapshot(prev);
+      state.hasAppliedLatest = false;
+      refreshHistoryButtons();
+      showToast(`已撤销：${popped.label}`);
+    }
+
+    function redoStudioHistory() {
+      if (!state.redoStack.length) return;
+      const next = state.redoStack.pop();
+      state.undoStack.push(next);
+      restoreStudioSnapshot(next);
+      state.hasAppliedLatest = false;
+      refreshHistoryButtons();
+      showToast(`已重做：${next.label}`);
     }
 
     function selectTargetMesh(mesh) {
@@ -1935,6 +2104,7 @@
         state.lockedAssemblySet = getOriginalSelectedSet();
         const lockLbl = document.getElementById('pick-mesh-label');
         if (lockLbl) lockLbl.textContent = `当前单品 · ${humanizeMeshName(chosen.name, floorKey)}`;
+        resetStudioHistory('初始原貌');
       }
       if (typeof renderMoodboardPane === 'function') renderMoodboardPane(true);
     }
@@ -2029,7 +2199,11 @@
           ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
           : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
         showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
-        refreshExportQuotaLabels();
+        const uTop = document.getElementById('btn-studio-undo');
+      const rTop = document.getElementById('btn-studio-redo');
+      if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      if (rTop) rTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      refreshExportQuotaLabels();
         return null;
       }
       const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
@@ -2050,6 +2224,10 @@
         price: recalcPricing(),
       });
       if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
+      const uTop = document.getElementById('btn-studio-undo');
+      const rTop = document.getElementById('btn-studio-redo');
+      if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      if (rTop) rTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
       refreshExportQuotaLabels();
       showToast(`R12 四视图 DXF 已导出 · 今日剩余 ${quota.remaining}/${quota.limit} 张`);
       return filename;
@@ -2121,11 +2299,19 @@
           ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
           : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
         showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
-        refreshExportQuotaLabels();
+        const uTop = document.getElementById('btn-studio-undo');
+      const rTop = document.getElementById('btn-studio-redo');
+      if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      if (rTop) rTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      refreshExportQuotaLabels();
         return;
       }
       const { lines, texts } = planEditor.getDxfEntities();
       downloadText(`${state.floor}_Plan_Edit_R12.dxf`, buildR12Dxf(lines, texts));
+      const uTop = document.getElementById('btn-studio-undo');
+      const rTop = document.getElementById('btn-studio-redo');
+      if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      if (rTop) rTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
       refreshExportQuotaLabels();
       showToast(`${state.floor} 平面 DXF 已导出 · 今日剩余 ${quota.remaining}/${quota.limit} 张`);
     }
@@ -2243,6 +2429,7 @@
         focusCameraOnObject(grp);
         showToast(`已生成 ${cat === 'cabinet' ? 'L3 分件柜体' : cat} 3D 模型`);
       }
+      commitStudioHistory(`重构(${cat})`);
     }
 
     function inferCategoryFromHint(text) {
@@ -2512,6 +2699,10 @@
         const titles = { zaowu: '造物工作室', plan: '结构平面 · 修改', appliance: '电器剖解 · 整修', flow: '装修流程 · 整修' };
         brandEl.textContent = titles[m] || '造物工作室';
       }
+      const uTop = document.getElementById('btn-studio-undo');
+      const rTop = document.getElementById('btn-studio-redo');
+      if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
+      if (rTop) rTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
       refreshExportQuotaLabels();
       document.getElementById('mode-zaowu-btn').classList.toggle('active', m === 'zaowu');
       document.getElementById('mode-plan-btn').classList.toggle('active', m === 'plan');
@@ -2679,6 +2870,7 @@
       document.getElementById(nId).onchange = (e) => {
         state.dims[k] = Math.max(50, Number(e.target.value) || 50);
         syncDimInputs(); applyDimsToTarget();
+        commitStudioHistory(`改尺寸 ${k.toUpperCase()}=${state.dims[k]}`);
       };
     });
     document.getElementById('btn-reset-dims').onclick = resetCurrentSelectionToInitial;
@@ -2690,6 +2882,7 @@
         if (p === 'thin350') state.dims.d = 350;
         if (p === 'tall2700') state.dims.h = 2700;
         syncDimInputs(); applyDimsToTarget();
+        commitStudioHistory(`尺寸预设(${btn.textContent.trim()})`);
       };
     });
 
@@ -2713,6 +2906,7 @@
       applyContextDimming();
       recalcPricing();
       markDirty(8);
+      commitStudioHistory(`换材质(${sw.shortName || sw.name})`);
     }
 
     function renderWholeHouseSwatches() {
@@ -2819,12 +3013,14 @@
     });
     renderWholeHouseSwatches();
     renderMoodboardPane(true);
-    document.getElementById('mat-color-picker').oninput = (e) => {
+    const cpEl = document.getElementById('mat-color-picker');
+    cpEl.oninput = (e) => {
       state.matUserEdited = true;
       state.mat.hex = e.target.value;
       document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', e.target.value);
       applyContextDimming();
     };
+    cpEl.onchange = () => commitStudioHistory('自定义色值');
     document.querySelectorAll('#sheen-pills [data-sheen]').forEach(btn => {
       btn.onclick = () => {
         state.matUserEdited = true;
@@ -2833,6 +3029,7 @@
         state.mat.rough = parseFloat(btn.dataset.r);
         state.mat.metal = parseFloat(btn.dataset.m);
         applyContextDimming();
+        commitStudioHistory(`光泽(${btn.textContent.trim()})`);
       };
     });
 
@@ -2852,6 +3049,7 @@
           if (kind === 'seam') { state.craft.seam = btn.dataset.val; state.craft.seamAdd = parseInt(btn.dataset.add || 0, 10); }
           if (kind === 'hw')   { state.craft.hw = btn.dataset.val; state.craft.hwAdd = parseInt(btn.dataset.add || 0, 10); }
           recalcPricing();
+          commitStudioHistory(`工艺(${btn.dataset.val})`);
           if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
         };
       });
@@ -2869,6 +3067,7 @@
         document.getElementById('mat-color-picker').value = p.hex;
         rimLight.intensity = 0.35 + (p.voidPct / 100);
         applyContextDimming();
+        commitStudioHistory(`风格(${btn.textContent.trim()})`);
       };
     });
     document.querySelectorAll('#warm-pills [data-warm]').forEach(btn => {
@@ -3202,6 +3401,7 @@
       });
       if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
       markDirty(10);
+      commitStudioHistory(engineLabel);
     }
 
     async function runFormaBuild({ kind = 'cabinet', customPipe = '' } = {}) {
@@ -3329,6 +3529,7 @@
           state.dims = { ...parsed.dimsMm };
           syncDimInputs();
           applyDimsToTarget();
+          commitStudioHistory(parsed.summary || '改尺寸');
           const nlR = document.getElementById('btn-nl-restore');
           if (nlR) nlR.style.display = '';
           showToast(parsed.summary);
@@ -3345,6 +3546,7 @@
           if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
           if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
           markDirty(8);
+          commitStudioHistory(res.summary || '局部编辑');
         }
         showToast(res.summary);
         return;
@@ -3760,12 +3962,18 @@
       return store;
     }
 
+    document.getElementById('btn-studio-undo')?.addEventListener('click', undoStudioHistory);
+    document.getElementById('btn-studio-redo')?.addEventListener('click', redoStudioHistory);
+
     document.getElementById('btn-apply-main').onclick = () => {
       persistCurrentState();
-      showToast('已保存并应用，正在返回主场景…');
-      setTimeout(() => {
-        window.location.href = `index.html?floor=${encodeURIComponent(state.floor)}&applied=1`;
-      }, 350);
+      state.hasAppliedLatest = true;
+      refreshHistoryButtons();
+      showToast(
+        '已应用并保存当前造物改动',
+        `index.html?floor=${encodeURIComponent(state.floor)}&applied=1`,
+        '去主场景查看 →'
+      );
     };
 
     document.getElementById('btn-export-patch')?.addEventListener('click', () => {
