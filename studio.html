@@ -1049,24 +1049,24 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt159';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt159';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt159';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt159';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt159';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt159';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt159';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt159';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt159';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt159';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt159';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt159';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt159';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt159';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt159';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt159';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt160';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt160';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt160';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt160';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt160';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt160';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt160';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt160';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt160';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt160';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt160';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt160';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt160';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt160';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt160';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt160';
 
-    const BUILD_TAG = '20261206_opt159';
+    const BUILD_TAG = '20261206_opt160';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1318,8 +1318,8 @@
       const paid = isPaidUser();
       const glbEl = document.getElementById('exp-glb-item');
       const objEl = document.getElementById('exp-obj-item');
-      if (glbEl) glbEl.textContent = paid ? `导出 GLB 3D 模型 (${mq.remaining}/${mq.limit})` : '导出 GLB 3D 模型 (付费版)';
-      if (objEl) objEl.textContent = paid ? `导出 OBJ 网格模型 (${mq.remaining}/${mq.limit})` : '导出 OBJ 网格模型 (付费版)';
+      if (glbEl) glbEl.textContent = paid ? `导出 GLB 3D 模型 (${mq.remaining}/${mq.limit})` : '导出 GLB 3D 模型 ($50/月 Pro)';
+      if (objEl) objEl.textContent = paid ? `导出 OBJ 网格模型 (${mq.remaining}/${mq.limit})` : '导出 OBJ 网格模型 ($50/月 Pro)';
       const planBtn = document.getElementById('plan-dxf-btn');
       if (planBtn) planBtn.textContent = `导出平面 DXF (${q.remaining}/${q.limit})`;
       const cadBtn = document.getElementById('btn-cad-export-dxf');
@@ -2262,8 +2262,8 @@
       if (!quota.allowed) {
         const msg = quota.isPaid
           ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
-          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
-        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
+          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级专业版 ($50/月) 享每日 10 张`;
+        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '专业版 $50/月 →');
         const uTop = document.getElementById('btn-studio-undo');
       const rTop = document.getElementById('btn-studio-redo');
       if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
@@ -2362,8 +2362,8 @@
       if (!quota.allowed) {
         const msg = quota.isPaid
           ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
-          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
-        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
+          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级专业版 ($50/月) 享每日 10 张`;
+        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '专业版 $50/月 →');
         const uTop = document.getElementById('btn-studio-undo');
       const rTop = document.getElementById('btn-studio-redo');
       if (uTop) uTop.style.display = m === 'zaowu' ? 'inline-flex' : 'none';
@@ -4157,7 +4157,7 @@
       if (!src) return;
       const quota = consume3DModelQuota();
       if (!quota.allowed) {
-        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '解锁付费版 →');
+        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '专业版 $50/月 →');
         refreshExportQuotaLabels();
         return;
       }
@@ -4176,7 +4176,7 @@
       if (!src) return;
       const quota = consume3DModelQuota();
       if (!quota.allowed) {
-        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '解锁付费版 →');
+        showToast(quota.reason, 'index.html#pricing', quota.isPaid ? '查看配额 →' : '专业版 $50/月 →');
         refreshExportQuotaLabels();
         return;
       }

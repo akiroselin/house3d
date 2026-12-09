@@ -11,6 +11,7 @@ export const MODEL3D_QUOTA_KEY = 'house3d_model3d_quota_v1';
 export const FREE_DXF_DAILY_LIMIT = 5;
 export const PAID_DXF_DAILY_LIMIT = 10;
 export const PAID_MODEL3D_DAILY_LIMIT = 10;
+export const PRO_MONTHLY_PRICE_USD = 50;
 
 export function getLocalDateKey(now = new Date()) {
   const y = now.getFullYear();
@@ -101,7 +102,7 @@ export function consume3DModelQuota(now = new Date()) {
     return {
       allowed: false,
       code: 'paid_required',
-      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
+      reason: '仅限付费专业版 ($50/月) 导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
       ...status,
     };
   }
@@ -135,7 +136,7 @@ export function canExport3DModel() {
       isPaid: false,
       remaining: 0,
       limit: 0,
-      reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
+      reason: '仅限付费专业版 ($50/月) 导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF 导出',
     };
   }
   return {

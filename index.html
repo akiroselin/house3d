@@ -2405,7 +2405,7 @@
             <strong style="font-size:15px;color:var(--text-primary);">初级体验版 Free</strong>
             <span class="plan-badge-free" id="tier-free-pill">当前使用中</span>
           </div>
-          <div class="tier-price">¥0 <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 永久免费 · 免注册</span></div>
+          <div class="tier-price">$0 <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 永久免费 · 免注册</span></div>
           <ul class="tier-list">
             <li>4 层住宅 3D 全景交互，支持免费导入 3D(.glb) 与 CAD(.dxf/.svg)</li>
             <li>9 站过门洞实景自动导览（3D Virtual Tour）</li>
@@ -2420,7 +2420,7 @@
             <strong style="font-size:15px;color:var(--accent-gold-hover);">专业协作版 Pro</strong>
             <span class="plan-badge-pro" id="tier-pro-pill">团队 &amp; 商业设计</span>
           </div>
-          <div class="tier-price">Pro <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 设计工作室 · 定制工厂</span></div>
+          <div class="tier-price">$50 <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 月 · 设计工作室 · 定制工厂</span></div>
           <ul class="tier-list">
             <li>解锁导出 3D 模型（GLB / OBJ / USDZ，每日 10 个）与完整彩模下载</li>
             <li>R12 DXF 工程图纸导出额度提升至每日 10 张</li>
@@ -2488,9 +2488,9 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt159';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt159';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt159';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt160';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt160';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt160';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2586,7 +2586,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt159';
+    const VIEWER_BUILD = '20261206_opt160';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3340,7 +3340,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt159';
+    const ASSET_VERSION = '20261206_opt160';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -13943,7 +13943,7 @@
     function consumeIndex3DModelQuota() {
       const st = getIndex3DModelQuota();
       if (!st.isPaid) {
-        return { allowed: false, reason: '仅限付费专业版导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF', ...st };
+        return { allowed: false, reason: '仅限付费专业版 ($50/月) 导出 GLB / OBJ / USDZ（每日 10 个）；免费版支持导入 3D/CAD 及每日 5 张 DXF', ...st };
       }
       if (st.used >= st.limit) {
         return { allowed: false, reason: `今日 3D 模型导出已达上限 (${st.used}/${st.limit} 个)，明日自动重置`, ...st };

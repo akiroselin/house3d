@@ -233,7 +233,7 @@ export const STUDIO_CAPABILITY_ALIGNMENTS = [
       "Q10",
       "Q12"
     ],
-    "summary_zh": "3D/CAD无限导入；免费5张DXF/天；付费10张DXF + 10个GLB/OBJ/USDZ/天"
+    "summary_zh": "3D/CAD无限导入；免费5张DXF/天；付费($50/月)10张DXF + 10个GLB/OBJ/USDZ/天"
   }
 ];
 
