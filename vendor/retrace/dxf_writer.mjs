@@ -125,7 +125,7 @@ export function buildR12Dxf(lines = [], texts = []) {
 /**
  * Project real Three.js meshes/groups to deduplicated 2D engineering views (mm).
  */
-export function projectObjectToOrthoViews(THREE, targetObjs, { edgeAngleDeg = 14, maxSegsPerView = 1600 } = {}) {
+export function projectObjectToOrthoViews(THREE, targetObjs, { edgeAngleDeg = 14, maxSegsPerView = 4200 } = {}) {
   const roots = Array.isArray(targetObjs) ? targetObjs.filter(Boolean) : [targetObjs].filter(Boolean);
   const meshes = [];
   const parts = [];
@@ -136,7 +136,7 @@ export function projectObjectToOrthoViews(THREE, targetObjs, { edgeAngleDeg = 14
       if (!ch.isMesh || !ch.geometry?.attributes?.position) return;
       meshes.push(ch);
       box.expandByObject(ch);
-      if (parts.length < 24) {
+      if (parts.length < 80) {
         const pb = new THREE.Box3().setFromObject(ch);
         if (!pb.isEmpty()) {
           const psz = pb.getSize(new THREE.Vector3());
@@ -150,6 +150,7 @@ export function projectObjectToOrthoViews(THREE, targetObjs, { edgeAngleDeg = 14
       }
     });
   }
+  parts.sort((p1, p2) => Math.hypot(p2.w, p2.d, p2.h) - Math.hypot(p1.w, p1.d, p1.h));
   if (!meshes.length || box.isEmpty()) {
     return {
       dimsMm: { w: 1200, d: 450, h: 2400 },

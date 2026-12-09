@@ -1,0 +1,477 @@
+/**
+ * Zero-LLM Natural-Language 3D Region Redesign Engine (opt149)
+ * Parses one-sentence Chinese/English shape & style commands and builds real
+ * multi-part Three.js geometry grounded on the selected/box-selected anchor,
+ * seamlessly projecting into studio.html Lines, CAD 4-view, Cut-list, DXF & STEP.
+ */
+
+export const STYLE_PRESETS = {
+  xinzs: {
+    id: 'xinzs',
+    name: '新中式禅意',
+    primaryHex: '#5C4033',
+    accentHex: '#94211E',
+    frameHex: '#E8DFD1',
+    metalHex: '#C8A96E',
+    rough: 0.52,
+    metal: 0.04,
+    edge: '45°海棠角',
+    seam: '铜扣手',
+  },
+  song: {
+    id: 'song',
+    name: '宋式美学',
+    primaryHex: '#8E6D4B',
+    accentHex: '#6E8274',
+    frameHex: '#EFE8DC',
+    metalHex: '#B69B66',
+    rough: 0.62,
+    metal: 0.02,
+    edge: '实木封边',
+    seam: '免拉手反弹',
+  },
+  wabi: {
+    id: 'wabi',
+    name: '奶油侘寂',
+    primaryHex: '#E5DDD0',
+    accentHex: '#C4B39D',
+    frameHex: '#EFEAE2',
+    metalHex: '#8F8272',
+    rough: 0.78,
+    metal: 0.01,
+    edge: '极简平口',
+    seam: '隐形铣槽',
+  },
+  minimal: {
+    id: 'minimal',
+    name: '现代极简',
+    primaryHex: '#D8D6D0',
+    accentHex: '#474B55',
+    frameHex: '#ECEAE5',
+    metalHex: '#3B3F48',
+    rough: 0.68,
+    metal: 0.03,
+    edge: '极简平口',
+    seam: '免拉手反弹',
+  },
+  french: {
+    id: 'french',
+    name: '法式轻奢',
+    primaryHex: '#EDE7DC',
+    accentHex: '#C8A96E',
+    frameHex: '#F4F0E8',
+    metalHex: '#C8A96E',
+    rough: 0.44,
+    metal: 0.06,
+    edge: '黄铜嵌边',
+    seam: '铜扣手',
+  },
+  japandi: {
+    id: 'japandi',
+    name: '日式原木',
+    primaryHex: '#C9A878',
+    accentHex: '#7A5B3C',
+    frameHex: '#EFE7D6',
+    metalHex: '#635342',
+    rough: 0.64,
+    metal: 0.02,
+    edge: '实木封边',
+    seam: '隐形铣槽',
+  },
+  industrial: {
+    id: 'industrial',
+    name: '工业暗黑',
+    primaryHex: '#2E323B',
+    accentHex: '#8A5A3B',
+    frameHex: '#1F232B',
+    metalHex: '#7D8596',
+    rough: 0.42,
+    metal: 0.55,
+    edge: '极简平口',
+    seam: '极简长拉手',
+  },
+  vintage: {
+    id: 'vintage',
+    name: '温润中古',
+    primaryHex: '#7E4528',
+    accentHex: '#C8A96E',
+    frameHex: '#D8C9B5',
+    metalHex: '#C8A96E',
+    rough: 0.48,
+    metal: 0.05,
+    edge: '45°海棠角',
+    seam: '铜扣手',
+  },
+};
+
+const CN_NUM = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+function parseCnOrInt(token) {
+  if (!token) return null;
+  if (/^\d+$/.test(token)) return parseInt(token, 10);
+  return CN_NUM[token] ?? null;
+}
+
+function parseDimToken(cmd, reList, fallbackMm) {
+  for (const re of reList) {
+    const m = cmd.match(re);
+    if (!m) continue;
+    const val = parseFloat(m[1]);
+    if (!Number.isFinite(val) || val <= 0) continue;
+    const unit = (m[2] || '').toLowerCase();
+    const mm = (unit === 'm' || unit === '米' || val < 25) ? Math.round(val * 1000) : Math.round(val);
+    return Math.max(80, Math.min(8000, mm));
+  }
+  return fallbackMm;
+}
+
+export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450, h: 2400 }) {
+  const cmd = String(text || '').trim();
+  const baseW = Math.max(200, Math.round(fallbackDims?.w || 1200));
+  const baseD = Math.max(120, Math.round(fallbackDims?.d || 450));
+  const baseH = Math.max(200, Math.round(fallbackDims?.h || 2400));
+
+  if (!cmd) {
+    return {
+      isRestore: false,
+      style: STYLE_PRESETS.xinzs,
+      archetype: 'bogu',
+      dimsMm: { w: baseW, d: baseD, h: baseH },
+      drawers: 4,
+      shelves: 3,
+      glassMode: 'frameless',
+      hasLed: true,
+      colorOverride: null,
+      summary: '新中式禅意博古柜',
+    };
+  }
+
+  if (/(还原|恢复|变回|取消改造|撤回)/.test(cmd)) {
+    return { isRestore: true, summary: '已还原区域原始 3D 构件' };
+  }
+
+  let style = STYLE_PRESETS.minimal;
+  if (/(新中式|中式|禅意|博古|多宝)/.test(cmd)) style = STYLE_PRESETS.xinzs;
+  else if (/(宋式|宋代|青瓷|雅宋)/.test(cmd)) style = STYLE_PRESETS.song;
+  else if (/(侘寂|奶油|微水泥|洞石)/.test(cmd)) style = STYLE_PRESETS.wabi;
+  else if (/(法式|轻奢|雕花|线框)/.test(cmd)) style = STYLE_PRESETS.french;
+  else if (/(日式|原木|白橡|MUJI|japandi)/i.test(cmd)) style = STYLE_PRESETS.japandi;
+  else if (/(工业|暗黑|黑钢|铁艺|loft)/i.test(cmd)) style = STYLE_PRESETS.industrial;
+  else if (/(中古|复古|樱桃木|柚木|包豪斯)/.test(cmd)) style = STYLE_PRESETS.vintage;
+
+  let archetype = 'cabinet';
+  if (/(博古|多宝格|展示格)/.test(cmd)) archetype = 'bogu';
+  else if (/(茶室|榻榻米|禅意茶|矮桌|蒲团|茶台)/.test(cmd)) archetype = 'tatami_tea';
+  else if (/(拱形|圆拱|拱门|壁龛)/.test(cmd)) archetype = 'arch_niche';
+  else if (/(格栅|护墙|木饰面|背景墙)/.test(cmd)) archetype = 'slat_wall';
+  else if (/(玻璃柜|无框玻璃|长虹玻璃|展示柜|酒柜)/.test(cmd)) archetype = 'glass_cabinet';
+  else if (/(开放柜|开放格|书架|书柜)/.test(cmd)) archetype = 'open_shelf';
+  else if (/(隐形门|平墙门|暗门)/.test(cmd)) archetype = 'hidden_door';
+  else if (/(沙发|卡座)/.test(cmd)) archetype = 'sofa';
+  else if (/(餐桌|书桌|茶几|桌子)/.test(cmd)) archetype = 'table';
+  else if (/(床|床头)/.test(cmd)) archetype = 'bed';
+
+  const w = parseDimToken(cmd, [/宽\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseW);
+  const d = parseDimToken(cmd, [/深\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseD);
+  const h = parseDimToken(cmd, [/高\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /H\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseH);
+
+  let drawers = archetype === 'bogu' ? 4 : 3;
+  const dm = cmd.match(/(\d+|[一二两三四五六七八九十])\s*[格个排层]?\s*抽屉/);
+  if (dm) {
+    const parsedDrw = parseCnOrInt(dm[1]);
+    if (parsedDrw !== null) drawers = Math.max(0, Math.min(10, parsedDrw));
+  } else if (/(无抽屉|去掉抽屉|去抽屉)/.test(cmd)) {
+    drawers = 0;
+  }
+
+  let shelves = 3;
+  const sm = cmd.match(/(\d+|[一二两三四五六七八九十])\s*[层格]\s*(?:层板|开放|书)?/);
+  if (sm) {
+    const parsedShf = parseCnOrInt(sm[1]);
+    if (parsedShf !== null) shelves = Math.max(1, Math.min(8, parsedShf));
+  }
+
+  let glassMode = archetype === 'bogu' || archetype === 'glass_cabinet' ? 'frameless' : 'none';
+  if (/(去玻璃|无玻璃|不要玻璃|纯开放|开放式)/.test(cmd)) glassMode = 'none';
+  else if (/(长虹|磨砂|油砂)/.test(cmd)) glassMode = 'fluted';
+  else if (/(无框玻璃|玻璃门|清玻)/.test(cmd)) glassMode = 'frameless';
+
+  const hasLed = !/(不要灯|无灯|关灯)/.test(cmd) && (/(灯带|暖光|氛围灯|洗墙|灯槽)/.test(cmd) || archetype === 'bogu' || archetype === 'arch_niche' || archetype === 'slat_wall');
+
+  let colorOverride = null;
+  if (/(朱砂|红漆|中国红)/.test(cmd)) colorOverride = '#94211E';
+  else if (/(胡桃|深木)/.test(cmd)) colorOverride = '#5C4033';
+  else if (/(白橡|原木)/.test(cmd)) colorOverride = '#C9A878';
+  else if (/(奶油白|哑光白|纯白)/.test(cmd)) colorOverride = '#E8DFD1';
+  else if (/(曜石黑|黑色|哑光黑|炭黑)/.test(cmd)) colorOverride = '#252932';
+  else if (/(青瓷|玉石|鼠尾草)/.test(cmd)) colorOverride = '#6E8274';
+  else if (/(黄铜|香槟金)/.test(cmd)) colorOverride = '#C8A96E';
+
+  return {
+    isRestore: false,
+    style,
+    archetype,
+    dimsMm: { w, d, h },
+    drawers,
+    shelves,
+    glassMode,
+    hasLed,
+    colorOverride,
+    summary: `${style.name} · ${archetype} (${w}×${d}×${h}mm)`,
+  };
+}
+
+function addPart(THREE, grp, name, w, h, d, x, y, z, mat, opts = {}) {
+  const geo = new THREE.BoxGeometry(Math.max(0.004, w), Math.max(0.004, h), Math.max(0.004, d));
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = name;
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData = { preserveMat: opts.preserveMat !== false, sopRole: opts.sopRole || 'part' };
+  grp.add(mesh);
+  return mesh;
+}
+
+export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
+  const style = parsed?.style || STYLE_PRESETS.xinzs;
+  const dims = parsed?.dimsMm || { w: 1200, d: 450, h: 2400 };
+  const wM = Math.max(0.2, dims.w / 1000);
+  const dM = Math.max(0.12, dims.d / 1000);
+  const hM = Math.max(0.2, dims.h / 1000);
+  const minY = Number.isFinite(anchor?.minY) ? anchor.minY : 0;
+  const cx = Number.isFinite(anchor?.center?.x) ? anchor.center.x : 0;
+  const cz = Number.isFinite(anchor?.center?.z) ? anchor.center.z : 0;
+
+  const baseName = `${parsed?.archetype || 'region'}_${Date.now().toString().slice(-4)}`;
+  const grp = new THREE.Group();
+  grp.name = baseName;
+
+  const primaryMat = new THREE.MeshStandardMaterial({
+    color: parsed?.colorOverride || style.primaryHex,
+    roughness: style.rough,
+    metalness: style.metal,
+  });
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: style.frameHex,
+    roughness: Math.min(0.85, style.rough + 0.08),
+    metalness: style.metal * 0.5,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: style.accentHex,
+    roughness: 0.36,
+    metalness: 0.08,
+  });
+  const metalMat = new THREE.MeshStandardMaterial({
+    color: style.metalHex,
+    roughness: 0.25,
+    metalness: 0.85,
+  });
+  const ledMat = new THREE.MeshStandardMaterial({
+    color: 0xFFE3A8,
+    emissive: 0xFFAE42,
+    emissiveIntensity: 0.85,
+    roughness: 0.3,
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: parsed?.glassMode === 'fluted' ? 0xDAE7EE : 0xB8D8E8,
+    roughness: parsed?.glassMode === 'fluted' ? 0.38 : 0.06,
+    metalness: 0.08,
+    transparent: true,
+    opacity: parsed?.glassMode === 'fluted' ? 0.58 : 0.24,
+    depthWrite: false,
+  });
+
+  const arch = parsed?.archetype || 'cabinet';
+  const y0 = minY;
+  const t = 0.022;
+
+  if (arch === 'bogu') {
+    const bodyMat = frameMat;
+    const walnutMat = primaryMat;
+    const drwRows = parsed.drawers > 0 ? 1 : 0;
+    const lowerH = drwRows ? Math.min(0.42, hM * 0.22) : 0.06;
+    const toeH = 0.05;
+    addPart(THREE, grp, `${baseName}_ToeKick`, wM - 0.02, toeH, dM - 0.04, 0, y0 + toeH * 0.5, 0, metalMat, { sopRole: 'toekick' });
+    addPart(THREE, grp, `${baseName}_BackPanel`, wM, hM - toeH, t, 0, y0 + toeH + (hM - toeH) * 0.5, -dM * 0.5 + t * 0.5, bodyMat, { preserveMat: false, sopRole: 'carcass' });
+    addPart(THREE, grp, `${baseName}_SidePanel_L`, t, hM - toeH, dM, -wM * 0.5 + t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, bodyMat, { preserveMat: false, sopRole: 'carcass' });
+    addPart(THREE, grp, `${baseName}_SidePanel_R`, t, hM - toeH, dM, wM * 0.5 - t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, bodyMat, { preserveMat: false, sopRole: 'carcass' });
+    addPart(THREE, grp, `${baseName}_TopPanel`, wM, t, dM, 0, y0 + hM - t * 0.5, 0, bodyMat, { preserveMat: false, sopRole: 'carcass' });
+    addPart(THREE, grp, `${baseName}_BottomPanel`, wM, t, dM, 0, y0 + toeH + t * 0.5, 0, bodyMat, { preserveMat: false, sopRole: 'carcass' });
+
+    if (drwRows > 0 && parsed.drawers > 0) {
+      const cnt = Math.max(1, Math.min(6, parsed.drawers));
+      const drwZoneY0 = y0 + toeH + t;
+      const drwH = lowerH - t;
+      addPart(THREE, grp, `${baseName}_MidShelfTop`, wM - t * 2, t, dM - t, 0, drwZoneY0 + drwH + t * 0.5, 0, bodyMat, { preserveMat: false });
+      const cellW = (wM - t * 2) / cnt;
+      for (let i = 0; i < cnt; i++) {
+        const dx = -wM * 0.5 + t + cellW * (i + 0.5);
+        addPart(THREE, grp, `${baseName}_LowerDrawer_${i + 1}`, cellW - 0.006, drwH - 0.008, dM * 0.88, dx, drwZoneY0 + drwH * 0.5, dM * 0.04, bodyMat, { preserveMat: false, sopRole: 'drawer' });
+        addPart(THREE, grp, `${baseName}_LowerPull_${i + 1}`, Math.min(0.14, cellW * 0.38), 0.012, 0.016, dx, drwZoneY0 + drwH * 0.78, dM * 0.5 + 0.004, metalMat, { sopRole: 'handle' });
+      }
+    }
+
+    // Center recessed Bogu display frame
+    const boguY0 = y0 + toeH + lowerH + t;
+    const boguH = Math.max(0.6, hM - toeH - lowerH - t * 2);
+    const boguW = Math.min(wM * 0.62, Math.max(0.55, wM - 0.28));
+    addPart(THREE, grp, `${baseName}_BoguShowBack`, boguW, boguH, 0.016, 0, boguY0 + boguH * 0.5, -dM * 0.5 + 0.028, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguStile_L`, 0.024, boguH * 0.88, dM * 0.8, -boguW * 0.34, boguY0 + boguH * 0.5, 0, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguStile_R`, 0.024, boguH * 0.88, dM * 0.8, boguW * 0.34, boguY0 + boguH * 0.5, 0, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguRail_Top`, boguW * 0.68, 0.022, dM * 0.8, 0, boguY0 + boguH * 0.92, 0, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguRail_MidTop`, boguW * 0.68, 0.022, dM * 0.8, 0, boguY0 + boguH * 0.76, 0, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguRail_MidBot`, boguW * 0.68, 0.022, dM * 0.8, 0, boguY0 + boguH * 0.2, 0, walnutMat);
+    addPart(THREE, grp, `${baseName}_BoguRail_Bot`, boguW * 0.68, 0.022, dM * 0.8, 0, boguY0 + boguH * 0.08, 0, walnutMat);
+
+    // 2x4 vermilion/accent medicine-style apothecary drawers inside Bogu core
+    const apRows = boguH > 1.25 ? 4 : 3;
+    const apZoneY0 = boguY0 + boguH * 0.215;
+    const apZoneH = boguH * 0.53;
+    const apRowH = apZoneH / apRows;
+    const apColW = (boguW * 0.62) / 2;
+    for (let r = 0; r < apRows; r++) {
+      for (let c = 0; c < 2; c++) {
+        const ax = (c === 0 ? -0.5 : 0.5) * apColW;
+        const ay = apZoneY0 + apRowH * (r + 0.5);
+        addPart(THREE, grp, `${baseName}_BoguGridDrw_${r * 2 + c + 1}`, apColW - 0.006, apRowH - 0.006, dM * 0.72, ax, ay, 0.02, accentMat, { sopRole: 'drawer' });
+        addPart(THREE, grp, `${baseName}_BoguGridPull_${r * 2 + c + 1}`, 0.024, 0.024, 0.014, ax, ay, dM * 0.38, metalMat, { sopRole: 'handle' });
+      }
+    }
+
+    // Flanking side shelves + LED strips
+    const sideSpan = (wM - boguW) * 0.48;
+    if (sideSpan > 0.09) {
+      for (const sSign of [-1, 1]) {
+        const sx = sSign * (boguW * 0.5 + sideSpan * 0.5);
+        addPart(THREE, grp, `${baseName}_BoguDiv_${sSign < 0 ? 'L' : 'R'}`, t, boguH, dM * 0.86, sSign * boguW * 0.5, boguY0 + boguH * 0.5, 0, bodyMat, { preserveMat: false });
+        addPart(THREE, grp, `${baseName}_SideShelf1_${sSign < 0 ? 'L' : 'R'}`, sideSpan, 0.018, dM * 0.78, sx, boguY0 + boguH * 0.35, 0, walnutMat);
+        addPart(THREE, grp, `${baseName}_SideShelf2_${sSign < 0 ? 'L' : 'R'}`, sideSpan, 0.018, dM * 0.78, sx, boguY0 + boguH * 0.68, 0, walnutMat);
+        if (parsed.hasLed) {
+          addPart(THREE, grp, `${baseName}_BoguLED_${sSign < 0 ? 'L' : 'R'}`, 0.014, boguH * 0.84, 0.016, sx + sSign * (sideSpan * 0.38), boguY0 + boguH * 0.5, -dM * 0.4, ledMat, { sopRole: 'led' });
+        }
+      }
+    }
+
+    if (parsed.glassMode !== 'none') {
+      const doorW = (boguW * 0.5) - 0.004;
+      addPart(THREE, grp, `${baseName}_GlassDoor_L`, doorW, boguH - 0.01, 0.008, -boguW * 0.25, boguY0 + boguH * 0.5, dM * 0.49, glassMat, { sopRole: 'door' });
+      addPart(THREE, grp, `${baseName}_GlassDoor_R`, doorW, boguH - 0.01, 0.008, boguW * 0.25, boguY0 + boguH * 0.5, dM * 0.49, glassMat, { sopRole: 'door' });
+      addPart(THREE, grp, `${baseName}_GlassPull_L`, 0.01, 0.16, 0.016, -0.018, boguY0 + boguH * 0.44, dM * 0.51, metalMat, { sopRole: 'handle' });
+      addPart(THREE, grp, `${baseName}_GlassPull_R`, 0.01, 0.16, 0.016, 0.018, boguY0 + boguH * 0.44, dM * 0.51, metalMat, { sopRole: 'handle' });
+    }
+  } else if (arch === 'tatami_tea') {
+    const platH = Math.min(0.42, hM * 0.32);
+    addPart(THREE, grp, `${baseName}_TatamiBase`, wM, platH - 0.04, dM, 0, y0 + (platH - 0.04) * 0.5, 0, frameMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_TatamiMat`, wM - 0.06, 0.04, dM - 0.06, 0, y0 + platH - 0.02, 0, accentMat);
+    const tblW = Math.min(0.86, wM * 0.46), tblD = Math.min(0.54, dM * 0.42), tblH = 0.28;
+    const tblY0 = y0 + platH;
+    addPart(THREE, grp, `${baseName}_TeaTable_Top`, tblW, 0.032, tblD, 0, tblY0 + tblH - 0.016, 0, primaryMat);
+    addPart(THREE, grp, `${baseName}_TeaTable_LipL`, 0.024, 0.018, tblD, -tblW * 0.5 + 0.012, tblY0 + tblH + 0.009, 0, primaryMat);
+    addPart(THREE, grp, `${baseName}_TeaTable_LipR`, 0.024, 0.018, tblD, tblW * 0.5 - 0.012, tblY0 + tblH + 0.009, 0, primaryMat);
+    for (const [lx, lz, nm] of [[-1, -1, 'FL'], [1, -1, 'FR'], [-1, 1, 'BL'], [1, 1, 'BR']]) {
+      addPart(THREE, grp, `${baseName}_TeaTable_Leg_${nm}`, 0.034, tblH - 0.03, 0.034, lx * (tblW * 0.42), tblY0 + (tblH - 0.03) * 0.5, lz * (tblD * 0.4), primaryMat);
+    }
+    for (const [cs, sName] of [[-1, 'L'], [1, 'R']]) {
+      const cxOff = cs * (tblW * 0.5 + Math.min(0.32, wM * 0.16));
+      addPart(THREE, grp, `${baseName}_TeaChair_${sName}_Seat`, 0.44, 0.05, 0.44, cxOff, tblY0 + 0.025, 0, primaryMat);
+      addPart(THREE, grp, `${baseName}_TeaChair_${sName}_Back`, 0.03, 0.38, 0.44, cxOff + cs * 0.2, tblY0 + 0.22, 0, primaryMat);
+      addPart(THREE, grp, `${baseName}_TeaChair_${sName}_ArmN`, 0.36, 0.026, 0.03, cxOff + cs * 0.02, tblY0 + 0.23, -0.2, primaryMat);
+      addPart(THREE, grp, `${baseName}_TeaChair_${sName}_ArmS`, 0.36, 0.026, 0.03, cxOff + cs * 0.02, tblY0 + 0.23, 0.2, primaryMat);
+    }
+  } else if (arch === 'arch_niche') {
+    const baseCabH = Math.min(0.65, hM * 0.28);
+    addPart(THREE, grp, `${baseName}_ArchBaseCab`, wM, baseCabH, dM, 0, y0 + baseCabH * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_ArchPillar_L`, wM * 0.14, hM - baseCabH, dM, -wM * 0.43, y0 + baseCabH + (hM - baseCabH) * 0.5, 0, frameMat);
+    addPart(THREE, grp, `${baseName}_ArchPillar_R`, wM * 0.14, hM - baseCabH, dM, wM * 0.43, y0 + baseCabH + (hM - baseCabH) * 0.5, 0, frameMat);
+    addPart(THREE, grp, `${baseName}_ArchBack`, wM * 0.72, hM - baseCabH, t, 0, y0 + baseCabH + (hM - baseCabH) * 0.5, -dM * 0.5 + t * 0.5, accentMat);
+    addPart(THREE, grp, `${baseName}_ArchCrown_L`, wM * 0.26, 0.16, dM * 0.9, -wM * 0.23, y0 + hM - 0.11, 0, frameMat);
+    addPart(THREE, grp, `${baseName}_ArchCrown_R`, wM * 0.26, 0.16, dM * 0.9, wM * 0.23, y0 + hM - 0.11, 0, frameMat);
+    addPart(THREE, grp, `${baseName}_ArchCrown_Top`, wM * 0.42, 0.08, dM * 0.9, 0, y0 + hM - 0.04, 0, frameMat);
+    for (let i = 1; i <= parsed.shelves; i++) {
+      const sy = y0 + baseCabH + ((hM - baseCabH - 0.22) * i) / (parsed.shelves + 1);
+      addPart(THREE, grp, `${baseName}_ArchShelf_${i}`, wM * 0.7, 0.022, dM * 0.85, 0, sy, 0, primaryMat);
+    }
+    if (parsed.hasLed) {
+      addPart(THREE, grp, `${baseName}_ArchLED`, wM * 0.66, 0.018, 0.018, 0, y0 + hM - 0.14, -dM * 0.35, ledMat, { sopRole: 'led' });
+    }
+  } else if (arch === 'slat_wall') {
+    const slatBackD = Math.min(0.06, dM * 0.22);
+    addPart(THREE, grp, `${baseName}_WallBack`, wM, hM, slatBackD, 0, y0 + hM * 0.5, -dM * 0.5 + slatBackD * 0.5, frameMat, { preserveMat: false });
+    const slatCount = Math.max(8, Math.min(24, Math.round(wM / 0.075)));
+    const slatStep = wM / slatCount;
+    for (let i = 0; i < slatCount; i++) {
+      const sx = -wM * 0.5 + slatStep * (i + 0.5);
+      addPart(THREE, grp, `${baseName}_FlutedSlat_${i + 1}`, slatStep * 0.48, hM - 0.04, 0.026, sx, y0 + hM * 0.5, -dM * 0.5 + slatBackD + 0.013, primaryMat);
+    }
+    if (dM > 0.22) {
+      addPart(THREE, grp, `${baseName}_ConsoleDeck`, wM * 0.88, 0.24, dM * 0.82, 0, y0 + 0.26, dM * 0.06, accentMat);
+    }
+    if (parsed.hasLed) {
+      addPart(THREE, grp, `${baseName}_WashLED`, wM * 0.92, 0.016, 0.016, 0, y0 + hM - 0.05, -dM * 0.5 + slatBackD + 0.03, ledMat, { sopRole: 'led' });
+    }
+  } else if (arch === 'sofa') {
+    const seatH = 0.42;
+    addPart(THREE, grp, `${baseName}_SofaBase`, wM, 0.18, dM, 0, y0 + 0.14, 0, accentMat);
+    addPart(THREE, grp, `${baseName}_SofaBack`, wM, hM * 0.65, 0.18, 0, y0 + seatH * 0.5 + hM * 0.32, -dM * 0.5 + 0.09, primaryMat);
+    const cushions = Math.max(2, Math.round(wM / 0.72));
+    const cw = (wM - 0.24) / cushions;
+    for (let i = 0; i < cushions; i++) {
+      addPart(THREE, grp, `${baseName}_SofaCushion_${i + 1}`, cw - 0.015, 0.16, dM - 0.22, -wM * 0.5 + 0.12 + cw * (i + 0.5), y0 + seatH - 0.08, 0.07, primaryMat);
+    }
+    addPart(THREE, grp, `${baseName}_SofaArm_L`, 0.12, seatH + 0.2, dM, -wM * 0.5 + 0.06, y0 + (seatH + 0.2) * 0.5, 0, primaryMat);
+    addPart(THREE, grp, `${baseName}_SofaArm_R`, 0.12, seatH + 0.2, dM, wM * 0.5 - 0.06, y0 + (seatH + 0.2) * 0.5, 0, primaryMat);
+  } else if (arch === 'table') {
+    addPart(THREE, grp, `${baseName}_TableTop`, wM, 0.04, dM, 0, y0 + hM - 0.02, 0, primaryMat);
+    addPart(THREE, grp, `${baseName}_TableApron`, wM * 0.86, 0.045, dM * 0.78, 0, y0 + hM - 0.062, 0, accentMat);
+    for (const [lx, lz, nm] of [[-1, -1, 'FL'], [1, -1, 'FR'], [-1, 1, 'BL'], [1, 1, 'BR']]) {
+      addPart(THREE, grp, `${baseName}_TableLeg_${nm}`, 0.045, hM - 0.04, 0.045, lx * (wM * 0.42), y0 + (hM - 0.04) * 0.5, lz * (dM * 0.38), primaryMat);
+    }
+  } else {
+    // Unified glass_cabinet / open_shelf / hidden_door / cabinet
+    const toeH = 0.06;
+    const drwH = parsed.drawers > 0 ? Math.min(0.46, hM * 0.24) : 0;
+    addPart(THREE, grp, `${baseName}_ToeKick`, wM - 0.02, toeH, dM - 0.04, 0, y0 + toeH * 0.5, 0, metalMat, { sopRole: 'toekick' });
+    addPart(THREE, grp, `${baseName}_Back`, wM, hM - toeH, t, 0, y0 + toeH + (hM - toeH) * 0.5, -dM * 0.5 + t * 0.5, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Side_L`, t, hM - toeH, dM, -wM * 0.5 + t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Side_R`, t, hM - toeH, dM, wM * 0.5 - t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Top`, wM, t, dM, 0, y0 + hM - t * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Bottom`, wM, t, dM, 0, y0 + toeH + t * 0.5, 0, primaryMat, { preserveMat: false });
+
+    const upperY0 = y0 + toeH + drwH + t;
+    const upperH = Math.max(0.4, hM - toeH - drwH - t * 2);
+    for (let s = 1; s <= parsed.shelves; s++) {
+      const sy = upperY0 + (upperH * s) / (parsed.shelves + 1);
+      addPart(THREE, grp, `${baseName}_Shelf_${s}`, wM - t * 2, 0.018, dM - t * 1.5, 0, sy, 0, primaryMat, { preserveMat: false });
+    }
+    if (drwH > 0 && parsed.drawers > 0) {
+      const cnt = Math.max(1, Math.min(6, parsed.drawers));
+      const dw = (wM - t * 2) / cnt;
+      for (let i = 0; i < cnt; i++) {
+        addPart(THREE, grp, `${baseName}_Drawer_${i + 1}`, dw - 0.006, drwH - 0.01, dM * 0.9, -wM * 0.5 + t + dw * (i + 0.5), y0 + toeH + t + drwH * 0.5, 0.01, accentMat, { sopRole: 'drawer' });
+      }
+    }
+    const cols = Math.max(1, Math.min(4, Math.round(wM / 0.52)));
+    const doorW = (wM - 0.012) / cols;
+    if (arch === 'glass_cabinet' || parsed.glassMode !== 'none') {
+      for (let i = 0; i < cols; i++) {
+        addPart(THREE, grp, `${baseName}_GlassDoor_${i + 1}`, doorW - 0.004, upperH, 0.01, -wM * 0.5 + 0.006 + doorW * (i + 0.5), upperY0 + upperH * 0.5, dM * 0.5, glassMat, { sopRole: 'door' });
+      }
+    } else if (arch !== 'open_shelf') {
+      for (let i = 0; i < cols; i++) {
+        const dx = -wM * 0.5 + 0.006 + doorW * (i + 0.5);
+        addPart(THREE, grp, `${baseName}_Door_${i + 1}`, doorW - 0.004, upperH, 0.018, dx, upperY0 + upperH * 0.5, dM * 0.5, primaryMat, { preserveMat: false, sopRole: 'door' });
+        if (arch !== 'hidden_door') {
+          addPart(THREE, grp, `${baseName}_Handle_${i + 1}`, 0.012, 0.22, 0.018, dx + (i % 2 === 0 ? doorW * 0.35 : -doorW * 0.35), upperY0 + upperH * 0.45, dM * 0.5 + 0.016, metalMat, { sopRole: 'handle' });
+        }
+      }
+    }
+    if (parsed.hasLed) {
+      addPart(THREE, grp, `${baseName}_CabinetLED`, wM - t * 3, 0.012, 0.014, 0, upperY0 + upperH - 0.012, dM * 0.35, ledMat, { sopRole: 'led' });
+    }
+  }
+
+  grp.position.set(cx, 0, cz);
+  grp.updateWorldMatrix(true, true);
+  return grp;
+}
