@@ -823,9 +823,9 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/></svg>
                   <span>代码</span>
                 </button>
-                <button type="button" class="vis-tile" data-eng="forma" title="Forma Rust WASM 实体">
+                <button type="button" class="vis-tile" data-eng="forma" title="Sculta Rust WASM 离线 B-rep 引擎 (wrong-nebula/sculta)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="12" r="5"/><rect x="10" y="7" width="9" height="10" rx="1"/></svg>
-                  <span>参数</span>
+                  <span>Sculta</span>
                 </button>
                 <button type="button" class="vis-tile" data-eng="video" title="视频/照片扫模">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
@@ -860,15 +860,17 @@
               </div>
               <div class="engine-pane" data-eng-pane="forma">
                 <div style="display:flex;gap:4px;align-items:center;">
-                  <select class="sel-input" id="studio-forma-kind" style="width:68px;padding:3px 4px;font-size:10.5px;">
+                  <select class="sel-input" id="studio-forma-kind" style="width:74px;padding:3px 4px;font-size:10.5px;">
                     <option value="cabinet">柜体</option>
+                    <option value="bogu">博古架</option>
+                    <option value="table">禅茶桌</option>
                     <option value="wall">墙体</option>
                     <option value="door">门洞</option>
                     <option value="stair">楼梯</option>
                   </select>
-                  <button type="button" class="btn-brass" id="studio-forma-build" style="flex:1;padding:4px 7px;font-size:10.5px;">WASM 生成</button>
+                  <button type="button" class="btn-brass" id="studio-forma-build" style="flex:1;padding:4px 7px;font-size:10.5px;">Sculta 离线生成</button>
                 </div>
-                <textarea id="studio-forma-dsl" rows="2" class="text-input" placeholder="box(1200,450,2400) | bevel(2)" style="width:100%;font-family:var(--font-mono);font-size:9.5px;resize:none;"></textarea>
+                <textarea id="studio-forma-dsl" rows="2" class="text-input" placeholder="Sculta DSL: box(1.2,0.45,2.4) | bevel(&quot;vertical&quot;,0.004)" style="width:100%;font-family:var(--font-mono);font-size:9.5px;resize:none;"></textarea>
               </div>
               <div class="engine-pane" data-eng-pane="video">
                 <div class="img-bar">
@@ -1009,23 +1011,23 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt153';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt153';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt153';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt153';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt153';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt153';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt153';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt153';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt153';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt153';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt153';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt153';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt153';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt153';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt153';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt154';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt154';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt154';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt154';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt154';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt154';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt154';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt154';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt154';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt154';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt154';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt154';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt154';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt154';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt154';
 
-    const BUILD_TAG = '20261206_opt153';
+    const BUILD_TAG = '20261206_opt154';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1222,6 +1224,19 @@
     let applianceInitialized = false;
 
     const loader = new GLTFLoader();
+    let scultaRuntimePromise = null;
+    async function getSculta() {
+      if (!scultaRuntimePromise) {
+        scultaRuntimePromise = (async () => {
+          const mod = await import(`./vendor/sculta/edge.mjs?v=${BUILD_TAG}`);
+          const wasmUrl = new URL(`./vendor/sculta/sculta.wasm?v=${BUILD_TAG}`, window.location.href).href;
+          const wasm = await mod.loadSculta(wasmUrl);
+          return { engineName: 'Sculta', exportMesh: mod.exportMesh, drawSvg: mod.drawSvg, wasm };
+        })();
+      }
+      return scultaRuntimePromise;
+    }
+
     let formaRuntimePromise = null;
     async function getForma() {
       if (!formaRuntimePromise) {
@@ -1229,10 +1244,18 @@
           const mod = await import(`./vendor/forma/edge.mjs?v=${BUILD_TAG}`);
           const wasmUrl = new URL(`./vendor/forma/forma.wasm?v=${BUILD_TAG}`, window.location.href).href;
           const wasm = await mod.loadForma(wasmUrl);
-          return { exportMesh: mod.exportMesh, drawSvg: mod.drawSvg, wasm };
+          return { engineName: 'Forma', exportMesh: mod.exportMesh, drawSvg: mod.drawSvg, wasm };
         })();
       }
       return formaRuntimePromise;
+    }
+
+    async function getBrepEngine() {
+      try {
+        return await getSculta();
+      } catch {
+        return await getForma();
+      }
     }
 
     function showToast(msg, actionHref = 'index.html', actionLabel = '查看主场景 →') {
@@ -2479,7 +2502,7 @@
           clearTimeout(timer);
           if (resp.ok) {
             const bridge = await resp.json();
-            if (bridge.mode === 'modly-gpu' && bridge.glb_base64) {
+            if ((bridge.mode === 'modly-gpu' || bridge.mode === 'sculta-offline') && bridge.glb_base64) {
               const bin = atob(bridge.glb_base64);
               const bytes = new Uint8Array(bin.length);
               for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -2507,12 +2530,14 @@
               );
               (state.targetMesh?.parent || scene).add(obj);
               state.replacementMesh = obj;
+              state.activeEngine = bridge.mode === 'sculta-offline' ? 'Sculta离线' : 'Modly';
               document.getElementById('btn-img-restore').style.display = '';
               applyContextDimming();
               recalcPricing();
               runLiveSopAudit();
               focusCameraOnObject(obj);
-              showToast(`Modly 本地生成 3D 网格完成 (${bridge.mirage?.latency_ms || 0}ms)`);
+              commitStudioHistory(state.activeEngine);
+              showToast(`${bridge.mode === 'sculta-offline' ? 'Sculta Rust 离线' : 'Modly 本地'}生成 3D 网格完成 (${bridge.mirage?.latency_ms || 0}ms)`);
               return;
             }
             if (bridge.mirage?.raw) {
@@ -3405,15 +3430,15 @@
     }
 
     async function runFormaBuild({ kind = 'cabinet', customPipe = '' } = {}) {
-      const dsl = buildFormaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
+      const dsl = buildScultaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
       const anchor = state.targetOrig || { center: new THREE.Vector3(0, (state.dims.h || 2400) / 2000, 0), minY: 0 };
       try {
-        const { exportMesh, wasm } = await getForma();
+        const { engineName, exportMesh, wasm } = await getBrepEngine();
         const glbBytes = await exportMesh(dsl, 'glb', { wasm, scene: true });
         const buf = glbBytes instanceof ArrayBuffer ? glbBytes : glbBytes.buffer;
         const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej));
         const obj = gltf.scene;
-        obj.name = `Forma_${kind}_${Date.now()}`;
+        obj.name = `${engineName}_${kind}_${Date.now()}`;
         obj.traverse((ch) => {
           if (ch.isMesh) ch.userData.preserveMat = false;
         });
@@ -3421,12 +3446,12 @@
         const b = new THREE.Box3().setFromObject(obj);
         const c = b.getCenter(new THREE.Vector3());
         obj.position.set(anchor.center.x - c.x, anchor.minY - b.min.y, anchor.center.z - c.z);
-        bindReplacementGroup(obj, `Forma(${kind})`);
-        showToast(`Forma B-rep 实体已生成 (${kind})`);
+        bindReplacementGroup(obj, `${engineName}(${kind})`);
+        showToast(`${engineName} Rust WASM 离线建模完成 (${kind})`);
         return true;
       } catch {
-        buildModularReplacement(true, kind === 'door' || kind === 'wall' ? 'cabinet' : kind);
-        state.activeEngine = `Forma(${kind})`;
+        buildModularReplacement(true, (kind === 'door' || kind === 'wall' || kind === 'bogu') ? 'cabinet' : kind);
+        state.activeEngine = `Sculta(${kind})`;
         return false;
       }
     }
@@ -3434,13 +3459,13 @@
     async function exportRealStepEntity(handoffTool = null) {
       const kind = document.getElementById('studio-forma-kind')?.value || document.getElementById('st-kind')?.value || 'cabinet';
       const customPipe = document.getElementById('studio-forma-dsl')?.value || '';
-      const dsl = buildFormaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
-      const rawKey = state.targetMesh?.name || `Forma_${kind}`;
+      const dsl = buildScultaDsl({ kind, wMm: state.dims.w, dMm: state.dims.d, hMm: state.dims.h, customPipe });
+      const rawKey = state.targetMesh?.name || `Sculta_${kind}`;
       const safeName = rawKey.replace(/[^a-zA-Z0-9_-]+/g, '_');
       const filename = `${state.floor}_${safeName}.step`;
       let stepStr = '';
       try {
-        const { exportMesh, wasm } = await getForma();
+        const { exportMesh, wasm } = await getBrepEngine();
         const res = await exportMesh(dsl, 'step', { wasm, scene: true });
         stepStr = typeof res === 'string' ? res : new TextDecoder().decode(res);
       } catch {

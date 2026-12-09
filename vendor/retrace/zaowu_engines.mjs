@@ -367,6 +367,25 @@ export function buildFormaDsl({ kind = 'cabinet', wMm = 1200, dMm = 450, hMm = 2
   const dM = Math.max(0.06, dMm / 1000);
   const hM = Math.max(0.1, hMm / 1000);
 
+  if (kind === 'bogu') {
+    const post = 0.042;
+    const iw = Math.max(0.20, wM * 0.52);
+    const offset = Math.max(0.06, wM * 0.5 - post * 0.5);
+    return `postL = box(${post.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0, at=(-${offset.toFixed(3)},0,0)) | mat("walnut", color=(0.36,0.25,0.20), roughness=0.52)\n`
+      + `postR = box(${post.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0, at=(${offset.toFixed(3)},0,0)) | mat("walnut", color=(0.36,0.25,0.20), roughness=0.52)\n`
+      + `topRail = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, 0.04, z0=${(hM - 0.04).toFixed(3)}) | mat("walnut", color=(0.36,0.25,0.20), roughness=0.52)\n`
+      + `botRail = box(${Math.max(0.12, wM - 0.08).toFixed(3)}, ${Math.max(0.05, dM - 0.03).toFixed(3)}, 0.036, z0=${(hM * 0.14).toFixed(3)}) | mat("walnut", color=(0.36,0.25,0.20), roughness=0.52)\n`
+      + `coreDrw = box(${iw.toFixed(3)}, ${(dM * 0.85).toFixed(3)}, ${(hM * 0.42).toFixed(3)}, z0=${(hM * 0.28).toFixed(3)}) | bevel("vertical", 0.003) | mat("lacquer", color=(0.55,0.16,0.14), roughness=0.44)`;
+  }
+  if (kind === 'table') {
+    const legH = Math.max(0.12, hM - 0.078).toFixed(3);
+    const lx = (wM * 0.34).toFixed(3);
+    const ld = Math.max(0.06, dM * 0.72).toFixed(3);
+    return `top = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, 0.042, z0=${Math.max(0.08, hM - 0.042).toFixed(3)}) | bevel("vertical", 0.004) | mat("oak", color=(0.57,0.44,0.30), roughness=0.50)\n`
+      + `apron = box(${(wM * 0.86).toFixed(3)}, ${Math.max(0.05, dM * 0.82).toFixed(3)}, 0.036, z0=${Math.max(0.05, hM - 0.078).toFixed(3)}) | mat("dark", color=(0.24,0.18,0.14), roughness=0.52)\n`
+      + `legL = box(0.055, ${ld}, ${legH}, z0=0, at=(-${lx},0,0)) | mat("dark", color=(0.24,0.18,0.14))\n`
+      + `legR = box(0.055, ${ld}, ${legH}, z0=0, at=(${lx},0,0)) | mat("dark", color=(0.24,0.18,0.14))`;
+  }
   if (kind === 'wall') {
     return `wall = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0) | mat("plaster", color=(0.91,0.89,0.85), roughness=0.85)\n`
       + `skirt = box(${wM.toFixed(3)}, ${(dM + 0.012).toFixed(3)}, 0.08, z0=0) | mat("trim", color=(0.24,0.20,0.17), roughness=0.45)`;
@@ -401,6 +420,8 @@ export function buildFormaDsl({ kind = 'cabinet', wMm = 1200, dMm = 450, hMm = 2
     + `doorL = box(${doorW}, 0.02, ${Math.max(0.06, hM - 0.08).toFixed(3)}, z0=0.06, at=(-${doorX},${doorY},0)) | bevel("all", 0.002) | mat("trim", color=(0.90,0.88,0.84), roughness=0.42)\n`
     + `doorR = box(${doorW}, 0.02, ${Math.max(0.06, hM - 0.08).toFixed(3)}, z0=0.06, at=(${doorX},${doorY},0)) | bevel("all", 0.002) | mat("trim", color=(0.90,0.88,0.84), roughness=0.42)`;
 }
+
+export const buildScultaDsl = buildFormaDsl;
 
 export function buildFallbackStep(name = 'ArchiSpace_Part', wMm = 1200, dMm = 450, hMm = 2400) {
   const safe = String(name).replace(/[^A-Za-z0-9_]/g, '_') || 'ArchiSpace_Part';
