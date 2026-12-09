@@ -444,14 +444,10 @@
         <div class="top-menu-wrap">
           <button type="button" class="btn-ghost" id="btn-studio-export">导出 ▾</button>
           <div class="top-pop" id="pop-studio-export">
-            <button type="button" class="top-pop-item" id="exp-dxf-item">导出 R12 DXF 图纸</button>
-            <button type="button" class="top-pop-item" id="exp-step-item">导出 STEP 参数实体</button>
-            <button type="button" class="top-pop-item" id="exp-svg-item">导出 SVG 工程三视图</button>
             <button type="button" class="top-pop-item" id="exp-glb-item">导出 GLB 3D 模型</button>
             <button type="button" class="top-pop-item" id="exp-obj-item">导出 OBJ 网格模型</button>
             <button type="button" class="top-pop-item" id="exp-csv-item">导出面积算量 CSV</button>
             <button type="button" class="top-pop-item" id="btn-export-patch">导出回写同步包 JSON</button>
-            <a class="top-pop-item" href="cad_files/2F_NorthBed_OpenCabinet_CAD.dxf" download>下载 次卧开放柜 DXF</a>
           </div>
         </div>
         <button type="button" class="btn-brass" id="btn-apply-main">应用回主场景</button>
@@ -506,7 +502,6 @@
           <button type="button" class="vp-tab" data-view="cad">CAD</button>
           <span class="vp-sep"></span>
           <button type="button" class="vp-tab" id="btn-teardown-toggle">拆解</button>
-          <button type="button" class="vp-tab" id="btn-export-obj-dxf">导出 DXF</button>
         </div>
 
         <div class="vp-top-right" id="bar-plan-views" style="display:none;">
@@ -689,7 +684,6 @@
                     <option value="stair">楼梯</option>
                   </select>
                   <button type="button" class="btn-brass" id="studio-forma-build" style="flex:1;padding:4px 8px;font-size:11px;">WASM 生成</button>
-                  <button type="button" class="btn-ghost" id="studio-forma-step" style="padding:4px 8px;font-size:11px;">导出 STEP</button>
                 </div>
                 <textarea id="studio-forma-dsl" rows="2" class="text-input" placeholder="Forma B-rep 表达式（留空按尺寸生成）" style="width:100%;font-family:var(--font-mono);font-size:10px;resize:none;"></textarea>
               </div>
@@ -758,7 +752,7 @@
           <button type="button" class="vp-tab" id="plan-redo-btn" disabled>重做</button>
           <button type="button" class="vp-tab" id="plan-reset-btn">复原</button>
           <span class="vp-sep"></span>
-          <button type="button" class="vp-tab" id="plan-dxf-btn">导出 DXF</button>
+          <button type="button" class="vp-tab" id="plan-dxf-btn">导出平面 DXF</button>
         </div>
 
         <button type="button" id="rail-plan-btn">参数 ▾</button>
@@ -798,7 +792,6 @@
               </select>
             </label>
             <button type="button" class="btn-brass" id="insp-plan-rebuild" style="width:100%;">重建 3D 结构</button>
-            <button type="button" class="btn-ghost" id="insp-plan-dxf" style="width:100%;">导出平面 DXF</button>
             <button type="button" class="btn-ghost" id="insp-plan-clear" style="width:100%;">清空新增墙体</button>
           </div>
         </div>
@@ -817,20 +810,19 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt147';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt147';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt147';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt147';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt147';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt147';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt147';
-    import { ARCH_STYLE_CATALOG, renderGenerativeArchSvg } from './vendor/retrace/generative_arch_svg.mjs?v=20261206_opt147';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt147';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt147';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt147';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt148';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt148';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt148';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt148';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt148';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt148';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt148';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt148';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt148';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt148';
 
-    const BUILD_TAG = '20261206_opt147';
-    const GLB_VERSION = '20261206_opt147';
+    const BUILD_TAG = '20261206_opt148';
+    const GLB_VERSION = '20261206_opt148';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
@@ -1393,31 +1385,38 @@
 
     function renderCadViewsSvg() {
       const box = document.getElementById('stage-cad');
-      const { w, d, h } = state.dims;
       const name = humanizeMeshName(state.targetMesh?.name, state.floor);
+      if (!['ortho', 'framed', 'cutlist'].includes(state.cadPlateMode)) {
+        state.cadPlateMode = 'ortho';
+      }
 
       const barHtml = `
         <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">真实四视图 CAD</button>
-          ${ARCH_STYLE_CATALOG.map(s => `<button type="button" class="z-chip ${state.cadPlateMode === s.id ? 'active' : ''}" data-cad-plate="${s.id}">装裱·${s.name}</button>`).join('')}
-          <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出 CAD SVG</button>
+          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">工程四视图</button>
+          <button type="button" class="z-chip ${state.cadPlateMode === 'framed' ? 'active' : ''}" data-cad-plate="framed">复古装裱图</button>
+          <button type="button" class="z-chip ${state.cadPlateMode === 'cutlist' ? 'active' : ''}" data-cad-plate="cutlist">拆件下料图</button>
+          <span style="width:1px;height:16px;background:rgba(255,255,255,0.12);margin:0 4px;"></span>
+          <button type="button" class="btn-ghost" id="btn-cad-export-dxf" style="padding:4px 10px;font-size:11px;">导出 DXF</button>
+          <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出 SVG</button>
+          <button type="button" class="btn-ghost" id="btn-cad-export-step" style="padding:4px 10px;font-size:11px;">导出 STEP</button>
         </div>
       `;
 
+      const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
+      const meta = {
+        floor: state.floor,
+        objectName: name,
+        subtitle: `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
+        humanizePart: (n) => humanizeMeshName(n, state.floor),
+      };
+
       let plateSvg = '';
-      if (state.cadPlateMode === 'ortho') {
-        const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
-        plateSvg = renderOrthoFourViewSvg(proj, {
-          floor: state.floor,
-          objectName: name,
-          subtitle: `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
-        });
+      if (state.cadPlateMode === 'framed') {
+        plateSvg = renderFramedComponentSvg(proj, meta);
+      } else if (state.cadPlateMode === 'cutlist') {
+        plateSvg = renderCutlistComponentSvg(proj, meta);
       } else {
-        plateSvg = renderGenerativeArchSvg(state.cadPlateMode, {
-          floor: state.floor,
-          objectName: name,
-          dimsMm: [w, d, h],
-        });
+        plateSvg = renderOrthoFourViewSvg(proj, meta);
       }
 
       box.innerHTML = barHtml + plateSvg;
@@ -1427,16 +1426,28 @@
           renderCadViewsSvg();
         };
       });
+      box.querySelector('#btn-cad-export-dxf')?.addEventListener('click', () => exportFocusedObjectDxf(null));
+      box.querySelector('#btn-cad-export-step')?.addEventListener('click', () => exportRealStepEntity(null));
       box.querySelector('#btn-export-framed-svg')?.addEventListener('click', () => {
         const svgEl = box.querySelector('svg');
         if (!svgEl) return;
-        downloadText(`${state.floor}_${state.cadPlateMode}_Plate.svg`, svgEl.outerHTML);
-        showToast('CAD SVG 图板已导出');
+        const safeName = (state.targetMesh?.name || 'object').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        downloadText(`${state.floor}_${safeName}_${state.cadPlateMode}.svg`, svgEl.outerHTML);
+        showToast('CAD SVG 图纸已导出');
       });
     }
 
     function downloadText(filename, content) {
-      const blob = new Blob([content], { type: 'application/dxf' });
+      const ext = String(filename || '').split('.').pop().toLowerCase();
+      const mimeMap = {
+        svg: 'image/svg+xml;charset=utf-8',
+        dxf: 'application/dxf',
+        step: 'application/step',
+        stp: 'application/step',
+        json: 'application/json;charset=utf-8',
+        csv: 'text/csv;charset=utf-8',
+      };
+      const blob = new Blob([content], { type: mimeMap[ext] || 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
@@ -2170,7 +2181,6 @@
         applyContextDimming();
       };
     });
-    document.getElementById('btn-export-obj-dxf').onclick = exportFocusedObjectDxf;
     document.getElementById('btn-toggle-context').onclick = (e) => {
       state.showRoomContext = !state.showRoomContext;
       e.currentTarget.classList.toggle('active', state.showRoomContext);
@@ -2237,7 +2247,6 @@
     };
     document.getElementById('insp-plan-rebuild').onclick = rebuildPlan3D;
     document.getElementById('plan-dxf-btn').onclick = exportPlanDxf;
-    document.getElementById('insp-plan-dxf').onclick = exportPlanDxf;
     document.getElementById('insp-plan-clear').onclick = () => planEditor.resetAll();
 
     window.addEventListener('keydown', (e) => {
@@ -2484,7 +2493,6 @@
         const customPipe = document.getElementById('studio-forma-dsl')?.value || '';
         runFormaBuild({ kind, customPipe });
       });
-      document.getElementById('studio-forma-step')?.addEventListener('click', () => exportRealStepEntity(null));
 
       document.getElementById('video-scan-upload')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
@@ -2580,19 +2588,6 @@
       e.target.value = '';
     });
 
-    document.getElementById('exp-dxf-item')?.addEventListener('click', () => {
-      if (state.mode === 'plan') exportPlanDxf();
-      else exportFocusedObjectDxf();
-    });
-    document.getElementById('exp-step-item')?.addEventListener('click', () => exportRealStepEntity(null));
-    document.getElementById('exp-svg-item')?.addEventListener('click', () => {
-      renderCadViewsSvg();
-      const svgEl = document.querySelector('#stage-cad svg');
-      if (svgEl) {
-        downloadText(`${state.floor}_CAD_Views.svg`, svgEl.outerHTML);
-        showToast('SVG 三视图已导出');
-      }
-    });
     document.getElementById('exp-glb-item')?.addEventListener('click', () => {
       const exp = new GLTFExporter();
       const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh || state.floorRoot);
