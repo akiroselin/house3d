@@ -133,6 +133,8 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
 
   if (!cmd) {
     return {
+      intent: 'unknown',
+      action: null,
       isRestore: false,
       style: STYLE_PRESETS.xinzs,
       archetype: 'bogu',
@@ -142,12 +144,60 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
       glassMode: 'frameless',
       hasLed: true,
       colorOverride: null,
-      summary: '新中式禅意博古柜',
+      summary: '请输入改动指令',
     };
   }
 
-  if (/(还原|恢复|变回|取消改造|撤回)/.test(cmd)) {
-    return { isRestore: true, summary: '已还原区域原始 3D 构件' };
+  if (/(还原|恢复|变回|取消改造|撤回|复原)/.test(cmd) && !/(显示|装回)/.test(cmd)) {
+    return { intent: 'restore', action: 'restore', isRestore: true, summary: '已还原区域原始 3D 构件' };
+  }
+
+  const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
+  const hasExplicitStyle = /(新中式|宋式|宋代|青瓷|雅宋|侘寂|奶油|微水泥|洞石|法式|轻奢|日式|原木|japandi|工业|暗黑|黑钢|中古|复古|樱桃木|现代极简)/i.test(cmd);
+  const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组)/.test(cmd);
+  const hasHideVerb = /(去掉|删除|删掉|隐藏|移除|拆掉|拆了|拿掉|不要|取消)/.test(cmd);
+  const hasShowVerb = /(显示|装回|恢复显示|加回)/.test(cmd);
+  const mentionsSubPart = /(玻璃门|柜门|翻门|门板|门|抽屉|拉手|把手|玻璃|层板|隔板|背板|茶壶|茶杯|摆件|桌子|茶桌|椅子|禅椅|灯带)/.test(cmd);
+
+  const wRaw = parseDimToken(cmd, [/宽\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
+  const dRaw = parseDimToken(cmd, [/深\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
+  const hRaw = parseDimToken(cmd, [/高\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /H\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
+  const w = wRaw ?? baseW;
+  const d = dRaw ?? baseD;
+  const h = hRaw ?? baseH;
+
+  let colorOverride = null;
+  if (/(朱砂|红漆|中国红)/.test(cmd)) colorOverride = '#94211E';
+  else if (/(胡桃|深木)/.test(cmd)) colorOverride = '#5C4033';
+  else if (/(白橡|原木)/.test(cmd)) colorOverride = '#C9A878';
+  else if (/(奶油白|哑光白|纯白)/.test(cmd)) colorOverride = '#E8DFD1';
+  else if (/(曜石黑|黑色|哑光黑|炭黑)/.test(cmd)) colorOverride = '#252932';
+  else if (/(青瓷|玉石|鼠尾草)/.test(cmd)) colorOverride = '#6E8274';
+  else if (/(黄铜|香槟金)/.test(cmd)) colorOverride = '#C8A96E';
+
+  const hasGlassStyle = /(长虹|磨砂|油砂|无框玻璃|清玻|透明玻璃|玻璃)/.test(cmd);
+
+  // Classify incremental sub-part / resize edits BEFORE full replacement rebuild
+  if (!hasExplicitArchetype) {
+    if (hasHideVerb && mentionsSubPart) {
+      return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
+    }
+    if (hasShowVerb && mentionsSubPart) {
+      return { intent: 'subpart_edit', action: 'show', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
+    }
+    if (mentionsSubPart && (colorOverride || hasGlassStyle || hasExplicitStyle)) {
+      return { intent: 'subpart_edit', action: 'material', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
+    }
+    if ((wRaw !== null || dRaw !== null || hRaw !== null) && !hasExplicitStyle) {
+      return { intent: 'subpart_edit', action: 'resize', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: `调整尺寸至 ${w}×${d}×${h} mm` };
+    }
+  } else if (hasHideVerb && !hasRebuildVerb && !hasExplicitStyle) {
+    // e.g. "去掉里面的博古格" without style/rebuild intent -> hide matching sub-parts instead of destroying real model
+    return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
+  }
+
+  if (!hasExplicitArchetype && !hasExplicitStyle && !hasRebuildVerb) {
+    return { intent: 'unknown', action: null, isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
   }
 
   let style = STYLE_PRESETS.minimal;
@@ -170,10 +220,6 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   else if (/(沙发|卡座)/.test(cmd)) archetype = 'sofa';
   else if (/(餐桌|书桌|茶几|桌子)/.test(cmd)) archetype = 'table';
   else if (/(床|床头)/.test(cmd)) archetype = 'bed';
-
-  const w = parseDimToken(cmd, [/宽\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseW);
-  const d = parseDimToken(cmd, [/深\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseD);
-  const h = parseDimToken(cmd, [/高\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /H\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], baseH);
 
   let drawers = archetype === 'bogu' ? 4 : 3;
   const dm = cmd.match(/(\d+|[一二两三四五六七八九十])\s*[格个排层]?\s*抽屉/);
@@ -198,16 +244,9 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
 
   const hasLed = !/(不要灯|无灯|关灯)/.test(cmd) && (/(灯带|暖光|氛围灯|洗墙|灯槽)/.test(cmd) || archetype === 'bogu' || archetype === 'arch_niche' || archetype === 'slat_wall');
 
-  let colorOverride = null;
-  if (/(朱砂|红漆|中国红)/.test(cmd)) colorOverride = '#94211E';
-  else if (/(胡桃|深木)/.test(cmd)) colorOverride = '#5C4033';
-  else if (/(白橡|原木)/.test(cmd)) colorOverride = '#C9A878';
-  else if (/(奶油白|哑光白|纯白)/.test(cmd)) colorOverride = '#E8DFD1';
-  else if (/(曜石黑|黑色|哑光黑|炭黑)/.test(cmd)) colorOverride = '#252932';
-  else if (/(青瓷|玉石|鼠尾草)/.test(cmd)) colorOverride = '#6E8274';
-  else if (/(黄铜|香槟金)/.test(cmd)) colorOverride = '#C8A96E';
-
   return {
+    intent: 'rebuild_region',
+    action: 'rebuild',
     isRestore: false,
     style,
     archetype,
@@ -218,6 +257,161 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     hasLed,
     colorOverride,
     summary: `${style.name} · ${archetype} (${w}×${d}×${h}mm)`,
+  };
+}
+
+/**
+ * Incrementally edit real existing 3D sub-meshes (hide/show/material) without replacing the assembly with a placeholder box.
+ */
+export function applyIncrementalMeshCommand(THREE, cmdText, rawMeshes = [], camera = null) {
+  const cmd = String(cmdText || '').trim();
+  const parsed = parseNaturalDesignCommand(cmd);
+  const allMeshes = [];
+  for (const root of (rawMeshes || [])) {
+    if (!root) continue;
+    root.updateWorldMatrix?.(true, true);
+    if (root.traverse) root.traverse((ch) => { if (ch.isMesh && ch.geometry) allMeshes.push(ch); });
+    else if (root.isMesh) allMeshes.push(root);
+  }
+  if (!allMeshes.length) {
+    return { changed: false, count: 0, matchedNames: [], summary: '请先选中或框选要编辑的 3D 构件' };
+  }
+
+  // Filter pool by action visibility
+  const action = parsed.action || (/(显示|装回)/.test(cmd) ? 'show' : (/(去掉|删除|删掉|隐藏|移除|拆)/.test(cmd) ? 'hide' : 'material'));
+  const pool = allMeshes.filter((m) => action === 'show' ? Boolean(m.userData?._nlHidden) : !m.userData?._nlHidden);
+  if (!pool.length) {
+    return { changed: false, count: 0, matchedNames: [], summary: action === 'show' ? '没有可恢复显示的隐藏子件' : '当前选中区域无可见子件' };
+  }
+
+  // Camera-relative right direction so "左边 / 右边" always matches what the user sees on screen
+  const rightVec = new THREE.Vector3(1, 0, 0);
+  if (camera && camera.quaternion) rightVec.applyQuaternion(camera.quaternion);
+  rightVec.y = 0;
+  if (rightVec.lengthSq() < 1e-4) rightVec.set(1, 0, 0);
+  else rightVec.normalize();
+
+  const infos = pool.map((m) => {
+    const b = new THREE.Box3().setFromObject(m);
+    const c = b.isEmpty() ? new THREE.Vector3() : b.getCenter(new THREE.Vector3());
+    return { mesh: m, name: String(m.name || ''), center: c, uRaw: c.dot(rightVec), yRaw: c.y };
+  });
+  let minU = Infinity, maxU = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const it of infos) {
+    minU = Math.min(minU, it.uRaw); maxU = Math.max(maxU, it.uRaw);
+    minY = Math.min(minY, it.yRaw); maxY = Math.max(maxY, it.yRaw);
+  }
+  const spanU = Math.max(0.05, maxU - minU);
+  const spanY = Math.max(0.05, maxY - minY);
+  infos.forEach((it) => {
+    it.u = (it.uRaw - minU) / spanU;
+    it.v = (it.yRaw - minY) / spanY;
+  });
+
+  // 1. Sub-part category matching
+  let candidates = infos;
+  if (/玻璃门/.test(cmd)) {
+    candidates = infos.filter((it) => /(glass.*door|door.*glass|glass)/i.test(it.name));
+  } else if (/翻门|下翻/.test(cmd)) {
+    candidates = infos.filter((it) => /flap/i.test(it.name));
+  } else if (/柜门|门板|门/.test(cmd)) {
+    const nonGlassDoors = infos.filter((it) => /(door|leaf|flap)/i.test(it.name) && !/glass/i.test(it.name));
+    const allDoors = infos.filter((it) => /(door|leaf|flap|glassdoor)/i.test(it.name));
+    // If user mentions left/right singular door and solid side doors exist, prefer those unless they said glass
+    candidates = (/(左|右)/.test(cmd) && nonGlassDoors.length >= 2) ? nonGlassDoors : allDoors;
+  } else if (/抽屉/.test(cmd)) {
+    candidates = infos.filter((it) => /(drw|drawer)/i.test(it.name));
+  } else if (/拉手|把手|扣手/.test(cmd)) {
+    candidates = infos.filter((it) => /(pull|handle)/i.test(it.name));
+  } else if (/玻璃/.test(cmd)) {
+    candidates = infos.filter((it) => /glass/i.test(it.name));
+  } else if (/博古/.test(cmd)) {
+    candidates = infos.filter((it) => /bogu/i.test(it.name));
+  } else if (/层板|隔板/.test(cmd)) {
+    candidates = infos.filter((it) => /shelf/i.test(it.name));
+  } else if (/背板/.test(cmd)) {
+    candidates = infos.filter((it) => /back/i.test(it.name));
+  } else if (/茶壶|茶杯|摆件|石头/.test(cmd)) {
+    candidates = infos.filter((it) => /(teapot|teacup|stone)/i.test(it.name));
+  } else if (/桌子|茶桌|茶台/.test(cmd)) {
+    candidates = infos.filter((it) => /table/i.test(it.name));
+  } else if (/椅子|禅椅/.test(cmd)) {
+    candidates = infos.filter((it) => /chair/i.test(it.name));
+  }
+
+  if (!candidates.length) {
+    return { changed: false, count: 0, matchedNames: [], summary: `当前选中组件内未找到与「${cmd}」对应的子网格` };
+  }
+
+  // 2. Spatial side filtering
+  let selected = candidates;
+  const wantAll = /(所有|全部|两边|都)/.test(cmd);
+  if (!wantAll && candidates.length > 1) {
+    if (/(左边|左侧|最左|左面|左扇|左)/.test(cmd)) {
+      const sorted = [...candidates].sort((a, b) => a.u - b.u);
+      const leftHalf = sorted.filter((it) => it.u <= 0.45);
+      selected = /(全|所有)/.test(cmd) && leftHalf.length ? leftHalf : [sorted[0]];
+    } else if (/(右边|右侧|最右|右面|右扇|右)/.test(cmd)) {
+      const sorted = [...candidates].sort((a, b) => b.u - a.u);
+      const rightHalf = sorted.filter((it) => it.u >= 0.55);
+      selected = /(全|所有)/.test(cmd) && rightHalf.length ? rightHalf : [sorted[0]];
+    } else if (/(中间|中部)/.test(cmd)) {
+      const mid = candidates.filter((it) => it.u >= 0.25 && it.u <= 0.75);
+      if (mid.length) selected = mid;
+    }
+    if (/(上面|上部|顶部|上层)/.test(cmd)) {
+      const top = selected.filter((it) => it.v >= 0.55);
+      if (top.length) selected = top;
+    } else if (/(下面|下部|底部|下层)/.test(cmd)) {
+      const bot = selected.filter((it) => it.v <= 0.45);
+      if (bot.length) selected = bot;
+    }
+  }
+
+  // If hiding/showing a door, also include its closely co-located handle/pull (< 250mm distance & similar U)
+  const finalMeshes = new Set(selected.map((it) => it.mesh));
+  if (/门/.test(cmd) && !/拉手/.test(cmd)) {
+    for (const s of selected) {
+      for (const it of infos) {
+        if (/(handle|pull)/i.test(it.name) && it.center.distanceTo(s.center) < 0.35 && Math.abs(it.u - s.u) < 0.22) {
+          finalMeshes.add(it.mesh);
+        }
+      }
+    }
+  }
+
+  const matchedNames = [];
+  for (const m of finalMeshes) {
+    if (!m.userData) m.userData = {};
+    if (action === 'hide') {
+      m.userData._nlHidden = true;
+      m.visible = false;
+    } else if (action === 'show') {
+      m.userData._nlHidden = false;
+      m.visible = true;
+    } else if (action === 'material') {
+      let mat;
+      if (/(长虹|磨砂|油砂)/.test(cmd)) {
+        mat = new THREE.MeshStandardMaterial({ color: 0xDAE7EE, roughness: 0.4, metalness: 0.06, transparent: true, opacity: 0.62, depthWrite: false });
+      } else if (/(清玻|无框玻璃|透明玻璃|玻璃)/.test(cmd)) {
+        mat = new THREE.MeshStandardMaterial({ color: 0xB8D8E8, roughness: 0.06, metalness: 0.08, transparent: true, opacity: 0.24, depthWrite: false });
+      } else {
+        const hex = parsed.colorOverride || (/(胡桃)/.test(cmd) ? '#5C4033' : '#C8A97E');
+        mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.48, metalness: /(金属|铜)/.test(cmd) ? 0.72 : 0.05 });
+      }
+      m.userData._nlMatOverride = mat;
+      m.material = mat;
+    }
+    matchedNames.push(m.name || 'Part');
+  }
+
+  const verbText = action === 'hide' ? '已隐藏/移除' : (action === 'show' ? '已恢复显示' : '已改材质');
+  return {
+    changed: matchedNames.length > 0,
+    action,
+    count: matchedNames.length,
+    matchedNames,
+    summary: `${verbText} ${matchedNames.length} 个实景子件（${matchedNames.slice(0, 2).join(', ')}${matchedNames.length > 2 ? '…' : ''}）`,
   };
 }
 

@@ -2234,6 +2234,9 @@
           <a class="ctx-btn" id="ctx-zaowu-link" href="studio.html?mode=zaowu" style="text-decoration:none;border-color:rgba(200,169,110,0.55);color:#E6CFA0;">
             <span>造物 ↗</span>
           </a>
+          <a class="ctx-btn" id="ctx-flow-link" href="studio.html?mode=flow" style="display:none;text-decoration:none;">
+            <span>整修流程 ↗</span>
+          </a>
           <button type="button" class="ctx-btn" id="ctx-more-toggle" aria-expanded="false">
             <span>详情 ▾</span>
           </button>
@@ -2404,11 +2407,11 @@
           </div>
           <div class="tier-price">¥0 <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 永久免费 · 免注册</span></div>
           <ul class="tier-list">
-            <li>4 层住宅 3D 全景交互，楼层/吊顶/墙壁/花园随心显隐</li>
+            <li>4 层住宅 3D 全景交互，支持免费导入 3D(.glb) 与 CAD(.dxf/.svg)</li>
             <li>9 站过门洞实景自动导览（3D Virtual Tour）</li>
             <li>全屋尺寸/层高/楼梯 AI 问答与 BFO 构件语义识别</li>
             <li>柜门原位开合、拖动透视、基础 90cm 门扇扫掠防碰撞</li>
-            <li>本地浏览器量尺（mm）与 3D 修改标注自动保存</li>
+            <li>每日免费导出 2 张 R12 DXF 图纸 · 3D 模型与批量导出需付费版</li>
           </ul>
           <button type="button" class="mini-btn" id="pricing-keep-free-btn" style="margin-top:auto;padding:8px 12px;font-size:12px;">继续免费使用初级版</button>
         </div>
@@ -2419,10 +2422,10 @@
           </div>
           <div class="tier-price">Pro <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">/ 设计工作室 · 定制工厂</span></div>
           <ul class="tier-list">
-            <li>包含初级版全部功能 + 多人 WebSocket 实时指针与视角跟随</li>
-            <li>客户/总监/供应商角色造价隔离、Base 版本审批流</li>
-            <li>Kept 全链路 7 阶段生产追踪看板与 CSV 一键导出</li>
-            <li>CADCraft (.dwg/.dxf)、Sawhorse (.skp)、Blender &amp; Pascal MCP</li>
+            <li>解锁导出 3D 模型（GLB / OBJ / USDZ）与完整彩模下载</li>
+            <li>R12 DXF 工程图纸导出额度提升至每日 10 张</li>
+            <li>多人 WebSocket 实时指针跟随、造价隔离与 Base 审批流</li>
+            <li>CADCraft (.dwg/.dxf)、SolidCraft (.step)、Blender &amp; Pascal MCP</li>
             <li>iPhone 现场实拍视频抽帧与 3D 空间锚点建模</li>
           </ul>
           <button type="button" class="send-btn" id="btn-toggle-pro-trial" style="margin-top:auto;padding:9px 12px;">免费体验专业版全部功能（演示解锁）</button>
@@ -2485,9 +2488,9 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt149';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt149';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt149';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt150';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt150';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt150';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2583,7 +2586,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt149';
+    const VIEWER_BUILD = '20261206_opt150';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3337,7 +3340,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt149';
+    const ASSET_VERSION = '20261206_opt150';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3812,7 +3815,26 @@
       document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${friendlyName} 等${selectedMeshes.size}件` : friendlyName;
       document.getElementById('ctx-obj-dims').textContent = dims;
       const zaowuLink = document.getElementById('ctx-zaowu-link');
-      if (zaowuLink) zaowuLink.href = `studio.html?mode=zaowu&floor=${encodeURIComponent(fk)}&mesh=${encodeURIComponent(name)}`;
+      const flowLink = document.getElementById('ctx-flow-link');
+      const encFk = encodeURIComponent(fk);
+      const encName = encodeURIComponent(name);
+      const isStructTarget = /wall|slab|floor|ceiling|beam|column|stair|partition|window|外墙|墙体|隔墙|楼板|吊顶|门洞|窗洞|楼梯/i.test(name);
+      const isMepTarget = /ac|hvac|aircon|erv|fresh|floorheat|purifier|water|pipe|plumb|fridge|oven|hood|washer|dryer|tv|elec|panel|socket|switch|light|lamp|led|router|wifi|smart|sensor|空调|新风|地暖|净水|冰箱|烤箱|洗衣|电视|电气|强电|弱电|智能|网络|灯|水电|暖通/i.test(name);
+      if (zaowuLink) {
+        if (isMepTarget) {
+          zaowuLink.href = `studio.html?mode=appliance&floor=${encFk}&mesh=${encName}`;
+          zaowuLink.querySelector('span').textContent = '电器剖解 ↗';
+          if (flowLink) { flowLink.href = `studio.html?mode=flow&floor=${encFk}`; flowLink.style.display = ''; }
+        } else if (isStructTarget) {
+          zaowuLink.href = `studio.html?mode=plan&floor=${encFk}&mesh=${encName}`;
+          zaowuLink.querySelector('span').textContent = '修改结构 ↗';
+          if (flowLink) { flowLink.href = `studio.html?mode=flow&floor=${encFk}`; flowLink.style.display = ''; }
+        } else {
+          zaowuLink.href = `studio.html?mode=zaowu&floor=${encFk}&mesh=${encName}`;
+          zaowuLink.querySelector('span').textContent = '造物 ↗';
+          if (flowLink) flowLink.style.display = 'none';
+        }
+      }
       placedActionIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = placedRoot ? '' : 'none';
@@ -10551,15 +10573,38 @@
     document.getElementById('zd-audit-btn')?.addEventListener('click', runLiveCarpenterAudit);
 
     document.getElementById('exp-dxf-btn')?.addEventListener('click', () => {
+      const q = consumeIndexDxfQuota();
+      if (!q.allowed) {
+        showToast(q.isPaid ? `付费版今日 DXF 导出已达上限 (${q.used}/${q.limit})` : `免费版每日限导 ${q.limit} 张 DXF，升级付费版享每日 10 张`);
+        if (!q.isPaid) openPricingModal();
+        applyPlanTierUI();
+        return;
+      }
       exportFloorDxf(document.getElementById('exp-floor-sel')?.value || '1F');
+      applyPlanTierUI();
     });
     document.getElementById('exp-usdz-btn')?.addEventListener('click', () => {
+      if (!isIndexPaidTier()) {
+        showToast('3D 模型 (USDZ/GLB/OBJ) 导出仅限付费专业版');
+        openPricingModal();
+        return;
+      }
       exportFloorUsdz(document.getElementById('exp-floor-sel')?.value || '1F');
     });
     document.getElementById('exp-glb-btn')?.addEventListener('click', () => {
+      if (!isIndexPaidTier()) {
+        showToast('GLB 3D 模型导出仅限付费专业版，免费版支持导入 3D/CAD 及每日 2 张 DXF');
+        openPricingModal();
+        return;
+      }
       downloadFloorGlb(document.getElementById('exp-floor-sel')?.value || '1F');
     });
     document.getElementById('exp-obj-btn')?.addEventListener('click', () => {
+      if (!isIndexPaidTier()) {
+        showToast('OBJ 3D 模型导出仅限付费专业版');
+        openPricingModal();
+        return;
+      }
       exportFloorObj(document.getElementById('exp-floor-sel')?.value || '1F');
     });
 
@@ -13846,9 +13891,33 @@
     document.getElementById('brief-switch-btn').addEventListener('click', (e) => openLoginModal(e.currentTarget));
 
     // Commercial Freemium Tier Management (Zero Registration Required for Free Tier)
+    const DXF_QUOTA_KEY_MAIN = 'house3d_dxf_quota_v1';
     let planTier = localStorage.getItem('house3d_plan_tier') || 'free';
+    function isIndexPaidTier() {
+      const t = String(planTier || 'free').toLowerCase();
+      return t === 'pro_trial' || t === 'pro' || t === 'paid';
+    }
+    function getIndexDxfQuota() {
+      const now = new Date();
+      const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const paid = isIndexPaidTier();
+      const limit = paid ? 10 : 2;
+      let used = 0;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DXF_QUOTA_KEY_MAIN) || 'null');
+        if (parsed && parsed.date === dateKey && Number.isFinite(Number(parsed.used))) used = Math.max(0, Math.floor(Number(parsed.used)));
+      } catch {}
+      return { isPaid: paid, dateKey, used, limit, remaining: Math.max(0, limit - used) };
+    }
+    function consumeIndexDxfQuota() {
+      const st = getIndexDxfQuota();
+      if (st.used >= st.limit) return { allowed: false, ...st };
+      const nextUsed = st.used + 1;
+      try { localStorage.setItem(DXF_QUOTA_KEY_MAIN, JSON.stringify({ date: st.dateKey, used: nextUsed })); } catch {}
+      return { allowed: true, ...st, used: nextUsed, remaining: Math.max(0, st.limit - nextUsed) };
+    }
     function applyPlanTierUI() {
-      const isPro = planTier === 'pro_trial';
+      const isPro = isIndexPaidTier();
       document.body.classList.toggle('pro-unlocked', isPro);
       const badge = document.getElementById('brief-plan-badge');
       const freePill = document.getElementById('tier-free-pill');
@@ -13863,6 +13932,15 @@
       if (toggleBtn) {
         toggleBtn.textContent = isPro ? '切换回免费初级版' : '免费体验专业版全部功能（演示解锁）';
       }
+      const dq = getIndexDxfQuota();
+      const dxfBtn = document.getElementById('exp-dxf-btn');
+      if (dxfBtn) dxfBtn.textContent = `导出 DXF (${dq.remaining}/${dq.limit})`;
+      const glbBtn = document.getElementById('exp-glb-btn');
+      if (glbBtn) glbBtn.textContent = isPro ? '导出 GLB' : '导出 GLB (付费版)';
+      const usdzBtn = document.getElementById('exp-usdz-btn');
+      if (usdzBtn) usdzBtn.textContent = isPro ? '导出 USDZ' : '导出 USDZ (付费版)';
+      const objBtn = document.getElementById('exp-obj-btn');
+      if (objBtn) objBtn.textContent = isPro ? '导出 OBJ' : '导出 OBJ (付费版)';
     }
     function openPricingModal() {
       document.getElementById('pricing-modal')?.classList.remove('hidden');
@@ -13888,6 +13966,7 @@
     });
     document.querySelectorAll('[data-open-pricing]').forEach((btn) => btn.addEventListener('click', openPricingModal));
     applyPlanTierUI();
+    if (window.location.hash === '#pricing') openPricingModal();
 
     try {
       const gs = JSON.parse(localStorage.getItem('house3d_guest_state') || 'null');

@@ -338,18 +338,44 @@
       background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.72) 0%, var(--orb-color, #C8A97E) 45%, #0D0F14 100%);
       border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
-    .swatch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; max-height: 158px; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
     .swatch-btn {
       display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px;
       border-radius: 8px; border: 1px solid var(--border-hairline);
       background: var(--bg-chip); font-size: 9.5px; color: var(--text-secondary); min-width: 0;
     }
+    .swatch-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
     .swatch-btn.active { border-color: var(--border-brass); color: var(--accent-hover); background: rgba(200, 169, 110, 0.13); }
     .swatch-dot {
       width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
       background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.68) 0%, var(--orb-color, #C8A97E) 46%, #090B0F 100%);
       border: 1px solid rgba(255,255,255,0.18); box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5);
     }
+    .mat-tab-pane { display: none; flex-direction: column; gap: 6px; }
+    .mat-tab-pane.active { display: flex; }
+    .mat-cat-row { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .mat-cat-row::-webkit-scrollbar { display: none; }
+    .mb-thermal-card {
+      padding: 6px 8px; border-radius: 8px; background: rgba(12, 14, 18, 0.78);
+      border: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 4px;
+    }
+    .mb-thermal-bar { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #60A5FA 0%, #E5E7EB 50%, #F59E0B 100%); position: relative; }
+    .mb-thermal-pin { position: absolute; top: -2.5px; width: 9px; height: 9px; border-radius: 50%; background: #FFF; border: 2px solid #C8A96E; transform: translateX(-50%); }
+    .mb-sw-list { display: flex; flex-direction: column; gap: 4px; max-height: 128px; overflow-y: auto; scrollbar-width: thin; }
+    .mb-sw-row {
+      display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 7px;
+      border: 1px solid var(--border-hairline); background: var(--bg-chip); color: var(--text-primary); font-size: 10px; text-align: left;
+    }
+    .mb-sw-row:hover { border-color: var(--border-brass); background: var(--bg-hover); }
+    .sand3d-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 238px; overflow-y: auto; scrollbar-width: thin; }
+    .sand3d-card {
+      padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border-hairline);
+      background: rgba(14, 17, 24, 0.85); color: var(--text-primary);
+      display: flex; flex-direction: column; gap: 3px; align-items: stretch; text-align: left;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .sand3d-card:hover { border-color: var(--border-brass); background: rgba(200, 169, 110, 0.08); }
+    .sand3d-card svg { width: 100%; height: 40px; display: block; border-radius: 5px; background: rgba(255,255,255,0.03); }
 
     /* Inline Popovers inside Rails */
     #pop-inner-params, #cost-breakdown-pop {
@@ -446,7 +472,7 @@
         <span class="brand-mark">造物工作室</span>
       </div>
 
-      <div class="seg-bar" role="tablist" aria-label="工作模式">
+      <div class="seg-bar" id="studio-mode-seg" role="tablist" aria-label="工作模式" style="display:none;">
         <button type="button" class="seg-btn active" id="mode-zaowu-btn">单品造物</button>
         <button type="button" class="seg-btn" id="mode-plan-btn">结构平面</button>
         <button type="button" class="seg-btn" id="mode-appliance-btn">电器剖解</button>
@@ -454,7 +480,7 @@
       </div>
 
       <div class="top-right">
-        <div class="floor-group" aria-label="楼层切换">
+        <div class="floor-group" aria-label="楼层切换" style="display:none;">
           <button type="button" class="floor-btn" data-floor="2F">2F</button>
           <button type="button" class="floor-btn active" data-floor="1F">1F</button>
           <button type="button" class="floor-btn" data-floor="B1">B1</button>
@@ -463,19 +489,15 @@
         <div class="top-menu-wrap">
           <button type="button" class="btn-ghost" id="btn-studio-import">导入 ▾</button>
           <div class="top-pop" id="pop-studio-import">
-            <label class="top-pop-item" style="cursor:pointer;">导入图纸/底图 (.dxf / .png)<input type="file" id="imp-plan-file" accept=".dxf,.svg,image/*" style="display:none;" /></label>
+            <label class="top-pop-item" style="cursor:pointer;">导入图纸/底图 (.dxf / .svg / .png)<input type="file" id="imp-plan-file" accept=".dxf,.svg,image/*" style="display:none;" /></label>
             <label class="top-pop-item" style="cursor:pointer;">导入 3D 模型 (.glb / .gltf)<input type="file" id="imp-glb-file" accept=".glb,.gltf" style="display:none;" /></label>
           </div>
         </div>
         <div class="top-menu-wrap">
-          <button type="button" class="btn-ghost" id="btn-kept-ledger">台账 <span id="kept-cnt-badge" style="color:var(--accent-hover);font-family:var(--font-mono);">0</span></button>
-          <div class="top-pop kept-pop" id="pop-kept-ledger"></div>
-        </div>
-        <div class="top-menu-wrap">
           <button type="button" class="btn-ghost" id="btn-studio-export">导出 ▾</button>
           <div class="top-pop" id="pop-studio-export">
-            <button type="button" class="top-pop-item" id="exp-glb-item">导出 GLB 3D 模型</button>
-            <button type="button" class="top-pop-item" id="exp-obj-item">导出 OBJ 网格模型</button>
+            <button type="button" class="top-pop-item" id="exp-glb-item">导出 GLB 3D 模型 (付费版)</button>
+            <button type="button" class="top-pop-item" id="exp-obj-item">导出 OBJ 网格模型 (付费版)</button>
             <button type="button" class="top-pop-item" id="exp-csv-item">导出面积算量 CSV</button>
             <button type="button" class="top-pop-item" id="btn-export-patch">导出回写同步包 JSON</button>
           </div>
@@ -706,16 +728,39 @@
 
           <!-- RIGHT RAIL: 3D 材质光感球 + 5 引擎视觉魔盒 -->
           <aside class="atelier-rail" id="rail-right" aria-label="材质与多引擎">
-            <section class="z-card" aria-label="材质光感">
+            <section class="z-card" aria-label="全屋材质与温度板">
               <div class="z-card-head">
-                <div style="display:flex;align-items:center;gap:7px;">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                   <span class="mat-hero-orb" id="mat-hero-orb" style="--orb-color:#C8A97E;"></span>
                   <span class="z-card-title">材质</span>
-                  <span class="z-card-sub" id="mat-hero-name">白橡木</span>
+                  <span class="z-card-sub" id="mat-hero-name" style="max-width:52px;">白橡木</span>
                 </div>
-                <input type="color" id="mat-color-picker" value="#C8A97E" title="自定义色值" style="width:24px;height:18px;border:none;background:none;cursor:pointer;" />
+                <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+                  <button type="button" class="z-chip active" data-mat-tab="whole" style="padding:2px 6px;font-size:9.5px;">全屋材</button>
+                  <button type="button" class="z-chip" data-mat-tab="mood" style="padding:2px 6px;font-size:9.5px;">温度板</button>
+                  <input type="color" id="mat-color-picker" value="#C8A97E" title="自定义色值" style="width:20px;height:16px;border:none;background:none;cursor:pointer;padding:0;" />
+                </div>
               </div>
-              <div class="swatch-grid" id="mat-swatches"></div>
+              <div class="mat-tab-pane active" data-mat-pane="whole">
+                <div class="mat-cat-row" id="mat-cat-pills">
+                  <button type="button" class="z-chip active" data-mat-cat="全部" style="padding:2px 6px;font-size:9.5px;">全部</button>
+                  <button type="button" class="z-chip" data-mat-cat="木作" style="padding:2px 6px;font-size:9.5px;">木作</button>
+                  <button type="button" class="z-chip" data-mat-cat="石材" style="padding:2px 6px;font-size:9.5px;">石材</button>
+                  <button type="button" class="z-chip" data-mat-cat="柜体" style="padding:2px 6px;font-size:9.5px;">柜体</button>
+                  <button type="button" class="z-chip" data-mat-cat="金属" style="padding:2px 6px;font-size:9.5px;">金属</button>
+                  <button type="button" class="z-chip" data-mat-cat="织物" style="padding:2px 6px;font-size:9.5px;">织物</button>
+                  <button type="button" class="z-chip" data-mat-cat="玻璃" style="padding:2px 6px;font-size:9.5px;">玻璃</button>
+                </div>
+                <div class="swatch-grid" id="mat-swatches"></div>
+              </div>
+              <div class="mat-tab-pane" data-mat-pane="mood">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <select class="sel-input" id="studio-mb-room" style="flex:1;min-width:0;padding:3px 5px;font-size:10px;"></select>
+                  <a id="studio-mb-open-full" href="materials.html" target="_blank" rel="noopener" class="z-chip" style="text-decoration:none;padding:3px 6px;font-size:9.5px;color:var(--accent-hover);">全板 ↗</a>
+                </div>
+                <div class="mb-thermal-card" id="studio-mb-thermal"></div>
+                <div class="mb-sw-list" id="studio-mb-swatches"></div>
+              </div>
               <div class="icon-tile-grid-4" id="sheen-pills">
                 <button type="button" class="vis-tile active" data-sheen="matte" data-r="0.72" data-m="0.02">
                   <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="rgba(200,169,110,0.22)" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -784,7 +829,7 @@
                 </div>
               </div>
               <div class="engine-pane" data-eng-pane="sand3d">
-                <div id="studio-sand3d-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;"></div>
+                <div id="studio-sand3d-grid" class="sand3d-card-grid"></div>
               </div>
               <div class="engine-pane" data-eng-pane="img2js">
                 <div style="display:flex;align-items:center;gap:5px;">
@@ -944,34 +989,27 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt149';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt149';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt149';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt149';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt149';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt149';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt149';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt149';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt149';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt149';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt149';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt149';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt150';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt150';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt150';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt150';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt150';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt150';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt150';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt150';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt150';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt150';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt150';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt150';
+    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt150';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt150';
 
-    const BUILD_TAG = '20261206_opt149';
-    const GLB_VERSION = '20261206_opt149';
+    const BUILD_TAG = '20261206_opt150';
+    const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
 
-    const SWATCHES = [
-      { name: '胡桃', hex: '#5C4033', rough: 0.56, metal: 0.04, rate: 1680 },
-      { name: '白橡', hex: '#C8A97E', rough: 0.62, metal: 0.02, rate: 1450 },
-      { name: '奶油', hex: '#EAE6DF', rough: 0.72, metal: 0.00, rate: 1180 },
-      { name: '烟灰', hex: '#4B5563', rough: 0.14, metal: 0.22, rate: 1920 },
-      { name: '岩板', hex: '#9A968E', rough: 0.86, metal: 0.02, rate: 1320 },
-      { name: '黄铜', hex: '#C8A96E', rough: 0.26, metal: 0.86, rate: 2450 },
-      { name: '青瓷', hex: '#6E8274', rough: 0.42, metal: 0.04, rate: 1760 },
-      { name: '朱砂', hex: '#94211E', rough: 0.36, metal: 0.06, rate: 1880 },
-    ];
+    const SWATCHES = HOUSE_MATERIALS;
 
     const ART_PRESETS = {
       song:       { hex: '#C2A882', rough: 0.68, metal: 0.02, warm: 3800, voidPct: 40 },
@@ -1001,6 +1039,10 @@
       requestedMesh: params.get('mesh') || '',
       viewMode: 'real',
       cadPlateMode: 'ortho',
+      cadZoomPct: 100,
+      matTab: 'whole',
+      matCat: '全部',
+      moodboardRoomId: '',
       activeEngine: 'L3分件',
       showRoomContext: true,
       clayMode: false,
@@ -1021,6 +1063,7 @@
       teardownProxyGroup: null,
       lastAudit: null,
       origMatMap: new WeakMap(),
+      initialSnapshots: new WeakMap(),
       targetOrig: null,
       dims: { w: 1200, d: 450, h: 2400 },
       mat: { hex: '#C8A97E', rough: 0.55, metal: 0.08, rate: 1450 },
@@ -1059,6 +1102,41 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.09;
+    controls.minDistance = 0.08;
+    controls.maxDistance = 45;
+    controls.screenSpacePanning = true;
+    controls.zoomSpeed = 1.25;
+
+    const navKeys = new Set();
+    const _navFwd = new THREE.Vector3();
+    const _navRight = new THREE.Vector3();
+    const _navDelta = new THREE.Vector3();
+    const NAV_CODES = new Set([
+      'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE',
+      'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      'ShiftLeft', 'ShiftRight',
+    ]);
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(document.activeElement)) return;
+      if (e.code === 'KeyF' && state.mode === 'zaowu' && state.viewMode !== 'cad') {
+        const tgt = state.replacementMesh || state.targetMesh;
+        if (tgt) { focusCameraOnObject(tgt); markDirty(8); }
+        return;
+      }
+      if (!NAV_CODES.has(e.code) || state.viewMode === 'cad') return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      navKeys.add(e.code);
+      markDirty(12);
+    });
+    window.addEventListener('keyup', (e) => {
+      navKeys.delete(e.code);
+    });
+    window.addEventListener('blur', () => { navKeys.clear(); });
 
     let dirtyFrames = 12;
     function markDirty(frames = 8) {
@@ -1115,12 +1193,30 @@
       return formaRuntimePromise;
     }
 
-    function showToast(msg) {
+    function showToast(msg, actionHref = 'index.html', actionLabel = '返回主场景查看 →') {
       const el = document.getElementById('studio-toast');
       document.getElementById('toast-msg').textContent = msg;
+      const lnk = el.querySelector('a');
+      if (lnk) {
+        lnk.href = actionHref;
+        lnk.textContent = actionLabel;
+      }
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 3600);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 4000);
+    }
+
+    function refreshExportQuotaLabels() {
+      const q = getDxfQuotaStatus();
+      const paid = isPaidUser();
+      const glbEl = document.getElementById('exp-glb-item');
+      const objEl = document.getElementById('exp-obj-item');
+      if (glbEl) glbEl.textContent = paid ? '导出 GLB 3D 模型' : '导出 GLB 3D 模型 (付费版)';
+      if (objEl) objEl.textContent = paid ? '导出 OBJ 网格模型' : '导出 OBJ 网格模型 (付费版)';
+      const planBtn = document.getElementById('plan-dxf-btn');
+      if (planBtn) planBtn.textContent = `导出平面 DXF (${q.remaining}/${q.limit})`;
+      const cadBtn = document.getElementById('btn-cad-export-dxf');
+      if (cadBtn) cadBtn.textContent = `导出 DXF (${q.remaining}/${q.limit})`;
     }
 
     function readStore() {
@@ -1147,6 +1243,17 @@
       return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(n || '');
     }
 
+    function getAssemblyKey(name) {
+      const clean = String(name || '').replace(/_Batch_M\d+$/i, '').replace(/Batch_M\d+$/i, '');
+      const parts = clean.split('_').filter(Boolean);
+      if (parts.length < 3) return clean;
+      const subSuffixRe = /^(Drawer|DrawerPull|Door|Handle|Pull|Flap|FlapDoor|FlapPull|HatchSeam|RimTrim|ToeKick|Base|Top|Plinth|Mat|Back|Side|Shelf|LED|Zen|BackCushion|Garment|Cab|Groove|Panel|InDrw|ShowBack|Soffit|Stile|Rail|Leg|Seat|Arm|ArmPost|ArmMid|ArmCap|Lip|Waist|Bogu|GlassDoor|GlassPull|Rod|Slant|Ring|Corner)$/i;
+      if (subSuffixRe.test(parts[2])) {
+        return parts.slice(0, 2).join('_');
+      }
+      return parts.slice(0, 3).join('_');
+    }
+
     function getOriginalSelectedSet() {
       const set = new Set();
       if (state.regionMeshes && state.regionMeshes.length) {
@@ -1155,16 +1262,15 @@
       }
       if (!state.targetMesh) return set;
       const nm = String(state.targetMesh.name || '');
-      const parts = nm.split('_');
-      if (parts.length >= 3 && state.floorRoot && !isStructuralName(nm)) {
-        const prefix = parts.slice(0, 3).join('_') + '_';
+      const key = getAssemblyKey(nm);
+      if (key && state.floorRoot && !isStructuralName(nm)) {
         const siblings = [];
         state.floorRoot.traverse((ch) => {
-          if (ch.isMesh && ch.name && ch.name.startsWith(prefix) && !isStructuralName(ch.name)) {
+          if (ch.isMesh && ch.name && !isStructuralName(ch.name) && getAssemblyKey(ch.name) === key) {
             siblings.push(ch);
           }
         });
-        if (siblings.length >= 2 && siblings.length <= 240) {
+        if (siblings.length >= 1 && siblings.length <= 240) {
           siblings.forEach((m) => set.add(m));
           return set;
         }
@@ -1176,7 +1282,7 @@
     function getActiveAssemblyMeshes() {
       if (state.replacementMesh) return [state.replacementMesh];
       const origSet = getOriginalSelectedSet();
-      return Array.from(origSet);
+      return Array.from(origSet).filter((m) => !m.userData?._nlHidden);
     }
 
     function clearWireOverlay() {
@@ -1234,8 +1340,20 @@
         if (!state.origMatMap.has(ch)) {
           state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
         }
+        if (!state.initialSnapshots.has(ch)) {
+          state.initialSnapshots.set(ch, {
+            pos: ch.position.clone(),
+            rot: ch.rotation.clone(),
+            scale: ch.scale.clone(),
+            visible: ch.visible,
+          });
+        }
         const isOrigTarget = origSet.has(ch);
         if (isOrigTarget && state.replacementMesh) {
+          ch.visible = false;
+          return;
+        }
+        if (ch.userData?._nlHidden) {
           ch.visible = false;
           return;
         }
@@ -1243,6 +1361,7 @@
         if (isTarget) {
           ch.visible = true;
           if (state.viewMode === 'lines') ch.material = lineFillMat;
+          else if (ch.userData?._nlMatOverride && !state.clayMode) ch.material = ch.userData._nlMatOverride;
           else if (!state.matUserEdited && !state.clayMode) ch.material = state.origMatMap.get(ch);
           else applyTargetMaterialToMesh(ch);
         } else {
@@ -1256,10 +1375,13 @@
       if (state.replacementMesh) {
         state.replacementMesh.traverse((ch) => {
           if (!ch.isMesh) return;
+          ch.visible = !ch.userData?._nlHidden;
+          if (!ch.visible) return;
           if (!state.origMatMap.has(ch)) {
             state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
           }
           if (state.viewMode === 'lines') ch.material = lineFillMat;
+          else if (ch.userData?._nlMatOverride && !state.clayMode) ch.material = ch.userData._nlMatOverride;
           else if (ch.userData.preserveMat) ch.material = state.origMatMap.get(ch);
           else applyTargetMaterialToMesh(ch);
         });
@@ -1437,21 +1559,110 @@
     }
 
     function applyDimsToTarget() {
-      const active = state.replacementMesh || state.targetMesh;
-      if (!active || !state.targetOrig) return;
       if (state.replacementMesh) {
         buildModularReplacement(false);
         return;
       }
+      if (!state.targetMesh || !state.targetOrig) return;
       const sx = state.dims.w / Math.max(1, state.targetOrig.w);
       const sy = state.dims.h / Math.max(1, state.targetOrig.h);
       const sz = state.dims.d / Math.max(1, state.targetOrig.d);
-      active.scale.set(state.targetOrig.scale.x * sx, state.targetOrig.scale.y * sy, state.targetOrig.scale.z * sz);
-      active.updateWorldMatrix(true, true);
+      const pivot = new THREE.Vector3(state.targetOrig.center.x, state.targetOrig.minY, state.targetOrig.center.z);
+      for (const m of getOriginalSelectedSet()) {
+        const snap = state.initialSnapshots.get(m);
+        if (!snap) continue;
+        m.scale.set(snap.scale.x * sx, snap.scale.y * sy, snap.scale.z * sz);
+        m.position.set(
+          pivot.x + (snap.pos.x - pivot.x) * sx,
+          pivot.y + (snap.pos.y - pivot.y) * sy,
+          pivot.z + (snap.pos.z - pivot.z) * sz
+        );
+        m.updateWorldMatrix(true, true);
+      }
       recalcPricing();
       if (state.viewMode === 'cad') renderCadViewsSvg();
       if (state.viewMode === 'lines') applyContextDimming();
       runLiveSopAudit();
+    }
+
+    function resetCurrentSelectionToInitial() {
+      if (state.teardownActive) {
+        state.teardownActive = false;
+        teardownCtrl.detach();
+        clearTeardownProxy();
+        document.getElementById('btn-teardown-toggle')?.classList.remove('active');
+        document.getElementById('teardown-bar')?.classList.remove('open');
+      }
+      if (state.replacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+        state.replacementMesh = null;
+      }
+      document.getElementById('btn-img-restore').style.display = 'none';
+      const nlR = document.getElementById('btn-nl-restore');
+      if (nlR) nlR.style.display = 'none';
+      state.matUserEdited = false;
+      state.clayMode = false;
+
+      const origSet = Array.from(getOriginalSelectedSet());
+      const box = new THREE.Box3();
+      for (const m of origSet) {
+        const snap = state.initialSnapshots.get(m);
+        if (snap) {
+          m.position.copy(snap.pos);
+          m.rotation.copy(snap.rot);
+          m.scale.copy(snap.scale);
+          m.visible = snap.visible !== false;
+        } else {
+          m.visible = true;
+        }
+        if (m.userData) {
+          delete m.userData._nlHidden;
+          delete m.userData._nlMatOverride;
+        }
+        if (state.origMatMap.has(m)) m.material = state.origMatMap.get(m);
+        m.updateWorldMatrix(true, true);
+        box.expandByObject(m);
+      }
+      if (!box.isEmpty() && state.targetMesh) {
+        const sz = box.getSize(new THREE.Vector3());
+        const ctr = box.getCenter(new THREE.Vector3());
+        const w = Math.max(50, Math.round(sz.x * 1000));
+        const d = Math.max(50, Math.round(sz.z * 1000));
+        const h = Math.max(50, Math.round(sz.y * 1000));
+        const snap = state.initialSnapshots.get(state.targetMesh);
+        state.targetOrig = {
+          w, d, h,
+          scale: snap ? snap.scale.clone() : state.targetMesh.scale.clone(),
+          center: ctr.clone(),
+          minY: box.min.y,
+        };
+        state.dims = { w, d, h };
+      }
+      if (state.targetMesh?.name) {
+        const store = readStore();
+        if (store.zaowu && store.zaowu[state.targetMesh.name]) {
+          delete store.zaowu[state.targetMesh.name];
+          writeStore(store);
+        }
+      }
+      if (state.targetMesh) {
+        const origMat = state.origMatMap.get(state.targetMesh);
+        const mat = Array.isArray(origMat) ? origMat[0] : origMat;
+        if (mat && mat.color) {
+          state.mat.hex = `#${mat.color.getHexString()}`;
+          state.mat.rough = typeof mat.roughness === 'number' ? +mat.roughness.toFixed(2) : 0.55;
+          state.mat.metal = typeof mat.metalness === 'number' ? +mat.metalness.toFixed(2) : 0.08;
+        }
+        document.getElementById('mat-color-picker').value = state.mat.hex;
+        document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', state.mat.hex);
+      }
+      syncDimInputs();
+      applyContextDimming();
+      recalcPricing();
+      if (state.viewMode === 'cad') renderCadViewsSvg();
+      runLiveSopAudit();
+      if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+      showToast('已完全还原至初始 3D 原貌');
     }
 
     function selectTargetMesh(mesh) {
@@ -1595,6 +1806,14 @@
         if (!state.origMatMap.has(ch)) {
           state.origMatMap.set(ch, Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone());
         }
+        if (!state.initialSnapshots.has(ch)) {
+          state.initialSnapshots.set(ch, {
+            pos: ch.position.clone(),
+            rot: ch.rotation.clone(),
+            scale: ch.scale.clone(),
+            visible: ch.visible,
+          });
+        }
         const b = new THREE.Box3().setFromObject(ch);
         const sz = b.getSize(new THREE.Vector3());
         if (ch.name && !isStructuralName(ch.name) && (sz.x * sz.y * sz.z) > 0.005) candidates.push(ch);
@@ -1627,6 +1846,7 @@
       }
       if (!chosen) chosen = state.editableMeshes[0] || allMeshes[0];
       if (chosen) selectTargetMesh(chosen);
+      if (typeof renderMoodboardPane === 'function') renderMoodboardPane(true);
     }
 
     function renderCadViewsSvg() {
@@ -1635,14 +1855,20 @@
       if (!['ortho', 'framed', 'cutlist'].includes(state.cadPlateMode)) {
         state.cadPlateMode = 'ortho';
       }
+      const dq = getDxfQuotaStatus();
+      const zoomPct = state.cadZoomPct || 100;
 
       const barHtml = `
-        <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">工程四视图</button>
-          <button type="button" class="z-chip ${state.cadPlateMode === 'framed' ? 'active' : ''}" data-cad-plate="framed">复古装裱图</button>
+        <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">施工深化图</button>
+          <button type="button" class="z-chip ${state.cadPlateMode === 'framed' ? 'active' : ''}" data-cad-plate="framed">档案装裱图</button>
           <button type="button" class="z-chip ${state.cadPlateMode === 'cutlist' ? 'active' : ''}" data-cad-plate="cutlist">拆件下料图</button>
-          <span style="width:1px;height:16px;background:rgba(255,255,255,0.12);margin:0 4px;"></span>
-          <button type="button" class="btn-ghost" id="btn-cad-export-dxf" style="padding:4px 10px;font-size:11px;">导出 DXF</button>
+          <span style="width:1px;height:16px;background:rgba(255,255,255,0.12);margin:0 3px;"></span>
+          <button type="button" class="z-chip ${zoomPct === 100 ? 'active' : ''}" data-cad-zoom="100">适应 100%</button>
+          <button type="button" class="z-chip ${zoomPct === 150 ? 'active' : ''}" data-cad-zoom="150">150%</button>
+          <button type="button" class="z-chip ${zoomPct === 220 ? 'active' : ''}" data-cad-zoom="220">220%</button>
+          <span style="width:1px;height:16px;background:rgba(255,255,255,0.12);margin:0 3px;"></span>
+          <button type="button" class="btn-ghost" id="btn-cad-export-dxf" style="padding:4px 10px;font-size:11px;">导出 DXF (${dq.remaining}/${dq.limit})</button>
           <button type="button" class="btn-ghost" id="btn-export-framed-svg" style="padding:4px 10px;font-size:11px;">导出 SVG</button>
           <button type="button" class="btn-ghost" id="btn-cad-export-step" style="padding:4px 10px;font-size:11px;">导出 STEP</button>
         </div>
@@ -1654,6 +1880,7 @@
         objectName: name,
         subtitle: `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
         humanizePart: (n) => humanizeMeshName(n, state.floor),
+        zoomPct,
       };
 
       let plateSvg = '';
@@ -1665,10 +1892,16 @@
         plateSvg = renderOrthoFourViewSvg(proj, meta);
       }
 
-      box.innerHTML = barHtml + plateSvg;
+      box.innerHTML = `${barHtml}<div style="width:100%;max-height:calc(100vh - 150px);overflow:auto;border-radius:10px;">${plateSvg}</div>`;
       box.querySelectorAll('[data-cad-plate]').forEach(btn => {
         btn.onclick = () => {
           state.cadPlateMode = btn.dataset.cadPlate;
+          renderCadViewsSvg();
+        };
+      });
+      box.querySelectorAll('[data-cad-zoom]').forEach(btn => {
+        btn.onclick = () => {
+          state.cadZoomPct = Number(btn.dataset.cadZoom) || 100;
           renderCadViewsSvg();
         };
       });
@@ -1700,6 +1933,15 @@
     }
 
     function exportFocusedObjectDxf(handoffTool = null) {
+      const quota = consumeDxfQuota();
+      if (!quota.allowed) {
+        const msg = quota.isPaid
+          ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
+          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
+        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
+        refreshExportQuotaLabels();
+        return null;
+      }
       const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
       const { w, d, h } = proj.dimsMm;
       const rawKey = state.targetMesh?.name || 'object';
@@ -1718,7 +1960,8 @@
         price: recalcPricing(),
       });
       if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
-      showToast(`R12 四视图 DXF 已导出 (${proj.front.length + proj.side.length + proj.plan.length} 条真实边线)`);
+      refreshExportQuotaLabels();
+      showToast(`R12 四视图 DXF 已导出 · 今日剩余 ${quota.remaining}/${quota.limit} 张`);
       return filename;
     }
 
@@ -1782,9 +2025,19 @@
     }
 
     function exportPlanDxf() {
+      const quota = consumeDxfQuota();
+      if (!quota.allowed) {
+        const msg = quota.isPaid
+          ? `付费版今日 DXF 导出已达上限 (${quota.used}/${quota.limit} 张)，明日自动重置`
+          : `免费版每日限导出 ${quota.limit} 张 DXF (今日已用 ${quota.used}/${quota.limit})，升级付费版享每日 10 张`;
+        showToast(msg, 'index.html#pricing', quota.isPaid ? '返回主场景查看 →' : '解锁每日 10 张 →');
+        refreshExportQuotaLabels();
+        return;
+      }
       const { lines, texts } = planEditor.getDxfEntities();
       downloadText(`${state.floor}_Plan_Edit_R12.dxf`, buildR12Dxf(lines, texts));
-      showToast(`${state.floor} 平面 DXF 已导出`);
+      refreshExportQuotaLabels();
+      showToast(`${state.floor} 平面 DXF 已导出 · 今日剩余 ${quota.remaining}/${quota.limit} 张`);
     }
 
     function analyzeImageFile(file) {
@@ -2162,6 +2415,14 @@
         document.getElementById('teardown-bar')?.classList.remove('open');
       }
       state.mode = m;
+      const segBar = document.getElementById('studio-mode-seg');
+      if (segBar) segBar.style.display = params.get('hub') === '1' ? 'inline-flex' : 'none';
+      const brandEl = document.querySelector('.brand-mark');
+      if (brandEl) {
+        const titles = { zaowu: '造物工作室', plan: '结构平面 · 修改', appliance: '电器剖解 · 整修', flow: '装修流程 · 整修' };
+        brandEl.textContent = titles[m] || '造物工作室';
+      }
+      refreshExportQuotaLabels();
       document.getElementById('mode-zaowu-btn').classList.toggle('active', m === 'zaowu');
       document.getElementById('mode-plan-btn').classList.toggle('active', m === 'plan');
       document.getElementById('mode-appliance-btn')?.classList.toggle('active', m === 'appliance');
@@ -2330,11 +2591,7 @@
         syncDimInputs(); applyDimsToTarget();
       };
     });
-    document.getElementById('btn-reset-dims').onclick = () => {
-      if (!state.targetOrig) return;
-      state.dims = { w: state.targetOrig.w, d: state.targetOrig.d, h: state.targetOrig.h };
-      syncDimInputs(); applyDimsToTarget();
-    };
+    document.getElementById('btn-reset-dims').onclick = resetCurrentSelectionToInitial;
     document.querySelectorAll('[data-dim-preset]').forEach(btn => {
       btn.onclick = () => {
         const p = btn.dataset.dimPreset;
@@ -2354,26 +2611,124 @@
       e.currentTarget.setAttribute('aria-expanded', String(open));
     });
 
-    // Card 2: 3D Tactile Sphere Swatches + Finish Sheen
-    const swatchGrid = document.getElementById('mat-swatches');
-    SWATCHES.forEach((sw, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'swatch-btn' + (idx === 1 ? ' active' : '');
-      btn.innerHTML = `<span class="swatch-dot" style="--orb-color:${sw.hex};"></span><span>${sw.name}</span>`;
-      btn.onclick = () => {
-        state.matUserEdited = true;
-        document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.mat = { hex: sw.hex, rough: sw.rough, metal: sw.metal, rate: sw.rate };
-        document.getElementById('mat-color-picker').value = sw.hex;
-        document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', sw.hex);
-        const hn = document.getElementById('mat-hero-name');
-        if (hn) hn.textContent = sw.name;
-        applyContextDimming(); recalcPricing();
-      };
-      swatchGrid.appendChild(btn);
+    // Card 2: Whole-House 28 Materials + 13 Room Moodboards (温度板) + Sheen
+    function applyMaterialPresetItem(sw) {
+      if (!sw) return;
+      state.matUserEdited = true;
+      state.mat = { hex: sw.hex, rough: sw.rough, metal: sw.metal, rate: sw.rate || 1580 };
+      document.getElementById('mat-color-picker').value = sw.hex;
+      document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', sw.hex);
+      const hn = document.getElementById('mat-hero-name');
+      if (hn) hn.textContent = sw.shortName || sw.name;
+      applyContextDimming();
+      recalcPricing();
+      markDirty(8);
+    }
+
+    function renderWholeHouseSwatches() {
+      const swatchGrid = document.getElementById('mat-swatches');
+      if (!swatchGrid) return;
+      const cat = state.matCat || '全部';
+      const list = cat === '全部'
+        ? SWATCHES
+        : SWATCHES.filter((m) => {
+            if (cat === '织物') return m.cat === '织物' || m.cat === '编织';
+            if (cat === '石材') return m.cat === '石材' || m.cat === '墙地';
+            if (cat === '柜体') return m.cat === '柜体' || m.cat === '饰面';
+            return m.cat === cat;
+          });
+      swatchGrid.innerHTML = '';
+      list.forEach((sw) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn' + (state.mat.hex.toLowerCase() === sw.hex.toLowerCase() ? ' active' : '');
+        btn.title = `${sw.name} (${sw.cat}) · ${sw.use || ''}`;
+        btn.innerHTML = `<span class="swatch-dot" style="--orb-color:${sw.hex};"></span><span>${sw.shortName || sw.name}</span>`;
+        btn.onclick = () => {
+          swatchGrid.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyMaterialPresetItem(sw);
+        };
+        swatchGrid.appendChild(btn);
+      });
+    }
+
+    function renderMoodboardPane(syncToFloor = false) {
+      const sel = document.getElementById('studio-mb-room');
+      const thermEl = document.getElementById('studio-mb-thermal');
+      const listEl = document.getElementById('studio-mb-swatches');
+      const fullLink = document.getElementById('studio-mb-open-full');
+      if (!sel || !thermEl || !listEl) return;
+
+      const boards = loadMergedMoodboards();
+      if (syncToFloor || !state.moodboardRoomId) {
+        const floorMatch = boards.find((b) => b.floor === state.floor);
+        if (floorMatch) state.moodboardRoomId = floorMatch.roomId;
+      }
+      if (!boards.some((b) => b.roomId === state.moodboardRoomId) && boards[0]) {
+        state.moodboardRoomId = boards[0].roomId;
+      }
+
+      const sortedBoards = [
+        ...boards.filter((b) => b.floor === state.floor),
+        ...boards.filter((b) => b.floor !== state.floor),
+      ];
+      sel.innerHTML = sortedBoards.map((b) => `<option value="${b.roomId}" ${b.roomId === state.moodboardRoomId ? 'selected' : ''}>${b.floor ? b.floor + ' · ' : ''}${b.name}</option>`).join('');
+
+      const activeBoard = boards.find((b) => b.roomId === state.moodboardRoomId) || boards[0];
+      if (!activeBoard) return;
+      if (fullLink) fullLink.href = `materials.html?room=${encodeURIComponent(activeBoard.roomId)}`;
+
+      const t = computeMoodboardTemp(activeBoard, state.art.warm || 4000);
+      const pinPct = Math.max(6, Math.min(94, Math.round(t.warm * 10)));
+      thermEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;">
+          <span style="color:var(--accent-hover);font-family:var(--font-mono);">视觉 ${t.visLit} · 触感 ${t.touch}</span>
+          <span style="color:var(--text-secondary);">${t.tags.join(' / ')}</span>
+        </div>
+        <div class="mb-thermal-bar"><span class="mb-thermal-pin" style="left:${pinPct}%;"></span></div>
+      `;
+
+      listEl.innerHTML = activeBoard.swatches.map((s) => {
+        const m = findHouseMaterial(s.mat);
+        return `
+          <button type="button" class="mb-sw-row" data-mb-mat="${m.key}" title="${s.note || m.name}">
+            <span class="swatch-dot" style="width:18px;height:18px;--orb-color:${m.hex};"></span>
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.shortName} · ${s.slotLabel}</span>
+            <span style="font-family:var(--font-mono);color:var(--text-muted);flex-shrink:0;">${s.share}%</span>
+          </button>
+        `;
+      }).join('');
+      listEl.querySelectorAll('[data-mb-mat]').forEach((btn) => {
+        btn.onclick = () => {
+          const m = findHouseMaterial(btn.dataset.mbMat);
+          applyMaterialPresetItem(m);
+          showToast(`已应用温度板材质：${m.name}`);
+        };
+      });
+    }
+
+    document.getElementById('studio-mb-room')?.addEventListener('change', (e) => {
+      state.moodboardRoomId = e.target.value;
+      renderMoodboardPane(false);
     });
+    document.querySelectorAll('[data-mat-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        state.matTab = btn.dataset.matTab;
+        document.querySelectorAll('[data-mat-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-mat-pane]').forEach((p) => p.classList.toggle('active', p.dataset.matPane === state.matTab));
+        if (state.matTab === 'mood') renderMoodboardPane(false);
+      };
+    });
+    document.querySelectorAll('#mat-cat-pills [data-mat-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        state.matCat = btn.dataset.matCat;
+        document.querySelectorAll('#mat-cat-pills [data-mat-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderWholeHouseSwatches();
+      };
+    });
+    renderWholeHouseSwatches();
+    renderMoodboardPane(true);
     document.getElementById('mat-color-picker').oninput = (e) => {
       state.matUserEdited = true;
       state.mat.hex = e.target.value;
@@ -2457,14 +2812,7 @@
       });
     };
     document.getElementById('btn-img-rebuild').onclick = rebuildFromImage;
-    document.getElementById('btn-img-restore').onclick = () => {
-      if (state.replacementMesh && state.replacementMesh.parent) {
-        state.replacementMesh.parent.remove(state.replacementMesh); state.replacementMesh = null;
-      }
-      document.getElementById('btn-img-restore').style.display = 'none';
-      applyContextDimming();
-      runLiveSopAudit();
-    };
+    document.getElementById('btn-img-restore').onclick = resetCurrentSelectionToInitial;
 
     // Top Viewport Modes & Visual Form Tiles & Marquee Box Select
     document.querySelectorAll('#bar-zaowu [data-view]').forEach(btn => {
@@ -2566,13 +2914,18 @@
           const v = new THREE.Vector3();
           const picked = [];
           for (const m of state.editableMeshes) {
-            if (!m.geometry) continue;
+            if (!m.geometry || !m.visible || m.userData?._nlHidden) continue;
             m.updateWorldMatrix(true, true);
             const mb = new THREE.Box3().setFromObject(m);
             if (mb.isEmpty()) continue;
             const c = mb.getCenter(new THREE.Vector3());
-            const pts = [
-              c,
+            v.copy(c).project(camera);
+            const cIn = v.z <= 1 &&
+              (rect.left + (v.x * 0.5 + 0.5) * rect.width) >= x0 &&
+              (rect.left + (v.x * 0.5 + 0.5) * rect.width) <= x1 &&
+              (rect.top + (-v.y * 0.5 + 0.5) * rect.height) >= y0 &&
+              (rect.top + (-v.y * 0.5 + 0.5) * rect.height) <= y1;
+            const corners = [
               new THREE.Vector3(mb.min.x, mb.min.y, mb.min.z),
               new THREE.Vector3(mb.max.x, mb.min.y, mb.min.z),
               new THREE.Vector3(mb.min.x, mb.max.y, mb.min.z),
@@ -2582,15 +2935,19 @@
               new THREE.Vector3(mb.min.x, mb.max.y, mb.max.z),
               new THREE.Vector3(mb.max.x, mb.max.y, mb.max.z),
             ];
-            let inside = false;
-            for (const p of pts) {
+            let cornerHits = 0;
+            let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+            for (const p of corners) {
               v.copy(p).project(camera);
               if (v.z > 1) continue;
               const sx = rect.left + (v.x * 0.5 + 0.5) * rect.width;
               const sy = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
-              if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1) { inside = true; break; }
+              pMinX = Math.min(pMinX, sx); pMaxX = Math.max(pMaxX, sx);
+              pMinY = Math.min(pMinY, sy); pMaxY = Math.max(pMaxY, sy);
+              if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1) cornerHits += 1;
             }
-            if (inside) picked.push(m);
+            const fullyEnclosed = pMinX >= x0 && pMaxX <= x1 && pMinY >= y0 && pMaxY <= y1;
+            if (cIn || cornerHits >= 4 || fullyEnclosed) picked.push(m);
           }
           state.boxSelectMode = false;
           btnBoxSel?.classList.remove('active');
@@ -2861,19 +3218,39 @@
 
     function applyNaturalDesignCommand(cmdText) {
       const parsed = parseNaturalDesignCommand(cmdText, state.dims);
-      if (parsed.isRestore) {
-        if (state.replacementMesh && state.replacementMesh.parent) {
-          state.replacementMesh.parent.remove(state.replacementMesh);
-          state.replacementMesh = null;
+      if (parsed.intent === 'restore' || parsed.isRestore) {
+        resetCurrentSelectionToInitial();
+        return;
+      }
+
+      if (parsed.intent === 'subpart_edit') {
+        if (parsed.action === 'resize') {
+          state.dims = { ...parsed.dimsMm };
+          syncDimInputs();
+          applyDimsToTarget();
+          const nlR = document.getElementById('btn-nl-restore');
+          if (nlR) nlR.style.display = '';
+          showToast(parsed.summary);
+          return;
         }
-        document.getElementById('btn-img-restore').style.display = 'none';
-        const nlR = document.getElementById('btn-nl-restore');
-        if (nlR) nlR.style.display = 'none';
-        applyContextDimming();
-        if (state.viewMode === 'cad') renderCadViewsSvg();
-        runLiveSopAudit();
-        if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
-        showToast(parsed.summary);
+        const targets = state.replacementMesh ? [state.replacementMesh] : Array.from(getOriginalSelectedSet());
+        const res = applyIncrementalMeshCommand(THREE, cmdText, targets, camera);
+        if (res.changed) {
+          const nlR = document.getElementById('btn-nl-restore');
+          if (nlR) nlR.style.display = '';
+          applyContextDimming();
+          if (state.viewMode === 'cad') renderCadViewsSvg();
+          runLiveSopAudit();
+          if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+          if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
+          markDirty(8);
+        }
+        showToast(res.summary);
+        return;
+      }
+
+      if (parsed.intent === 'unknown') {
+        showToast('未识别具体改动，可试「去掉左边柜门」「把玻璃门改成磨砂」或「改成新中式博古架」');
         return;
       }
 
@@ -3033,9 +3410,13 @@
       const s3dBox = document.getElementById('studio-sand3d-grid');
       if (s3dBox && !s3dBox.children.length) {
         s3dBox.innerHTML = SAND3D_CATALOG.map((it) => `
-          <button type="button" class="z-chip" data-sand3d-pick="${it.id}" style="padding:5px 4px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;">
-            <span style="font-size:10.5px;color:var(--text-primary);">${it.name}</span>
-            <span style="font-size:9px;color:var(--text-muted);">${it.dims.join('×')}</span>
+          <button type="button" class="sand3d-card" data-sand3d-pick="${it.id}" title="${it.name} · ${it.dims.join('×')}mm">
+            ${it.thumbSvg || ''}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:3px;">
+              <span style="font-size:10px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</span>
+              <span style="font-size:8.5px;color:var(--accent-hover);">${it.cat}</span>
+            </div>
+            <span style="font-size:8.5px;color:var(--text-muted);font-family:var(--font-mono);">${it.dims.join('×')}</span>
           </button>
         `).join('');
         s3dBox.querySelectorAll('[data-sand3d-pick]').forEach((btn) => {
@@ -3044,12 +3425,12 @@
             const res = buildSand3dGroup(THREE, btn.dataset.sand3dPick, {
               center: anchor.center,
               minY: anchor.minY,
-              primaryHex: state.mat.hex,
+              primaryHex: state.matUserEdited ? state.mat.hex : undefined,
               rough: state.mat.rough,
               metal: state.mat.metal,
             });
             bindReplacementGroup(res.group, `Sand3D(${res.item.name})`, { dimsMm: res.dimsMm });
-            showToast(`Sand3D 已替换选中构件：${res.item.name}`);
+            showToast(`成品库已替换为：${res.item.name} (${res.dimsMm.w}×${res.dimsMm.d}×${res.dimsMm.h}mm)`);
           };
         });
       }
@@ -3140,7 +3521,6 @@
         pop.classList.toggle('open');
       });
     };
-    bindTopPop('btn-kept-ledger', 'pop-kept-ledger');
     bindTopPop('btn-studio-import', 'pop-studio-import');
     bindTopPop('btn-studio-export', 'pop-studio-export');
     document.addEventListener('click', () => {
@@ -3190,6 +3570,11 @@
     });
 
     document.getElementById('exp-glb-item')?.addEventListener('click', () => {
+      const gate = canExport3DModel();
+      if (!gate.allowed) {
+        showToast(gate.reason, 'index.html#pricing', '解锁付费版 →');
+        return;
+      }
       const exp = new GLTFExporter();
       const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh || state.floorRoot);
       if (!src) return;
@@ -3202,6 +3587,11 @@
       }, undefined, { binary: true });
     });
     document.getElementById('exp-obj-item')?.addEventListener('click', () => {
+      const gate = canExport3DModel();
+      if (!gate.allowed) {
+        showToast(gate.reason, 'index.html#pricing', '解锁付费版 →');
+        return;
+      }
       const src = state.mode === 'plan' ? state.planPreviewGroup : (state.replacementMesh || state.targetMesh);
       if (!src) return;
       const out = ['# ArchiSpace Studio OBJ Export'];
@@ -3306,7 +3696,25 @@
       const now = performance.now();
       const dt = (now - prevAnimTs) / 1000;
       prevAnimTs = now;
-      const continuous = state.mode === 'appliance' || state.mode === 'flow' || recorder.isRecording() || state.teardownActive;
+      if (navKeys.size > 0 && state.viewMode !== 'cad') {
+        const fast = navKeys.has('ShiftLeft') || navKeys.has('ShiftRight');
+        const step = Math.min(dt, 0.05) * (fast ? 4.2 : 1.85);
+        camera.getWorldDirection(_navFwd).normalize();
+        _navRight.crossVectors(_navFwd, camera.up).normalize();
+        _navDelta.set(0, 0, 0);
+        if (navKeys.has('KeyW') || navKeys.has('ArrowUp')) _navDelta.addScaledVector(_navFwd, step);
+        if (navKeys.has('KeyS') || navKeys.has('ArrowDown')) _navDelta.addScaledVector(_navFwd, -step);
+        if (navKeys.has('KeyD') || navKeys.has('ArrowRight')) _navDelta.addScaledVector(_navRight, step);
+        if (navKeys.has('KeyA') || navKeys.has('ArrowLeft')) _navDelta.addScaledVector(_navRight, -step);
+        if (navKeys.has('KeyE')) _navDelta.y += step * 0.85;
+        if (navKeys.has('KeyQ')) _navDelta.y -= step * 0.85;
+        if (_navDelta.lengthSq() > 0) {
+          camera.position.add(_navDelta);
+          controls.target.add(_navDelta);
+          dirtyFrames = Math.max(dirtyFrames, 4);
+        }
+      }
+      const continuous = state.mode === 'appliance' || state.mode === 'flow' || recorder.isRecording() || state.teardownActive || navKeys.size > 0;
       if (!continuous && dirtyFrames <= 0) return;
       if (dirtyFrames > 0) dirtyFrames -= 1;
       if (state.mode === 'appliance' && applianceInitialized) {
