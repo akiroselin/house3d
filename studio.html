@@ -249,17 +249,44 @@
     @media (max-width: 780px) { .station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .st-chip {
       padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.025);
-      border: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 4px;
+      border: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 3px; cursor: pointer;
     }
+    .st-chip:hover { border-color: rgba(200,169,110,0.5); background: rgba(255,255,255,0.045); }
+    .st-chip.selected { border-color: var(--accent-brass); box-shadow: 0 0 0 1px rgba(200,169,110,0.35); background: rgba(200,169,110,0.08); }
     .st-chip.bottleneck { border-color: #F59E0B; background: rgba(245,158,11,0.1); }
-    .st-chip-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-primary); font-weight: 600; }
-    .st-chip-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-    .st-crew-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .st-chip.sop-blocked { border-color: #F87171; background: rgba(248,113,113,0.12); }
+    .st-chip-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; color: var(--text-primary); font-weight: 600; }
+    .st-chip-sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-gate-row { display: flex; gap: 3px; flex-wrap: wrap; }
+    .st-gate-badge { font-family: var(--font-mono); font-size: 8.5px; padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,0.05); color: var(--accent-hover); border: 1px solid var(--border-hairline); }
+    .st-led { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .st-crew-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
     .crew-btn {
       width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border-hairline);
       background: #1C202B; color: var(--text-primary); font-size: 12px; line-height: 1; padding: 0;
     }
     .crew-btn:hover { border-color: var(--border-brass); color: var(--accent-hover); }
+    #flow-stage-inspector {
+      position: absolute; right: 14px; top: 58px; bottom: 232px; width: 318px; z-index: 17;
+      display: none; flex-direction: column; gap: 9px; padding: 12px 13px;
+      border-radius: var(--radius-md); background: var(--bg-card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-brass); box-shadow: 0 20px 44px rgba(0,0,0,0.58); overflow-y: auto; scrollbar-width: thin;
+    }
+    #flow-stage-inspector.open { display: flex; }
+    #flow-cubic-matrix {
+      position: fixed; inset: 0; z-index: 65; display: none; align-items: center; justify-content: center;
+      background: rgba(8,10,14,0.78); backdrop-filter: blur(8px); padding: 18px;
+    }
+    #flow-cubic-matrix.open { display: flex; }
+    .cubic-modal-card {
+      width: min(960px, 100%); max-height: 86vh; overflow-y: auto; padding: 16px 18px;
+      border-radius: 14px; background: #141720; border: 1px solid var(--border-brass);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7); display: flex; flex-direction: column; gap: 12px;
+    }
+    .cubic-col-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) { .cubic-col-grid { grid-template-columns: 1fr; } }
+    .cubic-group-box { border: 1px solid var(--border-hairline); border-radius: 10px; padding: 10px; background: rgba(255,255,255,0.025); display: flex; flex-direction: column; gap: 6px; }
+    .cubic-cap-row { border: 1px solid var(--border-hairline); border-radius: 7px; padding: 6px 8px; background: rgba(12,14,19,0.72); display: flex; flex-direction: column; gap: 3px; }
     .rec-btn { display: inline-flex; align-items: center; gap: 5px; }
     .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #F87171; }
     .rec-btn.recording { border-color: #F87171; color: #FCA5A5; background: rgba(248,113,113,0.12); }
@@ -380,7 +407,11 @@
     }
     .mb-thermal-bar { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #60A5FA 0%, #E5E7EB 50%, #F59E0B 100%); position: relative; }
     .mb-thermal-pin { position: absolute; top: -2.5px; width: 9px; height: 9px; border-radius: 50%; background: #FFF; border: 2px solid #C8A96E; transform: translateX(-50%); }
-    .mb-sw-list { display: flex; flex-direction: column; gap: 4px; max-height: 128px; overflow-y: auto; scrollbar-width: thin; }
+    .mb-sw-list { display: flex; flex-direction: column; gap: 4px; max-height: 102px; overflow-y: auto; scrollbar-width: thin; }
+    .mb-sec-label { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; font-weight: 600; color: var(--accent-hover); letter-spacing: 0.02em; margin-top: 2px; }
+    .mb-art-pills { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .mb-art-pills::-webkit-scrollbar { display: none; }
+    .mb-delta-tag { font-family: var(--font-mono); font-size: 9px; padding: 1px 4px; border-radius: 4px; border: 1px solid rgba(200,169,110,0.35); color: var(--accent-hover); flex-shrink: 0; }
     .mb-sw-row {
       display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 7px;
       border: 1px solid var(--border-hairline); background: var(--bg-chip); color: var(--text-primary); font-size: 10px; text-align: left;
@@ -576,6 +607,7 @@
         </div>
 
         <div class="vp-top-left" id="flow-top-readout" style="display:none;">
+          <button type="button" class="vp-pill" id="flow-cubic-pill" style="border-color:var(--border-brass);color:var(--accent-hover);cursor:pointer;">Cubic 内核：149类 · 12门禁 ▾</button>
           <span class="vp-pill" id="flow-bn-pill">瓶颈工位：水电暖通</span>
           <span class="vp-pill" id="flow-days-pill">预计总工期：— 天</span>
           <span class="vp-pill" id="flow-done-pill">已完工：0 空间</span>
@@ -774,12 +806,13 @@
                 <div class="swatch-grid" id="mat-swatches"></div>
               </div>
               <div class="mat-tab-pane" data-mat-pane="mood">
-                <div style="display:flex;align-items:center;gap:4px;">
-                  <select class="sel-input" id="studio-mb-room" style="flex:1;min-width:0;padding:3px 5px;font-size:10px;"></select>
-                  <a id="studio-mb-open-full" href="materials.html" target="_blank" rel="noopener" class="z-chip" style="text-decoration:none;padding:3px 6px;font-size:9.5px;color:var(--accent-hover);">全板 ↗</a>
-                </div>
+                <div class="mb-sec-label"><span>一 · 全屋已用材料</span><a id="studio-mb-open-full" href="materials.html" target="_blank" rel="noopener" class="z-chip" style="text-decoration:none;padding:2px 6px;font-size:9px;color:var(--accent-hover);">双分区全板 ↗</a></div>
+                <select class="sel-input" id="studio-mb-room" style="width:100%;padding:3px 5px;font-size:10px;"></select>
                 <div class="mb-thermal-card" id="studio-mb-thermal"></div>
                 <div class="mb-sw-list" id="studio-mb-swatches"></div>
+                <div class="mb-sec-label"><span>二 · 艺术体系搭配推荐</span><span id="studio-mb-rec-delta" style="font-family:var(--font-mono);font-size:9px;color:var(--text-secondary);"></span></div>
+                <div class="mb-art-pills" id="studio-mb-art-pills"></div>
+                <div class="mb-sw-list" id="studio-mb-rec-list"></div>
               </div>
               <div class="icon-tile-grid-4" id="sheen-pills">
                 <button type="button" class="vis-tile active" data-sheen="matte" data-r="0.72" data-m="0.02">
@@ -924,10 +957,14 @@
           </div>
         </div>
 
+        <!-- Right Inspector: SOP × Renovation Flow Ontology Blueprint (mode=flow) -->
+        <aside id="flow-stage-inspector" aria-label="SOP 工序本体详情"></aside>
+        <div id="flow-cubic-matrix" role="dialog" aria-label="Cubic 本体论功能对齐矩阵"></div>
+
         <!-- Bottom Bar: Renovation Pipeline & Bottleneck Control (mode=flow) -->
-        <div class="skill-bottom-bar" id="flow-bar">
+        <div class="skill-bottom-bar" id="flow-bar" style="width:min(940px,calc(100% - 24px));">
           <div class="skill-bar-row" style="justify-content:space-between;">
-            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">全屋六大工序动态产线 (点击 +/- 增减班组消瓶颈)</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">SOP × 全屋六大工序流转产线 (点击工位看门禁/本体 · +/-调班组)</span>
             <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="z-chip active" data-flow-speed="1">1×</button>
               <button type="button" class="z-chip" data-flow-speed="2">2×</button>
@@ -937,6 +974,7 @@
               <button type="button" class="btn-ghost rec-btn" id="btn-flow-record"><span class="rec-dot"></span><span>录制演示</span></button>
             </div>
           </div>
+          <svg id="flow-pipeline-svg" viewBox="0 0 900 44" style="width:100%;height:38px;background:#0C0E14;border-radius:7px;border:1px solid var(--border-hairline);"></svg>
           <div class="station-grid" id="flow-station-grid"></div>
         </div>
 
@@ -1011,23 +1049,24 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt155';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt155';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt155';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt155';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt155';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt155';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt155';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt155';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt155';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt155';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt155';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt155';
-    import { HOUSE_MATERIALS, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial } from './vendor/retrace/house_materials.mjs?v=20261206_opt155';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt155';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt155';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt156';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt156';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt156';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt156';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt156';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt156';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt156';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt156';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt156';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt156';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt156';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt156';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt156';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt156';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt156';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt156';
 
-    const BUILD_TAG = '20261206_opt155';
+    const BUILD_TAG = '20261206_opt156';
     const GLB_VERSION = '20261206_opt150';
     const STORAGE_KEY = 'house4d_live_edits_v1';
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1066,6 +1105,8 @@
       matTab: 'whole',
       matCat: '全部',
       moodboardRoomId: '',
+      moodboardArtSystem: 'song_zen',
+      selectedFlowStationIdx: 0,
       activeEngine: 'L3分件',
       showRoomContext: true,
       clayMode: false,
@@ -1219,7 +1260,7 @@
       onSelectViolation: (idx) => focusViolationByIndex(idx),
     });
     const applianceSim = createApplianceSim(THREE, state.applianceGroup);
-    const flowSim = createRenovationFlowSim(THREE, state.flowGroup);
+    const flowSim = createRenovationFlowSim(THREE, state.flowGroup, SOP_RENOVATION_PIPELINE);
     let flowInitialized = false;
     let applianceInitialized = false;
 
@@ -2665,31 +2706,189 @@
       strip.innerHTML = metrics.map(m => `<div class="tele-box"><span class="tele-lbl">${m.label}</span><span class="tele-val">${m.value}</span></div>`).join('');
     }
 
+    function renderFlowSvgConnector(st) {
+      const svg = document.getElementById('flow-pipeline-svg');
+      if (!svg) return;
+      const xs = st.stations.map((_, i) => 75 + i * 150);
+      let arrows = '';
+      for (let i = 0; i < xs.length - 1; i += 1) {
+        const curS = st.stations[i];
+        const col = curS.sopBlocked ? '#F87171' : (curS.index === st.bottleneckIdx ? '#F59E0B' : '#34D399');
+        arrows += `<path class="impact-flow-dash" d="M${xs[i] + 46} 22 H${xs[i + 1] - 46}" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 4" fill="none"/><polygon points="${xs[i + 1] - 46},18 ${xs[i + 1] - 39},22 ${xs[i + 1] - 46},26" fill="${col}"/>`;
+      }
+      const nodes = st.stations.map((s, i) => {
+        const spec = SOP_RENOVATION_PIPELINE[i] || {};
+        const gates = (spec.sop_gates || []).map((g) => g.code).join('·');
+        const isSel = i === state.selectedFlowStationIdx;
+        const stroke = s.sopBlocked ? '#F87171' : (isSel ? '#C8A96E' : (s.index === st.bottleneckIdx ? '#F59E0B' : '#34D399'));
+        const fill = isSel ? 'rgba(200,169,110,0.18)' : (s.sopBlocked ? 'rgba(248,113,113,0.14)' : 'rgba(22,25,34,0.92)');
+        return `<g data-svg-st="${i}" style="cursor:pointer;">
+          <rect x="${xs[i] - 45}" y="5" width="90" height="34" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 1.8 : 1.1}"/>
+          <text x="${xs[i]}" y="19" text-anchor="middle" fill="#F2F1ED" font-size="10.5" font-weight="600">0${i + 1} ${s.name}</text>
+          <text x="${xs[i]}" y="32" text-anchor="middle" fill="${stroke}" font-size="8.5" font-family="monospace">${gates}</text>
+        </g>`;
+      }).join('');
+      svg.innerHTML = arrows + nodes;
+      svg.querySelectorAll('[data-svg-st]').forEach((g) => {
+        g.onclick = () => {
+          state.selectedFlowStationIdx = Number(g.dataset.svgSt);
+          flowSim.setSelectedStation(state.selectedFlowStationIdx);
+          renderFlowStageInspector();
+          renderFlowUI(true);
+        };
+      });
+    }
+
+    function renderFlowStageInspector() {
+      const box = document.getElementById('flow-stage-inspector');
+      if (!box) return;
+      box.classList.toggle('open', state.mode === 'flow');
+      if (state.mode !== 'flow') return;
+      const idx = Math.max(0, Math.min(SOP_RENOVATION_PIPELINE.length - 1, state.selectedFlowStationIdx || 0));
+      const spec = SOP_RENOVATION_PIPELINE[idx];
+      const simSt = flowSim.getState().stations[idx] || {};
+      const stageViolMap = mapViolationsToStages(state.lastAudit?.violations || []);
+      const stageViols = stageViolMap[spec.id] || [];
+      const blocked = Boolean(simSt.sopBlocked);
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="z-chip" style="padding:2px 6px;font-size:10px;border-color:${spec.colorHex};color:${spec.colorHex};">工序 0${spec.index + 1}</span>
+            <strong style="font-size:13.5px;">${spec.name}</strong>
+          </div>
+          <span class="z-chip" style="padding:2px 6px;font-size:9.5px;color:${blocked ? '#F87171' : '#34D399'};border-color:${blocked ? 'rgba(248,113,113,0.45)' : 'rgba(52,211,153,0.45)'};">${blocked ? '红闪拦截中' : 'SOP 门禁放行'}</span>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-secondary);">
+          负责角色：<strong style="color:var(--text-primary);">${spec.owner_role.label_zh}</strong> · 智能体：<code style="color:var(--accent-hover);">${spec.bound_agent}</code>
+        </div>
+        <div class="kept-row">
+          <div style="font-size:10.5px;font-weight:600;color:var(--accent-hover);">Cubic 本体论类映射 (${CUBIC_KERNEL_META.version})</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${spec.artifact_classes.map(a => `<span class="st-gate-badge">${a.iri.split('/').pop()} · ${a.label_zh}</span>`).join('')}
+          </div>
+        </div>
+        <div class="kept-row">
+          <div style="font-size:10.5px;font-weight:600;color:var(--accent-hover);">ReTrace SOP 门禁卡控 (${spec.sop_layers.join(' / ')})</div>
+          ${spec.sop_gates.map(g => {
+            const hit = stageViols.some(v => String(v.gate || '').includes(g.code));
+            const led = hit || blocked ? '#F87171' : '#34D399';
+            return `<div style="display:flex;gap:6px;align-items:flex-start;font-size:10.5px;line-height:1.4;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+              <span class="st-led" style="margin-top:4px;background:${led};"></span>
+              <div><strong style="color:var(--text-primary);font-family:var(--font-mono);">${g.code}</strong> · ${g.name_zh}<div style="color:var(--text-secondary);font-size:10px;">${g.check_zh}</div></div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${stageViols.length ? `<div class="kept-row" style="border-color:rgba(248,113,113,0.45);background:rgba(248,113,113,0.08);">
+          <div style="font-size:10.5px;font-weight:600;color:#FCA5A5;">当前构件触发本工序 ${stageViols.length} 项红闪</div>
+          ${stageViols.slice(0, 3).map(v => `<div style="font-size:10px;color:#FECACA;">• ${v.title} (${v.detail})</div>`).join('')}
+        </div>` : ''}
+        <div class="kept-row">
+          <div style="font-size:10.5px;font-weight:600;color:var(--accent-hover);">真值输入 → 工位交付</div>
+          <div style="font-size:10px;color:var(--text-secondary);line-height:1.5;">
+            <div>输入：${spec.truth_sources.join(' · ')}</div>
+            <div style="color:#34D399;">产出：${spec.deliverables.join(' · ')}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="z-chip" id="btn-flow-toggle-block" style="flex:1;justify-content:center;border-color:${blocked ? '#34D399' : '#F87171'};color:${blocked ? '#34D399' : '#FCA5A5'};">${blocked ? '解除红闪放行' : '模拟红闪拦截'}</button>
+          <button type="button" class="btn-brass" id="btn-flow-open-matrix" style="flex:1;justify-content:center;padding:5px 8px;font-size:10.5px;">16项本体对齐图</button>
+        </div>
+      `;
+      box.querySelector('#btn-flow-toggle-block')?.addEventListener('click', () => {
+        flowSim.toggleStationBlock(idx);
+        renderFlowStageInspector();
+        renderFlowUI(true);
+      });
+      box.querySelector('#btn-flow-open-matrix')?.addEventListener('click', () => openCubicMatrixModal(true));
+    }
+
+    function openCubicMatrixModal(open = true) {
+      const modal = document.getElementById('flow-cubic-matrix');
+      if (!modal) return;
+      modal.classList.toggle('open', open);
+      if (!open) return;
+      const cats = [...new Set(STUDIO_CAPABILITY_ALIGNMENTS.map(c => c.category))];
+      modal.innerHTML = `
+        <div class="cubic-modal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:15px;font-weight:600;color:var(--accent-hover);">Cubic / BFO 2.0 本体论全景对齐矩阵 (${CUBIC_KERNEL_META.version})</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${CUBIC_KERNEL_META.totalClasses} OWL类 (${CUBIC_KERNEL_META.bfoClasses} BFO + ${CUBIC_KERNEL_META.h4dClasses} H4D) · ${CUBIC_KERNEL_META.agentCount} 专精智能体 · ${CUBIC_KERNEL_META.capabilityCount} 造物功能 · ${CUBIC_KERNEL_META.stageCount} 装修工序 × ${CUBIC_KERNEL_META.gateCount} SOP门禁</div>
+            </div>
+            <button type="button" class="btn-ghost" id="btn-close-cubic-matrix">关闭 ×</button>
+          </div>
+          <div class="cubic-col-grid">
+            ${cats.map(cat => `
+              <div class="cubic-group-box">
+                <div style="font-size:12px;font-weight:600;color:var(--accent-hover);">${cat}</div>
+                ${STUDIO_CAPABILITY_ALIGNMENTS.filter(c => c.category === cat).map(c => `
+                  <div class="cubic-cap-row">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <strong style="font-size:11.5px;color:var(--text-primary);">${c.label_zh}</strong>
+                      <span class="st-gate-badge">${c.gates.join('·')}</span>
+                    </div>
+                    <div style="font-family:var(--font-mono);font-size:9.5px;color:#34D399;">h4d:${c.process_class.split('/').pop()} → h4d:${c.spec_or_output_class.split('/').pop()}</div>
+                    <div style="font-size:10.5px;color:var(--text-secondary);">${c.summary_zh}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      modal.querySelector('#btn-close-cubic-matrix')?.addEventListener('click', () => openCubicMatrixModal(false));
+      modal.onclick = (e) => { if (e.target === modal) openCubicMatrixModal(false); };
+    }
+    document.getElementById('flow-cubic-pill')?.addEventListener('click', () => openCubicMatrixModal(true));
+
     let lastFlowRenderTs = 0;
     function renderFlowUI(force = false) {
       const now = performance.now();
       if (!force && now - lastFlowRenderTs < 240) return;
       lastFlowRenderTs = now;
       const st = flowSim.getState();
+      const cp = document.getElementById('flow-cubic-pill');
+      if (cp) cp.textContent = `Cubic 内核：${CUBIC_KERNEL_META.totalClasses}类 · ${CUBIC_KERNEL_META.gateCount}门禁 ▾`;
       document.getElementById('flow-bn-pill').textContent = `瓶颈工位：${st.bottleneckName}`;
       document.getElementById('flow-days-pill').textContent = `预计总工期：${st.estimatedTotalDays} 天`;
       document.getElementById('flow-done-pill').textContent = `已完工：${st.completedCount} 空间`;
       const grid = document.getElementById('flow-station-grid');
       if (!grid) return;
       if (!grid.children.length || force) {
-        grid.innerHTML = st.stations.map(s => `
-          <div class="st-chip ${s.index === st.bottleneckIdx ? 'bottleneck' : ''}" data-st-idx="${s.index}">
-            <div class="st-chip-top"><span>${s.name}</span><span class="st-q">${s.queueLen}待</span></div>
-            <div class="st-chip-sub">节拍 ${s.cycleDays}天/间</div>
+        renderFlowSvgConnector(st);
+        grid.innerHTML = st.stations.map(s => {
+          const spec = SOP_RENOVATION_PIPELINE[s.index] || {};
+          const ledCol = s.sopBlocked ? '#F87171' : (s.index === st.bottleneckIdx ? '#F59E0B' : '#34D399');
+          const artLbl = spec.artifact_classes?.[0]?.label_zh || '';
+          const gates = (spec.sop_gates || []).slice(0, 3).map(g => `<span class="st-gate-badge">${g.code}</span>`).join('');
+          return `
+          <div class="st-chip ${s.index === st.bottleneckIdx ? 'bottleneck' : ''} ${s.index === state.selectedFlowStationIdx ? 'selected' : ''} ${s.sopBlocked ? 'sop-blocked' : ''}" data-st-idx="${s.index}">
+            <div class="st-chip-top">
+              <span style="display:flex;align-items:center;gap:4px;"><span class="st-led" style="background:${ledCol};"></span>${s.name}</span>
+              <span class="st-q">${s.queueLen}待</span>
+            </div>
+            <div class="st-chip-sub">${artLbl} · ${s.cycleDays}天</div>
+            <div class="st-gate-row">${gates}</div>
             <div class="st-crew-ctrl">
               <button type="button" class="crew-btn" data-crew-idx="${s.index}" data-delta="-1">−</button>
               <span class="st-crews" style="font-family:var(--font-mono);font-size:11px;color:var(--accent-hover);">${s.crews}班组</span>
               <button type="button" class="crew-btn" data-crew-idx="${s.index}" data-delta="1">+</button>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
+        grid.querySelectorAll('.st-chip').forEach(card => {
+          card.onclick = (e) => {
+            if (e.target.closest('.crew-btn')) return;
+            state.selectedFlowStationIdx = Number(card.dataset.stIdx);
+            flowSim.setSelectedStation(state.selectedFlowStationIdx);
+            renderFlowStageInspector();
+            renderFlowUI(true);
+          };
+        });
         grid.querySelectorAll('.crew-btn').forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
             flowSim.adjustCrew(Number(btn.dataset.crewIdx), Number(btn.dataset.delta));
             renderFlowUI(true);
           };
@@ -2699,11 +2898,15 @@
           const card = grid.querySelector(`[data-st-idx="${s.index}"]`);
           if (!card) return;
           card.classList.toggle('bottleneck', s.index === st.bottleneckIdx);
+          card.classList.toggle('selected', s.index === state.selectedFlowStationIdx);
+          card.classList.toggle('sop-blocked', Boolean(s.sopBlocked));
           const q = card.querySelector('.st-q');
           const sub = card.querySelector('.st-chip-sub');
           const cr = card.querySelector('.st-crews');
+          const spec = SOP_RENOVATION_PIPELINE[s.index] || {};
+          const artLbl = spec.artifact_classes?.[0]?.label_zh || '';
           if (q) q.textContent = `${s.queueLen}待`;
-          if (sub) sub.textContent = `节拍 ${s.cycleDays}天/间`;
+          if (sub) sub.textContent = `${artLbl} · ${s.cycleDays}天`;
           if (cr) cr.textContent = `${s.crews}班组`;
         });
       }
@@ -2747,6 +2950,8 @@
       if (pTop) pTop.style.display = m === 'plan' ? 'flex' : 'none';
       document.getElementById('appliance-top-pills').style.display = m === 'appliance' ? 'flex' : 'none';
       document.getElementById('flow-top-readout').style.display = m === 'flow' ? 'flex' : 'none';
+      document.getElementById('flow-stage-inspector')?.classList.toggle('open', m === 'flow');
+      if (m !== 'flow') document.getElementById('flow-cubic-matrix')?.classList.remove('open');
       document.getElementById('appliance-bar').classList.toggle('open', m === 'appliance');
       document.getElementById('flow-bar').classList.toggle('open', m === 'flow');
       document.getElementById('bar-plan').style.display = m === 'plan' ? 'inline-flex' : 'none';
@@ -2783,7 +2988,12 @@
           flowInitialized = true;
           flowSim.init();
         }
+        const cubicMatch = classifyMeshToCubicClass(state.targetMesh?.name || '');
+        if (Number.isInteger(cubicMatch.stageIndex)) state.selectedFlowStationIdx = cubicMatch.stageIndex;
+        flowSim.setGateAlertMap(mapViolationsToStages(state.lastAudit?.violations || []));
+        flowSim.setSelectedStation(state.selectedFlowStationIdx);
         flowSim.focusCamera(camera, controls);
+        renderFlowStageInspector();
         renderFlowUI(true);
       } else {
         document.getElementById('vp-readout')?.classList.remove('show');
@@ -2875,6 +3085,9 @@
     });
     document.getElementById('btn-flow-reset')?.addEventListener('click', () => {
       flowSim.reset();
+      flowSim.setGateAlertMap(mapViolationsToStages(state.lastAudit?.violations || []));
+      flowSim.setSelectedStation(state.selectedFlowStationIdx);
+      renderFlowStageInspector();
       renderFlowUI(true);
     });
     document.getElementById('btn-flow-record')?.addEventListener('click', () => {
@@ -2968,6 +3181,9 @@
       const thermEl = document.getElementById('studio-mb-thermal');
       const listEl = document.getElementById('studio-mb-swatches');
       const fullLink = document.getElementById('studio-mb-open-full');
+      const artPillsEl = document.getElementById('studio-mb-art-pills');
+      const recDeltaEl = document.getElementById('studio-mb-rec-delta');
+      const recListEl = document.getElementById('studio-mb-rec-list');
       if (!sel || !thermEl || !listEl) return;
 
       const boards = loadMergedMoodboards();
@@ -2987,7 +3203,7 @@
 
       const activeBoard = boards.find((b) => b.roomId === state.moodboardRoomId) || boards[0];
       if (!activeBoard) return;
-      if (fullLink) fullLink.href = `materials.html?room=${encodeURIComponent(activeBoard.roomId)}`;
+      if (fullLink) fullLink.href = `materials.html?room=${encodeURIComponent(activeBoard.roomId)}&art=${encodeURIComponent(state.moodboardArtSystem || 'song_zen')}`;
 
       const t = computeMoodboardTemp(activeBoard, state.art.warm || 4000);
       const pinPct = Math.max(6, Math.min(94, Math.round(t.warm * 10)));
@@ -3013,9 +3229,42 @@
         btn.onclick = () => {
           const m = findHouseMaterial(btn.dataset.mbMat);
           applyMaterialPresetItem(m);
-          showToast(`已应用温度板材质：${m.name}`);
+          showToast(`已应用全屋实材：${m.name}`);
         };
       });
+
+      if (artPillsEl && recListEl) {
+        const rec = recommendMaterialsForBoard(activeBoard, state.moodboardArtSystem || 'song_zen', state.art.warm || 4000);
+        if (recDeltaEl) {
+          recDeltaEl.textContent = `${rec.currentTemp.warm}→${rec.projectedBoardTemp.warm}`;
+        }
+        artPillsEl.innerHTML = ART_SYSTEM_CATALOG.map((a) => `
+          <button type="button" class="z-chip ${a.key === (state.moodboardArtSystem || 'song_zen') ? 'active' : ''}" data-mb-art="${a.key}" style="padding:2px 6px;font-size:9px;flex-shrink:0;">${a.shortName}</button>
+        `).join('');
+        artPillsEl.querySelectorAll('[data-mb-art]').forEach((btn) => {
+          btn.onclick = () => {
+            state.moodboardArtSystem = btn.dataset.mbArt;
+            renderMoodboardPane(false);
+          };
+        });
+        recListEl.innerHTML = rec.recommendations.map((r) => {
+          const dSign = r.deltaWarm >= 0 ? '+' : '';
+          return `
+            <button type="button" class="mb-sw-row" data-mb-rec="${r.key}" title="搭配 ${r.matchedUsedNames.join('+')}：${r.pairReason}">
+              <span class="swatch-dot" style="width:18px;height:18px;--orb-color:${r.hex};"></span>
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.shortName} · 配${r.matchedUsedNames[0] || '主材'}</span>
+              <span class="mb-delta-tag">温${dSign}${r.deltaWarm}</span>
+            </button>
+          `;
+        }).join('');
+        recListEl.querySelectorAll('[data-mb-rec]').forEach((btn) => {
+          btn.onclick = () => {
+            const m = findHouseMaterial(btn.dataset.mbRec);
+            applyMaterialPresetItem(m);
+            showToast(`已试搭${rec.artSystem.name}推荐材：${m.name}`);
+          };
+        });
+      }
     }
 
     document.getElementById('studio-mb-room')?.addEventListener('change', (e) => {
@@ -3655,6 +3904,7 @@
         audit: state.lastAudit,
         violations: state.lastAudit?.violations || [],
         nearbyClashes: computeNearbyClashes(),
+        cubicInfo: classifyMeshToCubicClass(state.targetMesh?.name || ''),
       });
       drawer.innerHTML = renderImpactDrawerHtml(report, state.impactTab, state.impactFlowStep);
       drawer.querySelectorAll('[data-focus-viol-idx]').forEach((btn) => {

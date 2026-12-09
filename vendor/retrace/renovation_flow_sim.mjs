@@ -18,14 +18,27 @@ const ROOM_PACKAGES = [
   'B1书房', 'B1温泉', 'B1影音', 'B2酒窖', 'B2健身', '庭院景观',
 ];
 
-export function createRenovationFlowSim(THREE, parentGroup) {
+export function createRenovationFlowSim(THREE, parentGroup, pipelineSpec = null) {
   let root = null;
   let speedMult = 1;
   let paused = false;
   let simClock = 0; // simulated days
   let completedCount = 0;
+  let selectedIdx = 0;
+  let gateAlertMap = {};
+  const manualBlocked = new Set();
 
-  let stations = []; // { ...def, crews, x, activeToken, queueIds, ringMesh, queueGroup, crewMeshes }
+  const stationDefs = Array.isArray(pipelineSpec) && pipelineSpec.length === 6
+    ? pipelineSpec.map((s) => ({
+        id: s.id,
+        name: s.name,
+        baseDaysPerRoom: Number(s.baseDaysPerRoom) || 2.0,
+        defaultCrews: Number(s.defaultCrews) || 1,
+        color: typeof s.colorHex === 'string' ? parseInt(s.colorHex.replace('#', ''), 16) : (s.color || 0xc8a97e),
+      }))
+    : BASE_STATIONS;
+
+  let stations = []; // { ...def, crews, x, activeToken, queue, ringMesh, focusRing, gateLedMesh, gateLaserMesh, sopBlocked, alertCount }
   let tokens = []; // { id, label, mesh, stationIdx, progress, state: 'moving'|'queued'|'working'|'done' }
   let nextSpawnIdx = 0;
   let spawnTimer = 0;
@@ -83,9 +96,9 @@ export function createRenovationFlowSim(THREE, parentGroup) {
     root.add(rail);
 
     const spacing = 1.65;
-    const startX = -((BASE_STATIONS.length - 1) * spacing) / 2;
+    const startX = -((stationDefs.length - 1) * spacing) / 2;
 
-    stations = BASE_STATIONS.map((def, idx) => {
+    stations = stationDefs.map((def, idx) => {
       const x = startX + idx * spacing;
 
       const pad = new THREE.Mesh(
@@ -105,9 +118,50 @@ export function createRenovationFlowSim(THREE, parentGroup) {
       stripe.position.set(x, 0.12, -0.96);
       root.add(stripe);
 
+      // 3D SOP Gate Arch over each station (emerald=pass, amber=bottleneck, crimson=SOP block)
+      const pillarMat = makeMat(0x28303d, { roughness: 0.38, metalness: 0.65 });
+      const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.92, 0.07), pillarMat);
+      pillarL.position.set(x - 0.56, 0.56, 0.18);
+      root.add(pillarL);
+      const pillarR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.92, 0.07), pillarMat);
+      pillarR.position.set(x + 0.56, 0.56, 0.18);
+      root.add(pillarR);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.09, 0.1), pillarMat);
+      lintel.position.set(x, 1.04, 0.18);
+      root.add(lintel);
+
+      const gateLedMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.06, 0.045, 0.12),
+        makeMat(0x34d399, { emissive: 0x34d399, emissiveIntensity: 0.85 })
+      );
+      gateLedMesh.position.set(x, 1.04, 0.185);
+      root.add(gateLedMesh);
+
+      const gateLaserMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.04, 0.78),
+        new THREE.MeshBasicMaterial({
+          color: 0x34d399,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      gateLaserMesh.position.set(x, 0.54, 0.18);
+      root.add(gateLaserMesh);
+
+      // Selected station focus ring (champagne brass)
+      const focusRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.79, 0.86, 32),
+        makeMat(0xc8a96e, { emissive: 0xc8a96e, emissiveIntensity: 0.9, transparent: true, opacity: idx === selectedIdx ? 0.92 : 0.0 })
+      );
+      focusRing.rotation.x = -Math.PI / 2;
+      focusRing.position.set(x, 0.028, -0.35);
+      root.add(focusRing);
+
       // Bottleneck alert ring (visible on bottleneck station)
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.68, 0.78, 28),
+        new THREE.RingGeometry(0.68, 0.77, 28),
         makeMat(0xf59e0b, { emissive: 0xf59e0b, emissiveIntensity: 0.9, transparent: true, opacity: 0.0 })
       );
       ring.rotation.x = -Math.PI / 2;
@@ -122,6 +176,9 @@ export function createRenovationFlowSim(THREE, parentGroup) {
       queueGroup.position.set(x, 0.12, 0.95);
       root.add(queueGroup);
 
+      const alerts = gateAlertMap[def.id] || [];
+      const blocked = manualBlocked.has(def.id) || alerts.length > 0;
+
       return {
         ...def,
         index: idx,
@@ -131,6 +188,11 @@ export function createRenovationFlowSim(THREE, parentGroup) {
         activeToken: null,
         queue: [],
         ringMesh: ring,
+        focusRing,
+        gateLedMesh,
+        gateLaserMesh,
+        sopBlocked: blocked,
+        alertCount: alerts.length,
         crewGroup,
         queueGroup,
         padMesh: pad,
@@ -249,6 +311,35 @@ export function createRenovationFlowSim(THREE, parentGroup) {
     renderAllCrews();
   }
 
+  function setSelectedStation(idx) {
+    selectedIdx = Math.max(0, Math.min((stations.length || 6) - 1, Number(idx) || 0));
+    stations.forEach((s) => {
+      if (s.focusRing) s.focusRing.material.opacity = s.index === selectedIdx ? 0.92 : 0.0;
+    });
+  }
+
+  function syncStationGateStates() {
+    stations.forEach((s) => {
+      const alerts = gateAlertMap[s.id] || [];
+      s.alertCount = alerts.length;
+      s.sopBlocked = manualBlocked.has(s.id) || alerts.length > 0;
+    });
+  }
+
+  function setGateAlertMap(alertMap = {}) {
+    gateAlertMap = alertMap && typeof alertMap === 'object' ? alertMap : {};
+    syncStationGateStates();
+  }
+
+  function toggleStationBlock(idx) {
+    const st = stations[idx];
+    if (!st) return false;
+    if (manualBlocked.has(st.id)) manualBlocked.delete(st.id);
+    else manualBlocked.add(st.id);
+    syncStationGateStates();
+    return st.sopBlocked;
+  }
+
   function update(dt) {
     if (!root || paused) return;
     const clampedDt = Math.min(0.05, dt || 0.016);
@@ -261,28 +352,31 @@ export function createRenovationFlowSim(THREE, parentGroup) {
       spawnPackage();
     }
 
-    // Advance work at stations
+    // Advance work at stations (halt release if SOP gate is crimson-blocked)
     stations.forEach((st) => {
       if (st.activeToken) {
-        st.activeWorkLeft -= simDaysDt;
-        // Bob gently while worked on
-        st.activeToken.mesh.position.y = 0.24 + Math.sin(simClock * 8 + st.index) * 0.04;
-        if (st.activeWorkLeft <= 0) {
-          const finished = st.activeToken;
-          st.activeToken = null;
-          if (st.index < stations.length - 1) {
-            finished.stationIdx = st.index + 1;
-            finished.state = 'moving';
-          } else {
-            finished.state = 'done';
-            completedCount += 1;
-            root.remove(finished.mesh);
-            finished.mesh.geometry.dispose();
-            finished.mesh.material.dispose();
+        if (st.sopBlocked) {
+          st.activeToken.mesh.position.y = 0.24;
+        } else {
+          st.activeWorkLeft -= simDaysDt;
+          st.activeToken.mesh.position.y = 0.24 + Math.sin(simClock * 8 + st.index) * 0.04;
+          if (st.activeWorkLeft <= 0) {
+            const finished = st.activeToken;
+            st.activeToken = null;
+            if (st.index < stations.length - 1) {
+              finished.stationIdx = st.index + 1;
+              finished.state = 'moving';
+            } else {
+              finished.state = 'done';
+              completedCount += 1;
+              root.remove(finished.mesh);
+              finished.mesh.geometry.dispose();
+              finished.mesh.material.dispose();
+            }
           }
         }
       }
-      if (!st.activeToken && st.queue.length > 0) {
+      if (!st.activeToken && !st.sopBlocked && st.queue.length > 0) {
         const nextTok = st.queue.shift();
         st.activeToken = nextTok;
         nextTok.state = 'working';
@@ -303,7 +397,7 @@ export function createRenovationFlowSim(THREE, parentGroup) {
       tok.mesh.position.x += Math.sign(dx) * step;
       tok.mesh.position.z += (0.45 - tok.mesh.position.z) * 0.15;
       if (Math.abs(tx - tok.mesh.position.x) < 0.06) {
-        if (!targetSt.activeToken && targetSt.queue.length === 0) {
+        if (!targetSt.activeToken && !targetSt.sopBlocked && targetSt.queue.length === 0) {
           targetSt.activeToken = tok;
           tok.state = 'working';
           tok.mesh.position.set(tx, 0.24, -0.15);
@@ -319,11 +413,34 @@ export function createRenovationFlowSim(THREE, parentGroup) {
     if (queueDirty) renderStationQueues();
     tokens = tokens.filter((t) => t.state !== 'done');
 
-    // Highlight bottleneck station ring smoothly
+    // Highlight bottleneck station ring + 3D SOP Gate Arch LEDs
     const bn = getBottleneckStation();
+    const pulse = 0.5 + 0.5 * Math.sin(simClock * 9);
     stations.forEach((st) => {
       const isBn = bn && st.index === bn.index;
       st.ringMesh.material.opacity = isBn ? 0.55 + Math.sin(simClock * 6) * 0.28 : 0.0;
+      if (st.focusRing) st.focusRing.material.opacity = st.index === selectedIdx ? 0.92 : 0.0;
+      if (st.gateLedMesh && st.gateLaserMesh) {
+        if (st.sopBlocked) {
+          st.gateLedMesh.material.color.setHex(0xf87171);
+          st.gateLedMesh.material.emissive.setHex(0xef4444);
+          st.gateLedMesh.material.emissiveIntensity = 0.75 + pulse * 0.85;
+          st.gateLaserMesh.material.color.setHex(0xef4444);
+          st.gateLaserMesh.material.opacity = 0.16 + pulse * 0.22;
+        } else if (isBn) {
+          st.gateLedMesh.material.color.setHex(0xf59e0b);
+          st.gateLedMesh.material.emissive.setHex(0xf59e0b);
+          st.gateLedMesh.material.emissiveIntensity = 0.8;
+          st.gateLaserMesh.material.color.setHex(0xf59e0b);
+          st.gateLaserMesh.material.opacity = 0.1;
+        } else {
+          st.gateLedMesh.material.color.setHex(0x34d399);
+          st.gateLedMesh.material.emissive.setHex(0x34d399);
+          st.gateLedMesh.material.emissiveIntensity = st.activeToken ? 1.15 : 0.65;
+          st.gateLaserMesh.material.color.setHex(0x34d399);
+          st.gateLaserMesh.material.opacity = st.activeToken ? 0.14 : 0.05;
+        }
+      }
     });
   }
 
@@ -339,22 +456,27 @@ export function createRenovationFlowSim(THREE, parentGroup) {
       speedMult,
       simClock: Number(simClock.toFixed(1)),
       completedCount,
+      selectedIdx,
       bottleneckName: bn ? bn.name : '—',
       bottleneckIdx: bn ? bn.index : -1,
       estimatedTotalDays,
       stations: stations.map((s) => ({
         index: s.index,
+        id: s.id,
         name: s.name,
         crews: s.crews,
         queueLen: s.queue.length + (s.activeToken ? 1 : 0),
         cycleDays: Number(getStationEffectiveDays(s).toFixed(1)),
+        sopBlocked: Boolean(s.sopBlocked),
+        alertCount: s.alertCount || 0,
+        selected: s.index === selectedIdx,
       })),
     };
   }
 
   function focusCamera(camera, controls) {
-    controls.target.set(0, 0.2, 0);
-    camera.position.set(0, 6.2, 7.6);
+    controls.target.set(0, 0.35, 0);
+    camera.position.set(0, 5.9, 7.8);
     controls.update();
   }
 
@@ -370,6 +492,9 @@ export function createRenovationFlowSim(THREE, parentGroup) {
     setSpeed,
     togglePause,
     adjustCrew,
+    setSelectedStation,
+    setGateAlertMap,
+    toggleStationBlock,
     update,
     getState,
     focusCamera,

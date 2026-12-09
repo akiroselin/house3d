@@ -93,6 +93,27 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:calc(100d
 .auto .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .auto .tk{border:1px solid var(--line);background:rgba(255,255,255,0.04);border-radius:6px;padding:1px 8px;color:var(--mute);font-size:11.5px}
 .empty{color:#2a2a2a;text-align:center;padding:80px 0}
+.sec-pill-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 2px 0}
+.sec-title{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sec-badge{font:600 10.5px/1 var(--font-mono);padding:3px 7px;border-radius:999px;background:rgba(200,169,110,0.16);color:var(--gold);border:1px solid var(--line-gold)}
+.art-rec-panel{border-radius:12px;border:1px solid var(--line-gold);background:linear-gradient(180deg,rgba(24,26,33,0.96),rgba(18,20,25,0.98));padding:13px 15px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 32px rgba(0,0,0,0.4)}
+.art-pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.art-chip{border:1px solid var(--line);background:rgba(255,255,255,0.035);padding:4px 10px;border-radius:999px;font-size:11.5px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.art-chip:hover{color:var(--ink);border-color:rgba(255,255,255,0.22)}
+.art-chip.active{background:rgba(200,169,110,0.16);border-color:var(--gold);color:var(--gold);font-weight:600}
+.art-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rec-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.rec-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:1180px){.rec-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rec-card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.rec-card:hover{border-color:var(--line-gold);transform:translateY(-2px)}
+.rec-card canvas{width:100%;aspect-ratio:1.35;border-radius:6px;display:block;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.rec-card-head{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;font-weight:600}
+.rec-delta{font:600 10px/1 var(--font-mono);padding:2px 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.rec-delta.warm{color:var(--warm);border-color:rgba(217,132,72,0.45);background:rgba(217,132,72,0.1)}
+.rec-delta.cool{color:var(--cool);border-color:rgba(111,168,201,0.45);background:rgba(111,168,201,0.1)}
+.rec-pair{font-size:10.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-reason{font-size:10.5px;color:var(--mute);line-height:1.4;min-height:30px}
 
 aside{border-left:1px solid var(--line);background:var(--panel);min-width:0;display:flex;flex-direction:column}
 
@@ -223,11 +244,24 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
       <span style="flex:1"></span>
       <span id="boardMeta" class="muted" style="font-family:var(--font-mono)"></span>
     </div>
+    <div class="sec-pill-bar">
+      <div class="sec-title"><span class="sec-badge">PART 1</span><span>全屋已用材料 · 当前房间温度板（28款实景基准材）</span></div>
+      <span class="muted" id="usedMatHint">悬停或点击色板可同步 3D 房间高亮</span>
+    </div>
     <div class="board" id="board">
       <div id="autoBanner"></div>
       <div class="grid" id="grid"></div>
       <div class="hint" id="hint">移动光标掠射材质表面凹凸 · 悬停或点击色板可在右侧 3D 房间高亮对应构件</div>
     </div>
+    <section class="art-rec-panel" id="artRecBoard" aria-label="不同艺术体系推荐搭配材料">
+      <div class="sec-pill-bar">
+        <div class="sec-title"><span class="sec-badge">PART 2</span><span>不同艺术体系搭配推荐 · 温度板延伸配材</span></div>
+        <button type="button" class="btn gold" id="btnApplyTopPair" style="padding:4px 10px;font-size:11.5px">试搭推荐组合入板</button>
+      </div>
+      <div class="art-pills" id="artSysPills"></div>
+      <div class="rec-summary" id="artRecSummary"></div>
+      <div class="rec-cards" id="artRecCards"></div>
+    </section>
   </section>
 
   <aside>
@@ -256,11 +290,13 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
     <div class="tabs" role="tablist">
       <button role="tab" data-p="feel" aria-selected="true">体感温度</button>
       <button role="tab" data-p="room" aria-selected="false">部位对照</button>
+      <button role="tab" data-p="rec" aria-selected="false">艺术推荐</button>
       <button role="tab" data-p="list" aria-selected="false">材料清单</button>
       <button role="tab" data-p="lib" aria-selected="false">材料库</button>
     </div>
     <div class="pane on" id="p-feel"></div>
     <div class="pane" id="p-room"></div>
+    <div class="pane" id="p-rec"></div>
     <div class="pane" id="p-list"></div>
     <div class="pane" id="p-lib"></div>
   </aside>
@@ -275,6 +311,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ART_SYSTEM_CATALOG, ART_RECOMMENDED_MATERIALS, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt156';
 
 /* ===================== procedural normal-mapped swatch painters ===================== */
 function hash(i,j,s){let h=(i*374761393+j*668265263+(s||0)*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
@@ -404,6 +441,26 @@ const MATS=[
   desc:'细密圆珠颗粒釉面砖，防滑耐水且富于珠光质感。',touch_:'立体圆珠微凉。',care:'易清洁耐水。',use:'卫浴湿区背景、吧台立面'}
 ];
 const MAT={};MATS.forEach(m=>MAT[m.key]=m);
+const ART_MATS = ART_RECOMMENDED_MATERIALS.map((a) => ({
+  key: a.key,
+  name: a.name,
+  shortName: a.shortName,
+  cat: a.cat,
+  artSystem: a.artSystem,
+  hex: a.hex,
+  rough: a.rough,
+  metal: a.metal > 0.4 ? 1 : 0,
+  props: { vis: a.vis, touch: a.touch, soft: a.soft, rough: Math.round(a.rough * 10), gloss: a.gloss, natural: a.natural },
+  bump: a.cat === '织物' || a.cat === '编织' ? 0.01 : (a.cat === '木作' || a.cat === '墙地' ? 0.004 : 0.002),
+  spec: [a.metal > 0.4 ? 80 : Math.max(4, a.gloss * 11), a.metal > 0.4 ? 0.9 : a.gloss / 14],
+  desc: a.desc,
+  touch_: a.touchDesc,
+  care: a.care,
+  use: a.use,
+  pairReason: a.pairReason,
+  recommended: true,
+}));
+ART_MATS.forEach((m) => { MAT[m.key] = m; });
 const SLOTS={floor:'地面',wall:'墙面/吊顶',feature:'主背景/造型',sofa:'床具/主沙发',textile:'布艺/软包',rug:'地毯/席面',cabinet:'定制柜体',accent:'石材/玉石点缀',metal:'金属五金',other:'玻璃/水景'};
 const SIZES={s:'小',m:'中',l:'大',w:'宽',t:'高'};
 
@@ -607,11 +664,48 @@ const REAL_HOUSE_ROOMS = [
 
 /* ===================== swatch normal-map & BRDF shading engine ===================== */
 const PREP=new Map();const TONE=new Uint8ClampedArray(1024);for(let x=0;x<1024;x++)TONE[x]=300*(1-Math.exp(-x/190));
+function paintRecommendedMat(m, u, v) {
+  const hex = String(m.hex || '#C8A97E').replace('#', '');
+  const r0 = parseInt(hex.slice(0, 2), 16) || 180;
+  const g0 = parseInt(hex.slice(2, 4), 16) || 160;
+  const b0 = parseInt(hex.slice(4, 6), 16) || 140;
+  const cat = m.cat || '';
+  let shadeK = 1.0, h = 0.0;
+  if (cat.includes('木') || cat.includes('编织')) {
+    const g = fbm(u * 26, v * 2.4, 211);
+    const wave = Math.abs(Math.sin((v * 34 + g * 3.5) * Math.PI));
+    shadeK = 0.84 + g * 0.24 - (wave > 0.9 ? 0.12 : 0);
+    h = g * 0.18;
+  } else if (cat.includes('石') || cat.includes('砖')) {
+    const w = fbm(u * 3.2, v * 3.2, 221);
+    const vein = sst(0.92, 1, Math.abs(Math.sin((u * 3 + v * 1.4 + w * 2.4) * Math.PI)));
+    shadeK = 0.92 + w * 0.12 - vein * 0.22;
+    h = w * 0.06;
+  } else if (cat.includes('织') || cat.includes('皮')) {
+    const f = vnoise(u * 120, v * 120, 231);
+    const n = fbm(u * 5, v * 5, 232);
+    shadeK = 0.88 + n * 0.16 + f * 0.06;
+    h = n * 0.35 + f * 0.1;
+  } else if (cat.includes('金')) {
+    const br = vnoise(u * 600, v * 16, 241);
+    shadeK = 0.86 + br * 0.22;
+    h = br * 0.05;
+  } else if (cat.includes('玻')) {
+    const fl = Math.sin(u * Math.PI * 18) * 0.5 + 0.5;
+    shadeK = 0.88 + fl * 0.16;
+    h = fl * 0.45;
+  } else {
+    const p = fbm(u * 5, v * 5, 251);
+    shadeK = 0.92 + p * 0.14;
+    h = p * 0.2;
+  }
+  return [clamp(r0 * shadeK, 0, 255), clamp(g0 * shadeK, 0, 255), clamp(b0 * shadeK, 0, 255), h];
+}
 function prepare(m,N){const key=m.key+'@'+N;if(PREP.has(key))return PREP.get(key);
   const alb=new Float32Array(N*N*3),h=new Float32Array(N*N);
   if(m.pix){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(m.pix,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
     for(let i=0;i<N*N;i++){alb[i*3]=d[i*4];alb[i*3+1]=d[i*4+1];alb[i*3+2]=d[i*4+2];h[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255}}
-  else{const fn=PAINT[m.key]||PAINT.concrete;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=fn((x+.5)/N,(y+.5)/N),i=y*N+x;alb[i*3]=o[0];alb[i*3+1]=o[1];alb[i*3+2]=o[2];h[i]=o[3]}}
+  else{const fn=PAINT[m.key];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=fn?fn((x+.5)/N,(y+.5)/N):paintRecommendedMat(m,(x+.5)/N,(y+.5)/N),i=y*N+x;alb[i*3]=o[0];alb[i*3+1]=o[1];alb[i*3+2]=o[2];h[i]=o[3]}}
   const nx=new Float32Array(N*N),ny=new Float32Array(N*N),nz=new Float32Array(N*N),b=(m.bump||0)*N/2;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,l=h[y*N+Math.max(0,x-1)],r=h[y*N+Math.min(N-1,x+1)],t=h[Math.max(0,y-1)*N+x],d=h[Math.min(N-1,y+1)*N+x];
     const gx=-(r-l)*b,gy=-(d-t)*b,len=Math.hypot(gx,gy,1);nx[i]=gx/len;ny[i]=gy/len;nz[i]=1/len}
@@ -906,6 +1000,8 @@ let profile={};try{profile=JSON.parse(localStorage.getItem('house3d_profile')||'
 const me={name:Q.get('name')||profile.name||'',role:Q.get('role')||profile.role||'设计师'};
 if(!document.querySelector(`#role option[value="${CSS.escape(me.role)}"]`))me.role='设计师';
 let online=false,boards={},cur=null,kelvin=4000,dirty=null;
+let activeArtSystem = Q.get('art') || 'song_zen';
+if (!ART_SYSTEM_CATALOG.some((a) => a.key === activeArtSystem)) activeArtSystem = 'song_zen';
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 function buildDefaultBoards() {
@@ -1016,9 +1112,107 @@ const tiles=[];let light={x:.3,y:.2},orbitOn=true,orbitT=0,raf=0;
 function renderAll(sync3d = true){
   renderRooms();
   renderBoard();
+  renderArtRecommendations();
   renderSide();
   renderMeta();
   if (sync3d && boards[cur]) syncRoom3DViewport(boards[cur], 0);
+}
+
+function addMaterialToCurrentBoard(matKey, customSlot, customNote) {
+  const b = boards[cur];
+  if (!b) return;
+  if (!canCompose()) {
+    openDetail(null, matKey);
+    return;
+  }
+  const m = matOf(matKey);
+  if ((b.swatches || []).some((s) => s.mat === matKey)) {
+    toast('当前温度板已包含：' + m.name);
+    return;
+  }
+  const id = 'sw' + Math.random().toString(36).slice(2, 8);
+  b.swatches.push({
+    id,
+    mat: matKey,
+    slot: customSlot || guessSlot(m),
+    share: 10,
+    size: m.shape === 'circle' ? 's' : 'm',
+    note: customNote || m.use || m.name,
+    userEdited: true,
+  });
+  commit();
+  renderAll(false);
+  toast('已将推荐材质加入当前温度板：' + m.name);
+}
+
+function renderArtRecommendations() {
+  const pillsEl = document.getElementById('artSysPills');
+  const sumEl = document.getElementById('artRecSummary');
+  const cardsEl = document.getElementById('artRecCards');
+  const topBtn = document.getElementById('btnApplyTopPair');
+  if (!pillsEl || !sumEl || !cardsEl) return;
+  const b = boards[cur] || { swatches: [] };
+  const rec = recommendMaterialsForBoard(b, activeArtSystem, kelvin);
+
+  pillsEl.innerHTML = ART_SYSTEM_CATALOG.map((a) => `
+    <button type="button" class="art-chip ${a.key === activeArtSystem ? 'active' : ''}" data-art-sys="${a.key}" title="${esc(a.signature)}">
+      <span class="art-dot" style="background:${a.accentHex};"></span>
+      <span>${esc(a.name)}</span>
+    </button>
+  `).join('');
+  pillsEl.querySelectorAll('[data-art-sys]').forEach((btn) => {
+    btn.onclick = () => {
+      activeArtSystem = btn.dataset.artSys;
+      history.replaceState(null, '', '?' + new URLSearchParams(Object.assign(Object.fromEntries(Q), { room: cur || 'room-1f-living', art: activeArtSystem })));
+      renderArtRecommendations();
+      if (document.querySelector('.tabs [aria-selected=true]')?.dataset.p === 'rec') renderSide();
+    };
+  });
+
+  sumEl.innerHTML = `
+    <span>体系特征：<strong style="color:var(--ink)">${esc(rec.artSystem.name)}</strong>（${esc(rec.artSystem.signature)}）</span>
+    <span style="color:var(--gold);font-family:var(--font-mono)">${esc(rec.balanceAdvice)}</span>
+  `;
+
+  if (topBtn) {
+    topBtn.disabled = !canCompose() || !rec.recommendations.length;
+    topBtn.onclick = () => {
+      if (!rec.recommendations.length) return;
+      rec.recommendations.slice(0, 2).forEach((r) => addMaterialToCurrentBoard(r.key, r.slot, r.pairReason));
+    };
+  }
+
+  cardsEl.innerHTML = '';
+  if (!rec.recommendations.length) {
+    cardsEl.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:12px 0;">当前房间已囊括该艺术体系全部推荐材质，可切换其他艺术体系继续搭配。</div>`;
+    return;
+  }
+
+  rec.recommendations.forEach((r) => {
+    const m = matOf(r.key);
+    const card = document.createElement('div');
+    card.className = 'rec-card';
+    const dSign = r.deltaWarm >= 0 ? '+' : '';
+    const dCls = r.deltaWarm >= 0 ? 'warm' : 'cool';
+    card.innerHTML = `
+      <canvas width="176" height="128"></canvas>
+      <div class="rec-card-head">
+        <span>${esc(r.name)}</span>
+        <span class="rec-delta ${dCls}">Δ温 ${dSign}${r.deltaWarm}</span>
+      </div>
+      <div class="rec-pair">配已用：${esc(r.matchedUsedNames.join(' + '))} · ${esc(r.cat)}</div>
+      <div class="rec-reason">${esc(r.pairReason)}</div>
+      <div style="display:flex;gap:5px;margin-top:auto;">
+        <button type="button" class="btn" data-rec-detail style="flex:1;justify-content:center;padding:4px 6px;font-size:11px">小样详情</button>
+        <button type="button" class="btn gold" data-rec-add style="flex:1;justify-content:center;padding:4px 6px;font-size:11px">+ 加入温度板</button>
+      </div>
+    `;
+    const cv = card.querySelector('canvas');
+    shade(cv.getContext('2d'), prepare(m, 176), [-0.35, -0.45, 0.82], KELVIN[kelvin], 1.15);
+    card.querySelector('[data-rec-detail]').onclick = () => openDetail(null, r.key);
+    card.querySelector('[data-rec-add]').onclick = () => addMaterialToCurrentBoard(r.key, r.slot, r.pairReason);
+    cardsEl.appendChild(card);
+  });
 }
 function renderMeta(){const b=boards[cur];const e=document.getElementById('boardMeta');
   e.textContent=b?`${b.floor||'实验'} · ${b.name} · ${(b.swatches||[]).length} 项真实材质`:''}
@@ -1119,7 +1313,49 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 });
 
 function renderSide(){const b=boards[cur];if(!b)return;const on=document.querySelector('.tabs [aria-selected=true]').dataset.p;
-  ({feel:renderFeel,room:renderRoomMapping,list:renderList,lib:renderLib})[on](b)}
+  ({feel:renderFeel,room:renderRoomMapping,rec:renderArtRecSide,list:renderList,lib:renderLib})[on](b)}
+
+function renderArtRecSide(b){
+  const el = document.getElementById('p-rec');
+  const rec = recommendMaterialsForBoard(b, activeArtSystem, kelvin);
+  el.innerHTML = `
+    <h3>${esc(b.floor)} ${esc(b.name)} · 跨艺术体系温度板推荐</h3>
+    <p class="muted" style="margin-bottom:8px">左半部「Part 1」展示全屋已用实材；此面板基于当前温度 <b>${rec.currentTemp.warm}</b>，筛选不同艺术体系的互补配材（搭配后约 <b>${rec.projectedBoardTemp.warm}</b>）：</p>
+    <div class="art-pills" id="sideArtPills" style="margin-bottom:10px;">
+      ${ART_SYSTEM_CATALOG.map((a) => `<button type="button" class="art-chip ${a.key === activeArtSystem ? 'active' : ''}" data-side-art="${a.key}"><span class="art-dot" style="background:${a.accentHex};"></span>${esc(a.name)}</button>`).join('')}
+    </div>
+    <div class="note" style="margin-top:0;margin-bottom:10px;border-color:var(--line-gold);">${esc(rec.balanceAdvice)}</div>
+    <div style="display:grid;gap:8px;" id="sideArtList"></div>
+  `;
+  el.querySelectorAll('[data-side-art]').forEach((btn) => {
+    btn.onclick = () => {
+      activeArtSystem = btn.dataset.sideArt;
+      renderArtRecommendations();
+      renderArtRecSide(b);
+    };
+  });
+  const listEl = el.querySelector('#sideArtList');
+  rec.recommendations.forEach((r) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 10px;display:grid;gap:4px;';
+    const dSign = r.deltaWarm >= 0 ? '+' : '';
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong>${esc(r.name)} <small class="muted">(${esc(r.cat)})</small></strong>
+        <span class="rec-delta ${r.deltaWarm >= 0 ? 'warm' : 'cool'}">温度 ${dSign}${r.deltaWarm} · 触感 ${r.deltaTouch >= 0 ? '+' : ''}${r.deltaTouch}</span>
+      </div>
+      <div style="font-size:11px;color:var(--gold);">搭配全屋已用：${esc(r.matchedUsedNames.join('、'))}</div>
+      <div class="muted" style="font-size:11px;">${esc(r.pairReason)}</div>
+      <div style="display:flex;gap:6px;margin-top:3px;">
+        <button type="button" class="btn" data-sd-det style="padding:3px 8px;font-size:11px">看参数</button>
+        <button type="button" class="btn gold" data-sd-add style="padding:3px 8px;font-size:11px">+ 加入温度板</button>
+      </div>
+    `;
+    row.querySelector('[data-sd-det]').onclick = () => openDetail(null, r.key);
+    row.querySelector('[data-sd-add]').onclick = () => addMaterialToCurrentBoard(r.key, r.slot, r.pairReason);
+    listEl.appendChild(row);
+  });
+}
 
 function thermoRow(label,v,cls,hint){return`<span>${label}</span><div class="bar ${cls||''}" title="${esc(hint||'')}"><i style="left:${v*10}%"></i></div><b>${v.toFixed(1)}</b>`}
 function radar(m){const ax=[['视觉温度',m.visLit],['触感温度',m.touch],['柔软',m.soft],['肌理',m.rough],['光泽',m.gloss],['天然',m.natural]];const C=150,R=102;
@@ -1179,13 +1415,17 @@ function exportCSV(b){const m=metrics(b),H=['楼层','房间','部位','材料�
   download(`${b.floor||'全屋'}_${b.name}_材料清单.csv`,'\uFEFF'+[H.map(q).join(','),...rows].join('\n'),'text/csv')}
 
 function renderLib(b){const el=document.getElementById('p-lib');const can=canCompose();
-  el.innerHTML=`<h3>全屋 28 款真实材质库</h3><p class="muted" style="margin-bottom:8px">${can?'点选任一材质即可加入当前房间并同步预览到上方 3D 视口：':'切换右上角身份为「设计师」可向房间增删材料：'}</p><div class="lib" id="libg"></div>
+  el.innerHTML=`<h3>一 · 全屋已用 28 款真实材质库</h3><p class="muted" style="margin-bottom:8px">${can?'点选任一材质即可加入当前房间并同步预览到上方 3D 视口：':'切换右上角身份为「设计师」可向房间增删材料：'}</p><div class="lib" id="libg"></div>
+  <h3 style="margin-top:16px">二 · 不同艺术体系搭配推荐库 (24 款)</h3><p class="muted" style="margin-bottom:8px">按宋式雅禅、意式极简、日式侘寂、法式中古、当代东方、现代轻奢分组扩展：</p><div class="lib" id="libgArt"></div>
   ${can?`<h3>实拍小样转法线材质</h3><p class="muted" style="margin-bottom:6px">上传材料正拍照片，自动反演凹凸高度并在温度板与 3D 房间内受光预览：</p><button class="btn" id="up">上传实物照片</button>`:''}`;
-  const g=el.querySelector('#libg');const all=[...MATS,...(b.customs||[]).map(c=>MAT[c.key]).filter(Boolean)];
-  all.forEach(m=>{const bt=document.createElement('button');if(m.shape==='circle')bt.className='circle';const c=document.createElement('canvas');c.width=c.height=96;bt.appendChild(c);
-    bt.insertAdjacentHTML('beforeend',`<strong>${esc(m.name)}</strong><div class="muted">${esc(m.cat)}</div>`);shade(c.getContext('2d'),prepare(m,96),[-.4,-.5,.77],KELVIN[kelvin],1.12);
-    bt.onclick=()=>{if(!can){openDetail(null,m.key);return}const id='sw'+Math.random().toString(36).slice(2,8);
-      b.swatches.push({id,mat:m.key,slot:guessSlot(m),share:10,size:m.shape==='circle'?'s':'m',userEdited:true});commit();renderAll(false);toast('已加入当前房间：'+m.name)};g.appendChild(bt)});
+  const renderPool = (container, list) => {
+    list.forEach(m=>{const bt=document.createElement('button');if(m.shape==='circle')bt.className='circle';const c=document.createElement('canvas');c.width=c.height=96;bt.appendChild(c);
+      const artTag = m.artSystem ? (ART_SYSTEM_CATALOG.find(a=>a.key===m.artSystem)?.shortName || m.cat) : m.cat;
+      bt.insertAdjacentHTML('beforeend',`<strong>${esc(m.name)}</strong><div class="muted">${esc(artTag)}</div>`);shade(c.getContext('2d'),prepare(m,96),[-.4,-.5,.77],KELVIN[kelvin],1.12);
+      bt.onclick=()=>addMaterialToCurrentBoard(m.key);container.appendChild(bt)});
+  };
+  renderPool(el.querySelector('#libg'), [...MATS,...(b.customs||[]).map(c=>MAT[c.key]).filter(Boolean)]);
+  renderPool(el.querySelector('#libgArt'), ART_MATS);
   const up=el.querySelector('#up');if(up)up.onclick=()=>document.getElementById('upload').click()}
 
 function guessSlot(m){return({'金属':'metal','织物':'textile','织物/皮革':'sofa','编织':'rug','石材':'floor','柜体':'cabinet','木作':'feature','瓷砖':'accent','饰面':'feature','墙地':'wall','玻璃':'other'})[m.cat]||'other'}
@@ -1253,6 +1493,7 @@ document.querySelectorAll('#lightSeg button').forEach(b=>b.onclick=()=>{
     r3dStatus.textContent = `${boards[cur].floor || ''} ${boards[cur].name} · ${v?.label || '实景'} (${kelvin}K)`;
   }
   frame();
+  renderArtRecommendations();
   renderSide();
 });
 document.getElementById('elev').oninput=()=>frame();

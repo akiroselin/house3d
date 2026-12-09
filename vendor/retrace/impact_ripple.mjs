@@ -21,6 +21,7 @@ export function analyzeComponentImpact({
   audit = null,
   violations = [],
   nearbyClashes = [],
+  cubicInfo = null,
 } = {}) {
   const safeName = String(meshName || 'object').replace(/[^a-zA-Z0-9_-]+/g, '_');
   const w = Math.max(50, Math.round(dimsMm?.w || 1200));
@@ -109,6 +110,13 @@ export function analyzeComponentImpact({
     craftNotes,
     clashItems,
     buildStages,
+    cubicInfo: cubicInfo || {
+      localName: isCabinet ? 'CustomMillworkElement' : 'ArchitecturalArtifact',
+      labelZh: isCabinet ? '全屋定制柜体构件' : '建筑实体构件',
+      stageId: isCabinet ? 'wood' : 'install',
+      stageName: isCabinet ? '木作吊顶' : '定制安装',
+      sopGates: isCabinet ? ['Q4', 'Q7', 'Q3', 'Q5'] : ['Q3', 'Q5', 'Q10', 'Q11'],
+    },
   };
 }
 
@@ -232,12 +240,19 @@ export function renderImpactDrawerHtml(rep, activeTab = 'files', activeFlowStep 
       `;
     }).join('');
     bodyHtml = `
+      <div class="kept-row" style="border-color:rgba(200,169,110,0.38);">
+        <div class="kept-row-top">
+          <span style="font-size:10.5px;font-weight:600;color:var(--accent-hover);">Cubic 本体映射 · h4d:${esc(rep.cubicInfo.localName)}</span>
+          <span class="z-chip" style="padding:1px 6px;font-size:9.5px;color:#34D399;border-color:rgba(52,211,153,0.4);">${esc(rep.cubicInfo.stageName)}</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);">绑定 SOP 门禁：${(rep.cubicInfo.sopGates || []).map(g => `<code style="color:var(--accent-hover);margin-right:4px;">${esc(g)}</code>`).join('')}</div>
+      </div>
       <div class="kept-row">
         <div class="kept-row-top">
           <span style="font-size:11px;font-weight:600;color:var(--accent-hover);">施工动画流程 (总约 ${totalDays} 天)</span>
           <div style="display:flex;gap:4px;">
             <button type="button" class="z-chip" id="btn-impact-play-flow">播放流程</button>
-            <button type="button" class="btn-brass" id="btn-impact-3d-flow" style="padding:3px 8px;font-size:10px;">3D推演</button>
+            <button type="button" class="btn-brass" id="btn-impact-3d-flow" style="padding:3px 8px;font-size:10px;">SOP 3D流程图</button>
           </div>
         </div>
         <svg id="impact-flow-svg" viewBox="0 0 310 124" style="width:100%;height:122px;background:#0C0E13;border-radius:7px;border:1px solid var(--border-hairline);">
@@ -266,7 +281,7 @@ export function renderImpactDrawerHtml(rep, activeTab = 'files', activeFlowStep 
           <button type="button" class="btn-ghost" id="btn-close-impact">×</button>
         </div>
       </div>
-      <div class="z-card-sub">${esc(rep.floor)} · ${esc(rep.title)} · ${rep.dims.w}×${rep.dims.d}×${rep.dims.h} mm</div>
+      <div class="z-card-sub">${esc(rep.floor)} · ${esc(rep.title)} · ${rep.dims.w}×${rep.dims.d}×${rep.dims.h} mm · ${esc(rep.cubicInfo.labelZh)}</div>
       <div class="icon-tile-grid-5" style="margin-top:6px;">
         ${tabs.map(t => `<button type="button" class="z-chip ${activeTab === t.id ? 'active' : ''}" data-impact-tab="${t.id}" style="justify-content:center;padding:4px 2px;">${t.label}</button>`).join('')}
       </div>
