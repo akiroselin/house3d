@@ -165,6 +165,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     tailoredMats = [],
     moodboardSwatches = [],
     redlineInfo = null,
+    finchInfo = null,
     canUndo = false,
     sidesCollapsed = false,
   } = state;
@@ -194,6 +195,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       <span class="ctx-info-pill price">🏷 ${esc(shownBrand)} · ${esc(priceTxt)}</span>
       <span class="ctx-info-pill" style="border-color:${harmonyColor};color:${harmonyColor};">和谐度 ${vlxScore}%</span>
       ${rlPill}
+      <button type="button" class="ctx-game-chip" data-hud-act="heal-aisle" style="${(finchInfo?.aisleViolations || 0) > 0 ? 'border-color:rgba(251,191,36,0.7);color:#FDE68A;background:rgba(245,158,11,0.16);' : 'border-color:rgba(52,211,153,0.45);color:#6EE7B7;'}">🕸 过道图:${finchInfo?.minAisleMm ?? 1200}mm</button>
       <button type="button" class="ctx-game-chip" data-hud-act="fit-cabs" style="border-color:rgba(56,189,248,0.48);color:#BAE6FD;">📐 自动调柜达标</button>
       <button type="button" class="ctx-game-chip" data-hud-act="raise-slab" style="border-color:rgba(251,191,36,0.48);color:#FDE68A;">🏗 自动抬楼板</button>
       <button type="button" class="ctx-game-chip" data-hud-act="toggle-autoheal">🛡 自动纠错:${rl.autoHealEnabled ? '开' : '关'}</button>
@@ -213,6 +215,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
         else if (act === 'fit-cabs') actions.onAutoFitCabinets?.();
         else if (act === 'raise-slab') actions.onRaiseSlab?.();
         else if (act === 'toggle-autoheal') actions.onToggleAutoHeal?.();
+        else if (act === 'heal-aisle') actions.onGraphHealAisle?.();
       });
     });
   }
@@ -245,6 +248,9 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       `;
     }).join('');
 
+    const templates = Array.isArray(finchInfo?.templates) ? finchInfo.templates : [];
+    const linkedOn = Boolean(finchInfo?.linkedUnitsEnabled);
+
     leftEl.innerHTML = `
       <div class="ghud-head">
         <span>🧩 形制与供应商工作台</span>
@@ -269,8 +275,39 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
         <div class="ghud-title">同价位其他供应商（可点切换）</div>
         <div class="ghud-peer-list">${peerCards}</div>
       </div>
+      <div class="ghud-sec">
+        <div class="ghud-title">自适应空间模板 &amp; 全屋同类联动</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="ghud-peer-btn ${linkedOn ? 'active' : ''}" data-hud-act="toggle-linked" style="flex:1;justify-content:center;">🔗 全屋同类联动: ${linkedOn ? '开' : '关'}</button>
+          <button type="button" class="ghud-peer-btn" data-hud-act="save-tpl" style="justify-content:center;color:#FDE68A;">💾 存为模板</button>
+        </div>
+        <div class="ghud-shape-grid">
+          ${templates.slice(0, 6).map((tp, idx) => `
+            <button type="button" class="ghud-mat-card" data-tpl-idx="${idx}" title="${esc(tp.styleLabel)} · ${esc(tp.matLabel)}">
+              <span class="ghud-mat-dot" style="background:${esc(tp.matHex || '#C8A96E')};"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(tp.name)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
     `;
     leftEl.classList.toggle('open', !sidesCollapsed);
+
+    leftEl.querySelector('[data-hud-act="toggle-linked"]')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      actions.onToggleLinkedUnits?.();
+    });
+    leftEl.querySelector('[data-hud-act="save-tpl"]')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      actions.onSaveTemplate?.();
+    });
+    leftEl.querySelectorAll('[data-tpl-idx]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const tp = templates[Number(b.dataset.tplIdx)];
+        if (tp) actions.onApplyTemplate?.(tp);
+      });
+    });
 
     leftEl.querySelectorAll('[data-shape-idx]').forEach((b) => {
       b.addEventListener('click', (ev) => {
@@ -326,13 +363,18 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     const ratioScore = Math.min(98, Math.max(65, vlxScore + 2));
     const layerScore = Math.min(98, Math.max(60, vlxScore - 2));
 
+    const kpis = finchInfo?.liveKpis || { storageM3: 4.2, estBudgetYuan: estYuan, carbonKg: 176, minAisleMm: finchInfo?.minAisleMm ?? 1200 };
+    const savedOpts = finchInfo?.savedOptions || { A: null, B: null };
+    const optDiff = finchInfo?.optionDiff || null;
+    const fmtDelta = (v, unit = '') => (v > 0 ? `+${v}${unit}` : `${v}${unit}`);
+
     rightEl.innerHTML = `
       <div class="ghud-head">
         <span>🎨 材质 · 风格 · 美学分析</span>
         <span class="ghud-tag">VLX ${vlxScore}%</span>
       </div>
       <div class="ghud-sec">
-        <div class="ghud-title">推荐适配材质（整组同步）</div>
+        <div class="ghud-title">推荐适配材质（${finchInfo?.linkedUnitsEnabled ? '全屋同类联动中' : '整组同步'}）</div>
         <div class="ghud-mat-grid">${matCards}</div>
       </div>
       <div class="ghud-sec">
@@ -353,8 +395,37 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
         <div class="ghud-reason">${esc(vlxReason)}</div>
         <button type="button" class="ghud-harmony-btn" data-hud-act="harmony">🎯 一键按环境最佳配比</button>
       </div>
+      <div class="ghud-sec">
+        <div class="ghud-title">📊 方案 A / B 实时 KPI 对比</div>
+        <div class="ghud-shape-grid">
+          <div class="ghud-tier-row"><span>收纳容积</span><b>${kpis.storageM3} m³</b></div>
+          <div class="ghud-tier-row"><span>全屋预算</span><b>${showPrice ? `¥${Number(kpis.estBudgetYuan || 0).toLocaleString('en-US')}` : '—'}</b></div>
+          <div class="ghud-tier-row"><span>柜体碳排</span><b>${kpis.carbonKg} kgCO₂</b></div>
+          <div class="ghud-tier-row"><span>最窄过道</span><b>${kpis.minAisleMm} mm</b></div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="ghud-peer-btn" data-save-opt="A" style="flex:1;justify-content:center;">存方案A</button>
+          <button type="button" class="ghud-peer-btn" data-save-opt="B" style="flex:1;justify-content:center;">存方案B</button>
+          ${savedOpts.A ? '<button type="button" class="ghud-peer-btn" data-load-opt="A" style="justify-content:center;color:#7DD3FC;">切回A</button>' : ''}
+          ${savedOpts.B ? '<button type="button" class="ghud-peer-btn" data-load-opt="B" style="justify-content:center;color:#FDE68A;">切回B</button>' : ''}
+        </div>
+        ${optDiff ? `<div class="ghud-reason" style="color:#BAE6FD;">B vs A：预算 ${fmtDelta(optDiff.deltaBudget, '¥')} · 收纳 ${fmtDelta(optDiff.deltaStorage, 'm³')} · 碳排 ${fmtDelta(optDiff.deltaCarbon, 'kg')} · 和谐 ${fmtDelta(optDiff.deltaHarmony, '%')}</div>` : ''}
+      </div>
     `;
     rightEl.classList.toggle('open', !sidesCollapsed);
+
+    rightEl.querySelectorAll('[data-save-opt]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        actions.onSaveOption?.(b.dataset.saveOpt);
+      });
+    });
+    rightEl.querySelectorAll('[data-load-opt]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        actions.onLoadOption?.(b.dataset.loadOpt);
+      });
+    });
 
     rightEl.querySelectorAll('[data-mat-idx]').forEach((b) => {
       b.addEventListener('click', (ev) => {

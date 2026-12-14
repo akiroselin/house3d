@@ -2660,17 +2660,18 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt171';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt171';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt171';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt171';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt171';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt171';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt171';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt171';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt171';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt171';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt171';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt172';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt172';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt172';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt172';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt172';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt172';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt172';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt172';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt172';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt172';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt172';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt172';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2766,7 +2767,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt171';
+    const VIEWER_BUILD = '20261206_opt172';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3641,7 +3642,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt171';
+    const ASSET_VERSION = '20261206_opt172';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4530,6 +4531,7 @@
 
     let _gameHudSidesCollapsed = false;
     let _autoHealEnabled = true;
+    let _linkedUnitsEnabled = false;
 
     function renderHomepageInfoAndGameUI(realMesh, kind, sz, fk, realName, friendlyName) {
       const infoEl = document.getElementById('ctx-info-strip');
@@ -4616,7 +4618,31 @@
             resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
             extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
           })
-        : { floor: fk, datumMm: typeof getFloorDatumMm === 'function' ? getFloorDatumMm(fk) : 2500, violations: [], maxOverrunMm: 0 };
+        : { floor: fk, datumMm: typeof getFloorDatumMm === 'function' ? getFloorDatumMm(fk) : 2500, totalChecked: 1, violations: [], maxOverrunMm: 0 };
+
+      const extraList = typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [];
+      const graphAudit = (fk && typeof floorGroups === 'object' && floorGroups?.[fk] && typeof auditAndHealPlanGraph === 'function')
+        ? auditAndHealPlanGraph(THREE, floorGroups[fk], fk, {
+            autoHeal: false,
+            resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+            extraRoots: extraList,
+          })
+        : { floor: fk, minAisleMm: 1200, violations: [] };
+
+      const liveKpis = (fk && typeof floorGroups === 'object' && floorGroups?.[fk] && typeof computeFloorOptionKpis === 'function')
+        ? computeFloorOptionKpis(THREE, floorGroups[fk], fk, {
+            redlineAudit: rlAudit,
+            graphAudit,
+            vlxScore: vlxRes.score,
+            supplierMult: supplierTierObj.mult,
+            resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+            extraRoots: extraList,
+          })
+        : { floor: fk, storageM3: 4.2, estBudgetYuan: estYuan, redlinePassPct: 100, minAisleMm: 1200, daylightScore: 88, carbonKg: 176, vlxHarmony: vlxRes.score };
+
+      const savedOptions = typeof readOptionSnapshots === 'function' ? readOptionSnapshots() : { A: null, B: null };
+      const optionDiff = typeof compareOptions === 'function' ? compareOptions(savedOptions.A, savedOptions.B) : null;
+      const templates = typeof readAllTemplates === 'function' ? readAllTemplates() : [];
 
       if (typeof renderHomepageGameHud === 'function') {
         renderHomepageGameHud({
@@ -4648,6 +4674,15 @@
               maxOverrunMm: rlAudit.maxOverrunMm,
               autoHealEnabled: _autoHealEnabled,
             },
+            finchInfo: {
+              minAisleMm: graphAudit.minAisleMm,
+              aisleViolations: graphAudit.violations.length,
+              linkedUnitsEnabled: _linkedUnitsEnabled,
+              templates,
+              liveKpis,
+              savedOptions,
+              optionDiff,
+            },
             canUndo,
             sidesCollapsed: _gameHudSidesCollapsed,
           },
@@ -4658,15 +4693,23 @@
             },
             onStyle: (st) => {
               realMesh.userData._appliedStyleLabel = st.name;
-              const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+              const baseTargets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+              const targets = (_linkedUnitsEnabled && typeof findLinkedGroupTargets === 'function')
+                ? Array.from(new Set([...baseTargets, ...findLinkedGroupTargets(floorGroups, kind, classifyHomepageComponent)]))
+                : baseTargets;
               executeHomepageGameAction(st.cmd, targets, st.name, 'style');
             },
             onMaterial: (m) => {
               const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
-              const rbTargets = activeRbParent
-                ? Array.from(new Set([...targets, ...activeRbParent.children.filter((c) => c?.isMesh && !/glass|mirror|led/i.test(c.name))]))
-                : targets;
-              withSessionJournalOp(`换材质：${m.label}`, fk, realName, () => {
+              const linked = (_linkedUnitsEnabled && typeof findLinkedGroupTargets === 'function')
+                ? findLinkedGroupTargets(floorGroups, kind, classifyHomepageComponent)
+                : [];
+              const rbTargets = Array.from(new Set([
+                ...targets,
+                ...linked,
+                ...(activeRbParent ? activeRbParent.children.filter((c) => c?.isMesh && !/glass|mirror|led/i.test(c.name)) : []),
+              ]));
+              withSessionJournalOp(`换材质：${m.label}${_linkedUnitsEnabled ? '（同类联动）' : ''}`, fk, realName, () => {
                 rbTargets.forEach((tm) => applyCoordinatedPbrFinish(tm, m, true));
                 realMesh.userData._appliedFinishLabel = m.label;
                 if (activeRbParent) {
@@ -4679,7 +4722,7 @@
                 return { changed: true };
               });
               updateObjectContextBarUI();
-              if (typeof showToast === 'function') showToast(`已将整组 ${rbTargets.length} 个部件换为「${m.label}」`);
+              if (typeof showToast === 'function') showToast(`已${_linkedUnitsEnabled ? '联动全屋同类' : '将整组'} ${rbTargets.length} 个部件换为「${m.label}」`);
             },
             onSupplierTier: (t) => {
               withSessionJournalOp(`切换供应商档位：${t.shortLabel}`, fk, realName, () => {
@@ -4765,6 +4808,61 @@
             },
             onToggleSides: () => {
               _gameHudSidesCollapsed = !_gameHudSidesCollapsed;
+              updateObjectContextBarUI();
+            },
+            onGraphHealAisle: () => {
+              if (!fk || !floorGroups?.[fk]) return;
+              const r = auditAndHealPlanGraph(THREE, floorGroups[fk], fk, {
+                autoHeal: true,
+                resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+                extraRoots: extraList,
+              });
+              if (typeof markDirty === 'function') markDirty(10);
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(r.summary);
+            },
+            onToggleLinkedUnits: () => {
+              _linkedUnitsEnabled = !_linkedUnitsEnabled;
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(_linkedUnitsEnabled ? '🔗 已开启全屋同类联动：改材质/风格将同步全屋同类构件' : '已切换为单组独立编辑');
+            },
+            onSaveTemplate: () => {
+              saveUserTemplate({
+                name: `${fk}·${styleLabel}`.slice(0, 12),
+                styleLabel,
+                matLabel,
+                matHex: tailoredMats[0]?.dot || '#C8A96E',
+                cmd: `整体改成${styleLabel}风格`,
+                supplierTier: supplierTierId,
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`💾 已保存自适应模板「${fk}·${styleLabel}」`);
+            },
+            onApplyTemplate: (tp) => {
+              realMesh.userData._appliedStyleLabel = tp.styleLabel;
+              const baseTargets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+              const targets = (_linkedUnitsEnabled && typeof findLinkedGroupTargets === 'function')
+                ? Array.from(new Set([...baseTargets, ...findLinkedGroupTargets(floorGroups, kind, classifyHomepageComponent)]))
+                : baseTargets;
+              if (tp.supplierTier) {
+                upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: tp.supplierTier });
+                realMesh.userData._supplierTier = tp.supplierTier;
+              }
+              executeHomepageGameAction(tp.cmd, targets, tp.styleLabel, 'style');
+              if (typeof showToast === 'function') showToast(`已套用模板「${tp.name}」（${_linkedUnitsEnabled ? '全屋同类联动' : '当前整组'}）`);
+            },
+            onSaveOption: (slot) => {
+              saveOptionSnapshot(slot, readComponentStore(), liveKpis, `${fk}·${styleLabel}`);
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`📊 已保存当前状态至对比方案 ${slot}`);
+            },
+            onLoadOption: (slot) => {
+              const all = readOptionSnapshots();
+              const opt = all[slot];
+              if (!opt?.store) return;
+              if (typeof applyRestoredStoreLive === 'function') {
+                applyRestoredStoreLive(opt.store, `已切换至对比方案 ${slot}`);
+              }
               updateObjectContextBarUI();
             },
           },
