@@ -1,4 +1,4 @@
-import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt170';
+import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt171';
 
 export const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
 export const LAST_SEL_STORAGE_KEY = 'house4d_studio_last_v1';
@@ -337,11 +337,15 @@ export function replayGroupEditsOnFloor(THREE, floorRoot, floorKey, customAssets
       if (!box.isEmpty()) {
         const ctr = box.getCenter(new THREE.Vector3());
         const sz = box.getSize(new THREE.Vector3());
-        const fallbackDims = rebuild.dims || {
-          w: Math.round(sz.x * 1000),
-          d: Math.round(sz.z * 1000),
-          h: Math.round(sz.y * 1000),
-        };
+        const frame6Dof = rebuild.frame6Dof
+          || (typeof helpers.detect6DofFrame === 'function' ? helpers.detect6DofFrame(THREE, groupMeshes) : null);
+        const fallbackDims = rebuild.dims || (frame6Dof
+          ? { w: frame6Dof.wMm, d: frame6Dof.dMm, h: frame6Dof.hMm }
+          : {
+              w: Math.round(sz.x * 1000),
+              d: Math.round(sz.z * 1000),
+              h: Math.round(sz.y * 1000),
+            });
         const parsedRaw = helpers.parseNaturalDesignCommand(rebuild.nlCmd, fallbackDims);
         const parsed = (rec.mat && rec.mat.hex && parsedRaw)
           ? { ...parsedRaw, colorOverride: rec.mat.hex }
@@ -351,12 +355,19 @@ export function replayGroupEditsOnFloor(THREE, floorRoot, floorKey, customAssets
           const prevOld = customAssetsGroup.getObjectByName(rebuiltName);
           if (prevOld) customAssetsGroup.remove(prevOld);
         }
-        const rebuiltGrp = helpers.buildRedesignedRegionGroup(THREE, parsed, { center: ctr, minY: box.min.y });
+        const rebuiltGrp = helpers.buildRedesignedRegionGroup(THREE, parsed, {
+          center: ctr,
+          minY: box.min.y,
+          origWM: (frame6Dof ? frame6Dof.wMm : fallbackDims.w) / 1000,
+          frame6Dof,
+          yawRad: frame6Dof?.yawRad || 0,
+        });
         if (rebuiltGrp) {
           rebuiltGrp.name = rebuiltName;
           rebuiltGrp.userData = {
             _sourceMesh: anchorMesh,
             _groupId: gid,
+            _frame6Dof: rebuiltGrp.userData?._frame6Dof || frame6Dof || null,
             floor: floorKey,
             buildStageIdx: anchorMesh.userData?.buildStageIdx ?? 5,
           };

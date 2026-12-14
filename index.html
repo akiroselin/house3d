@@ -859,6 +859,58 @@
       width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.45);
     }
+    .game-side-hud {
+      position: fixed; top: 64px; bottom: 168px; width: 256px; z-index: 42;
+      display: none; flex-direction: column; gap: 8px; overflow-y: auto;
+      background: rgba(15, 18, 25, 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(200, 169, 110, 0.42); border-radius: 12px;
+      padding: 10px; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55); color: #E2E8F0;
+      font-size: 11px;
+    }
+    .game-side-hud.open { display: flex; }
+    #game-hud-left { left: 14px; }
+    #game-hud-right { right: 14px; width: 266px; }
+    @media (max-width: 960px) { .game-side-hud { display: none !important; } }
+    .ghud-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.09); font-weight: 600; color: #FDE68A; }
+    .ghud-tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #7DD3FC; max-width: 115px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ghud-sec { display: flex; flex-direction: column; gap: 5px; }
+    .ghud-title { font-size: 10px; color: #94A3B8; font-weight: 600; letter-spacing: 0.2px; }
+    .ghud-shape-grid, .ghud-style-grid, .ghud-mat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .ghud-shape-card, .ghud-style-card, .ghud-mat-card {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 5px;
+      border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      color: #E2E8F0; font-size: 10.5px; cursor: pointer; text-align: center;
+    }
+    .ghud-shape-card:hover, .ghud-style-card:hover, .ghud-mat-card:hover { border-color: #C8A96E; background: rgba(200,169,110,0.18); color: #FEF08A; }
+    .ghud-mat-card { flex-direction: row; justify-content: flex-start; padding: 5px 7px; }
+    .ghud-mat-dot { width: 13px; height: 13px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.4); }
+    .ghud-style-bar { display: flex; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; }
+    .ghud-style-bar i { flex: 1; display: block; }
+    .ghud-style-card b { font-size: 11px; font-weight: 600; }
+    .ghud-style-card small { font-size: 9.5px; color: #94A3B8; }
+    .ghud-tier-list, .ghud-peer-list { display: flex; flex-direction: column; gap: 4px; }
+    .ghud-tier-row, .ghud-peer-btn {
+      display: flex; flex-direction: column; gap: 3px; padding: 5px 7px; border-radius: 7px; text-align: left;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #E2E8F0; cursor: pointer;
+    }
+    .ghud-tier-row.active, .ghud-peer-btn.active { border-color: #C8A96E; background: rgba(200,169,110,0.16); }
+    .ghud-tier-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; }
+    .ghud-tier-sub { font-size: 9.5px; color: #94A3B8; }
+    .ghud-peer-btn { flex-direction: row; justify-content: space-between; align-items: center; font-size: 10px; }
+    .ghud-peer-btn em { display: block; font-style: normal; font-size: 9px; color: #94A3B8; }
+    .ghud-peer-price { font-family: monospace; color: #FDE68A; white-space: nowrap; }
+    .ghud-bar-bg { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .ghud-bar-fill { display: block; height: 100%; background: linear-gradient(90deg, #38BDF8, #C8A96E); }
+    .ghud-kelvin-bar { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #F59E0B, #FEF3C7, #BAE6FD); }
+    .ghud-kelvin-bar i { position: absolute; top: -2px; width: 4px; height: 12px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #000; }
+    .ghud-mood-row { display: flex; gap: 5px; }
+    .ghud-mood-chip { flex: 1; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); }
+    .ghud-metric { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+    .ghud-metric span:first-child { width: 44px; color: #CBD5E1; flex-shrink: 0; }
+    .ghud-metric b { width: 30px; text-align: right; color: #7DD3FC; font-family: monospace; }
+    .ghud-reason { font-size: 10px; color: #94A3B8; line-height: 1.4; }
+    .ghud-harmony-btn { padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(52,211,153,0.55); background: rgba(16,185,129,0.16); color: #6EE7B7; font-size: 10.5px; cursor: pointer; font-weight: 600; }
+    .ghud-harmony-btn:hover { background: rgba(16,185,129,0.28); }
     #vlx-context-pill {
       display: none; align-items: center; gap: 7px; flex-wrap: wrap;
       padding: 5px 10px; border-radius: 999px;
@@ -2337,6 +2389,8 @@
     </div>
 
     <!-- Contextual Object Action Bar (Hidden until user clicks a 3D mesh) -->
+    <aside id="game-hud-left" class="game-side-hud" aria-label="构件形制与供应商面板"></aside>
+    <aside id="game-hud-right" class="game-side-hud" aria-label="构件材质风格与美学面板"></aside>
     <div id="object-context-bar" role="region" aria-label="构件操作栏">
       <div class="ctx-top">
         <div class="ctx-meta">
@@ -2606,15 +2660,17 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt170';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt170';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt170';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt170';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt170';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt170';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt170';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt170';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt170';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt171';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt171';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt171';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt171';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt171';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt171';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt171';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt171';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt171';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt171';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt171';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2710,7 +2766,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt170';
+    const VIEWER_BUILD = '20261206_opt171';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3022,6 +3078,7 @@
         rebuildMirrorPanelsLive: typeof rebuildMirrorPanelsLive === 'function' ? rebuildMirrorPanelsLive : null,
         parseNaturalDesignCommand,
         buildRedesignedRegionGroup,
+        detect6DofFrame,
       });
 
       const hiddenSet = new Set(st.hidden || []);
@@ -3043,6 +3100,13 @@
             userHiddenMeshes.add(ch);
           }
         }
+      }
+      if (_autoHealEnabled && fk && typeof autoHealFloorRedlines === 'function') {
+        autoHealFloorRedlines(THREE, fg, fk, {
+          mode: 'fit_cabinets',
+          resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+          extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+        });
       }
       if (typeof scheduleVlxPerception === 'function') scheduleVlxPerception();
       if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
@@ -3577,7 +3641,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt170';
+    const ASSET_VERSION = '20261206_opt171';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4434,6 +4498,24 @@
         }
         return;
       }
+      if (mode === 'style') {
+        const rbParent = anchor.parent?.name?.startsWith('GroupRebuild_') ? anchor.parent : null;
+        const expanded = rbParent
+          ? Array.from(new Set([...list, ...rbParent.children.filter((c) => c?.isMesh)]))
+          : list;
+        const res = applyBatchDesignTransform(expanded, actionText);
+        if (res?.changed) {
+          realAnchor.userData._appliedStyleLabel = labelUsed || res.label || '';
+          if (labelUsed) {
+            expanded.forEach((m) => {
+              if (!m.userData) m.userData = {};
+              m.userData._appliedFinishLabel = labelUsed;
+            });
+          }
+          updateObjectContextBarUI();
+        }
+        return;
+      }
       const res = applyBatchDesignTransform(list, actionText);
       if (res?.changed) {
         if (labelUsed) {
@@ -4446,10 +4528,15 @@
       }
     }
 
+    let _gameHudSidesCollapsed = false;
+    let _autoHealEnabled = true;
+
     function renderHomepageInfoAndGameUI(realMesh, kind, sz, fk, realName, friendlyName) {
       const infoEl = document.getElementById('ctx-info-strip');
       const stripEl = document.getElementById('ctx-game-strip');
       const popEl = document.getElementById('ctx-game-pop');
+      const leftHudEl = document.getElementById('game-hud-left');
+      const rightHudEl = document.getElementById('game-hud-right');
       if (popEl) {
         popEl.classList.remove('open');
         popEl.innerHTML = '';
@@ -4458,7 +4545,18 @@
       const store = typeof readComponentStore === 'function' ? readComponentStore() : { groups: {} };
       const grpEdit = store.groups?.[gInfo.groupId] || store.groups?.[realName] || null;
       const matLabel = inferHomepageMaterialLabel(selectedMesh || realMesh);
-      const dimShort = `${Math.round((sz.x || 0) * 1000)}×${Math.round((sz.z || 0) * 1000)}×${Math.round((sz.y || 0) * 1000)}mm`;
+      const orientTargets = selectedMeshes.size > 1
+        ? Array.from(selectedMeshes).filter(Boolean)
+        : collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+      const activeRbParent = selectedMesh?.parent?.name?.startsWith('GroupRebuild_') ? selectedMesh.parent : null;
+      const prev6Dof = activeRbParent?.userData?._frame6Dof || selectedMesh?.userData?._frame6Dof || realMesh?.userData?._frame6Dof || null;
+      const frame6Dof = typeof detect6DofFrame === 'function'
+        ? detect6DofFrame(THREE, orientTargets, { cameraPos: typeof camera !== 'undefined' ? camera?.position : null, prevFrame: prev6Dof })
+        : null;
+      const hudDims = frame6Dof
+        ? { w: frame6Dof.wMm, d: frame6Dof.dMm, h: frame6Dof.hMm }
+        : { w: Math.round((sz.x || 0) * 1000), d: Math.round((sz.z || 0) * 1000), h: Math.round((sz.y || 0) * 1000) };
+      const dimShort = `${hudDims.w}×${hudDims.d}×${hudDims.h}mm`;
       const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
 
       let stateBadge = '原厂状态';
@@ -4466,16 +4564,8 @@
       else if (grpEdit?.parametricRebuild?.nlCmd) stateBadge = `已改：${String(grpEdit.parametricRebuild.nlCmd).slice(0, 12)}`;
       else if (realMesh.userData?._appliedFinishLabel || realMesh.userData?.customMatcapId) stateBadge = `已换：${matLabel}`;
 
-      const capsMap = {
-        cabinet: '可改：材质 · 风格 · 造型 · 尺寸',
-        mirror_cabinet: '可改：6扇横扩 · 材质 · 风格 · 尺寸',
-        door: '可改：隐形门 · 玻璃 · 材质 · 开合',
-        furniture: '可改：风格 · 材质 · 造型 · 尺寸',
-        appliance: '可查：电路剖解 · 整修流程 · 开关互动',
-        structural: '可改：墙面材质 · 结构平面',
-      };
-
       const supplierTierId = grpEdit?.supplierTier || realMesh.userData?._supplierTier || 'curated';
+      const activeBrand = grpEdit?.supplierBrand || realMesh.userData?._supplierBrand || '';
       const supplierTierObj = (typeof SUPPLIER_TIERS !== 'undefined' ? SUPPLIER_TIERS.find((t) => t.id === supplierTierId) : null)
         || { id: 'curated', shortLabel: '甄选档', mult: 1.0, board: 'ENF 无醛多层实木', leadDays: 18 };
       const vlxRes = typeof decideScore === 'function'
@@ -4486,50 +4576,203 @@
               realName,
               focusKind: kind,
               focusMatName: matLabel,
-              neighborRgbs: _vlxLastCtx?.harmony ? undefined : undefined,
             },
             criterion: 'environment_harmony',
             candidate: { matName: matLabel, tierId: supplierTierObj.id },
           })
-        : { score: 86, recommendedFinish: '北美白橡原木', recommendedCmd: '材质改成北美白橡原木' };
+        : { score: 86, recommendedFinish: '北美白橡原木', recommendedCmd: '材质改成北美白橡原木', reason: '与全屋色温协调' };
 
-      if (infoEl) {
-        if (selectedMeshes.size > 1) {
-          let totalYuan = 0;
-          const bTmp = new THREE.Box3();
-          const sTmp = new THREE.Vector3();
-          const grpIds = new Set();
-          selectedMeshes.forEach((m) => {
-            bTmp.setFromObject(m);
-            bTmp.getSize(sTmp);
-            const k = classifyHomepageComponent(m.name || '', '');
-            totalYuan += estimateSingleMeshPrice(m, k, sTmp);
-            const gg = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(m.name || '') : null;
-            if (gg?.groupId) grpIds.add(gg.groupId);
-          });
-          totalYuan = Math.round((totalYuan * supplierTierObj.mult) / 100) * 100;
-          const isSingleAssembly = grpIds.size === 1;
-          const priceTxt = showPrice ? `${supplierTierObj.shortLabel}约 ¥${totalYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
-          infoEl.innerHTML =
-            `<span class="ctx-info-pill state">${isSingleAssembly ? `整组共 ${selectedMeshes.size} 件` : `已框选 ${selectedMeshes.size} 件`}</span>`
-            + `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`
-            + `<span class="ctx-info-pill">材质：${escapeHtml(matLabel)}</span>`
-            + `<span class="ctx-info-pill">VLX 和谐 ${vlxRes.score}%</span>`
-            + `<span class="ctx-info-pill price">${priceTxt}</span>`
-            + `<span class="ctx-info-pill caps">${isSingleAssembly ? '已按整组联动 · 进入造物改细节' : '可改：底部一句话统筹或快捷换装'}</span>`;
-        } else {
-          const estYuan = Math.round((estimateSingleMeshPrice(realMesh, kind, sz) * supplierTierObj.mult) / 100) * 100;
-          const priceTxt = showPrice ? `${supplierTierObj.shortLabel}约 ¥${estYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
-          const grpTxt = gInfo.memberCount > 1 ? `所属组 ${gInfo.memberCount} 件` : `独立构件`;
-          infoEl.innerHTML =
-            `<span class="ctx-info-pill">${escapeHtml(fk)} · ${escapeHtml(grpTxt)}</span>`
-            + `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`
-            + `<span class="ctx-info-pill">材质：${escapeHtml(matLabel)}</span>`
-            + `<span class="ctx-info-pill">VLX 和谐 ${vlxRes.score}%</span>`
-            + `<span class="ctx-info-pill state">${escapeHtml(stateBadge)}</span>`
-            + `<span class="ctx-info-pill price">${escapeHtml(priceTxt)}</span>`
-            + `<span class="ctx-info-pill caps">${escapeHtml(capsMap[kind] || capsMap.furniture)}</span>`;
-        }
+      const tailoredMats = typeof recommendMaterialsForComponent === 'function'
+        ? recommendMaterialsForComponent(kind, realName, friendlyName, _vlxLastCtx?.zone || fk)
+        : [
+            { label: '胡桃木', dot: '#4A3426', hex: 0x543b2b, roughness: 0.54, metalness: 0.05, cmd: '材质改成胡桃木' },
+            { label: '奶油白', dot: '#EFE9DD', hex: 0xeae4d7, roughness: 0.46, metalness: 0.03, cmd: '材质改成奶油白' },
+            { label: '北美白橡', dot: '#C9A87C', hex: 0xc8a77a, roughness: 0.6, metalness: 0.04, cmd: '材质改成北美白橡原木' },
+          ];
+
+      let estYuan = 0;
+      if (selectedMeshes.size > 1) {
+        const bTmp = new THREE.Box3();
+        const sTmp = new THREE.Vector3();
+        selectedMeshes.forEach((m) => {
+          bTmp.setFromObject(m);
+          bTmp.getSize(sTmp);
+          estYuan += estimateSingleMeshPrice(m, classifyHomepageComponent(m.name || '', ''), sTmp);
+        });
+        estYuan = Math.round((estYuan * supplierTierObj.mult) / 100) * 100;
+      } else {
+        estYuan = Math.round((estimateSingleMeshPrice(realMesh, kind, sz) * supplierTierObj.mult) / 100) * 100;
+      }
+
+      const styleLabel = realMesh.userData?._appliedStyleLabel || grpEdit?.styleLabel || (/Bogu|博古|Song|宋/i.test(realName) ? '新中式/宋式' : '整家现代');
+      const canUndo = typeof getSessionJournal === 'function' ? (getSessionJournal()?.cursor || 0) > 0 : false;
+      const moodboardSwatches = Array.from(new Set([
+        ...tailoredMats.map((m) => m.dot).filter(Boolean),
+        '#5B3E2B', '#C2A882', '#EAE0D2', '#383C42',
+      ])).slice(0, 6);
+
+      const rlAudit = (fk && typeof floorGroups === 'object' && floorGroups?.[fk] && typeof auditFloorRedlines === 'function')
+        ? auditFloorRedlines(THREE, floorGroups[fk], fk, {
+            resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+            extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+          })
+        : { floor: fk, datumMm: typeof getFloorDatumMm === 'function' ? getFloorDatumMm(fk) : 2500, violations: [], maxOverrunMm: 0 };
+
+      if (typeof renderHomepageGameHud === 'function') {
+        renderHomepageGameHud({
+          leftEl: leftHudEl,
+          rightEl: rightHudEl,
+          bottomInfoEl: infoEl,
+          state: {
+            kind,
+            friendlyName,
+            floor: fk,
+            groupCount: Math.max(selectedMeshes.size, gInfo.memberCount || 1),
+            dims: hudDims,
+            frame6Dof,
+            matLabel,
+            styleLabel,
+            stateBadge,
+            supplierTierId,
+            activeBrand,
+            estYuan,
+            showPrice,
+            vlxScore: vlxRes.score,
+            vlxReason: vlxRes.reason || '当前色彩与周边体块关系平衡',
+            tailoredMats,
+            moodboardSwatches,
+            redlineInfo: {
+              floor: fk,
+              datumMm: rlAudit.datumMm,
+              violationCount: rlAudit.violations.length,
+              maxOverrunMm: rlAudit.maxOverrunMm,
+              autoHealEnabled: _autoHealEnabled,
+            },
+            canUndo,
+            sidesCollapsed: _gameHudSidesCollapsed,
+          },
+          actions: {
+            onShape: (sp) => {
+              const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'rebuild');
+              executeHomepageGameAction(sp.cmd, targets, sp.label, 'rebuild');
+            },
+            onStyle: (st) => {
+              realMesh.userData._appliedStyleLabel = st.name;
+              const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+              executeHomepageGameAction(st.cmd, targets, st.name, 'style');
+            },
+            onMaterial: (m) => {
+              const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
+              const rbTargets = activeRbParent
+                ? Array.from(new Set([...targets, ...activeRbParent.children.filter((c) => c?.isMesh && !/glass|mirror|led/i.test(c.name))]))
+                : targets;
+              withSessionJournalOp(`换材质：${m.label}`, fk, realName, () => {
+                rbTargets.forEach((tm) => applyCoordinatedPbrFinish(tm, m, true));
+                realMesh.userData._appliedFinishLabel = m.label;
+                if (activeRbParent) {
+                  upsertGroupEdit(realName, fk, {
+                    groupId: gInfo.groupId || realName,
+                    mat: { hex: m.dot || '#C8A96E', rough: m.roughness ?? 0.55, metal: m.metalness ?? 0.05 },
+                  });
+                }
+                if (typeof markDirty === 'function') markDirty(8);
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`已将整组 ${rbTargets.length} 个部件换为「${m.label}」`);
+            },
+            onSupplierTier: (t) => {
+              withSessionJournalOp(`切换供应商档位：${t.shortLabel}`, fk, realName, () => {
+                upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: t.id, supplierBrand: t.brand });
+                realMesh.userData._supplierTier = t.id;
+                realMesh.userData._supplierBrand = t.brand;
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`已切换「${t.brand} · ${t.shortLabel}」（${t.board} · ${t.leadDays}天）`);
+            },
+            onBrandSwitch: (peer) => {
+              withSessionJournalOp(`切换同价位品牌：${peer.brand}`, fk, realName, () => {
+                upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: peer.tierId, supplierBrand: peer.brand });
+                realMesh.userData._supplierTier = peer.tierId;
+                realMesh.userData._supplierBrand = peer.brand;
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`已切换同价位供应商「${peer.brand}」（${peer.board} · ${peer.leadDays}天）`);
+            },
+            onHarmony: () => {
+              const bestSpec = vlxRes?.recommendedSpec || tailoredMats[0];
+              const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
+              withSessionJournalOp(`VLX环境配比：${bestSpec.label}`, fk, realName, () => {
+                targets.forEach((tm) => applyCoordinatedPbrFinish(tm, bestSpec, true));
+                realMesh.userData._appliedFinishLabel = bestSpec.label;
+                if (typeof markDirty === 'function') markDirty(8);
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`VLX 环境配比完成：已换为「${bestSpec.label}」`);
+            },
+            onAutoFitCabinets: () => {
+              if (!fk || !floorGroups?.[fk]) return;
+              const r = autoHealFloorRedlines(THREE, floorGroups[fk], fk, {
+                mode: 'fit_cabinets',
+                resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+                extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+              });
+              if (typeof markDirty === 'function') markDirty(10);
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(r.summary);
+            },
+            onRaiseSlab: () => {
+              if (!fk || !floorGroups?.[fk]) return;
+              const r = autoHealFloorRedlines(THREE, floorGroups[fk], fk, {
+                mode: 'raise_slab',
+                resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+                extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+                allFloorGroups: typeof floorGroups === 'object' ? floorGroups : null,
+              });
+              if (typeof markDirty === 'function') markDirty(10);
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(r.summary);
+            },
+            onToggleAutoHeal: () => {
+              _autoHealEnabled = !_autoHealEnabled;
+              if (_autoHealEnabled && fk && floorGroups?.[fk]) {
+                autoHealFloorRedlines(THREE, floorGroups[fk], fk, {
+                  mode: 'fit_cabinets',
+                  resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+                  extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+                });
+              }
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(_autoHealEnabled ? '已开启全屋红线自动纠错（生成/加载即自动校准）' : '已关闭自动纠错，仅手动触发');
+            },
+            onUndo: () => { document.getElementById('btn-session-undo')?.click(); },
+            onApply: () => {
+              writeComponentStore(readComponentStore());
+              if (typeof showToast === 'function') showToast(`✓ 已应用并保存「${friendlyName}」当前设计方案`);
+            },
+            onRestore: () => {
+              withSessionJournalOp(`还原「${friendlyName}」原貌`, fk, realName, () => {
+                clearGroupEdit(realName, gInfo.groupId || realName);
+                return { changed: true };
+              });
+              if (typeof applyRestoredStoreLive === 'function') {
+                applyRestoredStoreLive(readComponentStore(), `已还原「${friendlyName}」初始原貌`);
+              }
+              updateObjectContextBarUI();
+            },
+            onToggleSides: () => {
+              _gameHudSidesCollapsed = !_gameHudSidesCollapsed;
+              updateObjectContextBarUI();
+            },
+          },
+        });
+      }
+
+      if (infoEl && typeof renderHomepageGameHud !== 'function') {
+        infoEl.innerHTML = `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`;
       }
 
       if (!stripEl) return;
@@ -4589,13 +4832,6 @@
         popEl.classList.add('open');
       };
 
-      const tailoredMats = typeof recommendMaterialsForComponent === 'function'
-        ? recommendMaterialsForComponent(kind, realName, friendlyName, _vlxLastCtx?.zone || fk)
-        : [
-            { label: '胡桃木', dot: '#4A3426', hex: 0x543b2b, roughness: 0.54, metalness: 0.05, cmd: '材质改成胡桃木' },
-            { label: '奶油白', dot: '#EFE9DD', hex: 0xeae4d7, roughness: 0.46, metalness: 0.03, cmd: '材质改成奶油白' },
-            { label: '北美白橡', dot: '#C9A87C', hex: 0xc8a77a, roughness: 0.6, metalness: 0.04, cmd: '材质改成北美白橡原木' },
-          ];
       const STYLE_PRESETS_UI = [
         { label: '宋式禅意', cmd: '整体改成宋式禅意风格' },
         { label: '新中式', cmd: '整体改成新中式风格' },
@@ -4736,6 +4972,10 @@
         if (infoEl) infoEl.innerHTML = '';
         if (stripEl) stripEl.innerHTML = '';
         if (popEl) { popEl.classList.remove('open'); popEl.innerHTML = ''; }
+        const lh = document.getElementById('game-hud-left');
+        const rh = document.getElementById('game-hud-right');
+        if (lh) { lh.classList.remove('open'); lh.innerHTML = ''; }
+        if (rh) { rh.classList.remove('open'); rh.innerHTML = ''; }
         if (typeof renderDualStagePanels === 'function') renderDualStagePanels(null);
         return;
       }
@@ -14904,23 +15144,31 @@
       }
 
       if (!isRestoreCmd && !mirrorSpec && !isHiddenDoorCmd && list.length >= 1) {
+        const firstAnchor = list[0];
+        const origList = firstAnchor?.userData?._replacedRegionMeshes?.length ? firstAnchor.userData._replacedRegionMeshes : list;
+        const prevFrame = firstAnchor?.parent?.userData?._frame6Dof || firstAnchor?.userData?._frame6Dof || origList[0]?.userData?._frame6Dof || null;
         const regBox = new THREE.Box3();
-        list.forEach((m) => { m.updateMatrixWorld(true); regBox.expandByObject(m); });
+        origList.forEach((m) => { m.updateMatrixWorld(true); regBox.expandByObject(m); });
         if (!regBox.isEmpty()) {
           const rSz = new THREE.Vector3(); const rCtr = new THREE.Vector3();
           regBox.getSize(rSz); regBox.getCenter(rCtr);
-          const boxDims = {
-            w: Math.max(200, Math.round(rSz.x * 1000)),
-            d: Math.max(120, Math.round(rSz.z * 1000)),
-            h: Math.max(200, Math.round(rSz.y * 1000)),
-          };
-          const parsedReg = parseNaturalDesignCommand(cmd, boxDims, { currentArchetype: /mirror|镜/i.test(list[0]?.name || '') ? 'mirror_cabinet' : 'cabinet' });
+          const frame6Dof = typeof detect6DofFrame === 'function'
+            ? detect6DofFrame(THREE, origList, { cameraPos: typeof camera !== 'undefined' ? camera?.position : null, prevFrame })
+            : null;
+          const boxDims = frame6Dof
+            ? { w: frame6Dof.wMm, d: frame6Dof.dMm, h: frame6Dof.hMm }
+            : {
+                w: Math.max(200, Math.round(rSz.x * 1000)),
+                d: Math.max(120, Math.round(rSz.z * 1000)),
+                h: Math.max(200, Math.round(rSz.y * 1000)),
+              };
+          const parsedReg = parseNaturalDesignCommand(cmd, boxDims, { currentArchetype: /mirror|镜/i.test(origList[0]?.name || '') ? 'mirror_cabinet' : 'cabinet' });
           const hasArchRebuild = parsedReg.intent === 'rebuild_region'
             && parsedReg.archetype !== 'mirror_cabinet'
             && parsedReg.archetype !== 'hidden_door'
             && (/(博古|多宝格|茶室|榻榻米|拱形|壁龛|格栅|护墙|玻璃柜|展示柜|开放柜|书架|书柜|沙发|卡座|餐桌|书桌|茶几)/.test(cmd) || parsedReg.expandWidth || parsedReg.doorCount);
           if (hasArchRebuild) {
-            const anchorM = list[0];
+            const anchorM = origList[0];
             const fkR = detectFloor(anchorM) || '2F';
             const gidR = resolveGraphifyGroup(anchorM.name || '').groupId || anchorM.name;
             const rebuiltName = `GroupRebuild_${gidR}`;
@@ -14928,33 +15176,45 @@
               const oldG = customAssetsGroup.getObjectByName(rebuiltName);
               if (oldG) customAssetsGroup.remove(oldG);
             }
-            list.forEach((m) => {
+            origList.forEach((m) => {
               if (!m.userData) m.userData = {};
               if (m.userData._origVisBeforeRebuild === undefined) m.userData._origVisBeforeRebuild = m.visible;
               m.visible = false;
               m.userData._hiddenByRegionRebuild = true;
-              m.userData._replacedRegionMeshes = list;
+              m.userData._replacedRegionMeshes = origList;
             });
-            const rebuiltGrp = buildRedesignedRegionGroup(THREE, parsedReg, { center: rCtr, minY: regBox.min.y, origWM: rSz.x });
+            const rebuiltGrp = buildRedesignedRegionGroup(THREE, parsedReg, {
+              center: frame6Dof ? new THREE.Vector3(frame6Dof.cx, frame6Dof.minY + frame6Dof.hMm / 2000, frame6Dof.cz) : rCtr,
+              minY: frame6Dof ? frame6Dof.minY : regBox.min.y,
+              origWM: (frame6Dof ? frame6Dof.wMm / 1000 : rSz.x),
+              frame6Dof,
+              yawRad: frame6Dof?.yawRad || 0,
+            });
             if (rebuiltGrp) {
               rebuiltGrp.name = rebuiltName;
+              const savedFrame = rebuiltGrp.userData?._frame6Dof || frame6Dof || null;
               rebuiltGrp.userData = {
                 _sourceMesh: anchorM,
                 _groupId: gidR,
-                _replacedRegionMeshes: list,
+                _replacedRegionMeshes: origList,
+                _frame6Dof: savedFrame,
                 floor: fkR,
                 buildStageIdx: anchorM.userData?.buildStageIdx ?? 5,
               };
               rebuiltGrp.traverse((ch) => {
                 if (!ch.isMesh) return;
-                ch.userData = { ...(ch.userData || {}), _sourceMesh: anchorM, _groupId: gidR, _replacedRegionMeshes: list, floor: fkR };
+                ch.userData = { ...(ch.userData || {}), _sourceMesh: anchorM, _groupId: gidR, _replacedRegionMeshes: origList, _frame6Dof: savedFrame, floor: fkR };
               });
               if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) customAssetsGroup.add(rebuiltGrp);
               else if (anchorM.parent) anchorM.parent.add(rebuiltGrp);
+              if (_autoHealEnabled && typeof autoHealAssemblyToRedline === 'function') {
+                autoHealAssemblyToRedline(THREE, [rebuiltGrp], fkR);
+              }
               if (anchorM.name) {
                 upsertGroupEdit(anchorM.name, fkR, {
                   groupId: gidR,
-                  parametricRebuild: { archetype: parsedReg.archetype, mirrorPanels: parsedReg.mirrorPanels, nlCmd: cmd, dims: parsedReg.dimsMm },
+                  styleLabel: parsedReg.style?.name || '',
+                  parametricRebuild: { archetype: parsedReg.archetype, mirrorPanels: parsedReg.mirrorPanels, nlCmd: cmd, dims: parsedReg.dimsMm, frame6Dof: savedFrame },
                   dims: parsedReg.dimsMm,
                 });
               }
@@ -14962,8 +15222,8 @@
               if (rebuiltGrp.children[0]) { selectedMeshes.add(rebuiltGrp.children[0]); selectedMesh = rebuiltGrp.children[0]; }
               updateObjectContextBarUI();
               if (typeof markDirty === 'function') markDirty(10);
-              lastBatchTransformMeshes = list.slice();
-              return { changed: true, count: list.length, label: `${parsedReg.style.name}·${parsedReg.archetype}`, summary: `已将框选区域（${list.length}件）重做为：${parsedReg.summary}` };
+              lastBatchTransformMeshes = origList.slice();
+              return { changed: true, count: origList.length, label: `${parsedReg.style.name}·${parsedReg.archetype}`, summary: `已按6-DoF朝向并自动校核红线重做为：${parsedReg.summary}` };
             }
           }
         }

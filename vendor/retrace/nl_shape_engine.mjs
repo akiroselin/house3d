@@ -533,17 +533,155 @@ function addPart(THREE, grp, name, w, h, d, x, y, z, mat, opts = {}) {
   return mesh;
 }
 
+/**
+ * Extract full 6-DoF orientation frame (tx, ty, tz, pitchRad, yawRad, rollRad)
+ * so rebuilding or restyling a component never flips North-South / East-West or front/back/left/right.
+ */
+export function detect6DofFrame(THREE, meshesOrBox, opts = {}) {
+  const list = Array.isArray(meshesOrBox) ? meshesOrBox.filter(Boolean) : (meshesOrBox ? [meshesOrBox] : []);
+  const box = new THREE.Box3();
+  for (const m of list) {
+    if (m && typeof m.updateMatrixWorld === 'function') {
+      m.updateMatrixWorld(true);
+      box.expandByObject(m);
+    } else if (m && m.isBox3) {
+      box.union(m);
+    }
+  }
+  const sz = new THREE.Vector3();
+  const ctr = new THREE.Vector3();
+  if (!box.isEmpty()) {
+    box.getSize(sz);
+    box.getCenter(ctr);
+  } else {
+    sz.set(1.2, 2.4, 0.5);
+    ctr.set(0, 1.2, 0);
+  }
+
+  const prev = opts.prevFrame || list.find((m) => m?.userData?._frame6Dof)?.userData?._frame6Dof || null;
+  let axisMode;
+  let yawRad;
+  let pitchRad = 0;
+  let rollRad = 0;
+
+  if (prev && Number.isFinite(prev.yawRad)) {
+    yawRad = prev.yawRad;
+    pitchRad = Number.isFinite(prev.pitchRad) ? prev.pitchRad : 0;
+    rollRad = Number.isFinite(prev.rollRad) ? prev.rollRad : 0;
+    axisMode = prev.axisMode || (Math.abs(Math.sin(yawRad)) > 0.5 ? 'NS' : 'EW');
+  } else {
+    // Semantic front/back detection from child mesh names inside group
+    const FRONT_RE = /door|handle|pull|drawer|drw|front|mirror|glass|screen|faucet|bogu_pull|knob|sofa_front|cushion/i;
+    const BACK_RE = /backpanel|back_panel|_back$|wallback/i;
+    const fSum = new THREE.Vector3();
+    let fCnt = 0;
+    const bSum = new THREE.Vector3();
+    let bCnt = 0;
+    const tmpBox = new THREE.Box3();
+    const tmpCtr = new THREE.Vector3();
+
+    const scanNode = (root) => {
+      if (!root) return;
+      const visit = (n) => {
+        if (n.isMesh && n.name) {
+          tmpBox.setFromObject(n);
+          if (!tmpBox.isEmpty()) {
+            tmpBox.getCenter(tmpCtr);
+            if (FRONT_RE.test(n.name)) {
+              fSum.add(tmpCtr);
+              fCnt += 1;
+            } else if (BACK_RE.test(n.name)) {
+              bSum.add(tmpCtr);
+              bCnt += 1;
+            }
+          }
+        }
+      };
+      if (typeof root.traverse === 'function') root.traverse(visit);
+      else visit(root);
+    };
+    list.forEach(scanNode);
+
+    const vFront = new THREE.Vector3(0, 0, 0);
+    if (fCnt > 0) {
+      fSum.divideScalar(fCnt);
+      vFront.set(fSum.x - ctr.x, 0, fSum.z - ctr.z);
+    } else if (bCnt > 0) {
+      bSum.divideScalar(bCnt);
+      vFront.set(ctr.x - bSum.x, 0, ctr.z - bSum.z);
+    }
+
+    axisMode = sz.z > sz.x * 1.12 ? 'NS' : 'EW';
+    if (axisMode === 'NS') {
+      if (Math.abs(vFront.x) > 0.015) {
+        yawRad = vFront.x >= 0 ? Math.PI / 2 : -Math.PI / 2;
+      } else if (opts.cameraPos) {
+        yawRad = (opts.cameraPos.x - ctr.x) >= 0 ? Math.PI / 2 : -Math.PI / 2;
+      } else {
+        yawRad = Math.PI / 2;
+      }
+    } else {
+      if (Math.abs(vFront.z) > 0.015) {
+        yawRad = vFront.z >= 0 ? 0 : Math.PI;
+      } else if (opts.cameraPos) {
+        yawRad = (opts.cameraPos.z - ctr.z) >= 0 ? 0 : Math.PI;
+      } else {
+        yawRad = 0;
+      }
+    }
+
+    if (opts.preservePitchRoll && list[0]?.rotation) {
+      pitchRad = Number(list[0].rotation.x) || 0;
+      rollRad = Number(list[0].rotation.z) || 0;
+    }
+  }
+
+  const wMm = Math.max(200, Math.round((axisMode === 'NS' ? sz.z : sz.x) * 1000));
+  const dMm = Math.max(120, Math.round((axisMode === 'NS' ? sz.x : sz.z) * 1000));
+  const hMm = Math.max(200, Math.round(sz.y * 1000));
+
+  // Normalize yaw into [-PI, PI] for crisp directional label
+  const ny = Math.atan2(Math.sin(yawRad), Math.cos(yawRad));
+  let facingLabel = '朝南 (+Z)';
+  if (Math.abs(ny - Math.PI / 2) < 0.45) facingLabel = '朝东 (+X)';
+  else if (Math.abs(ny + Math.PI / 2) < 0.45) facingLabel = '朝西 (-X)';
+  else if (Math.abs(ny) > Math.PI * 0.72) facingLabel = '朝北 (-Z)';
+
+  return {
+    cx: ctr.x,
+    minY: box.isEmpty() ? 0 : box.min.y,
+    cz: ctr.z,
+    wMm,
+    dMm,
+    hMm,
+    yawRad,
+    pitchRad,
+    rollRad,
+    axisMode,
+    axisLabel: axisMode === 'NS' ? '南北向' : '东西向',
+    facingLabel,
+  };
+}
+
 export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
   const style = parsed?.style || STYLE_PRESETS.xinzs;
   const dims = parsed?.dimsMm || { w: 1200, d: 450, h: 2400 };
   const wM = Math.max(0.2, dims.w / 1000);
   const dM = Math.max(0.12, dims.d / 1000);
   const hM = Math.max(0.2, dims.h / 1000);
-  const minY = Number.isFinite(anchor?.minY) ? anchor.minY : 0;
+  const frame = anchor?.frame6Dof || null;
+  const yawRad = Number.isFinite(frame?.yawRad) ? frame.yawRad : (Number.isFinite(anchor?.yawRad) ? anchor.yawRad : 0);
+  const pitchRad = Number.isFinite(frame?.pitchRad) ? frame.pitchRad : 0;
+  const rollRad = Number.isFinite(frame?.rollRad) ? frame.rollRad : 0;
+  const minY = Number.isFinite(anchor?.minY) ? anchor.minY : (Number.isFinite(frame?.minY) ? frame.minY : 0);
   const origWM = Number.isFinite(anchor?.origWM) ? anchor.origWM : wM;
-  const dirShiftX = parsed?.expandDir === 'right' ? (wM - origWM) * 0.5 : (parsed?.expandDir === 'left' ? -(wM - origWM) * 0.5 : 0);
-  const cx = (Number.isFinite(anchor?.center?.x) ? anchor.center.x : 0) + dirShiftX;
-  const cz = Number.isFinite(anchor?.center?.z) ? anchor.center.z : 0;
+  const dirShiftLocal = parsed?.expandDir === 'right' ? (wM - origWM) * 0.5 : (parsed?.expandDir === 'left' ? -(wM - origWM) * 0.5 : 0);
+  const baseCx = Number.isFinite(anchor?.center?.x) ? anchor.center.x : (Number.isFinite(frame?.cx) ? frame.cx : 0);
+  const baseCz = Number.isFinite(anchor?.center?.z) ? anchor.center.z : (Number.isFinite(frame?.cz) ? frame.cz : 0);
+  const worldShiftX = dirShiftLocal * Math.cos(yawRad);
+  const worldShiftZ = -dirShiftLocal * Math.sin(yawRad);
+  const cx = baseCx + worldShiftX;
+  const cz = baseCz + worldShiftZ;
 
   const baseName = `${parsed?.archetype || 'region'}_${Date.now().toString().slice(-4)}`;
   const grp = new THREE.Group();
@@ -585,7 +723,7 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
   });
 
   const arch = parsed?.archetype || 'cabinet';
-  const y0 = minY;
+  const y0 = 0;
   const t = 0.022;
 
   if (arch === 'bogu') {
@@ -801,7 +939,21 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
     }
   }
 
-  grp.position.set(cx, 0, cz);
+  grp.position.set(cx, minY, cz);
+  grp.rotation.order = 'YXZ';
+  grp.rotation.set(pitchRad, yawRad, rollRad);
+  grp.userData._frame6Dof = {
+    cx,
+    minY,
+    cz,
+    wMm: dims.w,
+    dMm: dims.d,
+    hMm: dims.h,
+    yawRad,
+    pitchRad,
+    rollRad,
+    axisMode: frame?.axisMode || (Math.abs(Math.sin(yawRad)) > 0.5 ? 'NS' : 'EW'),
+  };
   grp.updateWorldMatrix(true, true);
   return grp;
 }
