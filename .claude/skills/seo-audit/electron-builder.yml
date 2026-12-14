@@ -1,0 +1,97 @@
+# electron-builder configuration
+# Docs: https://www.electron.build/configuration
+
+appId: com.seomator.desktop
+productName: SEOmator
+copyright: Copyright © 2026 SEOmator
+
+directories:
+  buildResources: electron/resources
+  output: release
+
+# Include compiled Electron code + package.json (for main entry resolution).
+# Production node_modules are included automatically by electron-builder.
+files:
+  - dist-electron/**/*
+  - package.json
+  - "!src/**"
+  - "!electron/**"
+  - "!scripts/**"
+  - "!docs/**"
+  - "!dist/**"
+  - "!*.md"
+  - "!tsconfig*"
+  - "!tsup.config*"
+  - "!vitest*"
+  - "!.git*"
+
+# Pack everything into asar, but unpack native .node addons
+# (they can't be loaded from inside an asar archive)
+asar: true
+asarUnpack:
+  - "**/*.node"
+
+# ──────────────── macOS ────────────────
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  darkModeSupport: true
+  icon: electron/resources/icon.png
+  # Signed with the Developer ID Application certificate in the login keychain,
+  # found automatically (or named with the CSC_NAME environment variable). A
+  # machine without one fails the build instead of quietly producing an
+  # unsigned app. To build unsigned on purpose:
+  #   npx electron-builder --mac -c.mac.identity=null -c.mac.forceCodeSigning=false
+  forceCodeSigning: true
+  # Notarization requires the hardened runtime; the entitlements are the two
+  # JIT exceptions Electron needs under it.
+  hardenedRuntime: true
+  entitlements: electron/resources/entitlements.mac.plist
+  entitlementsInherit: electron/resources/entitlements.mac.plist
+  # Gatekeeper rejects an app that is signed but not yet notarized, so the
+  # build does not ask it; notarization is checked separately (spctl).
+  gatekeeperAssess: false
+  # Notarization runs when Apple credentials are in the environment
+  # (APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER, or APPLE_ID,
+  # APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID) and is skipped otherwise.
+  # The zip shares the DMG's name, which the update feed will need.
+  artifactName: SEOmator-${version}-mac.${ext}
+
+dmg:
+  # The mounted volume's name; without it macOS shows "SEOmator <v>-universal"
+  title: "${productName} ${version}"
+  artifactName: SEOmator-${version}-mac.${ext}
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+
+# ──────────────── Windows ────────────────
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: electron/resources/icon.png
+  artifactName: SEOmator-${version}-win-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+# ──────────────── Linux ────────────────
+linux:
+  target:
+    - AppImage
+  category: Development
+  icon: electron/resources/icon.png
+  artifactName: SEOmator-${version}-linux-${arch}.${ext}

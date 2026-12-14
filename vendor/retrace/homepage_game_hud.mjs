@@ -1,13 +1,14 @@
 /**
- * MIT Homepage Game-Style 3-Zone Creation HUD
- * Left Card: Form Archetype Visual Previews, Brands, Suppliers, Tier Pricing & Same-Price Peers
- * Right Card: Tailored Materials, Design Style Palette Cards, Kelvin Moodboard & VLX Aesthetics
- * Bottom Card Info Strip: Dimensions, 6-DoF Orientation, Material, Style, Harmony, Parts, Price & Actions
+ * MIT Homepage Game-Style Floating Rail HUD (opt175)
+ * Mirrors Studio floating .z-card rail architecture, tailored for everyday
+ * consumers: zero technical jargon (no mm, 6-DoF, plate specs, or engineering KPIs),
+ * visual-first SVG previews for styles, shapes, colors, and instant brand pricing.
  * License: MIT (Zero commercial dependency)
  */
 
 export const HOMEPAGE_HUD_META = {
   engine: 'homepage-game-hud-mit',
+  designSystem: 'stitch-taste-design',
   license: 'MIT',
   commercialFree: true,
 };
@@ -15,54 +16,66 @@ export const HOMEPAGE_HUD_META = {
 export const BRAND_SUPPLIER_CATALOG = {
   value: {
     id: 'value',
-    shortLabel: '经济优选',
+    shortLabel: '省钱',
     brand: '兔宝宝全屋定制',
-    board: 'E0 实木颗粒板',
+    shortBrand: '兔宝宝',
+    crest: 'TB',
+    swatch: ['#D6C5AF', '#A68B6D', '#6E5840'],
+    board: '环保颗粒木',
     leadDays: 12,
     mult: 0.78,
     peers: [
-      { brand: '千年舟轻享', deltaPct: -3, board: 'F4★多层板', leadDays: 14 },
-      { brand: '好莱客基础', deltaPct: +2, board: '原态芦花板', leadDays: 15 },
-      { brand: '莫干山定制', deltaPct: -1, board: 'ENF 生态板', leadDays: 12 },
+      { brand: '千年舟轻享', shortBrand: '千年舟', crest: 'QN', swatch: ['#DDD1BE', '#B69D7E'], deltaPct: -3, board: '环保多层木', leadDays: 14 },
+      { brand: '好莱客基础', shortBrand: '好莱客', crest: 'HL', swatch: ['#CFC8BE', '#928779'], deltaPct: +2, board: '原态净醛板', leadDays: 15 },
+      { brand: '莫干山定制', shortBrand: '莫干山', crest: 'MG', swatch: ['#C9B399', '#8A6F52'], deltaPct: -1, board: '净味生态木', leadDays: 12 },
     ],
   },
   curated: {
     id: 'curated',
-    shortLabel: '甄选主推',
+    shortLabel: '热销',
     brand: '索菲亚整家高颜',
-    board: 'ENF 无醛多层实木',
+    shortBrand: '索菲亚',
+    crest: 'SF',
+    swatch: ['#C8A96E', '#6D543C', '#2E2620'],
+    board: '无醛实木芯',
     leadDays: 18,
     mult: 1.0,
     peers: [
-      { brand: '欧派高端整装', deltaPct: +4, board: '净醛超芯板', leadDays: 20 },
-      { brand: '志邦高定系列', deltaPct: -2, board: '欧松实木芯', leadDays: 18 },
-      { brand: '百得胜水漆', deltaPct: +1, board: '水性实木贴皮', leadDays: 19 },
+      { brand: '欧派高端整装', shortBrand: '欧派', crest: 'OP', swatch: ['#B99869', '#5A4331'], deltaPct: +4, board: '净醛超芯木', leadDays: 20 },
+      { brand: '志邦高定系列', shortBrand: '志邦', crest: 'ZB', swatch: ['#D4C4AC', '#7C644E'], deltaPct: -2, board: '欧松实木芯', leadDays: 18 },
+      { brand: '百得胜水漆', shortBrand: '百得胜', crest: 'BD', swatch: ['#C5B7A3', '#665C52'], deltaPct: +1, board: '水漆木饰面', leadDays: 19 },
     ],
   },
   premium: {
     id: 'premium',
-    shortLabel: '高定进口',
+    shortLabel: '轻奢',
     brand: '木里木外高定',
-    board: '进口桦木贴天然木皮',
+    shortBrand: '木里木外',
+    crest: 'ML',
+    swatch: ['#8B5E3C', '#3B281B', '#C8A26B'],
+    board: '天然木皮定制',
     leadDays: 28,
     mult: 1.48,
     peers: [
-      { brand: '博洛尼大师线', deltaPct: +3, board: '德国克诺斯邦', leadDays: 30 },
-      { brand: '威法西门子系', deltaPct: +5, board: '铝蜂窝木饰面', leadDays: 32 },
-      { brand: '图森木作系统', deltaPct: -4, board: '实木指接+哑油', leadDays: 26 },
+      { brand: '博洛尼大师线', shortBrand: '博洛尼', crest: 'BL', swatch: ['#474B53', '#C8A26B'], deltaPct: +3, board: '进口肤感板', leadDays: 30 },
+      { brand: '威法西门子系', shortBrand: '威法', crest: 'VF', swatch: ['#5D636D', '#B69A6E'], deltaPct: +5, board: '极简木饰面', leadDays: 32 },
+      { brand: '图森木作系统', shortBrand: '图森', crest: 'TS', swatch: ['#7A543A', '#422B1C'], deltaPct: -4, board: '实木哑光漆', leadDays: 26 },
     ],
   },
   bespoke: {
     id: 'bespoke',
-    shortLabel: '独立匠作',
+    shortLabel: '高定',
     brand: '素元独立木作',
-    board: 'FAS级北美黑胡桃独板',
+    shortBrand: '素元',
+    crest: 'SY',
+    swatch: ['#5C3D2E', '#2A1B14', '#D4B483'],
+    board: '整木黑胡桃',
     leadDays: 38,
     mult: 1.95,
     peers: [
-      { brand: '失物招领工坊', deltaPct: -5, board: '白橡传统榫卯', leadDays: 35 },
-      { brand: 'Poliform 意式', deltaPct: +8, board: '意大利原装漆皮', leadDays: 45 },
-      { brand: '吱音定制实验室', deltaPct: -6, board: '手工黄铜镶嵌', leadDays: 32 },
+      { brand: '失物招领工坊', shortBrand: '失物招领', crest: 'LF', swatch: ['#B9986E', '#74593C'], deltaPct: -5, board: '白橡手工木', leadDays: 35 },
+      { brand: 'Poliform 意式', shortBrand: 'Poliform', crest: 'PF', swatch: ['#3B3E44', '#C8A26B'], deltaPct: +8, board: '意式高定饰面', leadDays: 45 },
+      { brand: '吱音定制实验室', shortBrand: '吱音', crest: 'ZI', swatch: ['#9D6B4B', '#E5C99B'], deltaPct: -6, board: '黄铜镶嵌木', leadDays: 32 },
     ],
   },
 };
@@ -79,62 +92,70 @@ export const STYLE_CARD_PRESETS = [
 export const SHAPE_VISUAL_PRESETS = {
   cabinet: [
     {
-      label: '中式博古架',
+      label: '博古架',
       cmd: '去掉玻璃改成博古架开放柜',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="4" y="4" width="36" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="8" width="18" height="22" fill="rgba(200,169,110,0.22)" stroke="currentColor" stroke-width="1.2"/><line x1="13" y1="18" x2="31" y2="18" stroke="currentColor" stroke-width="1"/><line x1="22" y1="18" x2="22" y2="30" stroke="currentColor" stroke-width="1"/><line x1="4" y1="32" x2="40" y2="32" stroke="currentColor" stroke-width="1.4"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="10" y="6" width="76" height="48" rx="3" fill="#2A2018" stroke="#C8A26B" stroke-width="1.4"/><rect x="15" y="10" width="22" height="28" rx="1.5" fill="#463324" stroke="#9B7B54" stroke-width="0.9"/><rect x="40" y="10" width="20" height="14" rx="1.5" fill="#59402D" stroke="#C8A26B" stroke-width="0.9"/><rect x="40" y="27" width="20" height="11" rx="1.5" fill="#3B2A1E" stroke="#9B7B54" stroke-width="0.9"/><rect x="63" y="10" width="18" height="28" rx="1.5" fill="#463324" stroke="#9B7B54" stroke-width="0.9"/><circle cx="50" cy="17" r="3" fill="#D9BE8F" opacity="0.85"/><rect x="15" y="41" width="32" height="9" rx="1.5" fill="#6E5038" stroke="#C8A26B" stroke-width="0.9"/><rect x="50" y="41" width="31" height="9" rx="1.5" fill="#6E5038" stroke="#C8A26B" stroke-width="0.9"/><line x1="28" y1="45.5" x2="34" y2="45.5" stroke="#F3E3C2" stroke-width="1.3"/><line x1="62" y1="45.5" x2="68" y2="45.5" stroke="#F3E3C2" stroke-width="1.3"/></svg>',
     },
     {
-      label: '无框清玻柜',
+      label: '玻璃柜',
       cmd: '玻璃门改成无框清玻璃柜',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="5" y="4" width="34" height="36" rx="2" fill="rgba(125,211,252,0.14)" stroke="#7DD3FC" stroke-width="1.4"/><line x1="22" y1="4" x2="22" y2="40" stroke="#7DD3FC" stroke-width="1.1"/><line x1="10" y1="15" x2="34" y2="15" stroke="rgba(255,255,255,0.35)" stroke-width="1"/><line x1="10" y1="27" x2="34" y2="27" stroke="rgba(255,255,255,0.35)" stroke-width="1"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="12" y="6" width="72" height="48" rx="3" fill="#182532" stroke="#7DD3FC" stroke-width="1.3"/><rect x="16" y="10" width="30" height="40" rx="1.5" fill="rgba(125,211,252,0.16)" stroke="#BAE6FD" stroke-width="0.9"/><rect x="50" y="10" width="30" height="40" rx="1.5" fill="rgba(125,211,252,0.16)" stroke="#BAE6FD" stroke-width="0.9"/><line x1="18" y1="22" x2="78" y2="22" stroke="rgba(255,255,255,0.28)" stroke-width="1"/><line x1="18" y1="36" x2="78" y2="36" stroke="rgba(255,255,255,0.28)" stroke-width="1"/><polygon points="20,12 31,12 22,30 18,30" fill="rgba(255,255,255,0.12)"/><line x1="43" y1="25" x2="43" y2="33" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"/><line x1="53" y1="25" x2="53" y2="33" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"/></svg>',
     },
     {
-      label: '极简封闭柜',
+      label: '极简柜',
       cmd: '改成极简平板对开门衣柜',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="5" y="4" width="34" height="36" rx="2" fill="rgba(255,255,255,0.08)" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="40" stroke="currentColor" stroke-width="1.1"/><line x1="28" y1="4" x2="28" y2="40" stroke="currentColor" stroke-width="1.1"/><line x1="14" y1="19" x2="14" y2="26" stroke="#FDE68A" stroke-width="1.6"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="12" y="6" width="72" height="48" rx="3" fill="#2A2D35" stroke="#9CA3AF" stroke-width="1.2"/><rect x="15" y="9" width="21" height="42" rx="1" fill="#3B3F4A" stroke="#6B7280" stroke-width="0.8"/><rect x="37.5" y="9" width="21" height="42" rx="1" fill="#424753" stroke="#6B7280" stroke-width="0.8"/><rect x="60" y="9" width="21" height="42" rx="1" fill="#3B3F4A" stroke="#6B7280" stroke-width="0.8"/><line x1="34" y1="24" x2="34" y2="35" stroke="#C8A26B" stroke-width="1.6" stroke-linecap="round"/><line x1="62" y1="24" x2="62" y2="35" stroke="#C8A26B" stroke-width="1.6" stroke-linecap="round"/></svg>',
     },
     {
-      label: '底部单排抽屉',
+      label: '抽屉柜',
       cmd: '底部保留一格抽屉，上部开放展示',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="5" y="4" width="34" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="5" y1="16" x2="39" y2="16" stroke="currentColor" stroke-width="1"/><line x1="5" y1="29" x2="39" y2="29" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="31" width="12" height="6" fill="rgba(200,169,110,0.3)"/><rect x="24" y="31" width="12" height="6" fill="rgba(200,169,110,0.3)"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="12" y="6" width="72" height="48" rx="3" fill="#28211A" stroke="#C8A26B" stroke-width="1.3"/><rect x="16" y="10" width="64" height="12" rx="1" fill="#3E3024" stroke="#8C6D4E" stroke-width="0.8"/><rect x="16" y="24" width="64" height="13" rx="1" fill="#4B392A" stroke="#8C6D4E" stroke-width="0.8"/><rect x="16" y="40" width="30" height="10" rx="1.5" fill="#7D5D42" stroke="#C8A26B" stroke-width="1"/><rect x="50" y="40" width="30" height="10" rx="1.5" fill="#7D5D42" stroke="#C8A26B" stroke-width="1"/><line x1="28" y1="45" x2="34" y2="45" stroke="#FDE68A" stroke-width="1.4" stroke-linecap="round"/><line x1="62" y1="45" x2="68" y2="45" stroke="#FDE68A" stroke-width="1.4" stroke-linecap="round"/></svg>',
     },
   ],
   mirror_cabinet: [
     {
-      label: '6扇横扩镜柜',
+      label: '6扇镜柜',
       cmd: '4扇镜面变成6扇镜面，横向等比扩展尺寸',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="3" y="8" width="38" height="28" rx="2" fill="rgba(186,230,253,0.16)" stroke="#7DD3FC" stroke-width="1.5"/><line x1="9" y1="8" x2="9" y2="36" stroke="#7DD3FC" stroke-width="1"/><line x1="15" y1="8" x2="15" y2="36" stroke="#7DD3FC" stroke-width="1"/><line x1="22" y1="8" x2="22" y2="36" stroke="#7DD3FC" stroke-width="1"/><line x1="29" y1="8" x2="29" y2="36" stroke="#7DD3FC" stroke-width="1"/><line x1="35" y1="8" x2="35" y2="36" stroke="#7DD3FC" stroke-width="1"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="6" y="12" width="84" height="36" rx="3" fill="#1B2A38" stroke="#7DD3FC" stroke-width="1.4"/><rect x="10" y="15" width="11.5" height="30" fill="#2A4054" stroke="#93C5FD" stroke-width="0.7"/><rect x="23" y="15" width="11.5" height="30" fill="#334D64" stroke="#93C5FD" stroke-width="0.7"/><rect x="36" y="15" width="11.5" height="30" fill="#2A4054" stroke="#93C5FD" stroke-width="0.7"/><rect x="49" y="15" width="11.5" height="30" fill="#334D64" stroke="#93C5FD" stroke-width="0.7"/><rect x="62" y="15" width="11.5" height="30" fill="#2A4054" stroke="#93C5FD" stroke-width="0.7"/><rect x="75" y="15" width="11" height="30" fill="#334D64" stroke="#93C5FD" stroke-width="0.7"/></svg>',
     },
     {
-      label: '4扇灯带镜柜',
+      label: '灯带镜柜',
       cmd: '改成4扇智能除雾灯带镜柜',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="5" y="8" width="34" height="28" rx="2" fill="rgba(186,230,253,0.14)" stroke="#FDE68A" stroke-width="1.5"/><line x1="13" y1="8" x2="13" y2="36" stroke="currentColor" stroke-width="1"/><line x1="22" y1="8" x2="22" y2="36" stroke="currentColor" stroke-width="1"/><line x1="31" y1="8" x2="31" y2="36" stroke="currentColor" stroke-width="1"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="12" y="10" width="72" height="40" rx="3" fill="#1E2833" stroke="#C8A26B" stroke-width="1.4"/><rect x="15" y="13" width="66" height="3" rx="1.5" fill="#FDE68A"/><rect x="16" y="19" width="14.5" height="27" fill="#2E4357" stroke="#7DD3FC" stroke-width="0.7"/><rect x="32.5" y="19" width="14.5" height="27" fill="#364E65" stroke="#7DD3FC" stroke-width="0.7"/><rect x="49" y="19" width="14.5" height="27" fill="#2E4357" stroke="#7DD3FC" stroke-width="0.7"/><rect x="65.5" y="19" width="14.5" height="27" fill="#364E65" stroke="#7DD3FC" stroke-width="0.7"/></svg>',
     },
   ],
   door: [
     {
-      label: '平墙隐形门',
+      label: '隐形门',
       cmd: '改成平墙木饰面隐形门',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="10" y="4" width="24" height="36" fill="rgba(200,169,110,0.22)" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="40" stroke="rgba(255,255,255,0.25)" stroke-width="1"/><line x1="28" y1="4" x2="28" y2="40" stroke="rgba(255,255,255,0.25)" stroke-width="1"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="8" y="8" width="80" height="46" rx="2" fill="#2E241C" stroke="#8C6D4E" stroke-width="1"/><rect x="32" y="8" width="32" height="46" fill="#4A3829" stroke="#C8A26B" stroke-width="1.3"/><line x1="18" y1="8" x2="18" y2="54" stroke="#6E543E" stroke-width="0.8"/><line x1="42" y1="8" x2="42" y2="54" stroke="#6E543E" stroke-width="0.8"/><line x1="54" y1="8" x2="54" y2="54" stroke="#6E543E" stroke-width="0.8"/><line x1="78" y1="8" x2="78" y2="54" stroke="#6E543E" stroke-width="0.8"/><circle cx="59" cy="31" r="1.8" fill="#C8A26B"/></svg>',
     },
     {
-      label: '长虹磨砂玻璃门',
+      label: '长虹玻璃',
       cmd: '玻璃改成长虹磨砂玻璃',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="10" y="4" width="24" height="36" fill="rgba(125,211,252,0.14)" stroke="#7DD3FC" stroke-width="1.5"/><line x1="15" y1="4" x2="15" y2="40" stroke="rgba(255,255,255,0.3)" stroke-width="1"/><line x1="20" y1="4" x2="20" y2="40" stroke="rgba(255,255,255,0.3)" stroke-width="1"/><line x1="25" y1="4" x2="25" y2="40" stroke="rgba(255,255,255,0.3)" stroke-width="1"/><line x1="30" y1="4" x2="30" y2="40" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="30" y="6" width="36" height="48" rx="2" fill="#1D2B36" stroke="#7DD3FC" stroke-width="1.4"/><line x1="36" y1="9" x2="36" y2="51" stroke="rgba(186,230,253,0.45)" stroke-width="2"/><line x1="42" y1="9" x2="42" y2="51" stroke="rgba(186,230,253,0.3)" stroke-width="2"/><line x1="48" y1="9" x2="48" y2="51" stroke="rgba(186,230,253,0.45)" stroke-width="2"/><line x1="54" y1="9" x2="54" y2="51" stroke="rgba(186,230,253,0.3)" stroke-width="2"/><line x1="60" y1="9" x2="60" y2="51" stroke="rgba(186,230,253,0.45)" stroke-width="2"/><line x1="62" y1="27" x2="62" y2="34" stroke="#C8A26B" stroke-width="1.6" stroke-linecap="round"/></svg>',
     },
   ],
   furniture: [
     {
-      label: '宋式禅意茶台',
+      label: '禅意茶台',
       cmd: '改成宋式禅意茶桌椅',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="9" y="18" width="26" height="4" rx="1" fill="rgba(200,169,110,0.35)" stroke="currentColor" stroke-width="1.4"/><line x1="13" y1="22" x2="13" y2="33" stroke="currentColor" stroke-width="1.6"/><line x1="31" y1="22" x2="31" y2="33" stroke="currentColor" stroke-width="1.6"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="18" y="25" width="60" height="6" rx="2" fill="#9D7B54" stroke="#D7BA8B" stroke-width="1.1"/><rect x="24" y="31" width="5" height="17" rx="1" fill="#6F5337"/><rect x="67" y="31" width="5" height="17" rx="1" fill="#6F5337"/><rect x="34" y="34" width="28" height="3" rx="1" fill="#59412A"/><ellipse cx="42" cy="21" rx="5" ry="2.2" fill="#E5DDD0"/><rect x="52" y="18" width="6" height="5" rx="1.5" fill="#463325" stroke="#C8A26B" stroke-width="0.8"/></svg>',
     },
     {
-      label: '新中式实木框',
+      label: '新中式框',
       cmd: '改成新中式实木家具',
-      svg: '<svg viewBox="0 0 44 44" width="32" height="32"><rect x="7" y="14" width="30" height="18" rx="3" fill="rgba(169,65,50,0.22)" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="24" x2="37" y2="24" stroke="currentColor" stroke-width="1.2"/></svg>',
+      svg: '<svg viewBox="0 0 96 60" width="96" height="60" aria-hidden="true"><rect x="18" y="14" width="60" height="32" rx="4" fill="#3D261C" stroke="#C8A26B" stroke-width="1.3"/><rect x="23" y="18" width="50" height="14" rx="2" fill="#8A3B2D" opacity="0.85"/><rect x="22" y="33" width="52" height="7" rx="1.5" fill="#D6C7B2"/><rect x="22" y="46" width="5" height="7" fill="#3D261C"/><rect x="69" y="46" width="5" height="7" fill="#3D261C"/></svg>',
     },
   ],
+};
+
+const ICON = {
+  cube: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.5L14 4.8v6.4L8 14.5 2 11.2V4.8L8 1.5z"/><path d="M2 4.8L8 8l6-3.2M8 8v6.5"/></svg>',
+  tag: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 8.5V3.5a1 1 0 011-1h5l5 5-5 5-5-5z"/><circle cx="5.8" cy="5.8" r="0.8" fill="currentColor"/></svg>',
+  palette: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="10" cy="6" r="1" fill="currentColor"/><circle cx="6.5" cy="10" r="1" fill="currentColor"/></svg>',
+  link: '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 9.5l3-3M5 7l-1.5 1.5a2.5 2.5 0 003.5 3.5L8.5 10.5M11 9l1.5-1.5a2.5 2.5 0 00-3.5-3.5L7.5 5.5"/></svg>',
+  spark: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v2.5M8 11.5V14M2 8h2.5M11.5 8H14M3.8 3.8l1.8 1.8M10.4 10.4l1.8 1.8M12.2 3.8l-1.8 1.8M5.6 10.4l-1.8 1.8"/></svg>',
 };
 
 function esc(s) {
@@ -145,26 +166,48 @@ function esc(s) {
     .replaceAll('"', '&quot;');
 }
 
+function fmtShortYuan(yuan) {
+  const n = Number(yuan || 0);
+  if (n >= 10000) return `¥${(n / 10000).toFixed(1)}w`;
+  if (n >= 1000) return `¥${(n / 1000).toFixed(1)}k`;
+  return `¥${Math.round(n)}`;
+}
+
+function buildStyleVignetteSvg(st) {
+  const [wall, dark, accent] = st.colors || ['#C2A882', '#6E553D', '#E6DFD3'];
+  const floorHex = st.kelvin <= 3300 ? '#3B2F26' : '#2E323A';
+  return `<svg viewBox="0 0 96 54" width="96" height="54" aria-hidden="true">
+    <rect x="0" y="0" width="96" height="38" fill="${wall}"/>
+    <rect x="0" y="38" width="96" height="16" fill="${floorHex}"/>
+    <polygon points="18,0 78,0 66,24 30,24" fill="${accent}" opacity="0.22"/>
+    <rect x="20" y="13" width="56" height="25" rx="2" fill="${dark}" stroke="${accent}" stroke-width="1"/>
+    <line x1="39" y1="13" x2="39" y2="38" stroke="${wall}" stroke-width="0.8" opacity="0.55"/>
+    <line x1="57" y1="13" x2="57" y2="38" stroke="${wall}" stroke-width="0.8" opacity="0.55"/>
+    <rect x="26" y="42" width="44" height="3" rx="1.5" fill="${accent}" opacity="0.85"/>
+  </svg>`;
+}
+
+function buildShowroomSwatchSvg(swatch = ['#C8A96E', '#5A4331']) {
+  const [c1, c2] = swatch;
+  return `<svg viewBox="0 0 40 24" width="36" height="21" aria-hidden="true">
+    <rect x="1" y="2" width="24" height="20" rx="3" fill="${c1}" stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>
+    <rect x="15" y="5" width="24" height="17" rx="3" fill="${c2}" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+  </svg>`;
+}
+
 export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {}, actions = {} }) {
   const {
     kind = 'cabinet',
-    friendlyName = '构件',
+    friendlyName = '家具',
     floor = '2F',
-    groupCount = 1,
-    dims = { w: 1200, d: 500, h: 2400 },
-    frame6Dof = null,
-    matLabel = '黑胡桃木',
+    matLabel = '黑胡桃',
     styleLabel = '新中式',
-    stateBadge = '原厂状态',
     supplierTierId = 'curated',
     activeBrand = '',
     estYuan = 4800,
     showPrice = true,
     vlxScore = 88,
-    vlxReason = '与周边墙地色温协调一致',
     tailoredMats = [],
-    moodboardSwatches = [],
-    redlineInfo = null,
     finchInfo = null,
     canUndo = false,
     sidesCollapsed = false,
@@ -172,29 +215,21 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
 
   const tierObj = BRAND_SUPPLIER_CATALOG[supplierTierId] || BRAND_SUPPLIER_CATALOG.curated;
   const shownBrand = activeBrand || tierObj.brand;
+  const shortBrandDisplay = shownBrand.slice(0, 4);
   const shapes = SHAPE_VISUAL_PRESETS[kind] || SHAPE_VISUAL_PRESETS.cabinet;
-  const orientTxt = frame6Dof
-    ? `${frame6Dof.axisLabel || '南北向'} · ${frame6Dof.facingLabel || '朝南'} (6-DoF锁定)`
-    : '6-DoF 朝向锁定';
 
   if (bottomInfoEl) {
-    const dimTxt = `${dims.w}×${dims.d}×${dims.h}mm`;
-    const priceTxt = showPrice ? `¥${Number(estYuan || 0).toLocaleString('en-US')}` : '业主可见';
-    const harmonyColor = vlxScore >= 85 ? '#34D399' : (vlxScore >= 70 ? '#FBBF24' : '#F87171');
+    const priceTxt = showPrice ? `¥${Number(estYuan || 0).toLocaleString('en-US')}` : '报价已隐藏';
     bottomInfoEl.innerHTML = `
-      <span class="ctx-info-pill">${esc(floor)} · 整组 ${groupCount} 件</span>
-      <span class="ctx-info-pill">${esc(dimTxt)}</span>
-      <span class="ctx-info-pill" style="border-color:rgba(56,189,248,0.42);color:#BAE6FD;">🧭 ${esc(orientTxt)}</span>
-      <span class="ctx-info-pill">材料：${esc(matLabel)}</span>
-      <span class="ctx-info-pill">风格：${esc(styleLabel)}</span>
-      <span class="ctx-info-pill state">${esc(stateBadge)}</span>
-      <span class="ctx-info-pill price">🏷 ${esc(shownBrand)} · ${esc(priceTxt)}</span>
-      <span class="ctx-info-pill" style="border-color:${harmonyColor};color:${harmonyColor};">和谐度 ${vlxScore}%</span>
-      <span class="ctx-info-pill" style="border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.14);color:#6EE7B7;" title="已自动锁定 6-DoF 朝向、层高红线、防沉降与过道净宽，您只需专注审美与布局">✨ 智能规整护航中</span>
-      <button type="button" class="ctx-game-chip" data-hud-act="undo" ${canUndo ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'}>↶ 撤销</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="apply" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">✓ 应用</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="restore">↺ 还原</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="toggle-sides">${sidesCollapsed ? '🧩 展开创作面板' : '🧩 收起两侧'}</button>
+      <span class="ctx-info-pill">${esc(floor)}</span>
+      <span class="ctx-info-pill">${esc(styleLabel)}</span>
+      <span class="ctx-info-pill">${esc(matLabel)}</span>
+      <span class="ctx-info-pill price mono">${esc(shortBrandDisplay)} · ${esc(priceTxt)}</span>
+      <span class="ctx-info-pill" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.12);color:#6EE7B7;" title="系统已自动规整尺寸、高度与防撞，只需轻松挑选喜欢的样式与价格"><span class="ghud-live-dot"></span>已自动避坑</span>
+      <button type="button" class="ctx-game-chip" data-hud-act="undo" ${canUndo ? '' : 'disabled style="opacity:0.42;cursor:not-allowed;"'}>撤销</button>
+      <button type="button" class="ctx-game-chip" data-hud-act="apply" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">就选这个</button>
+      <button type="button" class="ctx-game-chip" data-hud-act="restore">还原</button>
+      <button type="button" class="ctx-game-chip" data-hud-act="toggle-sides">${sidesCollapsed ? '展开' : '隐藏'}</button>
     `;
     bottomInfoEl.querySelectorAll('[data-hud-act]').forEach((b) => {
       b.addEventListener('click', (ev) => {
@@ -210,42 +245,76 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
 
   if (leftEl) {
     const baseAtMult1 = Math.max(800, Math.round(estYuan / (tierObj.mult || 1)));
-    const maxTierYuan = Math.round(baseAtMult1 * BRAND_SUPPLIER_CATALOG.bespoke.mult);
-    const tierRows = Object.values(BRAND_SUPPLIER_CATALOG).map((t) => {
+    const heroPriceTxt = showPrice ? `¥${Number(estYuan || 0).toLocaleString('en-US')}` : '¥ —';
+    const tierTabs = Object.values(BRAND_SUPPLIER_CATALOG).map((t) => {
       const price = Math.round((baseAtMult1 * t.mult) / 100) * 100;
-      const pct = Math.min(100, Math.round((price / Math.max(1, maxTierYuan)) * 100));
       const active = t.id === tierObj.id;
       return `
-        <button type="button" class="ghud-tier-row ${active ? 'active' : ''}" data-tier-id="${t.id}">
-          <div class="ghud-tier-top"><span>${esc(t.shortLabel)} · ${esc(t.brand)}</span><b>${showPrice ? `¥${price.toLocaleString('en-US')}` : '—'}</b></div>
-          <div class="ghud-bar-bg"><span class="ghud-bar-fill" style="width:${pct}%;"></span></div>
-          <div class="ghud-tier-sub">${esc(t.board)} · 工期 ${t.leadDays}天</div>
+        <button type="button" class="ghud-tier-tab ${active ? 'active' : ''}" data-tier-id="${t.id}" title="${esc(t.brand)}">
+          <span>${esc(t.shortLabel)}</span>
+          <b class="mono">${showPrice ? fmtShortYuan(price) : '—'}</b>
         </button>
       `;
     }).join('');
 
-    const peerCards = tierObj.peers.map((p) => {
-      const peerPrice = Math.round((estYuan * (1 + p.deltaPct / 100)) / 100) * 100;
-      const isActive = shownBrand === p.brand;
-      const sign = p.deltaPct > 0 ? `+${p.deltaPct}%` : `${p.deltaPct}%`;
+    const showroomEntries = [
+      {
+        isLead: true,
+        tierId: tierObj.id,
+        brand: tierObj.brand,
+        shortBrand: tierObj.shortBrand || tierObj.brand.slice(0, 4),
+        crest: tierObj.crest || 'ST',
+        swatch: tierObj.swatch || ['#C8A26B', '#5A4331'],
+        board: tierObj.board,
+        leadDays: tierObj.leadDays,
+        price: estYuan,
+        deltaLabel: '主推',
+      },
+      ...tierObj.peers.map((p) => {
+        const peerPrice = Math.round((estYuan * (1 + p.deltaPct / 100)) / 100) * 100;
+        const sign = p.deltaPct > 0 ? `+${p.deltaPct}%` : `${p.deltaPct}%`;
+        return {
+          isLead: false,
+          tierId: tierObj.id,
+          brand: p.brand,
+          shortBrand: p.shortBrand || p.brand.slice(0, 4),
+          crest: p.crest || p.brand.slice(0, 2),
+          swatch: p.swatch || ['#B99869', '#5A4331'],
+          board: p.board,
+          leadDays: p.leadDays,
+          price: peerPrice,
+          deltaLabel: sign,
+        };
+      }),
+    ];
+
+    const showroomCards = showroomEntries.map((item) => {
+      const isActive = shownBrand === item.brand;
+      const attr = item.isLead
+        ? `data-tier-id="${item.tierId}"`
+        : `data-peer-brand="${esc(item.brand)}" data-peer-board="${esc(item.board)}" data-peer-days="${item.leadDays}"`;
       return `
-        <button type="button" class="ghud-peer-btn ${isActive ? 'active' : ''}" data-peer-brand="${esc(p.brand)}" data-peer-board="${esc(p.board)}" data-peer-days="${p.leadDays}">
-          <span><b>${esc(p.brand)}</b><em>${esc(p.board)}</em></span>
-          <span class="ghud-peer-price">${showPrice ? `¥${peerPrice.toLocaleString('en-US')}` : ''} <small>${sign}</small></span>
+        <button type="button" class="ghud-brand-card ${isActive ? 'active' : ''}" ${attr} title="${esc(item.brand)}">
+          <div class="ghud-brand-top">
+            <span class="ghud-crest">${esc(item.crest)}</span>
+            ${buildShowroomSwatchSvg(item.swatch)}
+          </div>
+          <div class="ghud-brand-foot">
+            <b>${esc(item.shortBrand)}</b>
+            <small class="mono">${showPrice ? fmtShortYuan(item.price) : esc(item.deltaLabel)}</small>
+          </div>
         </button>
       `;
     }).join('');
 
-    const templates = Array.isArray(finchInfo?.templates) ? finchInfo.templates : [];
     const linkedOn = Boolean(finchInfo?.linkedUnitsEnabled);
 
     leftEl.innerHTML = `
-      <div class="ghud-head">
-        <span>🧩 形制与供应商工作台</span>
-        <span class="ghud-tag">${esc(friendlyName)}</span>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">可选样式预览（点击保持 6-DoF 朝向切换）</div>
+      <div class="ghud-card">
+        <div class="ghud-head">
+          <span class="ghud-head-title">${ICON.cube} 换个样子</span>
+          <span class="ghud-tag">${esc(friendlyName)}</span>
+        </div>
         <div class="ghud-shape-grid">
           ${shapes.map((sp, i) => `
             <button type="button" class="ghud-shape-card" data-shape-idx="${i}">
@@ -255,28 +324,18 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
           `).join('')}
         </div>
       </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">品牌 · 供应商价格对比</div>
-        <div class="ghud-tier-list">${tierRows}</div>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">同价位其他供应商（可点切换）</div>
-        <div class="ghud-peer-list">${peerCards}</div>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">自适应空间模板 &amp; 全屋同类联动</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button type="button" class="ghud-peer-btn ${linkedOn ? 'active' : ''}" data-hud-act="toggle-linked" style="flex:1;justify-content:center;">🔗 全屋同类联动: ${linkedOn ? '开' : '关'}</button>
-          <button type="button" class="ghud-peer-btn" data-hud-act="save-tpl" style="justify-content:center;color:#FDE68A;">💾 存为模板</button>
+      <div class="ghud-card">
+        <div class="ghud-head">
+          <span class="ghud-head-title">${ICON.tag} 看价格 · 选大牌</span>
+          <span class="ghud-tag">含安装</span>
         </div>
-        <div class="ghud-shape-grid">
-          ${templates.slice(0, 6).map((tp, idx) => `
-            <button type="button" class="ghud-mat-card" data-tpl-idx="${idx}" title="${esc(tp.styleLabel)} · ${esc(tp.matLabel)}">
-              <span class="ghud-mat-dot" style="background:${esc(tp.matHex || '#C8A96E')};"></span>
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(tp.name)}</span>
-            </button>
-          `).join('')}
+        <div class="ghud-price-hero">
+          <b class="mono">${esc(heroPriceTxt)}</b>
+          <span>${esc(shortBrandDisplay)}</span>
         </div>
+        <div class="ghud-tier-tabs">${tierTabs}</div>
+        <div class="ghud-brand-grid">${showroomCards}</div>
+        <button type="button" class="ghud-mini-btn ${linkedOn ? 'active' : ''}" data-hud-act="toggle-linked">${ICON.link} 同款一起换 · ${linkedOn ? '开' : '关'}</button>
       </div>
     `;
     leftEl.classList.toggle('open', !sidesCollapsed);
@@ -285,18 +344,6 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       ev.stopPropagation();
       actions.onToggleLinkedUnits?.();
     });
-    leftEl.querySelector('[data-hud-act="save-tpl"]')?.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      actions.onSaveTemplate?.();
-    });
-    leftEl.querySelectorAll('[data-tpl-idx]').forEach((b) => {
-      b.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        const tp = templates[Number(b.dataset.tplIdx)];
-        if (tp) actions.onApplyTemplate?.(tp);
-      });
-    });
-
     leftEl.querySelectorAll('[data-shape-idx]').forEach((b) => {
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -326,78 +373,66 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
 
   if (rightEl) {
     const matCards = (tailoredMats.length ? tailoredMats : []).slice(0, 6).map((m, i) => `
-      <button type="button" class="ghud-mat-card" data-mat-idx="${i}" title="${esc(m.label)}">
-        <span class="ghud-mat-dot" style="background:${esc(m.dot || '#C8A96E')};"></span>
+      <button type="button" class="ghud-mat-tile" data-mat-idx="${i}" title="${esc(m.label)}">
+        <span class="ghud-mat-swatch" style="background:radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 55%), ${esc(m.dot || '#C8A96E')};"></span>
         <span>${esc(m.label)}</span>
       </button>
     `).join('');
 
     const styleCards = STYLE_CARD_PRESETS.map((st, i) => `
       <button type="button" class="ghud-style-card" data-style-idx="${i}">
-        <div class="ghud-style-bar">
-          ${st.colors.map((c) => `<i style="background:${c};"></i>`).join('')}
-        </div>
+        <div class="ghud-style-vignette">${buildStyleVignetteSvg(st)}</div>
         <b>${esc(st.name)}</b>
-        <small>${esc(st.tags)}</small>
       </button>
     `).join('');
 
-    const moodChips = (moodboardSwatches.length
-      ? moodboardSwatches
-      : ['#5B3E2B', '#C2A882', '#EAE0D2', '#383C42', '#C8A96E']
-    ).slice(0, 6).map((hex) => `<span class="ghud-mood-chip" style="background:${esc(hex)};" title="${esc(hex)}"></span>`).join('');
-
-    const tempScore = Math.min(98, Math.max(62, vlxScore + 4));
-    const ratioScore = Math.min(98, Math.max(65, vlxScore + 2));
-    const layerScore = Math.min(98, Math.max(60, vlxScore - 2));
-
-    const kpis = finchInfo?.liveKpis || { storageM3: 4.2, estBudgetYuan: estYuan, carbonKg: 176, minAisleMm: finchInfo?.minAisleMm ?? 1200 };
     const savedOpts = finchInfo?.savedOptions || { A: null, B: null };
     const optDiff = finchInfo?.optionDiff || null;
-    const fmtDelta = (v, unit = '') => (v > 0 ? `+${v}${unit}` : `${v}${unit}`);
+    let diffText = '';
+    if (optDiff) {
+      const db = Number(optDiff.deltaBudget || 0);
+      if (db < 0) diffText = `B比A省 ¥${Math.abs(db).toLocaleString('en-US')}`;
+      else if (db > 0) diffText = `B比A多 ¥${db.toLocaleString('en-US')}`;
+      else diffText = 'A 与 B 同价';
+    }
+
+    const pct = Math.max(0, Math.min(100, Number(vlxScore || 0)));
+    const radius = 19;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = (circumference * (1 - pct / 100)).toFixed(1);
+    const ringColor = pct >= 85 ? '#34D399' : (pct >= 70 ? '#C8A26B' : '#F87171');
 
     rightEl.innerHTML = `
-      <div class="ghud-head">
-        <span>🎨 材质 · 风格 · 美学分析</span>
-        <span class="ghud-tag">VLX ${vlxScore}%</span>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">推荐适配材质（${finchInfo?.linkedUnitsEnabled ? '全屋同类联动中' : '整组同步'}）</div>
-        <div class="ghud-mat-grid">${matCards}</div>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">一键风格切换（锁定 6-DoF 朝向）</div>
+      <div class="ghud-card">
+        <div class="ghud-head">
+          <span class="ghud-head-title">${ICON.palette} 一键换风格</span>
+          <span class="ghud-tag">${esc(styleLabel)}</span>
+        </div>
         <div class="ghud-style-grid">${styleCards}</div>
       </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">全屋温度板 · 2700K 暖光 ↔ 5000K 清冷</div>
-        <div class="ghud-kelvin-bar"><i style="left:${Math.min(92, Math.max(8, (vlxScore - 50) * 1.6))}%;"></i></div>
-        <div class="ghud-mood-row">${moodChips}</div>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">VLX-Decide 美学评估</div>
-        <div class="ghud-metric"><span>环境和谐</span><div class="ghud-bar-bg"><span class="ghud-bar-fill" style="width:${vlxScore}%;"></span></div><b>${vlxScore}%</b></div>
-        <div class="ghud-metric"><span>色温协同</span><div class="ghud-bar-bg"><span class="ghud-bar-fill" style="width:${tempScore}%;"></span></div><b>${tempScore}%</b></div>
-        <div class="ghud-metric"><span>比例秩序</span><div class="ghud-bar-bg"><span class="ghud-bar-fill" style="width:${ratioScore}%;"></span></div><b>${ratioScore}%</b></div>
-        <div class="ghud-metric"><span>材质层次</span><div class="ghud-bar-bg"><span class="ghud-bar-fill" style="width:${layerScore}%;"></span></div><b>${layerScore}%</b></div>
-        <div class="ghud-reason">${esc(vlxReason)}</div>
-        <button type="button" class="ghud-harmony-btn" data-hud-act="harmony">🎯 一键按环境最佳配比</button>
-      </div>
-      <div class="ghud-sec">
-        <div class="ghud-title">📊 方案 A / B 实时 KPI 对比</div>
-        <div class="ghud-shape-grid">
-          <div class="ghud-tier-row"><span>收纳容积</span><b>${kpis.storageM3} m³</b></div>
-          <div class="ghud-tier-row"><span>全屋预算</span><b>${showPrice ? `¥${Number(kpis.estBudgetYuan || 0).toLocaleString('en-US')}` : '—'}</b></div>
-          <div class="ghud-tier-row"><span>柜体碳排</span><b>${kpis.carbonKg} kgCO₂</b></div>
-          <div class="ghud-tier-row"><span>最窄过道</span><b>${kpis.minAisleMm} mm</b></div>
+      <div class="ghud-card">
+        <div class="ghud-head">
+          <span class="ghud-head-title">${ICON.spark} 换颜色 · 颜值</span>
+          <span class="ghud-tag mono">${pct}分</span>
         </div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button type="button" class="ghud-peer-btn" data-save-opt="A" style="flex:1;justify-content:center;">存方案A</button>
-          <button type="button" class="ghud-peer-btn" data-save-opt="B" style="flex:1;justify-content:center;">存方案B</button>
-          ${savedOpts.A ? '<button type="button" class="ghud-peer-btn" data-load-opt="A" style="justify-content:center;color:#7DD3FC;">切回A</button>' : ''}
-          ${savedOpts.B ? '<button type="button" class="ghud-peer-btn" data-load-opt="B" style="justify-content:center;color:#FDE68A;">切回B</button>' : ''}
+        <div class="ghud-mat-grid">${matCards}</div>
+        <div class="ghud-ring-row">
+          <div class="ghud-ring-box" title="当前搭配颜值分">
+            <svg width="46" height="46" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="${radius}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+              <circle cx="24" cy="24" r="${radius}" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 24 24)"/>
+              <text x="24" y="27" text-anchor="middle" fill="#F4F4F5" font-size="11" font-family="monospace" font-weight="700">${pct}</text>
+            </svg>
+          </div>
+          <button type="button" class="ghud-harmony-btn" data-hud-act="harmony">${ICON.spark} 一键变好看</button>
         </div>
-        ${optDiff ? `<div class="ghud-reason" style="color:#BAE6FD;">B vs A：预算 ${fmtDelta(optDiff.deltaBudget, '¥')} · 收纳 ${fmtDelta(optDiff.deltaStorage, 'm³')} · 碳排 ${fmtDelta(optDiff.deltaCarbon, 'kg')} · 和谐 ${fmtDelta(optDiff.deltaHarmony, '%')}</div>` : ''}
+        <div class="ghud-action-row">
+          <button type="button" class="ghud-mini-btn" data-save-opt="A">存A</button>
+          <button type="button" class="ghud-mini-btn" data-save-opt="B">存B</button>
+          ${savedOpts.A ? '<button type="button" class="ghud-mini-btn sky" data-load-opt="A">看A</button>' : ''}
+          ${savedOpts.B ? '<button type="button" class="ghud-mini-btn accent" data-load-opt="B">看B</button>' : ''}
+        </div>
+        ${diffText ? `<div class="ghud-reason mono">${esc(diffText)}</div>` : ''}
       </div>
     `;
     rightEl.classList.toggle('open', !sidesCollapsed);
@@ -414,7 +449,6 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
         actions.onLoadOption?.(b.dataset.loadOpt);
       });
     });
-
     rightEl.querySelectorAll('[data-mat-idx]').forEach((b) => {
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();

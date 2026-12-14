@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "seo-audit": {
+      "commit": "a0fe2930a7e4ec07d9d25ee544fce7b20e09807e",
+      "computedHash": "42d730f4c2840925ef3fa2348d7eed2be44dc47f386a74a262579acb991168e7",
+      "skillPath": "SKILL.md",
+      "source": "seo-skills/seo-audit-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

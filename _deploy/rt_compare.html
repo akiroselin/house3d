@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 引擎实时光追对比 · 筑境 4D</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b0e14;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(17, 21, 29, 0.94);
+      border-bottom: 1px solid rgba(200, 169, 110, 0.35);
+    }
+    .back-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(200, 169, 110, 0.16);
+      border: 1px solid rgba(200, 169, 110, 0.55);
+      color: #f5e6c4;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 14px;
+    }
+    @media (max-width: 1020px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #121722;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-head strong { font-size: 14px; color: #f5e6c4; }
+    .badge {
+      display: inline-block;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      width: fit-content;
+    }
+    .view-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #05070b;
+      overflow: hidden;
+    }
+    .view-box canvas, .view-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .hud-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(5, 7, 11, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #a5f3fc;
+    }
+    .card-foot {
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong style="font-size:15px;color:#F5E6C4;">1F 客厅实景光追 · 3 大引擎对比实验室</strong>
+      <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">左侧两个为浏览器实时 WebGL2 渐进路径追踪（可拖拽旋转实时重算）；右侧为 ThreeRT 原生 Metal 硬件光追直出</div>
+    </div>
+    <a class="back-btn" href="index.html">← 返回 3D 主画面</a>
+  </header>
+
+  <main class="grid">
+    <!-- Engine 1: gkjohnson/three-gpu-pathtracer -->
+    <section class="card">
+      <div class="card-head">
+        <span class="badge">WebGL2 / WebGPU Compute · 实时真模型</span>
+        <strong>1. gkjohnson / three-gpu-pathtracer</strong>
+      </div>
+      <div class="view-box" id="box-gpu-pt">
+        <div class="hud-tag" id="stat-gpu-pt">正在加载 1F.glb ...</div>
+      </div>
+      <div class="card-foot">
+        直接读取全屋 <b>1F.glb</b>（357 网格）与物理灯效，支持 glTF PBR、BVH 加速、多次弹射与降噪收敛。鼠标左键拖动旋转即可看实时渐进光追。
+      </div>
+    </section>
+
+    <!-- Engine 2: erichlof/THREE.js-PathTracing-Renderer style -->
+    <section class="card">
+      <div class="card-head">
+        <span class="badge" style="background:rgba(168,85,247,0.16);color:#d8b4fe;border-color:rgba(168,85,247,0.35);">WebGL2 Monte Carlo Shader · 材质参考</span>
+        <strong>2. erichlof / THREE.js-PathTracing-Renderer 架构</strong>
+      </div>
+      <div class="view-box">
+        <canvas id="canvas-erichlof"></canvas>
+        <div class="hud-tag" id="stat-erichlof">SPP: 0</div>
+      </div>
+      <div class="card-foot">
+        经典双帧缓冲（Ping-Pong FBO）纯 GLSL2 蒙特卡洛路径追踪参考：模拟 1F 客厅金属金箔圆盘镜面反射、弧形哑光沙发漫反射与软阴影渐进收敛。
+      </div>
+    </section>
+
+    <!-- Engine 3: ThreeRT (Meshy, 2026) -->
+    <section class="card">
+      <div class="card-head">
+        <span class="badge" style="background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.35);">原生 Rust + wgpu · Metal Hardware RT</span>
+        <strong>3. ThreeRT（Meshy, 2026）硬件光追原图</strong>
+      </div>
+      <div class="view-box">
+        <img src="models/lightmaps/1f_living_threert.png" alt="ThreeRT Apple M4 Max Metal 1F 客厅路径追踪图" />
+        <div class="hud-tag">Apple M4 Max · 64 SPP · 8.7 s · HWRT=true</div>
+      </div>
+      <div class="card-foot">
+        原生 Mac 客户端直出（<b>1280×720</b>、<b>149,422</b> 三角面、<b>10,596</b> 发光面、atrous 降噪）。浏览器无法直接调用 Metal 硬件光追指令，网页端自动回退为标准栅格渲染。
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // --- 1. gkjohnson/three-gpu-pathtracer on 1F.glb ---
+    (async () => {
+      const box = document.getElementById('box-gpu-pt');
+      const stat = document.getElementById('stat-gpu-pt');
+      try {
+        const w = box.clientWidth || 480;
+        const h = box.clientHeight || 300;
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(w, h);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        box.prepend(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x161c26);
+        const camera = new THREE.PerspectiveCamera(56, w / h, 0.05, 100);
+        camera.position.set(2.7235, 1.38, 0.25);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(2.7235, 1.32, 5.51);
+        controls.update();
+
+        const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
+        sun.position.set(-4, 7, 3);
+        scene.add(sun);
+        const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 1.4);
+        scene.add(hemi);
+        const ptLight = new THREE.PointLight(0xffdfb8, 12, 12, 1.5);
+        ptLight.position.set(2.72, 2.35, 2.40);
+        scene.add(ptLight);
+
+        const loader = new GLTFLoader();
+        await new Promise((res, rej) => {
+          loader.load('models/1F.glb?v=20261206_opt117', (gltf) => {
+            gltf.scene.traverse((ch) => {
+              if (ch.isMesh && /^1F_Living_Ceiling_/i.test(ch.name || '')) {
+                ch.visible = false;
+              }
+            });
+            scene.add(gltf.scene);
+            res();
+          }, undefined, rej);
+        });
+
+        stat.textContent = '初始化 WebGLPathTracer ...';
+        const mod = await import('https://esm.sh/three-gpu-pathtracer@0.0.30?external=three');
+        const pt = new mod.WebGLPathTracer(renderer);
+        pt.bounces = 4;
+        pt.renderScale = 0.75;
+        await pt.setSceneAsync(scene, camera);
+
+        controls.addEventListener('change', () => pt.updateCamera());
+        function loop() {
+          if ((pt.samples || 0) < 256) {
+            pt.renderSample();
+            stat.textContent = `SPP: ${Math.floor(pt.samples || 0)} / 256`;
+          }
+          requestAnimationFrame(loop);
+        }
+        loop();
+      } catch (err) {
+        stat.textContent = `初始化失败: ${err?.message || err}`;
+      }
+    })();
+
+    // --- 2. erichlof/THREE.js-PathTracing-Renderer style WebGL2 progressive Monte Carlo FBO ---
+    (() => {
+      const canvas = document.getElementById('canvas-erichlof');
+      const stat = document.getElementById('stat-erichlof');
+      const gl = canvas.getContext('webgl2');
+      if (!gl) { stat.textContent = '浏览器不支持 WebGL2'; return; }
+      const ext = gl.getExtension('EXT_color_buffer_float');
+      if (!ext) { stat.textContent = '缺少 EXT_color_buffer_float'; return; }
+
+      const w = 640, h = 400;
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0, 0, w, h);
+
+      const vsSrc = `#version 300 es
+        in vec2 aPos;
+        out vec2 vUv;
+        void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+      const ptFsSrc = `#version 300 es
+        precision highp float;
+        in vec2 vUv;
+        out vec4 fragColor;
+        uniform sampler2D uPrev;
+        uniform vec2 uRes;
+        uniform float uFrame;
+        uniform vec2 uRot;
+
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        vec3 cosHemisphere(vec3 n, inout vec2 seed) {
+          float r1 = hash12(seed); seed.x += 1.37;
+          float r2 = hash12(seed); seed.y += 2.19;
+          float a = 6.283185 * r1;
+          float s = sqrt(r2);
+          vec3 u = normalize(cross(abs(n.x) > 0.1 ? vec3(0,1,0) : vec3(1,0,0), n));
+          vec3 v = cross(n, u);
+          return normalize(u * cos(a) * s + v * sin(a) * s + n * sqrt(max(0.0, 1.0 - r2)));
+        }
+
+        float sdBox(vec3 p, vec3 b) {
+          vec3 q = abs(p) - b;
+          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+        }
+
+        vec2 mapScene(vec3 p) {
+          // 1 = floor, 2 = back wall, 3 = gold moon disc, 4 = curved sofa, 5 = ceiling lamp
+          float dFloor = p.y;
+          float dWall = 3.2 - p.z;
+          float dLeftWall = p.x + 2.8;
+          float dRightWall = 2.8 - p.x;
+          float dCeil = 2.9 - p.y;
+          float dGoldDisc = max(length(p - vec3(0.0, 1.45, 3.12)) - 0.92, abs(p.z - 3.12) - 0.04);
+          float rSofa = length(p.xz - vec2(0.0, 1.65));
+          float dSofa = max(abs(rSofa - 1.55) - 0.34, abs(p.y - 0.38) - 0.36);
+          if (p.z > 2.25) dSofa = 9.0;
+          float dLamp = length(p - vec3(0.0, 2.75, 1.45)) - 0.32;
+          float dHearth = sdBox(p - vec3(0.0, 0.72, 2.98), vec3(0.95, 0.06, 0.22));
+
+          float d = dFloor; float id = 1.0;
+          if (dWall < d) { d = dWall; id = 2.0; }
+          if (dLeftWall < d && p.z < 1.2) { d = dLeftWall; id = 2.0; }
+          if (dRightWall < d) { d = dRightWall; id = 2.0; }
+          if (dCeil < d) { d = dCeil; id = 2.0; }
+          if (dGoldDisc < d) { d = dGoldDisc; id = 3.0; }
+          if (dSofa < d) { d = dSofa; id = 4.0; }
+          if (dLamp < d) { d = dLamp; id = 5.0; }
+          if (dHearth < d) { d = dHearth; id = 4.0; }
+          return vec2(d, id);
+        }
+
+        vec3 calcNormal(vec3 p) {
+          vec2 e = vec2(0.002, 0.0);
+          return normalize(vec3(
+            mapScene(p + e.xyy).x - mapScene(p - e.xyy).x,
+            mapScene(p + e.yxy).x - mapScene(p - e.yxy).x,
+            mapScene(p + e.yyx).x - mapScene(p - e.yyx).x
+          ));
+        }
+
+        void main() {
+          vec2 seed = vUv * 517.3 + vec2(uFrame * 13.7, uFrame * 29.1);
+          vec2 jitter = (vec2(hash12(seed), hash12(seed + 4.1)) - 0.5) / uRes;
+          vec2 uv = (vUv + jitter) * 2.0 - 1.0;
+          uv.x *= uRes.x / uRes.y;
+
+          vec3 ro = vec3(sin(uRot.x) * 0.6, 1.35 + uRot.y * 0.25, -1.65);
+          vec3 ta = vec3(0.0, 1.22, 2.9);
+          vec3 ww = normalize(ta - ro);
+          vec3 uu = normalize(cross(ww, vec3(0, 1, 0)));
+          vec3 vv = cross(uu, ww);
+          vec3 rd = normalize(uu * uv.x + vv * uv.y + ww * 1.45);
+
+          vec3 acc = vec3(0.0);
+          vec3 mask = vec3(1.0);
+          for (int b = 0; b < 4; b++) {
+            float t = 0.02;
+            float hitId = -1.0;
+            for (int i = 0; i < 68; i++) {
+              vec2 res = mapScene(ro + rd * t);
+              if (res.x < 0.0025) { hitId = res.y; break; }
+              t += res.x;
+              if (t > 18.0) break;
+            }
+            if (hitId < 0.0) {
+              acc += mask * vec3(0.78, 0.86, 1.0) * 1.35;
+              break;
+            }
+            vec3 pos = ro + rd * t;
+            vec3 n = calcNormal(pos);
+            if (hitId == 5.0) {
+              acc += mask * vec3(5.5, 4.4, 3.0);
+              break;
+            } else if (hitId == 3.0) {
+              // Brushed Gold Foil Medal (metallic reflection + microfacet scatter)
+              vec3 refl = reflect(rd, n);
+              rd = normalize(mix(refl, cosHemisphere(n, seed), 0.14));
+              mask *= vec3(0.88, 0.72, 0.36);
+              ro = pos + n * 0.005;
+            } else if (hitId == 1.0) {
+              float radial = length(pos.xz - vec2(0.0, 1.8));
+              vec3 rugCol = radial < 1.35 ? (sin(atan(pos.z - 1.8, pos.x) * 12.0) > 0.0 ? vec3(0.10) : vec3(0.76)) : vec3(0.58, 0.56, 0.52);
+              mask *= rugCol;
+              ro = pos + n * 0.005;
+              rd = cosHemisphere(n, seed);
+            } else if (hitId == 4.0) {
+              mask *= vec3(0.88, 0.85, 0.79);
+              ro = pos + n * 0.005;
+              rd = cosHemisphere(n, seed);
+            } else {
+              mask *= vec3(0.84, 0.81, 0.76);
+              ro = pos + n * 0.005;
+              rd = cosHemisphere(n, seed);
+            }
+          }
+
+          vec3 prev = uFrame <= 1.0 ? vec3(0.0) : texture(uPrev, vUv).rgb;
+          vec3 blended = mix(prev, acc, 1.0 / uFrame);
+          fragColor = vec4(blended, 1.0);
+        }`;
+
+      const outFsSrc = `#version 300 es
+        precision highp float;
+        in vec2 vUv;
+        out vec4 fragColor;
+        uniform sampler2D uTex;
+        void main() {
+          vec3 c = texture(uTex, vUv).rgb;
+          c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
+          fragColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+        }`;
+
+      const mkProg = (vs, fs) => {
+        const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1);
+        const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fs); gl.compileShader(s2);
+        const p = gl.createProgram(); gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+        return p;
+      };
+      const ptProg = mkProg(vsSrc, ptFsSrc);
+      const outProg = mkProg(vsSrc, outFsSrc);
+
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      const mkTex = () => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        return t;
+      };
+      const texA = mkTex(), texB = mkTex();
+      const fboA = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texA, 0);
+      const fboB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texB, 0);
+
+      let frame = 0, ping = true, rotX = 0, rotY = 0, dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        rotX += (e.clientX - lx) * 0.008;
+        rotY = Math.max(-1, Math.min(1, rotY + (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+        frame = 0;
+      });
+
+      function step() {
+        if (frame < 400) {
+          frame += 1;
+          const srcTex = ping ? texA : texB;
+          const dstFbo = ping ? fboB : fboA;
+          const dstTex = ping ? texB : texA;
+          ping = !ping;
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, dstFbo);
+          gl.useProgram(ptProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, srcTex);
+          gl.uniform1i(gl.getUniformLocation(ptProg, 'uPrev'), 0);
+          gl.uniform2f(gl.getUniformLocation(ptProg, 'uRes'), w, h);
+          gl.uniform1f(gl.getUniformLocation(ptProg, 'uFrame'), frame);
+          gl.uniform2f(gl.getUniformLocation(ptProg, 'uRot'), rotX, rotY);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.useProgram(outProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, dstTex);
+          gl.uniform1i(gl.getUniformLocation(outProg, 'uTex'), 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          stat.textContent = `SPP: ${frame} / 400`;
+        }
+        requestAnimationFrame(step);
+      }
+      step();
+    })();
+  </script>
+</body>
+</html>

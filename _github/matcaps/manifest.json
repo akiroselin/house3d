@@ -1,0 +1,187 @@
+{
+  "repository": "https://github.com/nidorx/matcaps",
+  "release": "v1.0",
+  "resolution": 256,
+  "items": [
+    {
+      "id": "plaster_warm",
+      "name": "微水泥暖灰石膏",
+      "file": "./matcaps/plaster_warm.png",
+      "nidorxSource": "E5DED7_AFA69D_C4BCB4_C3BAAB-256px.png",
+      "nidorxId": "E5DED7_AFA69D_C4BCB4_C3BAAB",
+      "avgHex": "#dbd3cc",
+      "spec": 0.143
+    },
+    {
+      "id": "porcelain_white",
+      "name": "景德镇柔光白瓷",
+      "file": "./matcaps/porcelain_white.png",
+      "nidorxSource": "EAEAEA_B5B5B5_CCCCCC_D4D4D4-256px.png",
+      "nidorxId": "EAEAEA_B5B5B5_CCCCCC_D4D4D4",
+      "avgHex": "#dfdfdf",
+      "spec": 0.117
+    },
+    {
+      "id": "celadon_jade",
+      "name": "宋式青白玉石",
+      "file": "./matcaps/celadon_jade.png",
+      "nidorxSource": "C8D1DC_575B62_818892_6E747B-256px.png",
+      "nidorxId": "C8D1DC_575B62_818892_6E747B",
+      "avgHex": "#b3bbc5",
+      "spec": 0.262
+    },
+    {
+      "id": "marble_cream",
+      "name": "温润羊脂白玉",
+      "file": "./matcaps/marble_cream.png",
+      "nidorxSource": "DFD9C2_B5AE92_F9F7EA_C4C4A4-256px.png",
+      "nidorxId": "DFD9C2_B5AE92_F9F7EA_C4C4A4",
+      "avgHex": "#dfd9c4",
+      "spec": 0.142
+    },
+    {
+      "id": "travertine_sand",
+      "name": "米黄洞石原石",
+      "file": "./matcaps/travertine_sand.png",
+      "nidorxSource": "B3AA93_F4EFD7_E1DDC2_DCD3BB-256px.png",
+      "nidorxId": "B3AA93_F4EFD7_E1DDC2_DCD3BB",
+      "avgHex": "#bdb59d",
+      "spec": 0.234
+    },
+    {
+      "id": "oak_honey",
+      "name": "自然暖橡木作",
+      "file": "./matcaps/oak_honey.png",
+      "nidorxSource": "AC725C_2E1610_663E31_E78F6B-256px.png",
+      "nidorxId": "AC725C_2E1610_663E31_E78F6B",
+      "avgHex": "#a56f5b",
+      "spec": 0.132
+    },
+    {
+      "id": "walnut_dark",
+      "name": "胡桃乌木哑光",
+      "file": "./matcaps/walnut_dark.png",
+      "nidorxSource": "583629_2E1810_765648_3C1C14-256px.png",
+      "nidorxId": "583629_2E1810_765648_3C1C14",
+      "avgHex": "#603d2f",
+      "spec": 0.116
+    },
+    {
+      "id": "brass_champagne",
+      "name": "拉丝香槟金铜",
+      "file": "./matcaps/brass_champagne.png",
+      "nidorxSource": "BF7745_F5D08E_E5AE6B_ECBC7C-256px.png",
+      "nidorxId": "BF7745_F5D08E_E5AE6B_ECBC7C",
+      "avgHex": "#d69a5e",
+      "spec": 0.234
+    },
+    {
+      "id": "bronze_aged",
+      "name": "古铜铁艺氟碳",
+      "file": "./matcaps/bronze_aged.png",
+      "nidorxSource": "2A2A2A_DBDBDB_6A6A6A_949494-256px.png",
+      "nidorxId": "2A2A2A_DBDBDB_6A6A6A_949494",
+      "avgHex": "#333333",
+      "spec": 0.219
+    },
+    {
+      "id": "chrome_steel",
+      "name": "镜面拉丝精钢",
+      "file": "./matcaps/chrome_steel.png",
+      "nidorxSource": "C7C7D7_4C4E5A_818393_6C6C74-256px.png",
+      "nidorxId": "C7C7D7_4C4E5A_818393_6C6C74",
+      "avgHex": "#b0b2c1",
+      "spec": 0.282
+    },
+    {
+      "id": "slate_obsidian",
+      "name": "玄武深灰板岩",
+      "file": "./matcaps/slate_obsidian.png",
+      "nidorxSource": "181F1F_475057_616566_525C62-256px.png",
+      "nidorxId": "181F1F_475057_616566_525C62",
+      "avgHex": "#222a2b",
+      "spec": 0.224
+    },
+    {
+      "id": "linen_velvet",
+      "name": "亚麻羊绒软包",
+      "file": "./matcaps/linen_velvet.png",
+      "nidorxSource": "E2D3BC_867255_B39E7F_96836C-256px.png",
+      "nidorxId": "E2D3BC_867255_B39E7F_96836C",
+      "avgHex": "#d7c9b2",
+      "spec": 0.132
+    },
+    {
+      "id": "terracotta_clay",
+      "name": "赤陶手工素烧",
+      "file": "./matcaps/terracotta_clay.png",
+      "nidorxSource": "B2674B_552913_7C442F_733919-256px.png",
+      "nidorxId": "B2674B_552913_7C442F_733919",
+      "avgHex": "#b6684a",
+      "spec": 0.117
+    },
+    {
+      "id": "sage_botanical",
+      "name": "苍翠庭院青苔",
+      "file": "./matcaps/sage_botanical.png",
+      "nidorxSource": "597C3F_254319_6C9668_7C9B53-256px.png",
+      "nidorxId": "597C3F_254319_6C9668_7C9B53",
+      "avgHex": "#5c8044",
+      "spec": 0.123
+    },
+    {
+      "id": "aqua_glaze",
+      "name": "流光碧水琉璃",
+      "file": "./matcaps/aqua_glaze.png",
+      "nidorxSource": "346088_6ABED7_56A0C5_4E91B8-256px.png",
+      "nidorxId": "346088_6ABED7_56A0C5_4E91B8",
+      "avgHex": "#4580a6",
+      "spec": 0.28
+    },
+    {
+      "id": "pearl_silk",
+      "name": "珍珠丝光墙布",
+      "file": "./matcaps/pearl_silk.png",
+      "nidorxSource": "E1E1D4_777C7B_9FA19A_898F8D-256px.png",
+      "nidorxId": "E1E1D4_777C7B_9FA19A_898F8D",
+      "avgHex": "#d8d8cc",
+      "spec": 0.167
+    },
+    {
+      "id": "copper_rose",
+      "name": "紫铜暖金饰面",
+      "file": "./matcaps/copper_rose.png",
+      "nidorxSource": "9C5B3B_49200A_E9C8AB_DDAB7D-256px.png",
+      "nidorxId": "9C5B3B_49200A_E9C8AB_DDAB7D",
+      "avgHex": "#ac6c47",
+      "spec": 0.358
+    },
+    {
+      "id": "graphite_anodized",
+      "name": "阳极氧化枪灰",
+      "file": "./matcaps/graphite_anodized.png",
+      "nidorxSource": "27222B_677491_484F6A_5D657A-256px.png",
+      "nidorxId": "27222B_677491_484F6A_5D657A",
+      "avgHex": "#444656",
+      "spec": 0.235
+    },
+    {
+      "id": "sandstone_matte",
+      "name": "素雅白麻砂岩",
+      "file": "./matcaps/sandstone_matte.png",
+      "nidorxSource": "A49994_695244_C4C2CF_76645C-256px.png",
+      "nidorxId": "A49994_695244_C4C2CF_76645C",
+      "avgHex": "#a69a96",
+      "spec": 0.196
+    },
+    {
+      "id": "clay_studio",
+      "name": "建筑素白泥模",
+      "file": "./matcaps/clay_studio.png",
+      "nidorxSource": "CCC5C9_3B2B2B_67585B_7F7375-256px.png",
+      "nidorxId": "CCC5C9_3B2B2B_67585B_7F7375",
+      "avgHex": "#c4bbc0",
+      "spec": 0.166
+    }
+  ]
+}
