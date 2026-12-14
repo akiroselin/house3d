@@ -803,6 +803,62 @@
       display: none; flex-direction: column; gap: 8px;
     }
     #object-context-bar.open { display: flex; }
+    .ctx-info-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding: 4px 0 2px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .ctx-info-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; line-height: 1.35; color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px; padding: 2px 7px; white-space: nowrap;
+    }
+    .ctx-info-pill.price {
+      color: #FDE68A; border-color: rgba(200, 169, 110, 0.42);
+      background: rgba(200, 169, 110, 0.12); font-weight: 600;
+    }
+    .ctx-info-pill.caps {
+      color: #7DD3FC; border-color: rgba(56, 189, 248, 0.34);
+      background: rgba(56, 189, 248, 0.09);
+    }
+    .ctx-info-pill.state {
+      color: #6EE7B7; border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .ctx-game-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .ctx-game-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500;
+      cursor: pointer; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15); color: #E2E8F0;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .ctx-game-chip:hover, .ctx-game-chip.active {
+      border-color: var(--accent-gold); color: #FEF08A;
+      background: rgba(200, 169, 110, 0.22);
+    }
+    .ctx-game-pop {
+      display: none; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding: 6px 8px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(200, 169, 110, 0.4);
+    }
+    .ctx-game-pop.open { display: flex; }
+    .ctx-pop-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 10.5px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
+    }
+    .ctx-pop-btn:hover {
+      border-color: var(--accent-gold); color: #FDE68A; background: rgba(200, 169, 110, 0.2);
+    }
+    .ctx-pop-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
     .ctx-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -1534,7 +1590,7 @@
       <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="全屋水电/暖通/电器/智能/网络透视">
         <span id="btn-neon-plan-txt">透视</span>
       </button>
-      <button type="button" class="hud-seg-btn" id="btn-box-select-main" aria-pressed="false" title="在 3D 场景中拖拽框选一片区域，进行一句话批量改造 (或按住 Shift+左键拖拽)">
+      <button type="button" class="hud-seg-btn active" id="btn-box-select-main" aria-pressed="true" title="默认左键拖拽即可框选区域一句话改造，右键拖拽旋转视角；点击可切换为左键旋转">
         <span>框选</span>
       </button>
     </div>
@@ -2247,6 +2303,9 @@
           <button type="button" class="ctx-close" id="ctx-btn-close" aria-label="取消选中构件">×</button>
         </div>
       </div>
+      <div id="ctx-info-strip" class="ctx-info-strip"></div>
+      <div id="ctx-game-strip" class="ctx-game-strip"></div>
+      <div id="ctx-game-pop" class="ctx-game-pop"></div>
       <div id="ctx-detail-drawer">
       <div class="ctx-actions">
         <button type="button" class="ctx-btn" id="ctx-btn-peek" aria-pressed="false">
@@ -2492,12 +2551,12 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt165';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt165';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt165';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt165';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt165';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt165';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt166';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt166';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt166';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt166';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt166';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt166';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2593,7 +2652,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt165';
+    const VIEWER_BUILD = '20261206_opt166';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3317,7 +3376,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt165';
+    const ASSET_VERSION = '20261206_opt166';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3740,6 +3799,321 @@
       return { cls: 'CustomMillworkElement', label: ONTOLOGY_CLASS_LABELS.CustomMillworkElement + '（推测）' };
     }
 
+    function classifyHomepageComponent(realName = '', friendlyName = '') {
+      const rn = String(realName || '');
+      const combined = `${rn} ${String(friendlyName || '')}`;
+      const isNotAppliance = /(laundryentry|door_sw_laundryentry|wardrobe|tatami|mirror|bogu|vanity|bookcase|sofa|chair|bed|headwall|slab|walls_manifold|衣柜|榻榻米|镜面|博古架|沙发|椅子|床)/i.test(rn);
+      if (
+        /(ac|hvac|aircon|erv|floorheat|purifier|fridge|refrigerator|oven|steamer|rangehood|hood|washer|dryer|dishwasher|tv_screen|television|elec_panel|panel_box|socket|switch|router|wifi|smart_hub|sensor|空调|新风|地暖|净水|冰箱|烤箱|蒸箱|油烟机|洗衣机|烘干机|洗碗机|电视机|配电箱|强电|弱电|智能中控|路由器)/i.test(combined)
+        && !isNotAppliance
+      ) {
+        return 'appliance';
+      }
+      if (/mirror.*cab|镜面柜|镜柜/i.test(combined)) return 'mirror_cabinet';
+      if (/(^|_)(door_(sw|child|master|parent|wic|balcony|entry)|front_entry_door|main_entry_door|toilet_hiddendoor|gate_door|hiddendoorslab)|隐形门|房门|阳台门|洗衣房门|入户门|卫生间门|庭院大门/i.test(combined)) {
+        return 'door';
+      }
+      if (/(^|_)(wall|slab|floor|ceiling|beam|column|stair|partition|window)|外墙|承重墙|隔墙|楼板|吊顶|楼梯/i.test(combined) && !/(cab|door|mirror|wardrobe|bogu|tvcab|headwall)/i.test(rn)) {
+        return 'structural';
+      }
+      if (/(cab|wardrobe|closet|bogu|tatami|vanity|shelf|bookcase|drawer|oppcab|island|sideboard|tvcab|upper|lower|utility|wincab|_door|doorl|doorr|drw|柜|衣柜|博古架|榻榻米|橱柜|酒柜|浴室柜|岛台|抽屉)/i.test(combined)) {
+        return 'cabinet';
+      }
+      return 'furniture';
+    }
+    window.classifyHomepageComponent = classifyHomepageComponent;
+
+    function inferHomepageMaterialLabel(mesh) {
+      if (!mesh) return '原厂默认';
+      if (mesh.userData?._appliedFinishLabel) return mesh.userData._appliedFinishLabel;
+      if (mesh.userData?._doorRetrofitState === 'hidden') return '同墙哑光白';
+      const mcId = mesh.userData?.customMatcapId;
+      if (mcId && typeof NIDORX_MATCAPS !== 'undefined') {
+        const found = NIDORX_MATCAPS.find((x) => x.id === mcId);
+        if (found) return found.name;
+      }
+      const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if (mat?.transparent && (mat.opacity ?? 1) < 0.85) return '通透玻璃';
+      if (mat?.name && !/^mat_?\d*$/i.test(mat.name)) return mat.name;
+      const hex = mat?.color?.getHex?.();
+      if (typeof hex === 'number') {
+        const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+        if (r > 225 && g > 218 && b > 205) return '奶油白';
+        if (r < 75 && g < 65 && b < 60) return '深曜黑/胡桃';
+        if (r > 165 && g > 130 && b < 110) return '橡木/香槟色调';
+        if (g > r + 10 && b >= r) return '青瓷玉色调';
+      }
+      return '原厂饰面';
+    }
+
+    function estimateSingleMeshPrice(mesh, kind, sz) {
+      const w = Math.max(0.1, sz.x || 0.6);
+      const d = Math.max(0.08, sz.z || 0.45);
+      const h = Math.max(0.1, sz.y || 0.8);
+      const faceArea = Math.max(0.25, Math.max(w, d) * h);
+      if (kind === 'mirror_cabinet') return Math.round((faceArea * 2380 + 680) / 100) * 100;
+      if (kind === 'cabinet') return Math.round((faceArea * 1850 + 680) / 100) * 100;
+      if (kind === 'door') {
+        if (mesh?.userData?._doorRetrofitState === 'hidden') return 4200;
+        const m = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material;
+        return m?.transparent ? 3400 : 2800;
+      }
+      if (kind === 'appliance') {
+        const rn = (mesh?.name || '').toLowerCase();
+        if (/fridge|冰箱/.test(rn)) return 14500;
+        if (/ac|hvac|aircon|erv|空调|新风/.test(rn)) return 9800;
+        if (/tv|电视/.test(rn)) return 11200;
+        if (/washer|dryer|洗衣|烘干/.test(rn)) return 6800;
+        return 4200;
+      }
+      if (kind === 'structural') return Math.round((faceArea * 420) / 50) * 50;
+      const fp = Math.max(0.3, w * d);
+      return Math.min(18800, Math.max(2200, Math.round((fp * 3200 + 1600) / 100) * 100));
+    }
+
+    function collectGroupTargetsForGameAction(mesh, actionKind = 'material') {
+      if (!mesh) return [];
+      if (selectedMeshes.size > 1) return Array.from(selectedMeshes).filter(Boolean);
+      const realMesh = mesh.userData?._retrofitSourceMesh || mesh.userData?._mirrorSourceMesh || mesh.userData?._sourceMesh || mesh;
+      const realName = realMesh.name || '';
+      const fk = detectFloor(realMesh);
+      const gInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(realName) : null;
+      const gid = gInfo?.groupId;
+      const root = (fk && floorGroups[fk]) ? floorGroups[fk] : realMesh.parent;
+      if (!gid || !root || typeof root.traverse !== 'function') return [realMesh];
+      const out = [];
+      root.traverse((ch) => {
+        if (!ch.isMesh || !ch.name) return;
+        const cg = resolveGraphifyGroup(ch.name);
+        if (cg.groupId !== gid) return;
+        if (actionKind === 'material' && !cg.matSync) return;
+        if (actionKind === 'style' && cg.partRole === 'led') return;
+        out.push(ch);
+      });
+      return out.length ? out : [realMesh];
+    }
+
+    function executeHomepageGameAction(actionText, targets, labelUsed = '', mode = 'transform') {
+      const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
+      if (!list.length) return;
+      const anchor = list[0];
+      const realAnchor = anchor.userData?._retrofitSourceMesh || anchor.userData?._mirrorSourceMesh || anchor.userData?._sourceMesh || anchor;
+      if (mode === 'door_toggle') {
+        const isHidden = realAnchor.userData?._doorRetrofitState === 'hidden' || anchor.userData?._doorRetrofitState === 'hidden';
+        const res = convertDoorMeshLive(anchor, isHidden ? 'restore' : 'hidden');
+        if (res?.changed) {
+          updateObjectContextBarUI();
+        }
+        return;
+      }
+      if (mode === 'mirror_expand') {
+        const res = applyLiveDesignTransform(anchor, actionText);
+        if (res?.changed) {
+          realAnchor.userData._appliedFinishLabel = res.label || labelUsed || '6扇镜面';
+          updateObjectContextBarUI();
+        }
+        return;
+      }
+      const res = applyBatchDesignTransform(list, actionText);
+      if (res?.changed) {
+        if (labelUsed) {
+          list.forEach((m) => {
+            if (!m.userData) m.userData = {};
+            m.userData._appliedFinishLabel = labelUsed;
+          });
+        }
+        updateObjectContextBarUI();
+      }
+    }
+
+    function renderHomepageInfoAndGameUI(realMesh, kind, sz, fk, realName, friendlyName) {
+      const infoEl = document.getElementById('ctx-info-strip');
+      const stripEl = document.getElementById('ctx-game-strip');
+      const popEl = document.getElementById('ctx-game-pop');
+      if (popEl) {
+        popEl.classList.remove('open');
+        popEl.innerHTML = '';
+      }
+      const gInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(realName) : { groupId: realName, memberCount: 1 };
+      const store = typeof readComponentStore === 'function' ? readComponentStore() : { groups: {} };
+      const grpEdit = store.groups?.[gInfo.groupId] || store.groups?.[realName] || null;
+      const matLabel = inferHomepageMaterialLabel(selectedMesh || realMesh);
+      const dimShort = `${Math.round((sz.x || 0) * 1000)}×${Math.round((sz.z || 0) * 1000)}×${Math.round((sz.y || 0) * 1000)}mm`;
+      const showPrice = typeof canUserSeePrice === 'function' ? canUserSeePrice() : true;
+
+      let stateBadge = '原厂状态';
+      if (realMesh.userData?._doorRetrofitState === 'hidden' || grpEdit?.doorRetrofit === 'hidden') stateBadge = '已改平墙隐形门';
+      else if (grpEdit?.parametricRebuild?.nlCmd) stateBadge = `已改：${String(grpEdit.parametricRebuild.nlCmd).slice(0, 12)}`;
+      else if (realMesh.userData?._appliedFinishLabel || realMesh.userData?.customMatcapId) stateBadge = `已换：${matLabel}`;
+
+      const capsMap = {
+        cabinet: '可改：材质 · 风格 · 造型 · 尺寸',
+        mirror_cabinet: '可改：6扇横扩 · 材质 · 风格 · 尺寸',
+        door: '可改：隐形门 · 玻璃 · 材质 · 开合',
+        furniture: '可改：风格 · 材质 · 造型 · 尺寸',
+        appliance: '可查：电路剖解 · 整修流程 · 开关互动',
+        structural: '可改：墙面材质 · 结构平面',
+      };
+
+      if (infoEl) {
+        if (selectedMeshes.size > 1) {
+          let totalYuan = 0;
+          const bTmp = new THREE.Box3();
+          const sTmp = new THREE.Vector3();
+          selectedMeshes.forEach((m) => {
+            bTmp.setFromObject(m);
+            bTmp.getSize(sTmp);
+            const k = classifyHomepageComponent(m.name || '', '');
+            totalYuan += estimateSingleMeshPrice(m, k, sTmp);
+          });
+          const priceTxt = showPrice ? `预估总价约 ¥${totalYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
+          infoEl.innerHTML =
+            `<span class="ctx-info-pill state">已框选 ${selectedMeshes.size} 件</span>`
+            + `<span class="ctx-info-pill price">${priceTxt}</span>`
+            + `<span class="ctx-info-pill caps">可改：底部一句话或点下方快捷换装</span>`;
+        } else {
+          const estYuan = estimateSingleMeshPrice(realMesh, kind, sz);
+          const priceTxt = showPrice ? `估价约 ¥${estYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
+          const grpTxt = gInfo.memberCount > 1 ? `所属组 ${gInfo.memberCount} 件` : `独立构件`;
+          infoEl.innerHTML =
+            `<span class="ctx-info-pill">${escapeHtml(fk)} · ${escapeHtml(grpTxt)}</span>`
+            + `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`
+            + `<span class="ctx-info-pill">材质：${escapeHtml(matLabel)}</span>`
+            + `<span class="ctx-info-pill state">${escapeHtml(stateBadge)}</span>`
+            + `<span class="ctx-info-pill price">${escapeHtml(priceTxt)}</span>`
+            + `<span class="ctx-info-pill caps">${escapeHtml(capsMap[kind] || capsMap.furniture)}</span>`;
+        }
+      }
+
+      if (!stripEl) return;
+      const openPop = (triggerBtn, items, actionKind) => {
+        if (!popEl) return;
+        const wasSame = popEl.classList.contains('open') && popEl.dataset.key === triggerBtn.dataset.key;
+        stripEl.querySelectorAll('.ctx-game-chip').forEach((c) => c.classList.remove('active'));
+        if (wasSame) {
+          popEl.classList.remove('open');
+          popEl.innerHTML = '';
+          return;
+        }
+        triggerBtn.classList.add('active');
+        popEl.dataset.key = triggerBtn.dataset.key || '';
+        popEl.innerHTML = '';
+        items.forEach((it) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ctx-pop-btn';
+          if (it.dot) {
+            const d = document.createElement('span');
+            d.className = 'ctx-pop-dot';
+            d.style.background = it.dot;
+            b.appendChild(d);
+          }
+          const t = document.createElement('span');
+          t.textContent = it.label;
+          b.appendChild(t);
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, actionKind);
+            executeHomepageGameAction(it.cmd, targets, it.label, it.mode || 'transform');
+          });
+          popEl.appendChild(b);
+        });
+        popEl.classList.add('open');
+      };
+
+      const MAT_PRESETS = [
+        { label: '胡桃木', dot: '#4A3426', cmd: '材质改成胡桃木' },
+        { label: '奶油白', dot: '#EFE9DD', cmd: '材质改成奶油白' },
+        { label: '北美白橡', dot: '#C9A87C', cmd: '材质改成北美白橡原木' },
+        { label: '青瓷玉', dot: '#8BB8A8', cmd: '材质改成宋式青瓷玉石' },
+        { label: '曜石黑', dot: '#23272F', cmd: '材质改成玄武深石黑' },
+        { label: '拉丝香槟金', dot: '#D4B27D', cmd: '材质改成拉丝香槟金' },
+      ];
+      const STYLE_PRESETS_UI = [
+        { label: '宋式禅意', cmd: '整体改成宋式禅意风格' },
+        { label: '新中式', cmd: '整体改成新中式风格' },
+        { label: '侘寂奶油', cmd: '整体改成侘寂奶油白风格' },
+        { label: '现代极简', cmd: '整体改成现代极简胡桃木风格' },
+      ];
+      const CAB_SHAPE_PRESETS = [
+        { label: '中间改博古架开放柜', cmd: '去掉玻璃改成博古架开放柜' },
+        { label: '无框清玻璃柜', cmd: '玻璃门改成无框清玻璃柜' },
+        { label: '保留单层抽屉', cmd: '底部保留一格抽屉' },
+        { label: '横向加宽600mm', cmd: '横向加宽600mm' },
+      ];
+      const FURN_SHAPE_PRESETS = [
+        { label: '宋式禅意茶桌椅', cmd: '改成宋式禅意茶桌椅' },
+        { label: '新中式实木框', cmd: '改成新中式实木家具' },
+        { label: '极简弧形软包', cmd: '改成低饱和亚麻软包' },
+      ];
+      const DOOR_GLASS_PRESETS = [
+        { label: '长虹磨砂玻璃', cmd: '玻璃改成长虹磨砂玻璃' },
+        { label: '香槟金夹丝玻璃', cmd: '玻璃改成香槟金夹丝玻璃' },
+        { label: '超白清玻', cmd: '玻璃改成超白钢化清玻璃' },
+      ];
+
+      const isHiddenDoorNow = realMesh.userData?._doorRetrofitState === 'hidden' || selectedMesh?.userData?._doorRetrofitState === 'hidden';
+      const specs = [];
+      if (kind === 'cabinet') {
+        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'shape', label: '🪵 换造型', items: CAB_SHAPE_PRESETS, actionKind: 'rebuild' });
+        specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
+      } else if (kind === 'mirror_cabinet') {
+        specs.push({ key: 'expand6', label: '🪟 4→6扇横扩', action: 'mirror_expand' });
+        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
+      } else if (kind === 'door') {
+        specs.push({ key: 'hidden', label: isHiddenDoorNow ? '🚪 还原玻璃门' : '🚪 改隐形门', action: 'door_toggle' });
+        specs.push({ key: 'glass', label: '🪟 换玻璃', items: DOOR_GLASS_PRESETS, actionKind: 'door' });
+        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'interact', label: '🔓 开门测试', action: 'interact' });
+      } else if (kind === 'appliance') {
+        specs.push({ key: 'interact', label: '⚡ 开关测试', action: 'interact' });
+        specs.push({ key: 'qa', label: '🔌 问AI功耗参数', action: 'ask' });
+      } else if (kind === 'structural') {
+        specs.push({ key: 'mat', label: '🎨 换墙面材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'qa', label: '📐 查结构承重', action: 'ask' });
+      } else {
+        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'shape', label: '🪑 换造型', items: FURN_SHAPE_PRESETS, actionKind: 'rebuild' });
+        specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
+      }
+
+      stripEl.innerHTML = '';
+      specs.forEach((sp) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ctx-game-chip';
+        btn.dataset.key = sp.key;
+        btn.textContent = sp.label;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (sp.items) {
+            openPop(btn, sp.items, sp.actionKind || 'material');
+          } else if (sp.action === 'door_toggle') {
+            executeHomepageGameAction('', [selectedMesh || realMesh], '', 'door_toggle');
+          } else if (sp.action === 'mirror_expand') {
+            executeHomepageGameAction('4扇镜面变成6扇镜面，横向等比扩展尺寸', [selectedMesh || realMesh], '6扇横扩', 'mirror_expand');
+          } else if (sp.action === 'dim') {
+            const barEl = document.getElementById('object-context-bar');
+            if (barEl) barEl.classList.add('ctx-expanded');
+            document.getElementById('ctx-more-toggle')?.setAttribute('aria-expanded', 'true');
+            const dp = document.getElementById('ctx-dim-panel');
+            if (dp && !dp.classList.contains('open')) document.getElementById('ctx-btn-dim')?.click();
+            setTimeout(() => document.getElementById('ctx-dim-w')?.focus(), 30);
+          } else if (sp.action === 'interact') {
+            document.getElementById('ctx-btn-interact')?.click();
+          } else if (sp.action === 'ask') {
+            document.getElementById('ctx-btn-ask')?.click();
+          }
+        });
+        stripEl.appendChild(btn);
+      });
+    }
+
     function updateObjectContextBarUI() {
       const bar = document.getElementById('object-context-bar');
       const texTarget = document.getElementById('apply-tex-target');
@@ -3764,6 +4138,12 @@
           if (el) el.style.display = 'none';
         });
         if (texTarget) texTarget.textContent = '未选中构件（点击模型任意处即可选定贴图表面）';
+        const infoEl = document.getElementById('ctx-info-strip');
+        const stripEl = document.getElementById('ctx-game-strip');
+        const popEl = document.getElementById('ctx-game-pop');
+        if (infoEl) infoEl.innerHTML = '';
+        if (stripEl) stripEl.innerHTML = '';
+        if (popEl) { popEl.classList.remove('open'); popEl.innerHTML = ''; }
         if (typeof renderDualStagePanels === 'function') renderDualStagePanels(null);
         return;
       }
@@ -3800,8 +4180,9 @@
       const sideZaowuLink = document.querySelector('a[href^="studio.html?mode=zaowu"]');
       const encFk = encodeURIComponent(realFk);
       const encName = encodeURIComponent(realName);
-      const isStructTarget = /wall|slab|floor|ceiling|beam|column|stair|partition|window|外墙|墙体|隔墙|楼板|吊顶|门洞|窗洞|楼梯/i.test(realName);
-      const isMepTarget = /ac|hvac|aircon|erv|fresh|floorheat|purifier|water|pipe|plumb|fridge|oven|hood|washer|dryer|tv|elec|panel|socket|switch|light|lamp|led|router|wifi|smart|sensor|空调|新风|地暖|净水|冰箱|烤箱|洗衣|电视|电气|强电|弱电|智能|网络|灯|水电|暖通/i.test(realName);
+      const compKind = classifyHomepageComponent(realName, friendlyName);
+      const isStructTarget = compKind === 'structural';
+      const isMepTarget = compKind === 'appliance';
       if (!placedRoot && ['2F', '1F', 'B1', 'B2'].includes(realFk) && realName && realName !== '(未命名构件)') {
         writeStudioCursor(realFk, realName);
       }
@@ -3816,13 +4197,14 @@
         } else if (isStructTarget) {
           zaowuLink.href = `studio.html?mode=plan&floor=${encFk}&mesh=${encName}`;
           zaowuLink.querySelector('span').textContent = '修改结构 ↗';
-          if (flowLink) { flowLink.href = `studio.html?mode=flow&floor=${encFk}`; flowLink.style.display = ''; }
+          if (flowLink) flowLink.style.display = 'none';
         } else {
           zaowuLink.href = zaowuHref;
           zaowuLink.querySelector('span').textContent = '造物 ↗';
           if (flowLink) flowLink.style.display = 'none';
         }
       }
+      renderHomepageInfoAndGameUI(realMesh, compKind, sz, realFk, realName, friendlyName);
       placedActionIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = placedRoot ? '' : 'none';
@@ -8939,8 +9321,8 @@
     window.addEventListener('pointercancel', () => { finishRightOrbitDrag(); finishPeekDrag(); });
     window.addEventListener('blur', () => { finishRightOrbitDrag(); finishPeekDrag(); });
 
-    // Capture-phase 3D Marquee Box-Select (top HUD 框选 button or Shift+Drag)
-    let mainBoxSelectMode = false;
+    // Capture-phase 3D Marquee Box-Select (default left-drag mode on homepage; right-drag rotates view)
+    let mainBoxSelectMode = true;
     let mainMarqueeStart = null;
     let mainMarqueeDragging = false;
     const mainMarqueeEl = document.getElementById('main-marquee-box');
@@ -8950,18 +9332,30 @@
       if (mainBoxSelBtn) {
         mainBoxSelBtn.classList.toggle('active', mainBoxSelectMode);
         mainBoxSelBtn.setAttribute('aria-pressed', String(mainBoxSelectMode));
+        const sp = mainBoxSelBtn.querySelector('span');
+        if (sp) sp.textContent = mainBoxSelectMode ? '框选' : '旋转';
       }
-      controls.enabled = !mainBoxSelectMode;
-      renderer.domElement.style.cursor = mainBoxSelectMode ? 'crosshair' : '';
+      // Always keep controls enabled when idle so right-drag orbit & wheel zoom never lock up
+      controls.enabled = true;
+      renderer.domElement.style.cursor = '';
     }
+    setMainBoxSelectMode(true);
     mainBoxSelBtn?.addEventListener('click', () => {
       setMainBoxSelectMode(!mainBoxSelectMode);
-      if (mainBoxSelectMode && typeof showToast === 'function') {
-        showToast('请在 3D 场景拖拽框选区域（松手后可在底部一句话改造）');
+      if (typeof showToast === 'function') {
+        showToast(mainBoxSelectMode
+          ? '已开启默认左键框选（左键单击选单个构件，左键拖拽框选区域，右键拖拽旋转视角）'
+          : '已切换为左键旋转（按住 Shift+左键拖拽仍可框选）');
       }
     });
     renderer.domElement.addEventListener('pointerdown', (ev) => {
-      if (ev.button === 0 && (mainBoxSelectMode || ev.shiftKey) && toolMode === 'orbit') {
+      if (ev.button === 0 && ev.pointerType !== 'touch' && (mainBoxSelectMode || ev.shiftKey) && toolMode === 'orbit' && !moveSession) {
+        pauseAutoRotate();
+        pointerDown.x = ev.clientX;
+        pointerDown.y = ev.clientY;
+        pointerDown.time = performance.now();
+        markDirty(6);
+        if (followingUserId) { followingUserId = null; renderRoster(); }
         ev.preventDefault();
         ev.stopPropagation();
         ev.stopImmediatePropagation();
@@ -8969,41 +9363,50 @@
         mainMarqueeStart = { x: ev.clientX, y: ev.clientY };
         controls.enabled = false;
         if (mainMarqueeEl) {
+          mainMarqueeEl.style.display = 'none';
           mainMarqueeEl.style.left = `${ev.clientX}px`;
           mainMarqueeEl.style.top = `${ev.clientY}px`;
           mainMarqueeEl.style.width = '0px';
           mainMarqueeEl.style.height = '0px';
-          mainMarqueeEl.style.display = 'block';
         }
       }
     }, { capture: true });
     window.addEventListener('pointermove', (ev) => {
       if (!mainMarqueeDragging || !mainMarqueeStart || !mainMarqueeEl) return;
+      const dist = Math.hypot(ev.clientX - mainMarqueeStart.x, ev.clientY - mainMarqueeStart.y);
+      if (dist > 6) {
+        mainMarqueeEl.style.display = 'block';
+        renderer.domElement.style.cursor = 'crosshair';
+      }
       mainMarqueeEl.style.left = `${Math.min(mainMarqueeStart.x, ev.clientX)}px`;
       mainMarqueeEl.style.top = `${Math.min(mainMarqueeStart.y, ev.clientY)}px`;
       mainMarqueeEl.style.width = `${Math.abs(ev.clientX - mainMarqueeStart.x)}px`;
       mainMarqueeEl.style.height = `${Math.abs(ev.clientY - mainMarqueeStart.y)}px`;
     });
     window.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && (mainBoxSelectMode || mainMarqueeDragging)) {
+      if (ev.key === 'Escape' && mainMarqueeDragging) {
         mainMarqueeDragging = false;
         mainMarqueeStart = null;
+        controls.enabled = true;
+        renderer.domElement.style.cursor = '';
         if (mainMarqueeEl) mainMarqueeEl.style.display = 'none';
-        setMainBoxSelectMode(false);
       }
     });
     window.addEventListener('pointerup', (ev) => {
       if (!mainMarqueeDragging || !mainMarqueeStart) return;
       mainMarqueeDragging = false;
+      controls.enabled = true;
+      renderer.domElement.style.cursor = '';
       const sx0 = Math.min(mainMarqueeStart.x, ev.clientX);
       const sy0 = Math.min(mainMarqueeStart.y, ev.clientY);
       const sx1 = Math.max(mainMarqueeStart.x, ev.clientX);
       const sy1 = Math.max(mainMarqueeStart.y, ev.clientY);
+      const dragDist = Math.hypot(ev.clientX - mainMarqueeStart.x, ev.clientY - mainMarqueeStart.y);
       mainMarqueeStart = null;
       if (mainMarqueeEl) mainMarqueeEl.style.display = 'none';
       const wasActiveMode = mainBoxSelectMode;
-      setMainBoxSelectMode(false);
-      if ((sx1 - sx0) < 12 && (sy1 - sy0) < 12) return;
+      // Short click (<= 6px) falls through cleanly to the single-click raycast pointerup handler
+      if (dragDist <= 6) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
       const v = new THREE.Vector3();
