@@ -859,6 +859,37 @@
       width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.45);
     }
+    #vlx-context-pill {
+      display: none; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35); color: #E2E8F0;
+      font-size: 11px; line-height: 1.3; max-width: 100%;
+    }
+    #vlx-context-pill.show { display: inline-flex; }
+    .vlx-badge {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18); color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.42); flex-shrink: 0;
+    }
+    #session-history-pop {
+      position: fixed; top: 56px; right: 16px; width: min(340px, calc(100vw - 32px));
+      max-height: 360px; overflow-y: auto; z-index: 45;
+      display: none; flex-direction: column; gap: 6px; padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(200, 169, 110, 0.45); border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52); color: #E2E8F0; font-size: 11px;
+    }
+    #session-history-pop.open { display: flex; }
+    .sh-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sh-row.active {
+      border-color: rgba(200, 169, 110, 0.55); background: rgba(200, 169, 110, 0.14);
+    }
     .ctx-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -1590,11 +1621,20 @@
       <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="全屋水电/暖通/电器/智能/网络透视">
         <span id="btn-neon-plan-txt">透视</span>
       </button>
-      <button type="button" class="hud-seg-btn active" id="btn-box-select-main" aria-pressed="true" title="默认左键拖拽即可框选区域一句话改造，右键拖拽旋转视角；点击可切换为左键旋转">
-        <span>框选</span>
+      <button type="button" class="hud-seg-btn active" id="btn-box-select-main" aria-pressed="true" title="默认左键旋转视角、右键连续拖拽框选区域（Shift+左键也可框选）；点击可切换为右键旋转">
+        <span>右键框选</span>
+      </button>
+    </div>
+    <div class="hud-viewport-capsule" role="toolbar" aria-label="会话记忆与撤销">
+      <button type="button" class="hud-seg-btn" id="btn-session-undo" title="撤销上一步修改 (⌘Z / Ctrl+Z)">
+        <span>↩ 撤销</span>
+      </button>
+      <button type="button" class="hud-seg-btn" id="btn-session-history" aria-expanded="false" title="查看本次会话所有操作记忆，支持任意步还原或退出还原">
+        <span id="session-history-cnt">记忆(0)</span>
       </button>
     </div>
     <div id="main-marquee-box" style="position:fixed;display:none;z-index:999;pointer-events:none;border:1.5px dashed #C8A96E;background:rgba(200,169,110,0.16);border-radius:4px;"></div>
+    <div id="session-history-pop" role="dialog" aria-label="会话操作记忆栈"></div>
     <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="单品造物与结构平面">
       <span>造物 ↗</span>
     </a>
@@ -2269,8 +2309,12 @@
     </div>
   </aside>
 
-  <!-- Unified Bottom Dock: Contextual Object Bar + Smart House Q&A -->
+  <!-- Unified Bottom Dock: VLX Context Pill + Contextual Object Bar + Smart House Q&A -->
   <div id="bottom-dock">
+    <div id="vlx-context-pill" role="status" aria-live="polite" title="om-ai-lab/VLX-Decide 背景全局感知">
+      <span class="vlx-badge">VLX-Decide</span>
+      <span id="vlx-pill-text">正在感知当前视角区域与构件…</span>
+    </div>
     <!-- Quick Universal Interact Pill Bar (Shown when interact mode is active) -->
     <div id="interact-quick-bar" role="region" aria-label="快捷物件互动栏">
       <span class="iq-label">快捷互动：</span>
@@ -2551,12 +2595,14 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt166';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt166';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt166';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt166';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt166';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt166';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt167';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt167';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt167';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt167';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt167';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt167';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt167';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt167';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2652,7 +2698,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt166';
+    const VIEWER_BUILD = '20261206_opt167';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2723,6 +2769,11 @@
     controls.autoRotate = autoRotateEnabled;
     controls.autoRotateSpeed = 0.55;
     controls.update();
+    if (typeof controls.addEventListener === 'function') {
+      controls.addEventListener('end', () => {
+        if (typeof scheduleVlxPerception === 'function') scheduleVlxPerception();
+      });
+    }
 
     const hemiLight = new THREE.HemisphereLight(0xf6f8ff, 0x3b362f, 0.95);
     scene.add(hemiLight);
@@ -2981,6 +3032,7 @@
           }
         }
       }
+      if (typeof scheduleVlxPerception === 'function') scheduleVlxPerception();
       if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
       if (typeof markDirty === 'function') markDirty(6);
     }
@@ -3376,7 +3428,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt166';
+    const ASSET_VERSION = '20261206_opt167';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3799,6 +3851,313 @@
       return { cls: 'CustomMillworkElement', label: ONTOLOGY_CLASS_LABELS.CustomMillworkElement + '（推测）' };
     }
 
+    let _isRecordingSessionOp = false;
+    let _isRestoringSession = false;
+    let _vlxLastCtx = null;
+    let _vlxPerceptionTimer = null;
+
+    function renderSessionHistoryUI() {
+      const j = typeof getSessionJournal === 'function' ? getSessionJournal() : { entries: [], cursor: -1 };
+      const cntEl = document.getElementById('session-history-cnt');
+      const undoBtn = document.getElementById('btn-session-undo');
+      const activeCount = Math.max(0, (j.cursor ?? -1) + 1);
+      if (cntEl) cntEl.textContent = `记忆(${activeCount})`;
+      if (undoBtn) undoBtn.disabled = activeCount === 0;
+
+      const pop = document.getElementById('session-history-pop');
+      if (!pop || !pop.classList.contains('open')) return;
+      pop.innerHTML = '';
+
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);';
+      hdr.innerHTML = `<strong style="color:#FDE68A;">本次会话操作记忆 (${activeCount}/${j.entries.length})</strong>`;
+      const actWrap = document.createElement('div');
+      actWrap.style.cssText = 'display:flex;gap:5px;';
+      const resetAllBtn = document.createElement('button');
+      resetAllBtn.type = 'button';
+      resetAllBtn.className = 'ctx-pop-btn';
+      resetAllBtn.textContent = '全部还原';
+      resetAllBtn.addEventListener('click', () => {
+        const res = restoreSessionBaseline();
+        if (res?.ok) applyRestoredStoreLive(res.targetStore, res.label);
+      });
+      const exitClearBtn = document.createElement('button');
+      exitClearBtn.type = 'button';
+      exitClearBtn.className = 'ctx-pop-btn';
+      exitClearBtn.style.borderColor = 'rgba(244,63,94,0.45)';
+      exitClearBtn.style.color = '#FDA4AF';
+      exitClearBtn.textContent = '退出重计';
+      exitClearBtn.addEventListener('click', () => {
+        clearSessionJournal(readComponentStore());
+        renderSessionHistoryUI();
+        pop.classList.remove('open');
+        if (typeof showToast === 'function') showToast('已清空本轮操作记忆，以当前状态作为新起点');
+      });
+      actWrap.appendChild(resetAllBtn);
+      actWrap.appendChild(exitClearBtn);
+      hdr.appendChild(actWrap);
+      pop.appendChild(hdr);
+
+      const baseRow = document.createElement('div');
+      baseRow.className = 'sh-row' + (j.cursor === -1 ? ' active' : '');
+      baseRow.innerHTML = `<span>#0 进入系统初始基准</span>`;
+      const baseBtn = document.createElement('button');
+      baseBtn.type = 'button';
+      baseBtn.className = 'ctx-pop-btn';
+      baseBtn.textContent = j.cursor === -1 ? '当前' : '还原';
+      baseBtn.disabled = j.cursor === -1;
+      baseBtn.addEventListener('click', () => {
+        const res = restoreSessionToIndex(-1);
+        if (res?.ok) applyRestoredStoreLive(res.targetStore, res.label);
+      });
+      baseRow.appendChild(baseBtn);
+      pop.appendChild(baseRow);
+
+      j.entries.forEach((ent, idx) => {
+        const row = document.createElement('div');
+        row.className = 'sh-row' + (j.cursor === idx ? ' active' : '');
+        const pageTag = ent.page === 'studio' ? '造物' : '主页';
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${idx + 1} [${pageTag}${ent.floor ? '·' + escapeHtml(ent.floor) : ''}] ${escapeHtml(ent.label)}</span>`;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ctx-pop-btn';
+        b.textContent = j.cursor === idx ? '当前' : '还原到此';
+        b.disabled = j.cursor === idx;
+        b.addEventListener('click', () => {
+          const res = restoreSessionToIndex(idx);
+          if (res?.ok) applyRestoredStoreLive(res.targetStore, res.label);
+        });
+        row.appendChild(b);
+        pop.appendChild(row);
+      });
+    }
+
+    function applyRestoredStoreLive(targetStore, label = '上一步') {
+      if (_isRestoringSession) return;
+      _isRestoringSession = true;
+      try {
+        // 1. Cleanly remove dynamically spawned replacement/retrofit meshes in customAssetsGroup
+        if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+          const toRm = [];
+          customAssetsGroup.traverse((ch) => {
+            if (ch.name && /^(GroupRebuild_|MirrorCab_|HiddenDoorSlab_)/.test(ch.name)) toRm.push(ch);
+          });
+          toRm.forEach((obj) => obj.parent?.remove(obj));
+        }
+        // 2. Restore original visibility, materials & transforms across loaded floorGroups
+        userHiddenMeshes.clear();
+        dimModifiedMeshes.clear();
+        Object.values(floorGroups || {}).forEach((fg) => {
+          if (!fg || typeof fg.traverse !== 'function') return;
+          fg.traverse((ch) => {
+            if (!ch.isMesh) return;
+            if (!ch.userData) ch.userData = {};
+            if (ch.userData._origVisUserHide !== undefined) {
+              ch.visible = ch.userData._origVisUserHide;
+              delete ch.userData._origVisUserHide;
+            } else if (ch.userData._origVisBeforeRebuild !== undefined) {
+              ch.visible = ch.userData._origVisBeforeRebuild;
+              delete ch.userData._origVisBeforeRebuild;
+            } else if (ch.userData._origVisBeforeRetrofit !== undefined) {
+              ch.visible = ch.userData._origVisBeforeRetrofit;
+              delete ch.userData._origVisBeforeRetrofit;
+            } else if (ch.userData._origVisGroupReplay !== undefined) {
+              ch.visible = ch.userData._origVisGroupReplay;
+              delete ch.userData._origVisGroupReplay;
+            } else if (ch.userData._origVisSubpartHide !== undefined) {
+              ch.visible = ch.userData._origVisSubpartHide;
+              delete ch.userData._origVisSubpartHide;
+            }
+            delete ch.userData._hiddenByRegionRebuild;
+            delete ch.userData._hiddenByRetrofit;
+            delete ch.userData._hiddenByGroupReplay;
+            delete ch.userData._replacedRegionMeshes;
+            delete ch.userData._doorRetrofitState;
+            delete ch.userData._mirrorState;
+            if (ch.userData._origLiveMat !== undefined) {
+              ch.material = ch.userData._origLiveMat;
+            } else if (ch.userData.origMaterial !== undefined) {
+              ch.material = ch.userData.origMaterial;
+            }
+            if (ch.userData._origScale) ch.scale.copy(ch.userData._origScale);
+            if (ch.userData._origPos) ch.position.copy(ch.userData._origPos);
+            if (Array.isArray(ch.userData._origScaleZaowu)) {
+              ch.scale.set(...ch.userData._origScaleZaowu);
+              delete ch.userData._origScaleZaowu;
+            }
+            delete ch.userData.customMatcapId;
+            delete ch.userData._appliedFinishLabel;
+          });
+        });
+
+        // 3. Write targetStore and replay onto loaded floors
+        writeComponentStore(targetStore || {});
+        Object.values(floorGroups || {}).forEach((fg) => {
+          if (fg) applySavedLiveEditsToFloor(fg);
+        });
+        syncHiddenPillUI();
+        updateObjectContextBarUI();
+        renderSessionHistoryUI();
+        if (typeof markDirty === 'function') markDirty(10);
+        if (typeof showToast === 'function') showToast(`已还原：${label}`);
+      } finally {
+        _isRestoringSession = false;
+      }
+    }
+
+    function withSessionJournalOp(label, floor, target, fn) {
+      if (_isRecordingSessionOp || _isRestoringSession) return fn();
+      _isRecordingSessionOp = true;
+      const before = readComponentStore();
+      try {
+        const res = fn();
+        const after = readComponentStore();
+        const didChange = res?.changed !== false && (typeof res === 'number' ? res > 0 : true);
+        if (didChange) {
+          recordSessionOp({ page: 'home', label, floor, target, storeBefore: before, storeAfter: after });
+          renderSessionHistoryUI();
+        }
+        return res;
+      } finally {
+        _isRecordingSessionOp = false;
+      }
+    }
+
+    try {
+      initSessionJournal(readComponentStore());
+    } catch (_) {}
+    renderSessionHistoryUI();
+
+    document.getElementById('btn-session-undo')?.addEventListener('click', () => {
+      const res = undoSessionOp();
+      if (!res.ok) {
+        if (typeof showToast === 'function') showToast(res.reason || '已是进入会话的初始状态');
+        return;
+      }
+      applyRestoredStoreLive(res.targetStore, `撤销「${res.label}」`);
+    });
+    document.getElementById('btn-session-history')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const pop = document.getElementById('session-history-pop');
+      const btn = document.getElementById('btn-session-history');
+      if (!pop) return;
+      const next = !pop.classList.contains('open');
+      pop.classList.toggle('open', next);
+      if (btn) btn.setAttribute('aria-expanded', String(next));
+      if (next) renderSessionHistoryUI();
+    });
+    window.addEventListener('click', (ev) => {
+      const pop = document.getElementById('session-history-pop');
+      const btn = document.getElementById('btn-session-history');
+      if (pop && pop.classList.contains('open') && !pop.contains(ev.target) && ev.target !== btn && !btn?.contains(ev.target)) {
+        pop.classList.remove('open');
+        btn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+    window.addEventListener('keydown', (ev) => {
+      if (typeof isTyping === 'function' && isTyping()) return;
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z') {
+        ev.preventDefault();
+        if (ev.shiftKey) {
+          const r = redoSessionOp();
+          if (r.ok) applyRestoredStoreLive(r.targetStore, `重做「${r.label}」`);
+        } else {
+          const u = undoSessionOp();
+          if (u.ok) applyRestoredStoreLive(u.targetStore, `撤销「${u.label}」`);
+          else if (typeof showToast === 'function') showToast(u.reason || '已是进入会话的初始状态');
+        }
+      }
+    });
+
+    function refreshVlxContextNow() {
+      const pill = document.getElementById('vlx-context-pill');
+      const txt = document.getElementById('vlx-pill-text');
+      if (!pill || !txt || typeof perceiveHomepageContext !== 'function') return;
+      if (Object.keys(floorGroups || {}).length === 0) return;
+      const ctx = perceiveHomepageContext({
+        camera,
+        controls,
+        floorGroups,
+        selectedMesh,
+        selectedMeshes,
+        activeFloor: typeof currentFloorFilter !== 'undefined' ? currentFloorFilter : 'ALL',
+        resolveGraphifyGroup,
+        humanizeMeshName,
+        classifyHomepageComponent,
+        detectFloor,
+        THREE,
+      });
+      _vlxLastCtx = ctx;
+      const hScore = ctx.harmony?.score ?? 86;
+      txt.textContent = `${ctx.zone} › ${ctx.focusName} · 和谐 ${hScore}% · ${ctx.issue}`;
+      pill.classList.add('show');
+    }
+
+    function scheduleVlxPerception() {
+      clearTimeout(_vlxPerceptionTimer);
+      _vlxPerceptionTimer = setTimeout(refreshVlxContextNow, 380);
+    }
+
+    function applyCoordinatedPbrFinish(mesh, spec, persist = true) {
+      if (!mesh || !spec) return false;
+      if (!mesh.userData) mesh.userData = {};
+      if (mesh.userData.origMaterial === undefined) mesh.userData.origMaterial = mesh.material;
+      if (mesh.userData._origLiveMat === undefined) mesh.userData._origLiveMat = mesh.material;
+      const baseOrig = Array.isArray(mesh.userData.origMaterial) ? mesh.userData.origMaterial[0] : mesh.userData.origMaterial;
+      const hexColor = typeof spec.hex === 'number' ? spec.hex : new THREE.Color(spec.hex || '#C8A77A').getHex();
+      const mat = new THREE.MeshStandardMaterial({
+        name: `VLX_${spec.label || 'Finish'}`,
+        color: hexColor,
+        roughness: typeof spec.roughness === 'number' ? spec.roughness : 0.55,
+        metalness: typeof spec.metalness === 'number' ? spec.metalness : 0.05,
+        transparent: !!spec.transparent,
+        opacity: typeof spec.opacity === 'number' ? spec.opacity : 1,
+        normalMap: baseOrig?.normalMap || null,
+        side: baseOrig?.side ?? THREE.FrontSide,
+      });
+      mesh.material = mat;
+      mesh.userData._appliedFinishLabel = spec.label || '';
+      delete mesh.userData.customMatcapId;
+      if (persist && mesh.name) {
+        const fk = detectFloor(mesh) || '2F';
+        const hexStr = '#' + new THREE.Color(hexColor).getHexString();
+        upsertGroupEdit(mesh.name, fk, {
+          subpartMats: {
+            [mesh.name]: {
+              hex: hexStr,
+              rough: mat.roughness,
+              metal: mat.metalness,
+              name: spec.label || hexStr,
+            },
+          },
+        });
+      }
+      return true;
+    }
+
+    function collectAssemblyGroupMeshes(mesh) {
+      if (!mesh) return [];
+      if (mesh.userData?._replacedRegionMeshes || /^(GroupRebuild_|MirrorCab_|HiddenDoorSlab_)/.test(mesh.name || '')) {
+        return [mesh];
+      }
+      const realMesh = mesh.userData?._retrofitSourceMesh || mesh.userData?._mirrorSourceMesh || mesh.userData?._sourceMesh || mesh;
+      const realName = realMesh.name || '';
+      if (!realName || /(Walls_Manifold|_Slab|Ceiling_Batch)/i.test(realName)) return [mesh];
+      const fk = detectFloor(realMesh);
+      const gInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(realName) : null;
+      const gid = gInfo?.groupId;
+      const root = (fk && floorGroups[fk]) ? floorGroups[fk] : realMesh.parent;
+      if (!gid || !root || typeof root.traverse !== 'function') return [mesh];
+      const out = [];
+      root.traverse((ch) => {
+        if (!ch.isMesh || !ch.visible || !ch.name) return;
+        if (/SoffitBatch|Ceiling_Batch/i.test(ch.name) && ch !== realMesh) return;
+        const cg = resolveGraphifyGroup(ch.name);
+        if (cg.groupId === gid) out.push(ch);
+      });
+      return out.length ? out : [mesh];
+    }
+
     function classifyHomepageComponent(realName = '', friendlyName = '') {
       const rn = String(realName || '');
       const combined = `${rn} ${String(friendlyName || '')}`;
@@ -3873,7 +4232,17 @@
 
     function collectGroupTargetsForGameAction(mesh, actionKind = 'material') {
       if (!mesh) return [];
-      if (selectedMeshes.size > 1) return Array.from(selectedMeshes).filter(Boolean);
+      const filterList = (arr) => {
+        const filtered = arr.filter((ch) => {
+          if (!ch || !ch.name) return true;
+          const cg = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(ch.name) : { matSync: true, partRole: 'carcass' };
+          if (actionKind === 'material' && cg.matSync === false) return false;
+          if (actionKind === 'style' && cg.partRole === 'led') return false;
+          return true;
+        });
+        return filtered.length ? filtered : arr;
+      };
+      if (selectedMeshes.size > 1) return filterList(Array.from(selectedMeshes).filter(Boolean));
       const realMesh = mesh.userData?._retrofitSourceMesh || mesh.userData?._mirrorSourceMesh || mesh.userData?._sourceMesh || mesh;
       const realName = realMesh.name || '';
       const fk = detectFloor(realMesh);
@@ -3898,16 +4267,18 @@
       if (!list.length) return;
       const anchor = list[0];
       const realAnchor = anchor.userData?._retrofitSourceMesh || anchor.userData?._mirrorSourceMesh || anchor.userData?._sourceMesh || anchor;
+      const fk = detectFloor(realAnchor) || '';
+      const rn = realAnchor.name || '';
       if (mode === 'door_toggle') {
         const isHidden = realAnchor.userData?._doorRetrofitState === 'hidden' || anchor.userData?._doorRetrofitState === 'hidden';
-        const res = convertDoorMeshLive(anchor, isHidden ? 'restore' : 'hidden');
+        const res = withSessionJournalOp(isHidden ? '还原玻璃门' : '改为隐形门', fk, rn, () => convertDoorMeshLive(anchor, isHidden ? 'restore' : 'hidden'));
         if (res?.changed) {
           updateObjectContextBarUI();
         }
         return;
       }
       if (mode === 'mirror_expand') {
-        const res = applyLiveDesignTransform(anchor, actionText);
+        const res = withSessionJournalOp(labelUsed || '镜面横扩6扇', fk, rn, () => applyLiveDesignTransform(anchor, actionText));
         if (res?.changed) {
           realAnchor.userData._appliedFinishLabel = res.label || labelUsed || '6扇镜面';
           updateObjectContextBarUI();
@@ -3955,30 +4326,57 @@
         structural: '可改：墙面材质 · 结构平面',
       };
 
+      const supplierTierId = grpEdit?.supplierTier || realMesh.userData?._supplierTier || 'curated';
+      const supplierTierObj = (typeof SUPPLIER_TIERS !== 'undefined' ? SUPPLIER_TIERS.find((t) => t.id === supplierTierId) : null)
+        || { id: 'curated', shortLabel: '甄选档', mult: 1.0, board: 'ENF 无醛多层实木', leadDays: 18 };
+      const vlxRes = typeof decideScore === 'function'
+        ? decideScore({
+            context: {
+              zone: _vlxLastCtx?.zone || fk,
+              focusName: friendlyName,
+              realName,
+              focusKind: kind,
+              focusMatName: matLabel,
+              neighborRgbs: _vlxLastCtx?.harmony ? undefined : undefined,
+            },
+            criterion: 'environment_harmony',
+            candidate: { matName: matLabel, tierId: supplierTierObj.id },
+          })
+        : { score: 86, recommendedFinish: '北美白橡原木', recommendedCmd: '材质改成北美白橡原木' };
+
       if (infoEl) {
         if (selectedMeshes.size > 1) {
           let totalYuan = 0;
           const bTmp = new THREE.Box3();
           const sTmp = new THREE.Vector3();
+          const grpIds = new Set();
           selectedMeshes.forEach((m) => {
             bTmp.setFromObject(m);
             bTmp.getSize(sTmp);
             const k = classifyHomepageComponent(m.name || '', '');
             totalYuan += estimateSingleMeshPrice(m, k, sTmp);
+            const gg = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(m.name || '') : null;
+            if (gg?.groupId) grpIds.add(gg.groupId);
           });
-          const priceTxt = showPrice ? `预估总价约 ¥${totalYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
+          totalYuan = Math.round((totalYuan * supplierTierObj.mult) / 100) * 100;
+          const isSingleAssembly = grpIds.size === 1;
+          const priceTxt = showPrice ? `${supplierTierObj.shortLabel}约 ¥${totalYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
           infoEl.innerHTML =
-            `<span class="ctx-info-pill state">已框选 ${selectedMeshes.size} 件</span>`
+            `<span class="ctx-info-pill state">${isSingleAssembly ? `整组共 ${selectedMeshes.size} 件` : `已框选 ${selectedMeshes.size} 件`}</span>`
+            + `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`
+            + `<span class="ctx-info-pill">材质：${escapeHtml(matLabel)}</span>`
+            + `<span class="ctx-info-pill">VLX 和谐 ${vlxRes.score}%</span>`
             + `<span class="ctx-info-pill price">${priceTxt}</span>`
-            + `<span class="ctx-info-pill caps">可改：底部一句话或点下方快捷换装</span>`;
+            + `<span class="ctx-info-pill caps">${isSingleAssembly ? '已按整组联动 · 进入造物改细节' : '可改：底部一句话统筹或快捷换装'}</span>`;
         } else {
-          const estYuan = estimateSingleMeshPrice(realMesh, kind, sz);
-          const priceTxt = showPrice ? `估价约 ¥${estYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
+          const estYuan = Math.round((estimateSingleMeshPrice(realMesh, kind, sz) * supplierTierObj.mult) / 100) * 100;
+          const priceTxt = showPrice ? `${supplierTierObj.shortLabel}约 ¥${estYuan.toLocaleString('en-US')}` : '造价：业主/设计师可见';
           const grpTxt = gInfo.memberCount > 1 ? `所属组 ${gInfo.memberCount} 件` : `独立构件`;
           infoEl.innerHTML =
             `<span class="ctx-info-pill">${escapeHtml(fk)} · ${escapeHtml(grpTxt)}</span>`
             + `<span class="ctx-info-pill">${escapeHtml(dimShort)}</span>`
             + `<span class="ctx-info-pill">材质：${escapeHtml(matLabel)}</span>`
+            + `<span class="ctx-info-pill">VLX 和谐 ${vlxRes.score}%</span>`
             + `<span class="ctx-info-pill state">${escapeHtml(stateBadge)}</span>`
             + `<span class="ctx-info-pill price">${escapeHtml(priceTxt)}</span>`
             + `<span class="ctx-info-pill caps">${escapeHtml(capsMap[kind] || capsMap.furniture)}</span>`;
@@ -4013,7 +4411,28 @@
           b.appendChild(t);
           b.addEventListener('click', (ev) => {
             ev.stopPropagation();
+            if (it.tierId) {
+              withSessionJournalOp(`切换${it.label}`, fk, realName, () => {
+                upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: it.tierId });
+                realMesh.userData._supplierTier = it.tierId;
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`已切换为「${it.label}」（${it.board} · 交期约 ${it.leadDays} 天）`);
+              return;
+            }
             const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, actionKind);
+            if (typeof it.hex === 'number' && actionKind === 'material') {
+              withSessionJournalOp(`换材质：${it.label}`, fk, realName, () => {
+                targets.forEach((tm) => applyCoordinatedPbrFinish(tm, it, true));
+                realMesh.userData._appliedFinishLabel = it.label;
+                if (typeof markDirty === 'function') markDirty(8);
+                return { changed: true };
+              });
+              updateObjectContextBarUI();
+              if (typeof showToast === 'function') showToast(`已将整组 ${targets.length} 个部件换为适配材质「${it.label}」`);
+              return;
+            }
             executeHomepageGameAction(it.cmd, targets, it.label, it.mode || 'transform');
           });
           popEl.appendChild(b);
@@ -4021,20 +4440,25 @@
         popEl.classList.add('open');
       };
 
-      const MAT_PRESETS = [
-        { label: '胡桃木', dot: '#4A3426', cmd: '材质改成胡桃木' },
-        { label: '奶油白', dot: '#EFE9DD', cmd: '材质改成奶油白' },
-        { label: '北美白橡', dot: '#C9A87C', cmd: '材质改成北美白橡原木' },
-        { label: '青瓷玉', dot: '#8BB8A8', cmd: '材质改成宋式青瓷玉石' },
-        { label: '曜石黑', dot: '#23272F', cmd: '材质改成玄武深石黑' },
-        { label: '拉丝香槟金', dot: '#D4B27D', cmd: '材质改成拉丝香槟金' },
-      ];
+      const tailoredMats = typeof recommendMaterialsForComponent === 'function'
+        ? recommendMaterialsForComponent(kind, realName, friendlyName, _vlxLastCtx?.zone || fk)
+        : [
+            { label: '胡桃木', dot: '#4A3426', hex: 0x543b2b, roughness: 0.54, metalness: 0.05, cmd: '材质改成胡桃木' },
+            { label: '奶油白', dot: '#EFE9DD', hex: 0xeae4d7, roughness: 0.46, metalness: 0.03, cmd: '材质改成奶油白' },
+            { label: '北美白橡', dot: '#C9A87C', hex: 0xc8a77a, roughness: 0.6, metalness: 0.04, cmd: '材质改成北美白橡原木' },
+          ];
       const STYLE_PRESETS_UI = [
         { label: '宋式禅意', cmd: '整体改成宋式禅意风格' },
         { label: '新中式', cmd: '整体改成新中式风格' },
         { label: '侘寂奶油', cmd: '整体改成侘寂奶油白风格' },
-        { label: '现代极简', cmd: '整体改成现代极简胡桃木风格' },
+        { label: '现代极简', cmd: '整体改成现代极简风格' },
       ];
+      const SUPPLIER_POP_ITEMS = (typeof SUPPLIER_TIERS !== 'undefined' ? SUPPLIER_TIERS : []).map((t) => ({
+        tierId: t.id,
+        label: `${t.shortLabel} (${Math.round(t.mult * 100)}%)`,
+        board: t.board,
+        leadDays: t.leadDays,
+      }));
       const CAB_SHAPE_PRESETS = [
         { label: '中间改博古架开放柜', cmd: '去掉玻璃改成博古架开放柜' },
         { label: '无框清玻璃柜', cmd: '玻璃门改成无框清玻璃柜' },
@@ -4055,31 +4479,37 @@
       const isHiddenDoorNow = realMesh.userData?._doorRetrofitState === 'hidden' || selectedMesh?.userData?._doorRetrofitState === 'hidden';
       const specs = [];
       if (kind === 'cabinet') {
-        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
-        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'mat', label: '🎨 推荐材质', items: tailoredMats, actionKind: 'material' });
+        specs.push({ key: 'style', label: '✨ 搭配风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
         specs.push({ key: 'shape', label: '🪵 换造型', items: CAB_SHAPE_PRESETS, actionKind: 'rebuild' });
+        specs.push({ key: 'harmony', label: '🎯 环境配比', action: 'vlx_harmony' });
+        specs.push({ key: 'supplier', label: '🏷 供应商档位', items: SUPPLIER_POP_ITEMS, actionKind: 'supplier' });
         specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
       } else if (kind === 'mirror_cabinet') {
         specs.push({ key: 'expand6', label: '🪟 4→6扇横扩', action: 'mirror_expand' });
-        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
-        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
-        specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
+        specs.push({ key: 'mat', label: '🎨 推荐材质', items: tailoredMats, actionKind: 'material' });
+        specs.push({ key: 'style', label: '✨ 搭配风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'harmony', label: '🎯 环境配比', action: 'vlx_harmony' });
+        specs.push({ key: 'supplier', label: '🏷 供应商档位', items: SUPPLIER_POP_ITEMS, actionKind: 'supplier' });
       } else if (kind === 'door') {
         specs.push({ key: 'hidden', label: isHiddenDoorNow ? '🚪 还原玻璃门' : '🚪 改隐形门', action: 'door_toggle' });
         specs.push({ key: 'glass', label: '🪟 换玻璃', items: DOOR_GLASS_PRESETS, actionKind: 'door' });
-        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'mat', label: '🎨 推荐材质', items: tailoredMats, actionKind: 'material' });
+        specs.push({ key: 'harmony', label: '🎯 环境配比', action: 'vlx_harmony' });
         specs.push({ key: 'interact', label: '🔓 开门测试', action: 'interact' });
       } else if (kind === 'appliance') {
+        specs.push({ key: 'mat', label: '🎨 面板配色', items: tailoredMats, actionKind: 'material' });
         specs.push({ key: 'interact', label: '⚡ 开关测试', action: 'interact' });
         specs.push({ key: 'qa', label: '🔌 问AI功耗参数', action: 'ask' });
       } else if (kind === 'structural') {
-        specs.push({ key: 'mat', label: '🎨 换墙面材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'mat', label: '🎨 推荐墙材', items: tailoredMats, actionKind: 'material' });
         specs.push({ key: 'qa', label: '📐 查结构承重', action: 'ask' });
       } else {
-        specs.push({ key: 'style', label: '✨ 换风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
-        specs.push({ key: 'mat', label: '🎨 换材质', items: MAT_PRESETS, actionKind: 'material' });
+        specs.push({ key: 'style', label: '✨ 搭配风格', items: STYLE_PRESETS_UI, actionKind: 'style' });
+        specs.push({ key: 'mat', label: '🎨 推荐材质', items: tailoredMats, actionKind: 'material' });
         specs.push({ key: 'shape', label: '🪑 换造型', items: FURN_SHAPE_PRESETS, actionKind: 'rebuild' });
-        specs.push({ key: 'dim', label: '📐 改尺寸', action: 'dim' });
+        specs.push({ key: 'harmony', label: '🎯 环境配比', action: 'vlx_harmony' });
+        specs.push({ key: 'supplier', label: '🏷 供应商档位', items: SUPPLIER_POP_ITEMS, actionKind: 'supplier' });
       }
 
       stripEl.innerHTML = '';
@@ -4093,6 +4523,19 @@
           ev.stopPropagation();
           if (sp.items) {
             openPop(btn, sp.items, sp.actionKind || 'material');
+          } else if (sp.action === 'vlx_harmony') {
+            const bestSpec = vlxRes?.recommendedSpec || tailoredMats[0];
+            const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
+            withSessionJournalOp(`VLX环境配比：${bestSpec.label}`, fk, realName, () => {
+              targets.forEach((tm) => applyCoordinatedPbrFinish(tm, bestSpec, true));
+              realMesh.userData._appliedFinishLabel = bestSpec.label;
+              if (typeof markDirty === 'function') markDirty(8);
+              return { changed: true };
+            });
+            updateObjectContextBarUI();
+            if (typeof showToast === 'function') {
+              showToast(`VLX-Decide 环境配比：已为「${friendlyName}」换为「${bestSpec.label}」（${vlxRes.reason}）`);
+            }
           } else if (sp.action === 'door_toggle') {
             executeHomepageGameAction('', [selectedMesh || realMesh], '', 'door_toggle');
           } else if (sp.action === 'mirror_expand') {
@@ -4151,7 +4594,14 @@
       const placedRoot = typeof getPlacedRoot === 'function' ? getPlacedRoot(selectedMesh) : null;
       const placedRec = placedRoot && typeof findPlacedRecord === 'function' ? findPlacedRecord(placedRoot) : null;
       const fk = placedRec?.floor || detectFloor(selectedMesh) || '建筑';
-      const box = new THREE.Box3().setFromObject(placedRoot || selectedMesh);
+      const box = new THREE.Box3();
+      if (placedRoot) {
+        box.setFromObject(placedRoot);
+      } else if (selectedMeshes.size > 1) {
+        selectedMeshes.forEach((m) => { if (m) { m.updateMatrixWorld(true); box.expandByObject(m); } });
+      } else {
+        box.setFromObject(selectedMesh);
+      }
       const sz = new THREE.Vector3();
       box.getSize(sz);
       const name = placedRec?.title || placedRoot?.userData?.placedTitle || selectedMesh.name || '(未命名构件)';
@@ -4172,7 +4622,16 @@
       const realName = realMesh.name || name;
       const realFk = detectFloor(realMesh) || fk;
       const friendlyName = placedRec?.title || placedRoot?.userData?.placedTitle || humanizeMeshName(realName, realFk);
-      document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${friendlyName} 等${selectedMeshes.size}件` : friendlyName;
+      const selGidSet = new Set();
+      selectedMeshes.forEach((m) => {
+        const gg = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(m?.name || '') : null;
+        if (gg?.groupId) selGidSet.add(gg.groupId);
+      });
+      const selGInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(realName) : null;
+      const isWholeSingleGroup = selectedMeshes.size > 1 && selGidSet.size === 1 && selGInfo?.groupLabel;
+      document.getElementById('ctx-obj-name').textContent = isWholeSingleGroup
+        ? `${friendlyName}（整组 ${selectedMeshes.size} 件）`
+        : (selectedMeshes.size > 1 ? `${friendlyName} 等${selectedMeshes.size}件` : friendlyName);
       document.getElementById('ctx-obj-dims').textContent = dims;
       const zaowuLink = document.getElementById('ctx-zaowu-link');
       const flowLink = document.getElementById('ctx-flow-link');
@@ -4200,11 +4659,12 @@
           if (flowLink) flowLink.style.display = 'none';
         } else {
           zaowuLink.href = zaowuHref;
-          zaowuLink.querySelector('span').textContent = '造物 ↗';
+          zaowuLink.querySelector('span').textContent = '精密造物 ↗';
           if (flowLink) flowLink.style.display = 'none';
         }
       }
       renderHomepageInfoAndGameUI(realMesh, compKind, sz, realFk, realName, friendlyName);
+      if (typeof scheduleVlxPerception === 'function') scheduleVlxPerception();
       placedActionIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = placedRoot ? '' : 'none';
@@ -8996,9 +9456,10 @@
       markDirty(6);
     }, { passive: true });
 
-    // Capture right-click orbit so dragging with the right mouse button revolves smoothly around the clicked 3D surface point
+    // Capture right-click orbit ONLY when right-click marquee mode is toggled OFF
     renderer.domElement.addEventListener('pointerdown', (e) => {
       if (e.button === 2 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        if (mainBoxSelectMode && toolMode === 'orbit' && !moveSession) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         pauseAutoRotate();
@@ -9277,7 +9738,8 @@
         if (selectedMeshes.size > 1) showToast(`已多选 ${selectedMeshes.size} 个构件（可在底部直接一句话批量替换）`);
       } else {
         selectedMeshes.clear();
-        selectedMeshes.add(hit.object);
+        const grpList = typeof collectAssemblyGroupMeshes === 'function' ? collectAssemblyGroupMeshes(hit.object) : [hit.object];
+        grpList.forEach((gm) => selectedMeshes.add(gm));
         selectedMesh = hit.object;
       }
       lastClickedHit = hit;
@@ -9321,9 +9783,10 @@
     window.addEventListener('pointercancel', () => { finishRightOrbitDrag(); finishPeekDrag(); });
     window.addEventListener('blur', () => { finishRightOrbitDrag(); finishPeekDrag(); });
 
-    // Capture-phase 3D Marquee Box-Select (default left-drag mode on homepage; right-drag rotates view)
+    // Capture-phase 3D Marquee Box-Select (default: right-click continuous drag; left-drag always rotates via OrbitControls)
     let mainBoxSelectMode = true;
     let mainMarqueeStart = null;
+    let mainMarqueeButton = 2;
     let mainMarqueeDragging = false;
     const mainMarqueeEl = document.getElementById('main-marquee-box');
     const mainBoxSelBtn = document.getElementById('btn-box-select-main');
@@ -9333,9 +9796,8 @@
         mainBoxSelBtn.classList.toggle('active', mainBoxSelectMode);
         mainBoxSelBtn.setAttribute('aria-pressed', String(mainBoxSelectMode));
         const sp = mainBoxSelBtn.querySelector('span');
-        if (sp) sp.textContent = mainBoxSelectMode ? '框选' : '旋转';
+        if (sp) sp.textContent = mainBoxSelectMode ? '右键框选' : '右键旋转';
       }
-      // Always keep controls enabled when idle so right-drag orbit & wheel zoom never lock up
       controls.enabled = true;
       renderer.domElement.style.cursor = '';
     }
@@ -9344,12 +9806,14 @@
       setMainBoxSelectMode(!mainBoxSelectMode);
       if (typeof showToast === 'function') {
         showToast(mainBoxSelectMode
-          ? '已开启默认左键框选（左键单击选单个构件，左键拖拽框选区域，右键拖拽旋转视角）'
-          : '已切换为左键旋转（按住 Shift+左键拖拽仍可框选）');
+          ? '已开启默认右键连续拖拽框选（左键旋转视角、左键点击选整组构件，右键拖拽框选区域）'
+          : '已切换为右键绕点击点旋转（按住 Shift+左键拖拽仍可框选）');
       }
     });
     renderer.domElement.addEventListener('pointerdown', (ev) => {
-      if (ev.button === 0 && ev.pointerType !== 'touch' && (mainBoxSelectMode || ev.shiftKey) && toolMode === 'orbit' && !moveSession) {
+      const isRightMarquee = ev.button === 2 && mainBoxSelectMode && !ev.ctrlKey && !ev.metaKey;
+      const isShiftLeftMarquee = ev.button === 0 && ev.shiftKey;
+      if ((isRightMarquee || isShiftLeftMarquee) && ev.pointerType !== 'touch' && toolMode === 'orbit' && !moveSession) {
         pauseAutoRotate();
         pointerDown.x = ev.clientX;
         pointerDown.y = ev.clientY;
@@ -9360,6 +9824,7 @@
         ev.stopPropagation();
         ev.stopImmediatePropagation();
         mainMarqueeDragging = true;
+        mainMarqueeButton = ev.button;
         mainMarqueeStart = { x: ev.clientX, y: ev.clientY };
         controls.enabled = false;
         if (mainMarqueeEl) {
@@ -9394,6 +9859,9 @@
     });
     window.addEventListener('pointerup', (ev) => {
       if (!mainMarqueeDragging || !mainMarqueeStart) return;
+      if (ev.button !== undefined && ev.button !== mainMarqueeButton && ev.type === 'pointerup') {
+        // Still finish cleanly on release
+      }
       mainMarqueeDragging = false;
       controls.enabled = true;
       renderer.domElement.style.cursor = '';
@@ -9405,7 +9873,7 @@
       mainMarqueeStart = null;
       if (mainMarqueeEl) mainMarqueeEl.style.display = 'none';
       const wasActiveMode = mainBoxSelectMode;
-      // Short click (<= 6px) falls through cleanly to the single-click raycast pointerup handler
+      // Short right-click (<= 6px) without dragging does not clear selection or rotate
       if (dragDist <= 6) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
@@ -9518,40 +9986,48 @@
 
     function hideSelectedMeshesTemp() {
       const list = selectedMeshes.size > 0 ? Array.from(selectedMeshes) : (selectedMesh ? [selectedMesh] : []);
-      let cnt = 0;
-      for (const m of list) {
-        if (!m) continue;
-        if (!m.userData) m.userData = {};
-        if (m.userData._origVisUserHide === undefined) m.userData._origVisUserHide = m.visible;
-        m.visible = false;
-        userHiddenMeshes.add(m);
-        if (m.name) recordLiveEdit('hide', m.name, true);
-        cnt++;
-      }
-      selectedMesh = null;
-      selectedMeshes.clear();
-      multiSelectMode = false;
-      updateObjectContextBarUI();
-      syncHiddenPillUI();
-      if (typeof markDirty === 'function') markDirty(6);
-      if (cnt > 0 && typeof showToast === 'function') showToast(`已暂时隐藏 ${cnt} 个构件，点右下角「恢复隐藏」可还原`);
-      return cnt;
+      if (!list.length) return 0;
+      const firstName = list[0]?.name || '构件';
+      const fkH = detectFloor(list[0]) || '';
+      return withSessionJournalOp(`隐藏 ${list.length} 件`, fkH, firstName, () => {
+        let cnt = 0;
+        for (const m of list) {
+          if (!m) continue;
+          if (!m.userData) m.userData = {};
+          if (m.userData._origVisUserHide === undefined) m.userData._origVisUserHide = m.visible;
+          m.visible = false;
+          userHiddenMeshes.add(m);
+          if (m.name) recordLiveEdit('hide', m.name, true);
+          cnt++;
+        }
+        selectedMesh = null;
+        selectedMeshes.clear();
+        multiSelectMode = false;
+        updateObjectContextBarUI();
+        syncHiddenPillUI();
+        if (typeof markDirty === 'function') markDirty(6);
+        if (cnt > 0 && typeof showToast === 'function') showToast(`已暂时隐藏 ${cnt} 个构件，点右下角「恢复隐藏」或右上角「撤销」可还原`);
+        return cnt;
+      });
     }
 
     function restoreAllHiddenMeshes() {
-      let cnt = 0;
-      for (const m of userHiddenMeshes) {
-        if (!m) continue;
-        m.visible = m.userData?._origVisUserHide !== undefined ? m.userData._origVisUserHide : true;
-        if (m.userData) delete m.userData._origVisUserHide;
-        cnt++;
-      }
-      userHiddenMeshes.clear();
-      recordLiveEdit('unhide_all', '', null);
-      syncHiddenPillUI();
-      if (typeof markDirty === 'function') markDirty(6);
-      if (cnt > 0 && typeof showToast === 'function') showToast(`已还原 ${cnt} 个被隐藏构件`);
-      return cnt;
+      if (userHiddenMeshes.size === 0) return 0;
+      return withSessionJournalOp('恢复全部隐藏构件', '', '', () => {
+        let cnt = 0;
+        for (const m of userHiddenMeshes) {
+          if (!m) continue;
+          m.visible = m.userData?._origVisUserHide !== undefined ? m.userData._origVisUserHide : true;
+          if (m.userData) delete m.userData._origVisUserHide;
+          cnt++;
+        }
+        userHiddenMeshes.clear();
+        recordLiveEdit('unhide_all', '', null);
+        syncHiddenPillUI();
+        if (typeof markDirty === 'function') markDirty(6);
+        if (cnt > 0 && typeof showToast === 'function') showToast(`已还原 ${cnt} 个被隐藏构件`);
+        return cnt;
+      });
     }
     window.hideSelectedMeshesTemp = hideSelectedMeshesTemp;
     window.restoreAllHiddenMeshes = restoreAllHiddenMeshes;
@@ -10056,6 +10532,18 @@
       }
       selectedMesh.updateMatrixWorld(true);
       dimModifiedMeshes.add(selectedMesh);
+      if (selectedMesh.name && origScale) {
+        const sx = selectedMesh.scale.x / Math.max(0.001, origScale.x);
+        const sy = selectedMesh.scale.y / Math.max(0.001, origScale.y);
+        const szScale = selectedMesh.scale.z / Math.max(0.001, origScale.z);
+        withSessionJournalOp(`调尺寸 ${newW}×${newD}mm`, detectFloor(selectedMesh) || '', selectedMesh.name, () => {
+          upsertGroupEdit(selectedMesh.name, detectFloor(selectedMesh) || '', {
+            scale: [Number(sx.toFixed(3)), Number(sy.toFixed(3)), Number(szScale.toFixed(3))],
+            dims: { w: newW, d: newD, h: Math.round(origBox[1] * 1000) },
+          });
+          return { changed: true };
+        });
+      }
       updateObjectContextBarUI();
       const deltaW = Math.round(prevSz.x * 1000 - newW);
       const clrMsg = deltaW >= 0 ? `已调为 ${newW}×${newD}mm · 净距释放 +${deltaW}mm` : `已调为 ${newW}×${newD}mm · 占宽增加 ${-deltaW}mm`;
@@ -14054,32 +14542,38 @@
         return { changed: true, kind: 'lighting_variant', summary: `已现场升级「${cTemp}」灯带效果` };
       }
 
-      // 5. Cohesive room style (e.g. 宋代美学禅意风) or Material / Craft / Supplier Product Style
-      if (/(宋代|宋式|禅意|侘寂)/.test(cmd)) {
+      // 5. Role-Coordinated Architectural Style (宋式禅意 / 新中式 / 侘寂奶油 / 现代极简)
+      if (/(宋代|宋式|禅意|新中式|侘寂|奶油风|现代极简|极简风)/.test(cmd)) {
         const mn = String(mesh.name || '');
-        const mcId = /(wall|ceil|soffit|plaster|gypsum)/i.test(mn)
-          ? 'plaster_warm'
-          : (/(bed|mattress|pillow|curtain|rug|cushion|sofa|linen|cloth|fabric)/i.test(mn)
-            ? 'linen_velvet'
-            : (/(art|mural|vase|stone|marble|jade|screen|ornament)/i.test(mn) ? 'celadon_jade' : 'oak_honey'));
-        if (typeof applyMatcapToMesh === 'function') applyMatcapToMesh(mesh, mcId, false);
+        const gInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(mn) : { partRole: '' };
+        const compK = typeof classifyHomepageComponent === 'function' ? classifyHomepageComponent(mn, '') : 'cabinet';
+        const styleSpec = typeof resolveCoordinatedStyleSpec === 'function'
+          ? resolveCoordinatedStyleSpec(cmd, mn, gInfo.partRole, compK)
+          : null;
+        if (styleSpec && typeof applyCoordinatedPbrFinish === 'function') {
+          applyCoordinatedPbrFinish(mesh, styleSpec, true);
+        }
         if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
         if (typeof markDirty === 'function') markDirty(8);
-        return { changed: true, kind: 'style_variant', matcapId: mcId, summary: '已套用「宋代美学禅意风」' };
+        return {
+          changed: true,
+          kind: 'style_variant',
+          summary: `已套用「${styleSpec?.styleName || '搭配风格'}」·「${styleSpec?.label || '协调材质'}」`,
+        };
       }
 
       const styleRules = [
-        [/(胡桃|乌木|深木|walnut)/i, 'walnut_dark', '黑胡桃深木纹'],
+        [/(胡桃|乌木|深木|walnut|老榆木)/i, 'walnut_dark', '黑胡桃深木纹'],
         [/(白橡|原木|橡木|木皮|木饰面|实木|木门|木纹|oak|榫卯)/i, 'oak_honey', '北美白橡原木/木皮'],
         [/(鱼肚白|大理石|岩板|瓷砖|通体砖|marble)/i, 'marble_cream', '鱼肚白大理石岩板'],
-        [/(青瓷|玉|冰裂|celadon|jade)/i, 'celadon_jade', '宋式青瓷玉石'],
-        [/(洞石|sandstone|travertine)/i, 'travertine_sand', '天然米黄洞石'],
+        [/(青瓷|玉|冰裂|celadon|jade|天青)/i, 'celadon_jade', '宋式青瓷玉石'],
+        [/(洞石|sandstone|travertine|米黄)/i, 'travertine_sand', '天然米黄洞石'],
         [/(香槟金|黄铜|玫瑰金|金丝|brass|gold)/i, 'brass_champagne', '拉丝香槟金'],
-        [/(古铜|黑框|不锈钢|青古铜|精钢|chrome|bronze)/i, 'bronze_aged', '古铜/深金属质感'],
-        [/(玄武岩|深石|黑金|花岗岩|石狮子|slate|obsidian)/i, 'slate_obsidian', '玄武深石板'],
-        [/(亚麻|棉麻|软包|布艺|linen|velvet)/i, 'linen_velvet', '低饱和棉麻软包'],
-        [/(水波纹|琉璃|温泉|泳池|aqua|water)/i, 'aqua_glaze', '水光琉璃质感'],
-        [/(微水泥|奶油白|纯白|哑光白|烤漆|混油|plaster)/i, 'plaster_warm', '暖奶油微水泥/哑光白'],
+        [/(古铜|黑框|不锈钢|青古铜|精钢|chrome|bronze|钛银)/i, 'bronze_aged', '古铜/深金属质感'],
+        [/(玄武岩|深石|黑金|花岗岩|石狮子|slate|obsidian|曜石|烟熏|炭灰)/i, 'slate_obsidian', '玄武深石/曜石黑'],
+        [/(亚麻|棉麻|软包|布艺|羊羔绒|鞍革|羊毛|缎面|linen|velvet)/i, 'linen_velvet', '低饱和棉麻软包'],
+        [/(水波纹|琉璃|温泉|泳池|aqua|water|银镜|茶色镀镜)/i, 'aqua_glaze', '水光琉璃/镜面质感'],
+        [/(微水泥|奶油白|纯白|哑光白|烤漆|混油|plaster|稻草漆)/i, 'plaster_warm', '暖奶油微水泥/哑光白'],
       ];
       let matchedId = '';
       let matchedName = '';
@@ -14234,6 +14728,9 @@
       const list = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
       if (!list.length) return { changed: false, count: 0, summary: '请先点选构件，或在句中写明空间/构件名称。' };
       const cmd = String(commandText || '').trim();
+      const firstFk = detectFloor(list[0]) || '';
+      const firstNm = list[0]?.name || '构件';
+      return withSessionJournalOp(cmd.slice(0, 28) || '批量设计修改', firstFk, firstNm, () => {
       const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换为?)/, '') || cmd;
 
       const mirrorSpec = parseMirrorExpansionSpec(cmd);
@@ -14371,6 +14868,7 @@
         : `已把 ${changedCount} 个构件换成「${lastLabel}」。点「还原本次修改」可恢复。`;
       if (typeof showToast === 'function') showToast(summary);
       return { changed: true, count: changedCount, label: lastLabel, summary };
+      });
     }
     window.applyBatchDesignTransform = applyBatchDesignTransform;
 

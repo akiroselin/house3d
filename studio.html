@@ -592,6 +592,9 @@
             <span>影响透视</span>
             <span>▾</span>
           </button>
+          <button type="button" class="vp-pill" id="btn-precision-bim" aria-expanded="false" style="border-color:rgba(56,189,248,0.42);color:#7DD3FC;">
+            <span>精密工程 · BIM ▾</span>
+          </button>
         </div>
 
         <div class="vp-top-left" id="plan-top-controls" style="display:none;">
@@ -724,6 +727,10 @@
                 <div class="price-row"><span>收口</span><strong id="cost-craft">¥ 0</strong></div>
                 <div class="price-row"><span>五金</span><strong id="cost-hw">¥ 0</strong></div>
               </div>
+              <button type="button" class="z-chip" id="precision-telemetry-pill" style="width:100%;justify-content:space-between;margin-bottom:6px;padding:5px 8px;border-color:rgba(56,189,248,0.34);background:rgba(56,189,248,0.07);color:#BAE6FD;" title="点击展开内部材料、压力分析、性能缝隙及螺丝五金 BIM 清单">
+                <span id="precision-telemetry-txt">安全系数 — · 门缝 2.0mm · BIM细件 —</span>
+                <span>详情 ▸</span>
+              </button>
               <div class="craft-line">
                 <span class="craft-lbl">收口剖面</span>
                 <div class="icon-tile-grid-4 craft-pills" data-craft="edge">
@@ -1035,6 +1042,7 @@
         </div>
       </aside>
       <aside class="inspector" id="impact-drawer" aria-label="构件改动影响透视" style="width:min(368px,92vw);z-index:26;"></aside>
+      <aside class="inspector" id="precision-bim-drawer" aria-label="精密工程与BIM细小部件" style="width:min(400px,94vw);z-index:27;"></aside>
     </main>
   </div>
 
@@ -1049,26 +1057,31 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt166';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt166';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt166';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt166';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt166';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt166';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt166';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt166';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt166';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt166';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt166';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt166';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt166';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt166';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt166';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt166';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt166';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt166';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt167';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt167';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt167';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt167';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt167';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt167';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt167';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt167';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt167';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt167';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt167';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt167';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt167';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt167';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt167';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt167';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt167';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt167';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt167';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt167';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt167';
 
-    const BUILD_TAG = '20261206_opt166';
+    try { initSessionJournal(readComponentStore()); } catch (_) {}
+
+    const BUILD_TAG = '20261206_opt167';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1330,7 +1343,11 @@
     function writeStore(store) { return writeComponentStore(store); }
 
     function isStructuralName(n) {
-      return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(n || '');
+      const s = String(n || '');
+      if (/(door|cab|wardrobe|drawer|shelf|bogu|tatami|mirror|vanity|utility|laundry|wincab|tvcab|oppcab|island|sideboard|banquette|track|handle|pull|knob|sofa|bed|table|chair)/i.test(s)) {
+        return false;
+      }
+      return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(s);
     }
 
     function getAssemblyKey(name) {
@@ -1716,6 +1733,10 @@
       document.getElementById('cost-craft').textContent = `¥ ${craftAdd.toLocaleString()}`;
       document.getElementById('cost-hw').textContent = `¥ ${hwAdd.toLocaleString()}`;
       document.getElementById('insp-obj-price').textContent = `¥ ${total.toLocaleString()}`;
+      if (typeof refreshPrecisionTelemetry === 'function') refreshPrecisionTelemetry();
+      if (document.getElementById('precision-bim-drawer')?.classList.contains('open') && typeof refreshPrecisionBimDrawer === 'function') {
+        refreshPrecisionBimDrawer();
+      }
       return total;
     }
 
@@ -1919,10 +1940,22 @@
     function commitStudioHistory(label = '修改') {
       if (state.isRestoringHistory) return;
       state.undoStack.push(captureStudioSnapshot(label));
-      if (state.undoStack.length > 30) state.undoStack.shift();
+      if (state.undoStack.length > 120) state.undoStack.shift();
       state.redoStack = [];
       state.hasAppliedLatest = false;
       refreshHistoryButtons();
+      try {
+        const stNow = readStore();
+        recordSessionOp({
+          page: 'studio',
+          label,
+          floor: state.floor,
+          target: state.targetMesh?.name || '',
+          storeBefore: stNow,
+          storeAfter: stNow,
+          meta: { dims: { ...state.dims }, formArch: state.formArch, craft: { ...state.craft } },
+        });
+      } catch (_) {}
     }
 
     function restoreStudioSnapshot(snap) {
@@ -2103,6 +2136,10 @@
       if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
       if (typeof refreshImpactDrawer === 'function' && document.getElementById('impact-drawer')?.classList.contains('open')) {
         refreshImpactDrawer();
+      }
+      if (typeof refreshPrecisionBimDrawer === 'function') {
+        refreshPrecisionTelemetry();
+        if (document.getElementById('precision-bim-drawer')?.classList.contains('open')) refreshPrecisionBimDrawer();
       }
     }
 
@@ -2995,7 +3032,10 @@
       if (zRails) zRails.style.display = m === 'zaowu' ? 'block' : 'none';
       const nlDock = document.getElementById('nl-command-dock');
       if (nlDock) nlDock.style.display = m === 'zaowu' ? 'flex' : 'none';
-      if (m !== 'zaowu') document.getElementById('impact-drawer')?.classList.remove('open');
+      if (m !== 'zaowu') {
+        document.getElementById('impact-drawer')?.classList.remove('open');
+        document.getElementById('precision-bim-drawer')?.classList.remove('open');
+      }
       document.getElementById('bar-zaowu').style.display = m === 'zaowu' ? 'inline-flex' : 'none';
       document.getElementById('bar-plan-views').style.display = m === 'plan' ? 'inline-flex' : 'none';
       document.getElementById('vp-top-controls').style.display = m === 'zaowu' ? 'flex' : 'none';
@@ -4063,10 +4103,158 @@
       e.stopPropagation();
       const drawer = document.getElementById('impact-drawer');
       if (!drawer) return;
+      document.getElementById('precision-bim-drawer')?.classList.remove('open');
+      document.getElementById('btn-precision-bim')?.setAttribute('aria-expanded', 'false');
       const open = drawer.classList.toggle('open');
       e.currentTarget.setAttribute('aria-expanded', String(open));
       if (open) refreshImpactDrawer();
     });
+
+    let _precisionBimTab = 'layers';
+    function computeCurrentPrecisionReport() {
+      const nm = state.targetMesh?.name || '';
+      const k = /mirror|镜/i.test(nm) ? 'mirror_cabinet' : (/door|隐形门|房门/i.test(nm) ? 'door' : 'cabinet');
+      return analyzePrecisionEngineering({
+        name: nm,
+        kind: k,
+        dimsMm: state.dims || { w: 1200, d: 550, h: 2400 },
+        matName: state.mat?.name || '北美白橡原木',
+        craftEdge: state.craft?.edge || '极简平口',
+        craftSeam: state.craft?.seam || '免拉手反弹',
+        craftHw: state.craft?.hw || '进口阻尼',
+        formArch: state.formArch || 'cabinet',
+        panelCount: state.mirrorPanels || null,
+      });
+    }
+
+    function refreshPrecisionTelemetry() {
+      const el = document.getElementById('precision-telemetry-txt');
+      if (!el) return;
+      const rep = computeCurrentPrecisionReport();
+      const sf = rep.stressAnalysis?.safetyFactor || 2.5;
+      const st = rep.stressAnalysis?.status === 'PASS' ? '达标' : '偏大';
+      const fast = rep.bimHardwareBom?.totalFasteners || 0;
+      const doorGap = rep.gapTolerances?.[0]?.valueMm || '2.0 mm';
+      el.textContent = `安全系数 ${sf}×(${st}) · 缝隙 ${doorGap} · BIM细件 ${fast}颗`;
+    }
+
+    function refreshPrecisionBimDrawer() {
+      const drawer = document.getElementById('precision-bim-drawer');
+      if (!drawer) return;
+      const rep = computeCurrentPrecisionReport();
+      const tabBtn = (id, lbl) => `<button type="button" class="z-chip${_precisionBimTab === id ? ' active' : ''}" data-pbim-tab="${id}">${lbl}</button>`;
+      const sa = rep.stressAnalysis;
+      const saColor = sa.status === 'PASS' ? '#6EE7B7' : '#FDE047';
+
+      let bodyHtml = '';
+      if (_precisionBimTab === 'layers') {
+        bodyHtml = rep.internalLayers.map((ly) => `
+          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:#F8FAFC;">
+              <span>L${ly.order} · ${ly.name}</span>
+              <span style="color:#7DD3FC;font-family:var(--font-mono);">${ly.thickMm} mm</span>
+            </div>
+            <div style="font-size:10.5px;color:#94A3B8;margin-top:2px;">${ly.role} · ${ly.spec}</div>
+          </div>
+        `).join('');
+      } else if (_precisionBimTab === 'stress') {
+        bodyHtml = `
+          <div style="padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid ${saColor};margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:${saColor};">
+              <span>力学安全系数：${sa.safetyFactor}× (${sa.status})</span>
+              <span>整组自重：${sa.totalWeightKg} kg</span>
+            </div>
+            <div style="font-size:10.5px;color:#E2E8F0;margin-top:4px;line-height:1.45;">${sa.recommendation}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:10.5px;">
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">最大单跨 <strong>${sa.spanMm} mm</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">挠度 <strong>${sa.deltaMm} / ${sa.allowMm} mm</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">单铰悬臂载荷 <strong>${sa.hingeLoadKg} / ${sa.hingeRatedKg} kg</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">墙体锚栓抗剪 <strong>${sa.anchorShearN} / ${sa.anchorRatedN} N</strong></div>
+          </div>
+        `;
+      } else if (_precisionBimTab === 'gaps') {
+        bodyHtml = rep.gapTolerances.map((g) => `
+          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#F8FAFC;">
+              <span>${g.name}</span>
+              <span style="color:#FDE68A;font-family:var(--font-mono);">${g.valueMm}</span>
+            </div>
+            <div style="font-size:10.5px;color:#94A3B8;margin-top:2px;">${g.purpose}</div>
+          </div>
+        `).join('');
+      } else {
+        const bom = rep.bimHardwareBom;
+        bodyHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:7px;color:#BAE6FD;">
+            <span>细小标准件共计 <strong>${bom.totalFasteners} 颗/套</strong> · 五金合计 <strong>¥${bom.hardwareCostYuan}</strong></span>
+            <button type="button" class="z-chip" id="btn-pbim-teardown" style="border-color:var(--border-brass);color:#FDE68A;">3D 拆解查看</button>
+          </div>
+          <div style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
+            ${bom.items.map((it) => `
+              <div style="padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:10.5px;">
+                <div style="display:flex;justify-content:space-between;color:#F1F5F9;font-weight:600;">
+                  <span>${it.name}</span>
+                  <span style="color:#FDE68A;font-family:var(--font-mono);">${it.qty} ${it.unit} · ¥${it.subtotalYuan}</span>
+                </div>
+                <div style="color:#94A3B8;margin-top:1px;">${it.ifc} · ${it.spec}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      drawer.innerHTML = `
+        <div style="padding:11px 13px;display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong style="font-size:13px;color:#F8FAFC;">精密工程与 BIM 细部剖解</strong>
+              <div style="font-size:10.5px;color:#94A3B8;">${rep.meta.dimsMm.w}×${rep.meta.dimsMm.d}×${rep.meta.dimsMm.h} mm · ${rep.meta.doors}门 / ${rep.meta.drawers}抽</div>
+            </div>
+            <button type="button" class="z-chip" id="btn-pbim-close">关闭</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${tabBtn('layers', '内部材料')}
+            ${tabBtn('stress', '压力分析')}
+            ${tabBtn('gaps', '性能缝隙')}
+            ${tabBtn('bim', 'BIM 五金螺丝')}
+          </div>
+          <div>${bodyHtml}</div>
+        </div>
+      `;
+
+      drawer.querySelector('#btn-pbim-close')?.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        document.getElementById('btn-precision-bim')?.setAttribute('aria-expanded', 'false');
+      });
+      drawer.querySelectorAll('[data-pbim-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          _precisionBimTab = b.dataset.pbimTab;
+          refreshPrecisionBimDrawer();
+        });
+      });
+      drawer.querySelector('#btn-pbim-teardown')?.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        document.getElementById('btn-precision-bim')?.setAttribute('aria-expanded', 'false');
+        document.getElementById('btn-teardown-toggle')?.click();
+      });
+    }
+
+    const openPrecisionDrawerFn = (tab = '') => {
+      const drawer = document.getElementById('precision-bim-drawer');
+      if (!drawer) return;
+      if (tab) _precisionBimTab = tab;
+      document.getElementById('impact-drawer')?.classList.remove('open');
+      document.getElementById('btn-impact-drawer')?.setAttribute('aria-expanded', 'false');
+      const open = tab ? (drawer.classList.add('open'), true) : drawer.classList.toggle('open');
+      document.getElementById('btn-precision-bim')?.setAttribute('aria-expanded', String(open));
+      if (open) refreshPrecisionBimDrawer();
+    };
+    document.getElementById('btn-precision-bim')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPrecisionDrawerFn();
+    });
+    document.getElementById('precision-telemetry-pill')?.addEventListener('click', () => openPrecisionDrawerFn('stress'));
     document.getElementById('btn-nl-run')?.addEventListener('click', () => {
       applyNaturalDesignCommand(document.getElementById('nl-cmd-input')?.value || '');
     });
@@ -4307,7 +4495,8 @@
     });
 
     // Apply back to main index.html & Export ReTrace Q3 Patch JSON (Gap B)
-    function persistCurrentState() {
+    function persistCurrentState(opLabel = '') {
+      const storeBefore = readStore();
       if (state.targetMesh && state.targetMesh.name && state.targetOrig) {
         const partNames = [];
         const hiddenSubparts = [];
@@ -4364,7 +4553,18 @@
       }
       const store = readStore();
       store.planEdits[state.floor] = planEditor.getPersistableEdits();
-      return writeStore(store);
+      const saved = writeStore(store);
+      try {
+        recordSessionOp({
+          page: 'studio',
+          label: opLabel || state.lastNlCmd || `造物精修：${state.mat?.name || state.formArch}`,
+          floor: state.floor,
+          target: state.targetMesh?.name || '',
+          storeBefore,
+          storeAfter: saved,
+        });
+      } catch (_) {}
+      return saved;
     }
 
     document.getElementById('btn-studio-undo')?.addEventListener('click', undoStudioHistory);
