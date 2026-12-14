@@ -2669,18 +2669,19 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt173';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt173';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt173';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt173';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt173';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt173';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt173';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt173';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt173';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt173';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt173';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt173';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt174';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt174';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt174';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt174';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt174';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt174';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt174';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt174';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt174';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt174';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt174';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt174';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt174';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2776,7 +2777,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt173';
+    const VIEWER_BUILD = '20261206_opt174';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3659,7 +3660,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt173';
+    const ASSET_VERSION = '20261206_opt174';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -15320,6 +15321,8 @@
               m.userData._hiddenByRegionRebuild = true;
               m.userData._replacedRegionMeshes = origList;
             });
+            const sane = sanitizeDimensionsForKind(parsedReg.dimsMm, parsedReg.archetype || 'cabinet', fkR);
+            parsedReg.dimsMm = sane.dimsMm;
             const rebuiltGrp = buildRedesignedRegionGroup(THREE, parsedReg, {
               center: frame6Dof ? new THREE.Vector3(frame6Dof.cx, frame6Dof.minY + frame6Dof.hMm / 2000, frame6Dof.cz) : rCtr,
               minY: frame6Dof ? frame6Dof.minY : regBox.min.y,
@@ -15344,9 +15347,15 @@
               });
               if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) customAssetsGroup.add(rebuiltGrp);
               else if (anchorM.parent) anchorM.parent.add(rebuiltGrp);
-              if (_autoHealEnabled && typeof autoHealAssemblyToRedline === 'function') {
-                autoHealAssemblyToRedline(THREE, [rebuiltGrp], fkR);
+              const normRes = autopilotNormalizePlacement(THREE, [rebuiltGrp], fkR);
+              if (fkR && floorGroups?.[fkR] && typeof auditAndHealPlanGraph === 'function') {
+                auditAndHealPlanGraph(THREE, floorGroups[fkR], fkR, {
+                  autoHeal: true,
+                  resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
+                  extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
+                });
               }
+              _floorAnalyticsCache.delete(fkR);
               if (anchorM.name) {
                 upsertGroupEdit(anchorM.name, fkR, {
                   groupId: gidR,
@@ -15360,7 +15369,8 @@
               updateObjectContextBarUI();
               if (typeof markDirty === 'function') markDirty(10);
               lastBatchTransformMeshes = origList.slice();
-              return { changed: true, count: origList.length, label: `${parsedReg.style.name}·${parsedReg.archetype}`, summary: `已按6-DoF朝向并自动校核红线重做为：${parsedReg.summary}` };
+              const autoNote = (sane.adjusted || normRes.adjusted) ? '（已自动规整尺寸与红线位置）' : '';
+              return { changed: true, count: origList.length, label: `${parsedReg.style.name}·${parsedReg.archetype}`, summary: `已按审美与 6-DoF 重做：${parsedReg.summary}${autoNote}` };
             }
           }
         }

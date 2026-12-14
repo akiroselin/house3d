@@ -1073,34 +1073,35 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt173';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt173';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt173';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt173';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt173';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt173';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt173';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt173';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt173';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt173';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt173';
-    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt173';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt173';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt173';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt173';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt173';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt173';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt173';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt173';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt173';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt173';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt173';
-    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt173';
-    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt173';
+    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt174';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt174';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt174';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt174';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt174';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt174';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt174';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt174';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt174';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt174';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt174';
+    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt174';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt174';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt174';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt174';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt174';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt174';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt174';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt174';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt174';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt174';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt174';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt174';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt174';
+    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt174';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt173';
+    const BUILD_TAG = '20261206_opt174';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1860,6 +1861,11 @@
                 doorCount: state.mirrorPanels || null,
                 mirrorPanels: state.mirrorPanels || null,
               };
+          const saneDims = sanitizeDimensionsForKind(state.dims, state.formArch || 'cabinet', state.floor);
+          if (saneDims.adjusted) {
+            state.dims = saneDims.dimsMm;
+            syncDimInputs();
+          }
           parsed.dimsMm = { ...state.dims };
           if (state.matUserEdited && state.mat?.hex) parsed.colorOverride = state.mat.hex;
           const grp = buildRedesignedRegionGroup(THREE, parsed, {
@@ -1870,6 +1876,7 @@
           if (state.replacementMesh.parent) state.replacementMesh.parent.remove(state.replacementMesh);
           (state.targetMesh?.parent || scene).add(grp);
           state.replacementMesh = grp;
+          autopilotNormalizePlacement(THREE, [grp], state.floor);
           if (state.autoHealRedline) {
             autoHealAssemblyToRedline(THREE, [grp], state.floor);
           }
@@ -4470,13 +4477,11 @@
         center: new THREE.Vector3(0, (parsed.dimsMm.h || 2400) / 2000, 0),
         minY: 0,
       };
-      if (state.autoHealRedline) {
-        const redlineCap = Math.max(220, getFloorDatumMm(state.floor) - 10);
-        if ((parsed.dimsMm?.h || 0) > redlineCap) {
-          parsed.dimsMm.h = redlineCap;
-          state.dims.h = redlineCap;
-          syncDimInputs();
-        }
+      const saneNl = sanitizeDimensionsForKind(parsed.dimsMm, parsed.archetype || 'cabinet', state.floor);
+      if (saneNl.adjusted || state.autoHealRedline) {
+        parsed.dimsMm = saneNl.dimsMm;
+        state.dims = { ...saneNl.dimsMm };
+        syncDimInputs();
       }
       const frame6Dof = anchor?.frame6Dof || detect6DofFrame(THREE, getActiveAssemblyMeshes(), { cameraPos: camera?.position });
       const grp = buildRedesignedRegionGroup(THREE, parsed, {
@@ -4485,6 +4490,7 @@
         frame6Dof,
         yawRad: frame6Dof?.yawRad || 0,
       });
+      autopilotNormalizePlacement(THREE, [grp], state.floor);
       state.formArch = parsed.archetype;
       state.mirrorPanels = parsed.mirrorPanels || parsed.doorCount || null;
       state.lastNlCmd = cmdText;

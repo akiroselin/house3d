@@ -181,10 +181,6 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     const dimTxt = `${dims.w}×${dims.d}×${dims.h}mm`;
     const priceTxt = showPrice ? `¥${Number(estYuan || 0).toLocaleString('en-US')}` : '业主可见';
     const harmonyColor = vlxScore >= 85 ? '#34D399' : (vlxScore >= 70 ? '#FBBF24' : '#F87171');
-    const rl = redlineInfo || { floor, datumMm: 2500, violationCount: 0, maxOverrunMm: 0, autoHealEnabled: true };
-    const rlPill = rl.violationCount > 0
-      ? `<span class="ctx-info-pill" style="border-color:rgba(248,113,113,0.65);background:rgba(239,68,68,0.16);color:#FCA5A5;">⚠ ${esc(rl.floor || floor)} 红线越界 ${rl.violationCount} 处 (+${rl.maxOverrunMm}mm)</span>`
-      : `<span class="ctx-info-pill" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">🛡 红线合规 (${rl.datumMm}mm)</span>`;
     bottomInfoEl.innerHTML = `
       <span class="ctx-info-pill">${esc(floor)} · 整组 ${groupCount} 件</span>
       <span class="ctx-info-pill">${esc(dimTxt)}</span>
@@ -194,11 +190,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       <span class="ctx-info-pill state">${esc(stateBadge)}</span>
       <span class="ctx-info-pill price">🏷 ${esc(shownBrand)} · ${esc(priceTxt)}</span>
       <span class="ctx-info-pill" style="border-color:${harmonyColor};color:${harmonyColor};">和谐度 ${vlxScore}%</span>
-      ${rlPill}
-      <button type="button" class="ctx-game-chip" data-hud-act="heal-aisle" style="${(finchInfo?.aisleViolations || 0) > 0 ? 'border-color:rgba(251,191,36,0.7);color:#FDE68A;background:rgba(245,158,11,0.16);' : 'border-color:rgba(52,211,153,0.45);color:#6EE7B7;'}">🕸 过道图:${finchInfo?.minAisleMm ?? 1200}mm</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="fit-cabs" style="border-color:rgba(56,189,248,0.48);color:#BAE6FD;">📐 自动调柜达标</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="raise-slab" style="border-color:rgba(251,191,36,0.48);color:#FDE68A;">🏗 自动抬楼板</button>
-      <button type="button" class="ctx-game-chip" data-hud-act="toggle-autoheal">🛡 自动纠错:${rl.autoHealEnabled ? '开' : '关'}</button>
+      <span class="ctx-info-pill" style="border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.14);color:#6EE7B7;" title="已自动锁定 6-DoF 朝向、层高红线、防沉降与过道净宽，您只需专注审美与布局">✨ 智能规整护航中</span>
       <button type="button" class="ctx-game-chip" data-hud-act="undo" ${canUndo ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'}>↶ 撤销</button>
       <button type="button" class="ctx-game-chip" data-hud-act="apply" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">✓ 应用</button>
       <button type="button" class="ctx-game-chip" data-hud-act="restore">↺ 还原</button>
@@ -212,10 +204,6 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
         else if (act === 'apply') actions.onApply?.();
         else if (act === 'restore') actions.onRestore?.();
         else if (act === 'toggle-sides') actions.onToggleSides?.();
-        else if (act === 'fit-cabs') actions.onAutoFitCabinets?.();
-        else if (act === 'raise-slab') actions.onRaiseSlab?.();
-        else if (act === 'toggle-autoheal') actions.onToggleAutoHeal?.();
-        else if (act === 'heal-aisle') actions.onGraphHealAisle?.();
       });
     });
   }

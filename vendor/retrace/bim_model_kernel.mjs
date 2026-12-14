@@ -6,6 +6,8 @@
  * License: MIT (Zero commercial dependency; zero bare specifier imports)
  */
 
+import { sanitizeDimensionsForKind } from './autopilot_guard.mjs';
+
 export const BIM_KERNEL_META = {
   engine: 'archispace-bim-ifc4-mit',
   schema: 'IFC4',
@@ -153,6 +155,7 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
     authored = true,
   } = {}) {
     const st = getStoreyMeta(storey);
+    const saneW = sanitizeDimensionsForKind({ w: lengthMm, d: thicknessMm, h: heightMm }, 'wall', st.id).dimsMm;
     const elId = id || nextId('wall');
     const elem = {
       id: elId,
@@ -161,8 +164,8 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
       name,
       storey: st.id,
       source: authored ? 'authored' : 'glb',
-      dimsMm: { w: Math.round(lengthMm), d: Math.round(thicknessMm), h: Math.round(heightMm) },
-      posMm: { x: Math.round(xMm), y: st.elevationMm + Math.round(heightMm * 0.5), z: Math.round(zMm) },
+      dimsMm: { w: saneW.w, d: saneW.d, h: saneW.h },
+      posMm: { x: Math.round(xMm), y: st.elevationMm + Math.round(saneW.h * 0.5), z: Math.round(zMm) },
       yawDeg: Number(yawDeg) || 0,
       hostId: null,
       openingId: null,
@@ -194,8 +197,11 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
       throw new Error(`Host IfcWall not found: ${hostWallId}`);
     }
     const cleanClass = ifcClass === 'IfcWindow' ? 'IfcWindow' : 'IfcDoor';
+    const saneO = sanitizeDimensionsForKind({ w: widthMm, d: Math.max(60, Math.min(180, hostWall.dimsMm.d)), h: heightMm }, cleanClass, hostWall.storey).dimsMm;
     const effSill = cleanClass === 'IfcWindow' ? (Number.isFinite(Number(sillHeightMm)) ? Number(sillHeightMm) : 900) : 0;
-    const coords = computeHostedCoords(hostWall, offsetAlongWallMm, effSill, heightMm);
+    const effH = Math.min(saneO.h, Math.max(300, hostWall.dimsMm.h - effSill - 50));
+    const effW = Math.min(saneO.w, Math.max(300, hostWall.dimsMm.w - 100));
+    const coords = computeHostedCoords(hostWall, offsetAlongWallMm, effSill, effH);
 
     const openId = nextId('open');
     const opening = {
@@ -205,7 +211,7 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
       name: `${hostWall.name}_洞口`,
       storey: hostWall.storey,
       source: authored ? 'authored' : 'glb',
-      dimsMm: { w: Math.round(widthMm), d: Math.round(hostWall.dimsMm.d + 20), h: Math.round(heightMm) },
+      dimsMm: { w: effW, d: Math.round(hostWall.dimsMm.d + 20), h: effH },
       posMm: { x: coords.xMm, y: coords.yMm, z: coords.zMm },
       yawDeg: coords.yawDeg,
       hostId: hostWall.id,
@@ -228,7 +234,7 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
       name: name || (cleanClass === 'IfcWindow' ? '断桥铝中空窗' : '实木静音单开门'),
       storey: hostWall.storey,
       source: authored ? 'authored' : 'glb',
-      dimsMm: { w: Math.round(widthMm), d: Math.max(60, Math.min(180, hostWall.dimsMm.d)), h: Math.round(heightMm) },
+      dimsMm: { w: effW, d: Math.max(60, Math.min(180, hostWall.dimsMm.d)), h: effH },
       posMm: { x: coords.xMm, y: coords.yMm, z: coords.zMm },
       yawDeg: coords.yawDeg,
       hostId: hostWall.id,
@@ -300,6 +306,7 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
     authored = true,
   } = {}) {
     const st = getStoreyMeta(storey);
+    const saneF = sanitizeDimensionsForKind({ w: widthMm, d: depthMm, h: heightMm }, 'furniture', st.id).dimsMm;
     const elId = id || nextId('furn');
     const elem = {
       id: elId,
@@ -308,8 +315,8 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
       name,
       storey: st.id,
       source: authored ? 'authored' : 'glb',
-      dimsMm: { w: Math.round(widthMm), d: Math.round(depthMm), h: Math.round(heightMm) },
-      posMm: { x: Math.round(xMm), y: st.elevationMm + Math.round(heightMm * 0.5), z: Math.round(zMm) },
+      dimsMm: { w: saneF.w, d: saneF.d, h: saneF.h },
+      posMm: { x: Math.round(xMm), y: st.elevationMm + Math.round(saneF.h * 0.5), z: Math.round(zMm) },
       yawDeg: Number(yawDeg) || 0,
       hostId: null,
       openingId: null,
@@ -331,7 +338,10 @@ export function createBimModel(projectName = '筑境4D四层住宅BIM') {
     if (patch.name !== undefined) el.name = String(patch.name);
     if (patch.storey && project.storeys[patch.storey]) el.storey = patch.storey;
     if (patch.material !== undefined) el.material = String(patch.material);
-    if (patch.dimsMm) el.dimsMm = { ...el.dimsMm, ...patch.dimsMm };
+    if (patch.dimsMm) {
+      const merged = { ...el.dimsMm, ...patch.dimsMm };
+      el.dimsMm = sanitizeDimensionsForKind(merged, el.ifcClass, el.storey).dimsMm;
+    }
     if (patch.posMm) el.posMm = { ...el.posMm, ...patch.posMm };
     if (patch.yawDeg !== undefined) el.yawDeg = Number(patch.yawDeg) || 0;
     if (patch.offsetAlongWallMm !== undefined) el.offsetAlongWallMm = Number(patch.offsetAlongWallMm) || 0;
