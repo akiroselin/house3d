@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>🧱 ArchiSpace BIM 工作区 · IFC4 离线建模</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M16 44V24l16-10 16 10v20H16z' fill='none' stroke='%2338BDF8' stroke-width='4'/%3E%3C/svg%3E" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --panel: #111827;
+      --card: rgba(17, 24, 39, 0.92);
+      --border: rgba(56, 189, 248, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --sky: #38BDF8;
+      --gold: #C8A96E;
+      --green: #34D399;
+      --red: #F87171;
+      --mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+      --sans: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 12px; overflow: hidden; }
+    .bim-shell { display: flex; flex-direction: column; height: 100vh; }
+    .bim-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border-soft); z-index: 20;
+    }
+    .bim-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #BAE6FD; }
+    .bim-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; font-family: var(--mono); }
+    .bim-toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .b-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); font-size: 11px; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .b-btn:hover { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); }
+    .b-btn.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.26); color: #E0F2FE; }
+    .b-btn.primary { border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+    .b-btn.gold { border-color: rgba(200, 169, 110, 0.55); color: #FDE68A; }
+
+    .bim-main { flex: 1; display: grid; grid-template-columns: 264px 1fr 304px; min-height: 0; }
+    @media (max-width: 1000px) { .bim-main { grid-template-columns: 1fr; } .bim-left, .bim-right { display: none; } }
+
+    .bim-left, .bim-right {
+      display: flex; flex-direction: column; min-height: 0; background: var(--panel); overflow: hidden;
+    }
+    .bim-left { border-right: 1px solid var(--border-soft); }
+    .bim-right { border-left: 1px solid var(--border-soft); }
+
+    .pane-head {
+      padding: 8px 10px; border-bottom: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; color: #7DD3FC;
+    }
+    .pane-search {
+      padding: 7px 9px; border-bottom: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px;
+    }
+    .b-input, .b-select {
+      width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 11px; outline: none;
+    }
+    .b-input:focus { border-color: var(--sky); }
+    .tree-scroll { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .tree-storey { font-size: 11px; font-weight: 700; color: var(--gold); padding: 5px 6px 2px; display: flex; justify-content: space-between; }
+    .tree-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      padding: 5px 7px; border-radius: 6px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.03);
+      color: var(--text); font-size: 11px; text-align: left; cursor: pointer;
+    }
+    .tree-item:hover { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
+    .tree-item.active { background: rgba(56, 189, 248, 0.22); border-color: var(--sky); }
+    .tree-cls { font-family: var(--mono); font-size: 9.5px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #BAE6FD; flex-shrink: 0; }
+    .tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+    .bim-center { position: relative; min-height: 0; background: #0B1120; }
+    #bim-canvas-host { width: 100%; height: 100%; }
+    .vp-overlay {
+      position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+    }
+    .vp-overlay > * { pointer-events: auto; }
+    .vp-chip {
+      padding: 5px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border); color: #BAE6FD; font-size: 11px; backdrop-filter: blur(8px);
+    }
+
+    .right-tabs { display: flex; border-bottom: 1px solid var(--border-soft); }
+    .r-tab {
+      flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .r-tab.active { color: #7DD3FC; border-bottom-color: var(--sky); background: rgba(56, 189, 248, 0.08); }
+    .right-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .prop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .prop-field { display: flex; flex-direction: column; gap: 3px; }
+    .prop-field label { font-size: 10px; color: var(--muted); }
+    .qto-box {
+      padding: 8px; border-radius: 8px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-family: var(--mono); font-size: 10.5px;
+    }
+    .skill-cat { font-size: 10.5px; font-weight: 700; color: var(--gold); margin-top: 4px; }
+    .skill-grid { display: flex; flex-direction: column; gap: 4px; }
+    .skill-btn {
+      padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-soft); background: rgba(255,255,255,0.03);
+      color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .skill-btn:hover { border-color: var(--sky); background: rgba(56, 189, 248, 0.12); }
+    .skill-btn b { font-size: 11px; color: #E0F2FE; }
+    .skill-btn small { font-size: 9.5px; color: var(--muted); }
+    .skill-out {
+      padding: 8px; border-radius: 8px; background: #070B14; border: 1px solid rgba(56, 189, 248, 0.35);
+      font-family: var(--mono); font-size: 10.5px; color: #BAE6FD; white-space: pre-wrap; max-height: 220px; overflow-y: auto;
+    }
+    .bim-toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 99;
+      padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--sky); color: #E0F2FE; font-size: 11.5px; display: none;
+    }
+    .bim-toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="bim-shell">
+    <header class="bim-topbar">
+      <div class="bim-brand">
+        <span>🧱 ArchiSpace BIM 工作区</span>
+        <span class="bim-badge">IFC4 · MIT 离线</span>
+        <span id="bim-stats-badge" class="bim-badge" style="color:#6EE7B7;border-color:rgba(52,211,153,0.4);">加载模型中...</span>
+      </div>
+      <div class="bim-toolbar">
+        <button type="button" class="b-btn active" data-storey="ALL">全楼</button>
+        <button type="button" class="b-btn" data-storey="2F">2F</button>
+        <button type="button" class="b-btn" data-storey="1F">1F</button>
+        <button type="button" class="b-btn" data-storey="B1">B1</button>
+        <button type="button" class="b-btn" data-storey="B2">B2</button>
+        <span style="width:1px;height:18px;background:var(--border-soft);margin:0 2px;"></span>
+        <button type="button" class="b-btn" id="btn-add-wall">+ 建墙</button>
+        <button type="button" class="b-btn" id="btn-add-door">+ 墙洞门</button>
+        <button type="button" class="b-btn" id="btn-add-win">+ 墙洞窗</button>
+        <button type="button" class="b-btn" id="btn-add-slab">+ 建楼板</button>
+        <button type="button" class="b-btn" id="btn-add-furn">+ 放柜体</button>
+        <span style="width:1px;height:18px;background:var(--border-soft);margin:0 2px;"></span>
+        <button type="button" class="b-btn" id="btn-bim-validate">✓ 质检</button>
+        <button type="button" class="b-btn primary" id="btn-export-ifc">⬇ 导出 .ifc</button>
+        <button type="button" class="b-btn" id="btn-export-csv">⬇ 算量 CSV</button>
+        <label class="b-btn" style="cursor:pointer;">⬆ 导入 .ifc<input type="file" id="inp-import-ifc" accept=".ifc" style="display:none;" /></label>
+        <span style="width:1px;height:18px;background:var(--border-soft);margin:0 2px;"></span>
+        <a class="b-btn gold" href="index.html">← 返回实景漫游 (Three.js)</a>
+        <a class="b-btn" href="studio.html">造物 ↗</a>
+      </div>
+    </header>
+
+    <div class="bim-main">
+      <aside class="bim-left" aria-label="IFC4 空间树大纲">
+        <div class="pane-head">
+          <span>🌳 IFC4 空间树</span>
+          <span id="tree-count" style="font-family:var(--mono);font-size:10px;color:var(--muted);">0</span>
+        </div>
+        <div class="pane-search">
+          <input type="text" class="b-input" id="tree-search" placeholder="搜索构件名称 / GlobalId..." />
+          <select class="b-select" id="tree-class-filter">
+            <option value="ALL">全部 IFC 实体类别</option>
+            <option value="IfcWall">IfcWall（墙体）</option>
+            <option value="IfcSlab">IfcSlab（楼板/吊顶）</option>
+            <option value="IfcDoor">IfcDoor（门）</option>
+            <option value="IfcWindow">IfcWindow（窗）</option>
+            <option value="IfcFurniture">IfcFurniture（家具/柜体）</option>
+            <option value="IfcDistributionElement">IfcDistributionElement（水电暖）</option>
+            <option value="IfcStair">IfcStair（楼梯）</option>
+          </select>
+        </div>
+        <div class="tree-scroll" id="bim-tree-list"></div>
+      </aside>
+
+      <main class="bim-center" aria-label="3D BIM 视图">
+        <div id="bim-canvas-host"></div>
+        <div class="vp-overlay">
+          <div class="vp-chip" id="bim-mode-hint">点选构件查 Pset/Qto，或点顶部「+ 建墙 / + 建楼板」后再在地面落点建模</div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="b-btn" id="btn-bim-wire">线框轮廓</button>
+            <button type="button" class="b-btn" id="btn-bim-reset-cam">重置视角</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="bim-right" aria-label="BIM 属性与 19 技能台">
+        <div class="right-tabs">
+          <button type="button" class="r-tab active" data-rtab="props">📐 属性 &amp; Qto</button>
+          <button type="button" class="r-tab" data-rtab="skills">🤖 19 技能</button>
+          <button type="button" class="r-tab" data-rtab="kernels">🧰 BIM 内核(9)</button>
+        </div>
+        <div class="right-body" id="bim-props-pane">
+          <div id="bim-empty-prop" style="color:var(--muted);line-height:1.6;">
+            点击左侧 IFC4 空间树或 3D 模型中的任意构件，可查看标准 GlobalId、Pset 属性集与 Qto 工程量；新建的墙体、门窗、楼板支持实时改尺寸与移动位置。
+          </div>
+          <div id="bim-prop-editor" style="display:none;flex-direction:column;gap:8px;"></div>
+        </div>
+        <div class="right-body" id="bim-skills-pane" style="display:none;"></div>
+        <div class="right-body" id="bim-kernels-pane" style="display:none;"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="bim-toast" id="bim-toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt173';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt173';
+    import {
+      BIM_KERNEL_META,
+      BIM_STOREYS,
+      BIM_AI_SKILLS_19,
+      createBimModel,
+      buildBimElementMesh,
+      exportIfc4Step,
+      parseIfc4Step,
+      exportScheduleCsv,
+    } from './vendor/retrace/bim_model_kernel.mjs?v=20261206_opt173';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt173';
+    import { STABILEO_META, solveBeamFrameDSM } from './vendor/retrace/stabileo_fem_solver.mjs?v=20261206_opt173';
+    import { ACADRUST_META, extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt173';
+    import { FORMA_ALT_META, analyzeSiteEnvironment } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt173';
+    import { REDLINE_SOLVER_META, auditFloorRedlines, autoHealFloorRedlines } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt173';
+    import { FINCH_GRAPH_META, auditAndHealPlanGraph, computeFloorOptionKpis } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt173';
+    import { CUBIC_KERNEL_META, classifyMeshToCubicClass } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt173';
+    import { projectObjectToOrthoViews, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt173';
+
+    const host = document.getElementById('bim-canvas-host');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+
+    const camera = new THREE.PerspectiveCamera(45, (host.clientWidth || 900) / (host.clientHeight || 600), 0.1, 220);
+    camera.position.set(12, 11, 14);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(host.clientWidth || 900, host.clientHeight || 600);
+    renderer.shadowMap.enabled = true;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.5, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const sun = new THREE.DirectionalLight(0xfff5e4, 1.15);
+    sun.position.set(10, 18, 12);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const grid = new THREE.GridHelper(32, 32, 0x38bdf8, 0x1e293b);
+    grid.position.y = -0.01;
+    scene.add(grid);
+
+    const glbRoot = new THREE.Group();
+    glbRoot.name = 'GLB_Base_Group';
+    const authoredRoot = new THREE.Group();
+    authoredRoot.name = 'BIM_Authored_Group';
+    scene.add(glbRoot, authoredRoot);
+
+    const bimModel = createBimModel('筑境4D四层住宅BIM');
+    window.BimKernelApi = bimModel;
+    window.BimBrowserKernels = {
+      bimModel,
+      analyzePrecisionEngineering,
+      solveBeamFrameDSM,
+      extractDxfEngineeringSpec,
+      analyzeSiteEnvironment,
+      auditFloorRedlines,
+      autoHealFloorRedlines,
+      auditAndHealPlanGraph,
+      computeFloorOptionKpis,
+      classifyMeshToCubicClass,
+      projectObjectToOrthoViews,
+      buildObjectFourViewDxf,
+    };
+
+    const floorMeshes = {};
+    let activeStorey = 'ALL';
+    let selectedBimId = null;
+    let placeTool = null; // null | 'IfcWall' | 'IfcSlab' | 'IfcFurniture'
+    let wireMode = false;
+    let highlightBoxHelper = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('bim-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function refreshStats() {
+      const total = bimModel.elements.size;
+      const authored = bimModel.authoredIds.size;
+      document.getElementById('bim-stats-badge').textContent = `${total} BIM 实体 (自建 ${authored})`;
+    }
+
+    function syncAuthoredMeshes() {
+      while (authoredRoot.children.length) authoredRoot.remove(authoredRoot.children[0]);
+      for (const id of bimModel.authoredIds) {
+        const el = bimModel.elements.get(id);
+        if (!el) continue;
+        if (activeStorey !== 'ALL' && el.storey !== activeStorey) continue;
+        const m = buildBimElementMesh(THREE, el);
+        if (m) authoredRoot.add(m);
+      }
+      refreshStats();
+    }
+
+    function highlightElementIn3D(el) {
+      if (highlightBoxHelper) {
+        scene.remove(highlightBoxHelper);
+        highlightBoxHelper = null;
+      }
+      if (!el) return;
+      const box = new THREE.Box3();
+      if (el.source === 'authored') {
+        const obj = authoredRoot.getObjectByName(`BIM_${el.id}`);
+        if (obj) box.setFromObject(obj);
+      } else if (Array.isArray(el.meshNames) && floorMeshes[el.storey]) {
+        const set = new Set(el.meshNames);
+        floorMeshes[el.storey].traverse((ch) => {
+          if (ch.isMesh && set.has(ch.name)) box.expandByObject(ch);
+        });
+      }
+      if (!box.isEmpty()) {
+        highlightBoxHelper = new THREE.Box3Helper(box, 0x38bdf8);
+        scene.add(highlightBoxHelper);
+        const ctr = box.getCenter(new THREE.Vector3());
+        controls.target.copy(ctr);
+      }
+    }
+
+    function renderTree() {
+      const listEl = document.getElementById('bim-tree-list');
+      const q = (document.getElementById('tree-search')?.value || '').trim().toLowerCase();
+      const clsFilter = document.getElementById('tree-class-filter')?.value || 'ALL';
+      listEl.innerHTML = '';
+      let shown = 0;
+
+      for (const st of BIM_STOREYS) {
+        if (activeStorey !== 'ALL' && st.id !== activeStorey) continue;
+        const elems = bimModel.getByStorey(st.id).filter((e) => {
+          if (e.ifcClass === 'IfcOpeningElement') return false;
+          if (clsFilter !== 'ALL' && e.ifcClass !== clsFilter) return false;
+          if (q && !`${e.name} ${e.ifcClass} ${e.globalId}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!elems.length) continue;
+
+        const hdr = document.createElement('div');
+        hdr.className = 'tree-storey';
+        hdr.innerHTML = `<span>▾ ${st.name}</span><span>${elems.length}</span>`;
+        listEl.appendChild(hdr);
+
+        for (const el of elems.slice(0, 140)) {
+          shown += 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tree-item ${el.id === selectedBimId ? 'active' : ''}`;
+          btn.innerHTML = `<span class="tree-name">${el.source === 'authored' ? '★ ' : ''}${el.name}</span><span class="tree-cls">${el.ifcClass.replace('Ifc', '')}</span>`;
+          btn.onclick = () => selectBimElement(el.id);
+          listEl.appendChild(btn);
+        }
+      }
+      document.getElementById('tree-count').textContent = `${shown}`;
+    }
+
+    function selectBimElement(id) {
+      selectedBimId = id;
+      const el = bimModel.elements.get(id);
+      renderTree();
+      highlightElementIn3D(el);
+      const emptyEl = document.getElementById('bim-empty-prop');
+      const edEl = document.getElementById('bim-prop-editor');
+      if (!el) {
+        emptyEl.style.display = '';
+        edEl.style.display = 'none';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      edEl.style.display = 'flex';
+      const readonly = el.source !== 'authored';
+      const dis = readonly ? 'disabled' : '';
+      const lb = Boolean(el.psets?.Pset_WallCommon?.LoadBearing ?? el.psets?.Pset_SlabCommon?.LoadBearing);
+      edEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:#7DD3FC;">${el.ifcClass}</b>
+          <span class="bim-badge">${readonly ? 'GLB 只读语义' : '可编辑参数化BIM'}</span>
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);">GlobalId: ${el.globalId}</div>
+        <div class="prop-field"><label>名称</label><input class="b-input" id="pe-name" value="${el.name}" ${dis} /></div>
+        <div class="prop-grid">
+          <div class="prop-field"><label>所属楼层</label>
+            <select class="b-select" id="pe-storey" ${dis}>
+              ${BIM_STOREYS.map((s) => `<option value="${s.id}" ${s.id === el.storey ? 'selected' : ''}>${s.id}</option>`).join('')}
+            </select>
+          </div>
+          <div class="prop-field"><label>材质</label><input class="b-input" id="pe-mat" value="${el.material || ''}" ${dis} /></div>
+          <div class="prop-field"><label>宽/长 W (mm)</label><input type="number" class="b-input" id="pe-w" value="${el.dimsMm.w}" ${dis} /></div>
+          <div class="prop-field"><label>厚/深 D (mm)</label><input type="number" class="b-input" id="pe-d" value="${el.dimsMm.d}" ${dis} /></div>
+          <div class="prop-field"><label>高度 H (mm)</label><input type="number" class="b-input" id="pe-h" value="${el.dimsMm.h}" ${dis} /></div>
+          <div class="prop-field"><label>偏转角 Yaw (°)</label><input type="number" class="b-input" id="pe-yaw" value="${el.yawDeg || 0}" ${dis} /></div>
+          <div class="prop-field"><label>X 坐标 (mm)</label><input type="number" class="b-input" id="pe-x" value="${el.posMm.x}" ${dis} /></div>
+          <div class="prop-field"><label>Z 坐标 (mm)</label><input type="number" class="b-input" id="pe-z" value="${el.posMm.z}" ${dis} /></div>
+        </div>
+        ${el.ifcClass === 'IfcWall' && !readonly ? `<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pe-lb" ${lb ? 'checked' : ''} /> 承重墙 (LoadBearing)</label>` : ''}
+        <div class="qto-box">
+          <div>面积: <b>${el.qtos?.netAreaM2 ?? 0} m²</b></div>
+          <div>体积: <b>${el.qtos?.netVolumeM3 ?? 0} m³</b></div>
+          <div>长: ${el.qtos?.lengthMm ?? 0}mm</div>
+          <div>高: ${el.qtos?.heightMm ?? 0}mm</div>
+        </div>
+        ${!readonly ? `
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="b-btn primary" id="pe-apply" style="flex:1;justify-content:center;">应用修改</button>
+            <button type="button" class="b-btn" id="pe-del" style="border-color:rgba(248,113,113,0.55);color:#FCA5A5;">删除</button>
+          </div>
+        ` : ''}
+      `;
+      if (!readonly) {
+        document.getElementById('pe-apply').onclick = () => {
+          bimModel.updateElement(el.id, {
+            name: document.getElementById('pe-name').value,
+            storey: document.getElementById('pe-storey').value,
+            material: document.getElementById('pe-mat').value,
+            dimsMm: {
+              w: Number(document.getElementById('pe-w').value) || el.dimsMm.w,
+              d: Number(document.getElementById('pe-d').value) || el.dimsMm.d,
+              h: Number(document.getElementById('pe-h').value) || el.dimsMm.h,
+            },
+            posMm: {
+              x: Number(document.getElementById('pe-x').value) || 0,
+              z: Number(document.getElementById('pe-z').value) || 0,
+            },
+            yawDeg: Number(document.getElementById('pe-yaw').value) || 0,
+            loadBearing: document.getElementById('pe-lb')?.checked,
+          });
+          bimModel.saveToLocalStorage();
+          syncAuthoredMeshes();
+          selectBimElement(el.id);
+          showToast(`已更新 ${el.ifcClass} 参数与宿主关联`);
+        };
+        document.getElementById('pe-del').onclick = () => {
+          bimModel.deleteElement(el.id);
+          bimModel.saveToLocalStorage();
+          selectedBimId = null;
+          syncAuthoredMeshes();
+          selectBimElement(null);
+          showToast('已删除该 BIM 构件');
+        };
+      }
+    }
+
+    function renderSkillsPane() {
+      const pane = document.getElementById('bim-skills-pane');
+      const cats = Array.from(new Set(BIM_AI_SKILLS_19.map((s) => s.cat)));
+      pane.innerHTML = `
+        <div style="font-size:10.5px;color:var(--muted);">全 19 个 BIM+AI 技能已离线对接内置 IFC4 内核，点击即在当前模型执行：</div>
+        <div id="skill-output-box" class="skill-out">等待执行 Skill...</div>
+        ${cats.map((c) => `
+          <div class="skill-cat">${c}</div>
+          <div class="skill-grid">
+            ${BIM_AI_SKILLS_19.filter((s) => s.cat === c).map((s) => `
+              <button type="button" class="skill-btn" data-skill-id="${s.id}">
+                <b>${s.name}</b>
+                <small>${s.desc}</small>
+              </button>
+            `).join('')}
+          </div>
+        `).join('')}
+      `;
+      pane.querySelectorAll('[data-skill-id]').forEach((b) => {
+        b.onclick = () => {
+          const r = bimModel.runBimSkill(b.dataset.skillId);
+          document.getElementById('skill-output-box').textContent = r.text;
+          showToast(`已运行：${r.skill?.name || b.dataset.skillId}`);
+        };
+      });
+    }
+
+    function setStorey(st) {
+      activeStorey = st;
+      document.querySelectorAll('[data-storey]').forEach((b) => b.classList.toggle('active', b.dataset.storey === st));
+      for (const [k, fg] of Object.entries(floorMeshes)) {
+        fg.visible = st === 'ALL' || st === k;
+      }
+      const stMeta = BIM_STOREYS.find((x) => x.id === st);
+      grid.position.y = stMeta ? stMeta.elevationMm / 1000 : -0.01;
+      syncAuthoredMeshes();
+      renderTree();
+    }
+
+    function pickWallForOpening() {
+      const cur = selectedBimId ? bimModel.elements.get(selectedBimId) : null;
+      if (cur && cur.ifcClass === 'IfcWall' && cur.source === 'authored') return cur;
+      const authoredWall = bimModel.byType('IfcWall').find((w) => w.source === 'authored' && (activeStorey === 'ALL' || w.storey === activeStorey));
+      if (authoredWall) return authoredWall;
+      const st = activeStorey === 'ALL' ? '1F' : activeStorey;
+      return bimModel.addWall({ storey: st, name: `${st}新建分隔墙`, lengthMm: 3200, thicknessMm: 180, heightMm: 2600 });
+    }
+
+    function createAtPoint(kind, xMm = 0, zMm = 0) {
+      const st = activeStorey === 'ALL' ? '1F' : activeStorey;
+      let created;
+      if (kind === 'IfcWall') created = bimModel.addWall({ storey: st, name: `${st}_参数墙`, xMm, zMm });
+      else if (kind === 'IfcSlab') created = bimModel.addSlab({ storey: st, name: `${st}_楼板`, xMm, zMm });
+      else created = bimModel.addFurniture({ storey: st, name: `${st}_参数博古架`, xMm, zMm });
+      bimModel.saveToLocalStorage();
+      syncAuthoredMeshes();
+      selectBimElement(created.id);
+      showToast(`已创建 ${created.ifcClass} (${created.name})`);
+    }
+
+    document.querySelectorAll('[data-storey]').forEach((b) => { b.onclick = () => setStorey(b.dataset.storey); });
+    function renderKernelsPane() {
+      const pane = document.getElementById('bim-kernels-pane');
+      if (!pane) return;
+      const getFocusEl = () => (selectedBimId ? bimModel.elements.get(selectedBimId) : null) || Array.from(bimModel.elements.values())[0] || null;
+      const getFocusFloor = () => {
+        const cur = getFocusEl();
+        return activeStorey === 'ALL' ? (cur?.storey || '1F') : activeStorey;
+      };
+      const getFocusObjects = () => {
+        const el = getFocusEl();
+        if (!el) return [authoredRoot];
+        if (el.source === 'authored') {
+          const obj = authoredRoot.getObjectByName(`BIM_${el.id}`);
+          return obj ? [obj] : [authoredRoot];
+        }
+        if (Array.isArray(el.meshNames) && floorMeshes[el.storey]) {
+          const set = new Set(el.meshNames);
+          const out = [];
+          floorMeshes[el.storey].traverse((ch) => { if (ch.isMesh && set.has(ch.name)) out.push(ch); });
+          if (out.length) return out;
+        }
+        return [floorMeshes[getFocusFloor()] || glbRoot];
+      };
+
+      const kernels = [
+        { id: 'ifc4', name: '1. IFC4 BIM 建模与往返内核', badge: `${BIM_KERNEL_META.schema} · MIT`, desc: '空间树 Schema 质检与 ISO-10303-21 IFC4 双向解析' },
+        { id: 'precision', name: '2. 精密 BIM 五金/螺丝/缝隙内核', badge: 'Hardware · MIT', desc: '拆解层压材料、Hettich铰链、M4螺丝、0.8mm缝隙' },
+        { id: 'fem', name: '3. 欧拉-伯努利 FEM 力学内核', badge: `${STABILEO_META.license} · DSM`, desc: '8单元梁板刚度矩阵求解最大挠度(mm)与安全系数' },
+        { id: 'dxf_extract', name: '4. acadrust DXF 工程图解析内核', badge: `${ACADRUST_META.license} · 离线`, desc: '提取 DXF 尺寸标注、图层清单与±公差规格' },
+        { id: 'solar', name: '5. 日照采光 & 碳排评估内核', badge: `${FORMA_ALT_META.license} · 离线`, desc: '太阳高度/方位角、日照时长评分与隐含碳排核算' },
+        { id: 'redline', name: '6. Q4 红线层高自动纠错内核', badge: `${REDLINE_SOLVER_META.license} · 自动`, desc: '一键调高/低柜体贴合楼层红线或自动抬升楼板' },
+        { id: 'finch', name: '7. Finch 图拓扑过道纠错 & KPI', badge: `${FINCH_GRAPH_META.license} · 图约束`, desc: '检测并修复对向柜体过道拥挤，输出收纳/碳排 KPI' },
+        { id: 'cubic', name: '8. Cubic 本体论语义分类内核', badge: 'BFO · Ontology', desc: '全屋构件映射至 Cubic 本体类别与装修阶段台账' },
+        { id: 'dxf_out', name: '9. R12 DXF 四视图 CAD 出图内核', badge: 'CAD R12 · 离线', desc: '将选中 BIM 构件实时投影为 4 视图标准 DXF 下载' },
+      ];
+
+      pane.innerHTML = `
+        <div style="font-size:10.5px;color:var(--muted);">已整合全套 9 个 MIT 免费可商用浏览器离线 BIM 内核：</div>
+        <div id="kernel-output-box" class="skill-out">点击任意内核即可对当前 BIM 构件/楼层运行离线分析...</div>
+        <label class="b-btn" style="justify-content:center;cursor:pointer;">上传外部 .dxf 验证 acadrust 解析<input type="file" id="inp-dxf-kernel" accept=".dxf" style="display:none;" /></label>
+        <div class="skill-grid">
+          ${kernels.map((k) => `
+            <button type="button" class="skill-btn" data-kernel-id="${k.id}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <b>${k.name}</b>
+                <span class="tree-cls">${k.badge}</span>
+              </div>
+              <small>${k.desc}</small>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const setOut = (txt) => {
+        const box = document.getElementById('kernel-output-box');
+        if (box) box.textContent = txt;
+      };
+
+      document.getElementById('inp-dxf-kernel')?.addEventListener('change', async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const spec = extractDxfEngineeringSpec(await f.text(), f.name);
+        setOut(JSON.stringify(spec, null, 2));
+        showToast(`acadrust 解析完成：${f.name}`);
+      });
+
+      pane.querySelectorAll('[data-kernel-id]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.kernelId;
+          const el = getFocusEl();
+          const fk = getFocusFloor();
+          const fg = floorMeshes[fk] || glbRoot;
+          if (id === 'ifc4') {
+            const v = bimModel.validateModel();
+            const step = exportIfc4Step(bimModel);
+            setOut(`[IFC4 内核校验]\n实体总数: ${v.totalElements}\n错误: ${v.errorCount} · 警告: ${v.warnCount}\n生成 IFC4 STEP 体积: ${Math.round(step.length / 1024)} KB`);
+          } else if (id === 'precision') {
+            const r = analyzePrecisionEngineering({ name: el?.name || '博古架', dimsMm: el?.dimsMm || { w: 1200, d: 500, h: 2400 }, matName: el?.material || '北美黑胡桃' });
+            setOut(JSON.stringify({ element: el?.name, screwsFasteners: r.fasteners, seamClearances: r.clearances, internalLayers: r.internalLayers }, null, 2));
+          } else if (id === 'fem') {
+            const fem = solveBeamFrameDSM({ spanMm: el?.dimsMm?.w || 1200, depthMm: el?.dimsMm?.d || 450, thickMm: 18 });
+            setOut(JSON.stringify({ element: el?.name, engine: STABILEO_META.engine, maxDeflectionMm: fem.maxDeflectionMm, maxMomentNm: fem.maxMomentNm, safetyFactor: fem.safetyFactor, status: fem.status }, null, 2));
+          } else if (id === 'dxf_extract') {
+            const spec = extractDxfEngineeringSpec(buildSampleEngineeringDxf(), 'sample_bim_wall.dxf');
+            setOut(JSON.stringify(spec, null, 2));
+          } else if (id === 'solar') {
+            const env = analyzeSiteEnvironment({ floor: fk, floorAreaM2: 340 });
+            setOut(JSON.stringify(env, null, 2));
+          } else if (id === 'redline') {
+            const rl = auditFloorRedlines(THREE, fg, fk, { resolveGroupId: (n) => resolveGraphifyGroup(n).groupId, extraRoots: [authoredRoot] });
+            const heal = autoHealFloorRedlines(THREE, fg, fk, { mode: 'fit_cabinets', resolveGroupId: (n) => resolveGraphifyGroup(n).groupId, extraRoots: [authoredRoot] });
+            setOut(`[Q4 红线核验]\n楼层: ${fk} (红线 ${rl.datumMm}mm)\n核验构件: ${rl.totalChecked} · 原越界: ${rl.violations.length}\n执行结果: ${heal.summary}`);
+          } else if (id === 'finch') {
+            const ga = auditAndHealPlanGraph(THREE, fg, fk, { autoHeal: false, resolveGroupId: (n) => resolveGraphifyGroup(n).groupId, extraRoots: [authoredRoot] });
+            const kpis = computeFloorOptionKpis(THREE, fg, fk, { graphAudit: ga, resolveGroupId: (n) => resolveGraphifyGroup(n).groupId, extraRoots: [authoredRoot] });
+            setOut(JSON.stringify({ graph: ga.summary, minAisleMm: ga.minAisleMm, edgeCount: ga.edgeCount, kpis }, null, 2));
+          } else if (id === 'cubic') {
+            const counts = {};
+            for (const item of bimModel.elements.values()) {
+              const c = classifyMeshToCubicClass(item.rawName || item.name);
+              counts[c] = (counts[c] || 0) + 1;
+            }
+            setOut(JSON.stringify({ kernel: CUBIC_KERNEL_META, selectedClass: classifyMeshToCubicClass(el?.rawName || el?.name || ''), classCounts: counts }, null, 2));
+          } else if (id === 'dxf_out') {
+            const proj = projectObjectToOrthoViews(THREE, getFocusObjects());
+            const dxf = buildObjectFourViewDxf(proj, { title: el?.name || 'BIM_Element', floor: fk, dimsMm: el?.dimsMm || { w: 1200, d: 500, h: 2400 } });
+            downloadText(`${(el?.name || 'bim_element').replace(/[^\w\u4e00-\u9fa5-]/g, '_')}_4view.dxf`, dxf, 'application/dxf');
+            setOut(`[R12 DXF 出图内核]\n已生成并下载「${el?.name || '构件'}」四视图标准 R12 DXF (${Math.round(dxf.length / 1024)} KB)`);
+          }
+          showToast(`已运行内核：${id}`);
+        };
+      });
+    }
+
+    document.querySelectorAll('[data-rtab]').forEach((b) => {
+      b.onclick = () => {
+        const t = b.dataset.rtab;
+        document.querySelectorAll('[data-rtab]').forEach((x) => x.classList.toggle('active', x === b));
+        document.getElementById('bim-props-pane').style.display = t === 'props' ? 'flex' : 'none';
+        document.getElementById('bim-skills-pane').style.display = t === 'skills' ? 'flex' : 'none';
+        document.getElementById('bim-kernels-pane').style.display = t === 'kernels' ? 'flex' : 'none';
+      };
+    });
+
+    document.getElementById('btn-add-wall').onclick = () => { placeTool = 'IfcWall'; createAtPoint('IfcWall', 0, 0); placeTool = null; };
+    document.getElementById('btn-add-slab').onclick = () => { createAtPoint('IfcSlab', 0, 0); };
+    document.getElementById('btn-add-furn').onclick = () => { createAtPoint('IfcFurniture', 0, 0); };
+    document.getElementById('btn-add-door').onclick = () => {
+      const wall = pickWallForOpening();
+      const { element } = bimModel.addOpeningAndHostElement({ hostWallId: wall.id, ifcClass: 'IfcDoor', widthMm: 900, heightMm: 2150 });
+      bimModel.saveToLocalStorage();
+      syncAuthoredMeshes();
+      selectBimElement(element.id);
+      showToast(`已在「${wall.name}」自动开洞并挂载 IfcDoor`);
+    };
+    document.getElementById('btn-add-win').onclick = () => {
+      const wall = pickWallForOpening();
+      const { element } = bimModel.addOpeningAndHostElement({ hostWallId: wall.id, ifcClass: 'IfcWindow', widthMm: 1500, heightMm: 1400, sillHeightMm: 900, offsetAlongWallMm: 900 });
+      bimModel.saveToLocalStorage();
+      syncAuthoredMeshes();
+      selectBimElement(element.id);
+      showToast(`已在「${wall.name}」自动开洞并挂载 IfcWindow`);
+    };
+
+    document.getElementById('btn-bim-validate').onclick = () => {
+      const v = bimModel.validateModel();
+      showToast(`IFC4 质检：${v.totalElements} 实体 · 错误 ${v.errorCount} · 警告 ${v.warnCount}`);
+    };
+
+    function downloadText(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    document.getElementById('btn-export-ifc').onclick = () => {
+      const ifc = exportIfc4Step(bimModel);
+      downloadText('archispace_house_ifc4.ifc', ifc, 'application/x-step');
+      showToast(`已导出标准 IFC4 STEP 文件 (${Math.round(ifc.length / 1024)} KB)`);
+    };
+    document.getElementById('btn-export-csv').onclick = () => {
+      const csv = exportScheduleCsv(bimModel);
+      downloadText('archispace_qto_schedule.csv', csv, 'text/csv;charset=utf-8');
+      showToast('已导出全屋 Qto 工程量明细表 CSV');
+    };
+    document.getElementById('inp-import-ifc').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      const rows = parseIfc4Step(txt);
+      let cnt = 0;
+      for (const r of rows) {
+        if (r.ifcClass === 'IfcWall') bimModel.addWall({ storey: r.storey, name: r.name, lengthMm: r.dimsMm.w, thicknessMm: r.dimsMm.d, heightMm: r.dimsMm.h, xMm: r.posMm.x, zMm: r.posMm.z, material: r.material });
+        else if (r.ifcClass === 'IfcSlab') bimModel.addSlab({ storey: r.storey, name: r.name, widthMm: r.dimsMm.w, depthMm: r.dimsMm.d, thicknessMm: r.dimsMm.h, xMm: r.posMm.x, zMm: r.posMm.z, material: r.material });
+        else bimModel.addFurniture({ storey: r.storey, name: r.name, widthMm: r.dimsMm.w, depthMm: r.dimsMm.d, heightMm: r.dimsMm.h, xMm: r.posMm.x, zMm: r.posMm.z, material: r.material });
+        cnt += 1;
+      }
+      bimModel.saveToLocalStorage();
+      syncAuthoredMeshes();
+      renderTree();
+      showToast(`已从 ${f.name} 导入 ${cnt} 个 IFC4 实体`);
+    };
+
+    document.getElementById('btn-bim-wire').onclick = (e) => {
+      wireMode = !wireMode;
+      e.currentTarget.classList.toggle('active', wireMode);
+      scene.traverse((ch) => {
+        if (ch.isMesh && ch.material) {
+          const ms = Array.isArray(ch.material) ? ch.material : [ch.material];
+          ms.forEach((m) => { m.wireframe = wireMode; });
+        }
+      });
+    };
+    document.getElementById('btn-bim-reset-cam').onclick = () => {
+      camera.position.set(12, 11, 14);
+      controls.target.set(0, 1.5, 0);
+    };
+    document.getElementById('tree-search').oninput = renderTree;
+    document.getElementById('tree-class-filter').onchange = renderTree;
+
+    // Click to select BIM element in 3D canvas
+    const raycaster = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    let downX = 0, downY = 0;
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ptr, camera);
+      const hits = raycaster.intersectObjects([authoredRoot, glbRoot], true);
+      if (!hits.length) return;
+      const obj = hits[0].object;
+      if (obj.userData?.bimId) {
+        selectBimElement(obj.userData.bimId);
+        return;
+      }
+      if (obj.name) {
+        const gid = resolveGraphifyGroup(obj.name)?.groupId || obj.name;
+        for (const el of bimModel.elements.values()) {
+          if (el.id.endsWith(`_${gid}`) || el.meshNames?.includes(obj.name)) {
+            selectBimElement(el.id);
+            return;
+          }
+        }
+      }
+    });
+
+    // Load 4 GLB floors + restore authored BIM elements
+    const loader = new GLTFLoader();
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('./vendor/three/examples/jsm/libs/draco/');
+    loader.setDRACOLoader(draco);
+
+    bimModel.loadFromLocalStorage();
+    syncAuthoredMeshes();
+    renderSkillsPane();
+    renderKernelsPane();
+
+    Promise.all(BIM_STOREYS.map((st) => new Promise((res) => {
+      loader.load(`./models/${st.id}.glb?v=20261206_opt158`, (gltf) => {
+        const fg = gltf.scene;
+        fg.name = st.id;
+        floorMeshes[st.id] = fg;
+        glbRoot.add(fg);
+        bimModel.ingestGlbFloor(THREE, fg, st.id, resolveGraphifyGroup, humanizeMeshName);
+        res();
+      }, undefined, () => res());
+    }))).then(() => {
+      refreshStats();
+      renderTree();
+      showToast(`✓ 全屋 4 层已转为 IFC4 BIM 空间树（${bimModel.elements.size} 个实体）`);
+    });
+
+    window.addEventListener('resize', () => {
+      const w = host.clientWidth || 800;
+      const h = host.clientHeight || 600;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

@@ -52,11 +52,11 @@ export function setFloorDatumMm(floor, mm, externalDatumMap = null) {
   return clean;
 }
 
-function collectBoxOfObjects(THREE, objs) {
+function collectBoxOfObjects(THREE, objs, updateMatrices = false) {
   const box = new THREE.Box3();
   for (const o of objs) {
     if (!o) continue;
-    if (typeof o.updateMatrixWorld === 'function') o.updateMatrixWorld(true);
+    if (updateMatrices && typeof o.updateMatrixWorld === 'function') o.updateMatrixWorld(true);
     box.expandByObject(o);
   }
   return box;
@@ -66,6 +66,15 @@ export function auditFloorRedlines(THREE, floorRoot, floorKey, opts = {}) {
   const zBase = getFloorZBase(floorKey);
   const datumMm = getFloorDatumMm(floorKey);
   const groups = new Map();
+
+  if (floorRoot && typeof floorRoot.updateMatrixWorld === 'function') {
+    floorRoot.updateMatrixWorld(false);
+  }
+  if (Array.isArray(opts.extraRoots)) {
+    opts.extraRoots.forEach((r) => {
+      if (r && typeof r.updateMatrixWorld === 'function') r.updateMatrixWorld(false);
+    });
+  }
 
   const scanRoot = (root, checkFloorTag = false) => {
     if (!root || typeof root.traverse !== 'function') return;

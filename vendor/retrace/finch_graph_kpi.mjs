@@ -35,6 +35,15 @@ function collectGroupNodes(THREE, floorRoot, floorKey, opts = {}) {
   const groups = new Map();
   const doors = new Map();
 
+  if (floorRoot && typeof floorRoot.updateMatrixWorld === 'function') {
+    floorRoot.updateMatrixWorld(false);
+  }
+  if (Array.isArray(opts.extraRoots)) {
+    opts.extraRoots.forEach((r) => {
+      if (r && typeof r.updateMatrixWorld === 'function') r.updateMatrixWorld(false);
+    });
+  }
+
   const scan = (root, checkFloor = false) => {
     if (!root || typeof root.traverse !== 'function') return;
     root.traverse((ch) => {
@@ -57,10 +66,7 @@ function collectGroupNodes(THREE, floorRoot, floorKey, opts = {}) {
 
   const buildNode = (id, meshes) => {
     const box = new THREE.Box3();
-    meshes.forEach((m) => {
-      if (typeof m.updateMatrixWorld === 'function') m.updateMatrixWorld(true);
-      box.expandByObject(m);
-    });
+    meshes.forEach((m) => box.expandByObject(m));
     if (box.isEmpty()) return null;
     const sz = box.getSize(new THREE.Vector3());
     const ctr = box.getCenter(new THREE.Vector3());
