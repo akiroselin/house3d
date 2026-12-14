@@ -752,10 +752,10 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
       }
     }
 
-    // Center recessed Bogu display frame
+    // Center recessed Bogu display frame (clamped within carcass wM/hM)
     const boguY0 = y0 + toeH + lowerH + t;
-    const boguH = Math.max(0.6, hM - toeH - lowerH - t * 2);
-    const boguW = Math.min(wM * 0.62, Math.max(0.55, wM - 0.28));
+    const boguH = Math.max(0.18, hM - toeH - lowerH - t * 2);
+    const boguW = Math.max(0.18, Math.min(wM - t * 2 - 0.02, Math.min(wM * 0.68, Math.max(0.32, wM - 0.16))));
     addPart(THREE, grp, `${baseName}_BoguShowBack`, boguW, boguH, 0.016, 0, boguY0 + boguH * 0.5, -dM * 0.5 + 0.028, walnutMat);
     addPart(THREE, grp, `${baseName}_BoguStile_L`, 0.024, boguH * 0.88, dM * 0.8, -boguW * 0.34, boguY0 + boguH * 0.5, 0, walnutMat);
     addPart(THREE, grp, `${baseName}_BoguStile_R`, 0.024, boguH * 0.88, dM * 0.8, boguW * 0.34, boguY0 + boguH * 0.5, 0, walnutMat);

@@ -2741,19 +2741,19 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt175';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt175';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt175';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt175';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt175';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt175';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt175';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt175';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt175';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt175';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt175';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt175';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt175';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt176';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt176';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt176';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt176';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt176';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt176';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt176';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt176';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt176';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt176';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt176';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt176';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt176';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2849,7 +2849,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt175';
+    const VIEWER_BUILD = '20261206_opt176';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3732,7 +3732,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt175';
+    const ASSET_VERSION = '20261206_opt176';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -15357,8 +15357,13 @@
         const firstAnchor = list[0];
         const origList = firstAnchor?.userData?._replacedRegionMeshes?.length ? firstAnchor.userData._replacedRegionMeshes : list;
         const prevFrame = firstAnchor?.parent?.userData?._frame6Dof || firstAnchor?.userData?._frame6Dof || origList[0]?.userData?._frame6Dof || null;
+        const cachedOrigBox = origList[0]?.userData?._origFootprintBox;
         const regBox = new THREE.Box3();
-        origList.forEach((m) => { m.updateMatrixWorld(true); regBox.expandByObject(m); });
+        if (cachedOrigBox && typeof cachedOrigBox.isEmpty === 'function' && !cachedOrigBox.isEmpty()) {
+          regBox.copy(cachedOrigBox);
+        } else {
+          origList.forEach((m) => { m.updateMatrixWorld(true); regBox.expandByObject(m); });
+        }
         if (!regBox.isEmpty()) {
           const rSz = new THREE.Vector3(); const rCtr = new THREE.Vector3();
           regBox.getSize(rSz); regBox.getCenter(rCtr);
@@ -15388,6 +15393,8 @@
             }
             origList.forEach((m) => {
               if (!m.userData) m.userData = {};
+              if (!m.userData._origFootprintBox) m.userData._origFootprintBox = regBox.clone();
+              if (frame6Dof && !m.userData._frame6Dof) m.userData._frame6Dof = frame6Dof;
               if (m.userData._origVisBeforeRebuild === undefined) m.userData._origVisBeforeRebuild = m.visible;
               m.visible = false;
               m.userData._hiddenByRegionRebuild = true;
@@ -15405,6 +15412,9 @@
             if (rebuiltGrp) {
               rebuiltGrp.name = rebuiltName;
               const savedFrame = rebuiltGrp.userData?._frame6Dof || frame6Dof || null;
+              if (savedFrame) {
+                origList.forEach((m) => { if (m.userData) m.userData._frame6Dof = savedFrame; });
+              }
               rebuiltGrp.userData = {
                 _sourceMesh: anchorM,
                 _groupId: gidR,
@@ -15420,13 +15430,6 @@
               if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) customAssetsGroup.add(rebuiltGrp);
               else if (anchorM.parent) anchorM.parent.add(rebuiltGrp);
               const normRes = autopilotNormalizePlacement(THREE, [rebuiltGrp], fkR);
-              if (fkR && floorGroups?.[fkR] && typeof auditAndHealPlanGraph === 'function') {
-                auditAndHealPlanGraph(THREE, floorGroups[fkR], fkR, {
-                  autoHeal: true,
-                  resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
-                  extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
-                });
-              }
               _floorAnalyticsCache.delete(fkR);
               if (anchorM.name) {
                 upsertGroupEdit(anchorM.name, fkR, {

@@ -50,8 +50,11 @@ function collectGroupNodes(THREE, floorRoot, floorKey, opts = {}) {
       if (!ch.isMesh || !ch.visible || !ch.name) return;
       if (checkFloor && ch.userData?.floor && ch.userData.floor !== floorKey) return;
       if (IGNORE_STRUCT_RE.test(ch.name)) return;
-      const gid = (typeof opts.resolveGroupId === 'function' ? opts.resolveGroupId(ch.name) : null) || ch.name;
-      if (CABINET_RE.test(ch.name)) {
+      const inRebuiltGroup = Boolean(ch.parent?.name?.startsWith('GroupRebuild_'));
+      const gid = inRebuiltGroup
+        ? (ch.userData?._groupId || ch.parent.name)
+        : ((typeof opts.resolveGroupId === 'function' ? opts.resolveGroupId(ch.name) : null) || ch.name);
+      if (inRebuiltGroup || CABINET_RE.test(ch.name)) {
         if (!groups.has(gid)) groups.set(gid, []);
         groups.get(gid).push(ch);
       } else if (DOOR_RE.test(ch.name)) {
@@ -70,7 +73,14 @@ function collectGroupNodes(THREE, floorRoot, floorKey, opts = {}) {
     if (box.isEmpty()) return null;
     const sz = box.getSize(new THREE.Vector3());
     const ctr = box.getCenter(new THREE.Vector3());
-    return { id, meshes, box, sz, ctr };
+    const hasNestedParent = meshes.some((m) => (
+      m.parent?.name?.startsWith('GroupRebuild_')
+      || (m.parent && m.parent !== floorRoot && (
+        (m.parent.position && m.parent.position.lengthSq() > 1e-6)
+        || Math.abs(m.parent.rotation?.y || 0) > 1e-4
+      ))
+    ));
+    return { id, meshes, box, sz, ctr, hasNestedParent };
   };
 
   const cabNodes = [];
@@ -167,6 +177,17 @@ export function auditAndHealPlanGraph(THREE, floorRoot, floorKey, opts = {}) {
       const depthB = b.sz[axis];
       const victim = depthA >= depthB ? a : b;
       const other = victim === a ? b : a;
+      if (victim.hasNestedParent) continue;
+      if (victim.meshes.some((m) => (
+        m.parent?.name?.startsWith('GroupRebuild_')
+        || Math.abs(m.rotation?.y || 0) >= 0.01
+        || (m.parent && m.parent !== floorRoot && (
+          (m.parent.position && m.parent.position.lengthSq() > 1e-6)
+          || Math.abs(m.parent.rotation?.y || 0) > 1e-4
+        ))
+      ))) {
+        continue;
+      }
       const curD = victim.sz[axis];
       const targetD = Math.max(0.28, curD - needM);
       if (targetD >= curD - 0.005) continue;
@@ -177,8 +198,14 @@ export function auditAndHealPlanGraph(THREE, floorRoot, floorKey, opts = {}) {
         if (!m.userData) m.userData = {};
         if (!m.userData._origGraphScale) m.userData._origGraphScale = { x: m.scale.x, y: m.scale.y, z: m.scale.z };
         if (!m.userData._origGraphPos) m.userData._origGraphPos = { x: m.position.x, y: m.position.y, z: m.position.z };
+        let localAnchor = anchorEdge;
+        if (m.parent && typeof m.parent.worldToLocal === 'function') {
+          const wp = new THREE.Vector3();
+          wp[axis] = anchorEdge;
+          localAnchor = m.parent.worldToLocal(wp)[axis];
+        }
         m.scale[axis] *= sy;
-        m.position[axis] = anchorEdge + (m.position[axis] - anchorEdge) * sy;
+        m.position[axis] = localAnchor + (m.position[axis] - localAnchor) * sy;
       }
       refreshNodeBox(THREE, victim);
       healedCount += 1;
