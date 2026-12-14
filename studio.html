@@ -583,7 +583,7 @@
             <span id="region-sel-label">已框选 0</span>
             <button type="button" id="btn-clear-region" style="background:none;border:none;color:inherit;font-size:12px;line-height:1;">×</button>
           </span>
-          <button type="button" class="vp-pill active" id="btn-toggle-context">空间背景</button>
+          <button type="button" class="vp-pill active" id="btn-toggle-context">空间背景: 开</button>
           <button type="button" class="vp-pill" id="sop-gate-pill" aria-expanded="false">
             <span class="sop-dot" id="sop-dot"></span>
             <span id="sop-summary">SOP 通过</span>
@@ -622,7 +622,7 @@
           <button type="button" class="vp-tab" data-view="lines">线条</button>
           <button type="button" class="vp-tab" data-view="cad">CAD</button>
           <span class="vp-sep"></span>
-          <button type="button" class="vp-tab" id="btn-teardown-toggle">拆解</button>
+          <button type="button" class="vp-tab" id="btn-teardown-toggle">💥 爆炸图</button>
           <button type="button" class="vp-tab" id="btn-toggle-deck">收起 ▾</button>
         </div>
 
@@ -926,7 +926,12 @@
         <!-- BOTTOM FLOATING ONE-SENTENCE REDESIGN CAPSULE -->
         <div id="nl-command-dock" aria-label="一句话改区域">
           <div class="nl-input-row">
-            <input type="text" class="nl-input" id="nl-cmd-input" placeholder="一句话改选中/框选区域：如「新中式胡桃木博古架，无框玻璃，2格抽屉」" />
+            <label class="btn-ghost" id="btn-nl-modly-img" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-color:rgba(200,169,110,0.55);color:#FDE68A;white-space:nowrap;flex-shrink:0;" title="上传参考图，通过 Modly + Mirage + img2threejs 生成 3D 模型">
+              <span>📷 传图(Modly)</span>
+              <input type="file" id="nl-img-upload" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+            </label>
+            <img id="nl-img-thumb" alt="参考图" style="display:none;width:28px;height:28px;object-fit:cover;border-radius:5px;border:1px solid var(--border-brass);flex-shrink:0;" />
+            <input type="text" class="nl-input" id="nl-cmd-input" placeholder="传图造物(Modly)或输入一句话改造型/细节：如「新中式胡桃木博古架，无框玻璃」" />
             <button type="button" class="btn-brass" id="btn-nl-run" style="padding:6px 14px;font-size:11.5px;">生成</button>
             <button type="button" class="btn-ghost" id="btn-nl-restore" style="display:none;padding:6px 10px;font-size:11px;">还原</button>
           </div>
@@ -941,14 +946,15 @@
         <!-- Click-to-reveal Teardown Overlay (mode=zaowu, when 拆解 toggled) -->
         <div class="skill-bottom-bar" id="teardown-bar" style="bottom:192px;z-index:18;">
           <div class="skill-bar-row">
-            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">构件炸开拆解</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--accent-hover);">💥 构件爆炸图 &amp; 细部拆解</span>
             <label class="skill-slider-grp">展开度 <input type="range" id="td-slider" min="0" max="100" value="0" /> <span id="td-pct" style="font-family:var(--font-mono);width:34px;">0%</span></label>
             <span id="td-part-info" style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);"></span>
             <button type="button" class="btn-ghost rec-btn" id="btn-td-record"><span class="rec-dot"></span><span>自动拆解录制</span></button>
-            <button type="button" class="z-chip" id="btn-td-reset">复原</button>
+            <button type="button" class="z-chip" id="btn-td-reset">合拢</button>
             <button type="button" class="z-chip" id="btn-td-close">×</button>
           </div>
           <div class="skill-chips-row" id="td-part-chips"></div>
+          <div id="td-part-editor" style="display:none;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 9px;margin-top:4px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.4);font-size:10.5px;"></div>
         </div>
 
         <!-- Bottom Bar: Appliance Cutaway & Live Telemetry (mode=appliance) -->
@@ -1058,32 +1064,32 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt168';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt168';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt168';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt168';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt168';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt168';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt168';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt168';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt168';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt168';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt168';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt168';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt168';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt168';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt168';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt168';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt168';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt168';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt168';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt168';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt168';
-    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt168';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt169';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt169';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt169';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt169';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt169';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt169';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt169';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt169';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt169';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt169';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt169';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt169';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt169';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt169';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt169';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt169';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt169';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt169';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt169';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt169';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt169';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt169';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt168';
+    const BUILD_TAG = '20261206_opt169';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1145,6 +1151,8 @@
       wireOverlay: null,
       replacementMesh: null,
       teardownProxyGroup: null,
+      cadFocusPartMesh: null,
+      highlightBimIfcName: '',
       lastAudit: null,
       origMatMap: new WeakMap(),
       initialSnapshots: new WeakMap(),
@@ -1243,11 +1251,26 @@
 
     const hemiLight = new THREE.HemisphereLight(0xf6f3ec, 0x262934, 0.72);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85);
     keyLight.position.set(6, 10, 7);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 45;
+    keyLight.shadow.camera.left = -8;
+    keyLight.shadow.camera.right = 8;
+    keyLight.shadow.camera.top = 8;
+    keyLight.shadow.camera.bottom = -8;
+    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
+    scene.add(keyLight.target);
+    const studioContextFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 46),
+      new THREE.ShadowMaterial({ opacity: 0.44 })
+    );
+    studioContextFloor.rotation.x = -Math.PI / 2;
+    studioContextFloor.receiveShadow = true;
+    scene.add(studioContextFloor);
     const rimLight = new THREE.DirectionalLight(0xc8a96e, 0.55);
     rimLight.position.set(-5, 4, -6);
     scene.add(rimLight);
@@ -1441,7 +1464,7 @@
       document.querySelector('.viewport-wrap')?.classList.toggle('cad-fullscreen', state.mode === 'zaowu' && state.viewMode === 'cad');
       state.floorRoot.visible = state.mode === 'zaowu' ? true : (state.mode === 'plan' ? state.planShowOrigRef : false);
       const ghostMat = applyContextDimming._ghost || (applyContextDimming._ghost = new THREE.MeshStandardMaterial({
-        color: 0x566070, roughness: 0.9, metalness: 0.0, transparent: true, opacity: 0.14, depthWrite: false,
+        color: 0x3D4657, roughness: 0.9, metalness: 0.02, transparent: true, opacity: 0.48, depthWrite: true,
       }));
       const lineFillMat = applyContextDimming._lineFill || (applyContextDimming._lineFill = new THREE.MeshBasicMaterial({
         color: 0x1D2230, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
@@ -1456,6 +1479,20 @@
         root.traverse(n => { if (n.isMesh) activeSet.add(n); });
       }
       if (state.targetMesh && !state.replacementMesh) activeSet.add(state.targetMesh);
+
+      if (typeof studioContextFloor !== 'undefined') {
+        const showFloorCtx = state.mode === 'zaowu' && state.viewMode !== 'cad' && state.showRoomContext;
+        studioContextFloor.visible = showFloorCtx;
+        if (state.targetOrig && typeof state.targetOrig.minY === 'number') {
+          studioContextFloor.position.set(state.targetOrig.center?.x || 0, state.targetOrig.minY - 0.004, state.targetOrig.center?.z || 0);
+        }
+      }
+      if (state.targetOrig?.center) {
+        const c = state.targetOrig.center;
+        keyLight.target.position.copy(c);
+        keyLight.target.updateMatrixWorld(true);
+        keyLight.position.set(c.x + 5.5, c.y + 8.5, c.z + 6.5);
+      }
 
       state.floorRoot.traverse((ch) => {
         if (!ch.isMesh) return;
@@ -1482,12 +1519,16 @@
         const isTarget = !state.replacementMesh && (ch === state.targetMesh || activeSet.has(ch));
         if (isTarget) {
           ch.visible = true;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
           if (state.viewMode === 'lines') ch.material = lineFillMat;
           else if (ch.userData?._nlMatOverride && !state.clayMode) ch.material = ch.userData._nlMatOverride;
           else if (!state.matUserEdited && !state.clayMode) ch.material = state.origMatMap.get(ch);
           else applyTargetMaterialToMesh(ch);
         } else {
           ch.visible = state.mode === 'zaowu' ? state.showRoomContext : state.planShowOrigRef;
+          ch.castShadow = state.showRoomContext;
+          ch.receiveShadow = state.showRoomContext;
           ch.material = state.viewMode === 'lines'
             ? ctxFillMat
             : ((state.mode === 'zaowu' || state.mode === 'plan') ? ghostMat : state.origMatMap.get(ch));
@@ -2268,7 +2309,9 @@
 
     function renderCadViewsSvg() {
       const box = document.getElementById('stage-cad');
-      const name = humanizeMeshName(state.targetMesh?.name, state.floor);
+      const focusPart = state.cadFocusPartMesh;
+      const partLabel = focusPart?.userData?._bimPart?.name || (focusPart?.name ? humanizeMeshName(focusPart.name, state.floor) : '');
+      const name = focusPart ? `${humanizeMeshName(state.targetMesh?.name, state.floor)} › ${partLabel}` : humanizeMeshName(state.targetMesh?.name, state.floor);
       if (!['ortho', 'framed', 'cutlist'].includes(state.cadPlateMode)) {
         state.cadPlateMode = 'ortho';
       }
@@ -2277,6 +2320,7 @@
 
       const barHtml = `
         <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          ${focusPart ? `<button type="button" class="z-chip active" id="btn-cad-back-assembly" style="border-color:#38BDF8;color:#7DD3FC;">← 返回整组 CAD</button>` : ''}
           <button type="button" class="z-chip ${state.cadPlateMode === 'ortho' ? 'active' : ''}" data-cad-plate="ortho">施工深化图</button>
           <button type="button" class="z-chip ${state.cadPlateMode === 'framed' ? 'active' : ''}" data-cad-plate="framed">档案装裱图</button>
           <button type="button" class="z-chip ${state.cadPlateMode === 'cutlist' ? 'active' : ''}" data-cad-plate="cutlist">拆件下料图</button>
@@ -2291,11 +2335,12 @@
         </div>
       `;
 
-      const proj = projectObjectToOrthoViews(THREE, getActiveAssemblyMeshes());
+      const cadMeshes = focusPart ? [focusPart] : getActiveAssemblyMeshes();
+      const proj = projectObjectToOrthoViews(THREE, cadMeshes);
       const meta = {
         floor: state.floor,
         objectName: name,
-        subtitle: `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
+        subtitle: focusPart?.userData?._bimPart?.spec || `${state.mat.hex} | ${state.craft.edge} | ${state.activeEngine}`,
         humanizePart: (n) => humanizeMeshName(n, state.floor),
         zoomPct,
       };
@@ -2310,6 +2355,10 @@
       }
 
       box.innerHTML = `${barHtml}<div style="width:100%;max-height:calc(100vh - 150px);overflow:auto;border-radius:10px;">${plateSvg}</div>`;
+      box.querySelector('#btn-cad-back-assembly')?.addEventListener('click', () => {
+        state.cadFocusPartMesh = null;
+        renderCadViewsSvg();
+      });
       box.querySelectorAll('[data-cad-plate]').forEach(btn => {
         btn.onclick = () => {
           state.cadPlateMode = btn.dataset.cadPlate;
@@ -2718,31 +2767,184 @@
       }
     }
 
+    function addFineBimHardwareToGroup(pGrp, bounds) {
+      if (!pGrp || !bounds || bounds.isEmpty()) return;
+      const sz = bounds.getSize(new THREE.Vector3());
+      const ctr = bounds.getCenter(new THREE.Vector3());
+      const rep = computeCurrentPrecisionReport();
+      const bomItems = rep?.bimHardwareBom?.items || [];
+      const findBom = (kw, fallbackIfc, fallbackSpec) => bomItems.find((b) => b.name.includes(kw)) || { ifc: fallbackIfc, name: kw, spec: fallbackSpec, qty: 4, unit: '套', subtotalYuan: 120 };
+
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, roughness: 0.25, metalness: 0.85 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4b27d, roughness: 0.28, metalness: 0.86 });
+      const darkrailMat = new THREE.MeshStandardMaterial({ color: 0x3f4754, roughness: 0.35, metalness: 0.78 });
+
+      // 1. Hinges on left/right edges
+      const hBom = findBom('铰链', 'IfcDiscreteAccessory', '液压缓冲铰链');
+      for (const side of [-1, 1]) {
+        for (const fy of [0.22, 0.78]) {
+          const hm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.065, 0.042), steelMat.clone());
+          hm.position.set(ctr.x + side * (sz.x * 0.48), bounds.min.y + sz.y * fy, ctr.z + sz.z * 0.44);
+          hm.name = `BIM_铰链_${side < 0 ? 'L' : 'R'}`;
+          hm.userData.__teardownDir = new THREE.Vector3(side * 0.7, 0.1, 0.95);
+          hm.userData._bimPart = hBom;
+          pGrp.add(hm);
+        }
+      }
+      // 2. Drawer hidden slides
+      const sBom = findBom('滑轨', 'IfcDiscreteAccessory', '托底阻尼滑轨');
+      for (const side of [-1, 1]) {
+        const sm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.032, Math.max(0.28, sz.z * 0.78)), darkrailMat.clone());
+        sm.position.set(ctr.x + side * (sz.x * 0.42), bounds.min.y + Math.min(0.28, sz.y * 0.18), ctr.z);
+        sm.name = `BIM_隐藏滑轨_${side < 0 ? 'L' : 'R'}`;
+        sm.userData.__teardownDir = new THREE.Vector3(side * 0.65, -0.35, 0.85);
+        sm.userData._bimPart = sBom;
+        pGrp.add(sm);
+      }
+      // 3. M4x16 screws & M6x40 cam-lock fasteners
+      const screwBom = findBom('螺丝', 'IfcMechanicalFastener', 'M4×16 不锈钢螺丝');
+      const camBom = findBom('偏心', 'IfcMechanicalFastener', 'M6×40 三合一');
+      for (const sx of [-0.44, 0.44]) {
+        const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.045, 10), brassMat.clone());
+        sc.rotation.z = Math.PI / 2;
+        sc.position.set(ctr.x + sz.x * sx, bounds.max.y - 0.05, ctr.z + sz.z * 0.35);
+        sc.name = 'BIM_M4×16螺丝组件';
+        sc.userData.__teardownDir = new THREE.Vector3(Math.sign(sx) * 1.1, 0.7, 0.65);
+        sc.userData._bimPart = screwBom;
+        pGrp.add(sc);
+
+        const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.038, 12), brassMat.clone());
+        cm.position.set(ctr.x + sz.x * sx, bounds.min.y + sz.y * 0.5, ctr.z - sz.z * 0.32);
+        cm.name = 'BIM_M6×40偏心三合一';
+        cm.userData.__teardownDir = new THREE.Vector3(Math.sign(sx) * 0.95, 0, -0.85);
+        cm.userData._bimPart = camBom;
+        pGrp.add(cm);
+      }
+      // 4. Aluminum anti-warp stiffener bar
+      const aluBom = findBom('拉直器', 'IfcMember', '阳极氧化铝拉直器');
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.024, Math.max(0.6, sz.y * 0.82), 0.018), brassMat.clone());
+      bar.position.set(ctr.x, ctr.y, ctr.z + sz.z * 0.46);
+      bar.name = 'BIM_铝型材加强拉直器';
+      bar.userData.__teardownDir = new THREE.Vector3(0, 0.25, 1.35);
+      bar.userData._bimPart = aluBom;
+      pGrp.add(bar);
+    }
+
+    function renderTeardownPartEditor(sum) {
+      const edEl = document.getElementById('td-part-editor');
+      if (!edEl) return;
+      if (sum.isolatedIdx === null || sum.isolatedIdx === undefined) {
+        edEl.style.display = 'none';
+        edEl.innerHTML = '';
+        return;
+      }
+      const partMeshes = teardownCtrl.getPartMeshes ? teardownCtrl.getPartMeshes() : [];
+      const pm = partMeshes[sum.isolatedIdx];
+      if (!pm) {
+        edEl.style.display = 'none';
+        return;
+      }
+      const bimMeta = pm.userData?._bimPart;
+      const origM = pm.userData?._origSourceMesh || pm;
+      const isHiddenNow = !!origM.userData?._nlHidden;
+
+      const MINI_SWATCHES = [
+        { label: '胡桃木', hex: '#543B2B', rough: 0.54, metal: 0.05 },
+        { label: '白橡木', hex: '#C8A77A', rough: 0.6, metal: 0.04 },
+        { label: '奶油白', hex: '#EAE4D7', rough: 0.46, metal: 0.03 },
+        { label: '青瓷玉', hex: '#8EB2A4', rough: 0.42, metal: 0.04 },
+        { label: '曜石黑', hex: '#262930', rough: 0.34, metal: 0.72 },
+        { label: '香槟金', hex: '#C8A96E', rough: 0.26, metal: 0.84 },
+      ];
+
+      edEl.style.display = 'flex';
+      edEl.innerHTML = `
+        <span style="font-weight:600;color:#F8FAFC;">${bimMeta ? `[${bimMeta.ifc}] ${bimMeta.name}` : sum.selected?.name || '选中零件'}</span>
+        ${bimMeta ? `<span style="color:#FDE68A;font-family:var(--font-mono);">${bimMeta.qty}${bimMeta.unit} · ${bimMeta.spec}</span>` : `<span style="color:#94A3B8;font-family:var(--font-mono);">${(sum.selected?.dimsMm || []).join('×')}mm</span>`}
+        <button type="button" class="z-chip" id="btn-td-part-cad" style="border-color:rgba(56,189,248,0.5);color:#7DD3FC;">📐 此零件 CAD</button>
+        <button type="button" class="z-chip" id="btn-td-part-bim" style="border-color:rgba(200,169,110,0.5);color:#FDE68A;">🧱 对应 BIM</button>
+        <span style="color:#94A3B8;">纹理调色:</span>
+        <div style="display:inline-flex;gap:4px;align-items:center;" id="td-part-swatches"></div>
+        <button type="button" class="z-chip" id="btn-td-part-hide">${isHiddenNow ? '👁 显示此零件' : '隐藏此零件'}</button>
+      `;
+
+      const swWrap = edEl.querySelector('#td-part-swatches');
+      MINI_SWATCHES.forEach((sw) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.title = `换为${sw.label}`;
+        dot.style.cssText = `width:15px;height:15px;border-radius:50%;background:${sw.hex};border:1px solid rgba(255,255,255,0.5);cursor:pointer;`;
+        dot.onclick = () => {
+          const mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(sw.hex),
+            roughness: sw.rough,
+            metalness: sw.metal,
+          });
+          pm.material = mat;
+          if (origM && origM !== pm) {
+            origM.userData._nlMatOverride = mat;
+            origM.material = mat;
+          }
+          // Re-isolate cleanly with cloned material updated
+          teardownCtrl.isolatePart(sum.isolatedIdx);
+          markDirty(8);
+          commitStudioHistory(`零件换色(${sw.label})`);
+          showToast(`已将零件「${sum.selected?.name || pm.name}」替换为 ${sw.label}`);
+        };
+        swWrap?.appendChild(dot);
+      });
+
+      edEl.querySelector('#btn-td-part-cad')?.addEventListener('click', () => {
+        state.cadFocusPartMesh = pm;
+        document.querySelector('#bar-zaowu [data-view="cad"]')?.click();
+        showToast(`已切换到零件 CAD 视图：${bimMeta ? bimMeta.name : sum.selected?.name || pm.name}`);
+      });
+
+      edEl.querySelector('#btn-td-part-bim')?.addEventListener('click', () => {
+        state.highlightBimIfcName = bimMeta ? bimMeta.name : '';
+        openPrecisionDrawerFn('bim');
+        showToast(bimMeta ? `已关联 BIM 模型节点：${bimMeta.ifc} · ${bimMeta.name}` : '已展开该零件关联 BIM 五金螺丝清单');
+      });
+
+      edEl.querySelector('#btn-td-part-hide')?.addEventListener('click', () => {
+        const nextHide = !origM.userData?._nlHidden;
+        origM.userData._nlHidden = nextHide;
+        pm.visible = !nextHide;
+        markDirty(8);
+        commitStudioHistory(nextHide ? `隐藏零件(${pm.name})` : `显示零件(${pm.name})`);
+        renderTeardownPartEditor(teardownCtrl.getSummary());
+      });
+    }
+
     function refreshTeardownUI(reattach = false) {
       if (reattach) {
         teardownCtrl.detach();
         clearTeardownProxy();
-        if (state.replacementMesh) {
-          teardownCtrl.attach(state.replacementMesh);
-        } else {
-          const assembly = getActiveAssemblyMeshes();
-          if (assembly.length > 1) {
-            const pGrp = new THREE.Group();
-            pGrp.name = `${state.targetMesh?.name || 'Assembly'}_Explode`;
-            assembly.slice(0, 72).forEach((m) => {
-              m.updateWorldMatrix(true, false);
-              const cl = m.clone();
-              cl.applyMatrix4(m.matrixWorld);
-              cl.matrixAutoUpdate = true;
-              pGrp.add(cl);
-              m.visible = false;
-            });
-            scene.add(pGrp);
-            state.teardownProxyGroup = pGrp;
-            teardownCtrl.attach(pGrp);
-          } else if (state.targetMesh) {
-            teardownCtrl.attach(state.targetMesh);
-          }
+        const pGrp = new THREE.Group();
+        pGrp.name = `${state.targetMesh?.name || 'Assembly'}_Explode`;
+        const boxAll = new THREE.Box3();
+        const roots = state.replacementMesh ? [state.replacementMesh] : getActiveAssemblyMeshes();
+        roots.forEach((root) => {
+          root.traverse((m) => {
+            if (!m.isMesh || !m.geometry) return;
+            m.updateWorldMatrix(true, false);
+            boxAll.expandByObject(m);
+            const cl = m.clone();
+            cl.applyMatrix4(m.matrixWorld);
+            cl.matrixAutoUpdate = true;
+            cl.userData._origSourceMesh = m;
+            if (m.userData?._nlHidden) cl.visible = false;
+            pGrp.add(cl);
+            m.visible = false;
+          });
+        });
+        addFineBimHardwareToGroup(pGrp, boxAll);
+        if (pGrp.children.length) {
+          scene.add(pGrp);
+          state.teardownProxyGroup = pGrp;
+          teardownCtrl.attach(pGrp);
+        } else if (state.targetMesh) {
+          teardownCtrl.attach(state.targetMesh);
         }
       }
       const sum = teardownCtrl.getSummary();
@@ -2754,8 +2956,8 @@
       if (pct) pct.textContent = `${Math.round(sum.progress * 100)}%`;
       if (infoEl) {
         infoEl.textContent = sum.selected
-          ? `${sum.selected.name} · ${sum.selected.dimsMm.join('×')}mm`
-          : `共 ${sum.partCount} 个分件 (点击高亮)`;
+          ? `${sum.selected.name} · ${sum.selected.dimsMm.join('×')}mm (点下方按钮看CAD/BIM或调纹理)`
+          : `共 ${sum.partCount} 个零件+五金 (可直接在3D画布点选任何零件)`;
       }
       if (chipsEl) {
         chipsEl.innerHTML = '';
@@ -2774,6 +2976,7 @@
           chipsEl.appendChild(b);
         });
       }
+      renderTeardownPartEditor(sum);
     }
 
     function refreshApplianceUI(def) {
@@ -3101,13 +3304,20 @@
     document.getElementById('mode-appliance-btn').onclick = () => setMode('appliance');
     document.getElementById('mode-flow-btn').onclick = () => setMode('flow');
 
-    // Teardown (teardown skill) controls
+    // Teardown (teardown skill + interactive BIM hardware) controls
     document.getElementById('btn-teardown-toggle')?.addEventListener('click', () => {
       state.teardownActive = !state.teardownActive;
       document.getElementById('btn-teardown-toggle').classList.toggle('active', state.teardownActive);
       document.getElementById('teardown-bar').classList.toggle('open', state.teardownActive);
-      if (state.teardownActive) refreshTeardownUI(true);
-      else { teardownCtrl.detach(); clearTeardownProxy(); }
+      if (state.teardownActive) {
+        refreshTeardownUI(true);
+        teardownCtrl.setProgress(0.55);
+        refreshTeardownUI(false);
+        showToast('💥 已展开构件爆炸图（含铰链/滑轨/螺丝五金），点击任意零件可查 CAD/BIM 或改纹理');
+      } else {
+        teardownCtrl.detach();
+        clearTeardownProxy();
+      }
     });
     document.getElementById('btn-td-close')?.addEventListener('click', () => {
       state.teardownActive = false;
@@ -3454,27 +3664,44 @@
         keyLight.color.setRGB(1.0, 0.88 + 0.1 * t, 0.72 + 0.25 * t);
       };
     });
-    document.getElementById('img-upload').onchange = async (e) => {
-      const file = e.target.files?.[0];
+    const handleStudioImageSelected = async (file) => {
       if (!file) return;
       state.uploadedFilename = file.name || 'upload.png';
       const fr = new FileReader();
       fr.onload = () => { state.uploadedImageBase64 = typeof fr.result === 'string' ? fr.result : null; };
       fr.readAsDataURL(file);
       const preview = document.getElementById('img-preview');
+      const nlThumb = document.getElementById('nl-img-thumb');
       const objUrl = URL.createObjectURL(file);
       state.uploadedImageUrl = objUrl;
-      preview.src = objUrl; preview.style.display = 'block';
+      if (preview) { preview.src = objUrl; preview.style.display = 'block'; }
+      if (nlThumb) { nlThumb.src = objUrl; nlThumb.style.display = 'block'; }
       const info = await analyzeImageFile(file);
       state.uploadedImageData = info;
       const palRow = document.getElementById('img-palette');
-      palRow.style.display = 'flex';
-      palRow.querySelectorAll('.palette-chip').forEach(n => n.remove());
-      info.topColors.forEach(hex => {
-        const chip = document.createElement('span'); chip.className = 'palette-chip'; chip.style.background = hex;
-        palRow.appendChild(chip);
-      });
+      if (palRow) {
+        palRow.style.display = 'flex';
+        palRow.querySelectorAll('.palette-chip').forEach(n => n.remove());
+        info.topColors.forEach(hex => {
+          const chip = document.createElement('span'); chip.className = 'palette-chip'; chip.style.background = hex;
+          palRow.appendChild(chip);
+        });
+      }
     };
+    document.getElementById('img-upload').onchange = async (e) => {
+      await handleStudioImageSelected(e.target.files?.[0]);
+    };
+    document.getElementById('nl-img-upload')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      await handleStudioImageSelected(f);
+      const nlTxt = document.getElementById('nl-cmd-input')?.value?.trim() || '';
+      const imgPromptEl = document.getElementById('img-prompt');
+      if (imgPromptEl && nlTxt) imgPromptEl.value = nlTxt;
+      document.querySelector('#zaowu-engine-tabs [data-eng="img"]')?.click();
+      await rebuildFromImage();
+      showToast('Modly 以图造物已根据参考图生成 3D 模型（可在对话框输入文字继续微调）');
+    });
     document.getElementById('btn-img-rebuild').onclick = rebuildFromImage;
     document.getElementById('btn-img-restore').onclick = resetCurrentSelectionToInitial;
 
@@ -3508,7 +3735,10 @@
     document.getElementById('btn-toggle-context').onclick = (e) => {
       state.showRoomContext = !state.showRoomContext;
       e.currentTarget.classList.toggle('active', state.showRoomContext);
+      e.currentTarget.textContent = state.showRoomContext ? '空间背景: 开' : '纯单品隔离';
       applyContextDimming();
+      markDirty(8);
+      showToast(state.showRoomContext ? '已开启周围房间墙体与环境阴影对照' : '已切换为纯单品无背景隔离视图');
     };
     function cycleEditableMesh(delta) {
       if (!state.editableMeshes.length) return;
@@ -3698,6 +3928,20 @@
         -((ev.clientY - rect.top) / rect.height) * 2 + 1
       );
       raycaster.setFromCamera(ndc, camera);
+      if (state.teardownActive) {
+        const tdParts = teardownCtrl.getPartMeshes ? teardownCtrl.getPartMeshes() : [];
+        if (tdParts.length) {
+          const tdHits = raycaster.intersectObjects(tdParts, false);
+          if (tdHits.length && tdHits[0].object) {
+            const idx = tdParts.indexOf(tdHits[0].object);
+            if (idx >= 0) {
+              teardownCtrl.isolatePart(idx);
+              refreshTeardownUI(false);
+              return;
+            }
+          }
+        }
+      }
       const hits = raycaster.intersectObjects(state.editableMeshes, false);
       if (!hits.length || !hits[0].object) return;
       const hitObj = hits[0].object;
@@ -4164,7 +4408,7 @@
         bodyHtml = `
           <div style="padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid ${saColor};margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:${saColor};">
-              <span>Stabileo DSM 安全系数：${sa.safetyFactor}× (${sa.status})</span>
+              <span>开源 DSM 有限元安全系数 (MIT)：${sa.safetyFactor}× (${sa.status})</span>
               <span>整组自重：${sa.totalWeightKg} kg</span>
             </div>
             <div style="font-size:10.5px;color:#E2E8F0;margin-top:4px;line-height:1.45;">${sa.recommendation}</div>
@@ -4214,15 +4458,18 @@
             <button type="button" class="z-chip" id="btn-pbim-teardown" style="border-color:var(--border-brass);color:#FDE68A;">3D 拆解查看</button>
           </div>
           <div style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
-            ${bom.items.map((it) => `
-              <div style="padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:10.5px;">
+            ${bom.items.map((it) => {
+              const isHilite = state.highlightBimIfcName && it.name.includes(state.highlightBimIfcName.split(' ')[0]);
+              return `
+              <div style="padding:6px 8px;border-radius:7px;background:${isHilite ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.04)'};border:1px solid ${isHilite ? '#38BDF8' : 'rgba(255,255,255,0.08)'};font-size:10.5px;">
                 <div style="display:flex;justify-content:space-between;color:#F1F5F9;font-weight:600;">
                   <span>${it.name}</span>
                   <span style="color:#FDE68A;font-family:var(--font-mono);">${it.qty} ${it.unit} · ¥${it.subtotalYuan}</span>
                 </div>
                 <div style="color:#94A3B8;margin-top:1px;">${it.ifc} · ${it.spec}</div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `;
       }

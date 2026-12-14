@@ -5,8 +5,9 @@
  */
 
 export const FORMA_ALT_META = {
-  engine: 'forma-site-open',
-  replaces: 'Autodesk Forma ($700-$1,000/yr)',
+  engine: 'solar-carbon-mit',
+  license: 'MIT',
+  commercialFree: true,
 };
 
 const SEASON_DECL_DEG = {

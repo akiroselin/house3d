@@ -5,9 +5,10 @@
  */
 
 export const ACADRUST_META = {
-  engine: 'acadrust-dxf-extractor',
+  engine: 'acadrust-dxf-mit',
   upstream: 'https://github.com/hakanaktt/acadrust',
-  replaces: 'Werk24 API (€1.25/page)',
+  license: 'MIT',
+  commercialFree: true,
 };
 
 function cleanDxfText(raw = '') {

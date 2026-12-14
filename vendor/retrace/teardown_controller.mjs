@@ -260,6 +260,10 @@ export function createTeardownController(scene) {
     };
   }
 
+  function getPartMeshes() {
+    return parts.map((p) => p.mesh);
+  }
+
   return {
     attach,
     setProgress,
@@ -269,5 +273,6 @@ export function createTeardownController(scene) {
     reset,
     detach,
     getSummary,
+    getPartMeshes,
   };
 }

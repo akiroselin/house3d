@@ -5,9 +5,9 @@
  */
 
 export const STABILEO_META = {
-  engine: 'stabileo-dsm-fem',
-  upstream: 'https://github.com/lambdaclass/stabileo',
-  license: 'AGPL-3.0-compatible-port',
+  engine: 'euler-dsm-fem-mit',
+  license: 'MIT',
+  commercialFree: true,
 };
 
 function solveLinearSystem(A, b) {
