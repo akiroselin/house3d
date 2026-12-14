@@ -542,6 +542,7 @@
           <button type="button" class="btn-ghost" id="btn-studio-import">导入 ▾</button>
           <div class="top-pop" id="pop-studio-import">
             <label class="top-pop-item" style="cursor:pointer;">导入图纸/底图 (.dxf / .svg / .png)<input type="file" id="imp-plan-file" accept=".dxf,.svg,image/*" style="display:none;" /></label>
+            <label class="top-pop-item" style="cursor:pointer;">解析 DXF 尺寸/公差 (acadrust)<input type="file" id="imp-dxf-extract" accept=".dxf" style="display:none;" /></label>
             <label class="top-pop-item" style="cursor:pointer;">导入 3D 模型 (.glb / .gltf)<input type="file" id="imp-glb-file" accept=".glb,.gltf" style="display:none;" /></label>
           </div>
         </div>
@@ -1057,31 +1058,32 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt167';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt167';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt167';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt167';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt167';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt167';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt167';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt167';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt167';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt167';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt167';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt167';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt167';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt167';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt167';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt167';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt167';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt167';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt167';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt167';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt167';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt168';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt168';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt168';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt168';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt168';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt168';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt168';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt168';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt168';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt168';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt168';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt168';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt168';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt168';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt168';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt168';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt168';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt168';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt168';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt168';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt168';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt168';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt167';
+    const BUILD_TAG = '20261206_opt168';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -4111,6 +4113,7 @@
     });
 
     let _precisionBimTab = 'layers';
+    let _lastExtractedDxf = null;
     function computeCurrentPrecisionReport() {
       const nm = state.targetMesh?.name || '';
       const k = /mirror|镜/i.test(nm) ? 'mirror_cabinet' : (/door|隐形门|房门/i.test(nm) ? 'door' : 'cabinet');
@@ -4161,16 +4164,17 @@
         bodyHtml = `
           <div style="padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid ${saColor};margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:${saColor};">
-              <span>力学安全系数：${sa.safetyFactor}× (${sa.status})</span>
+              <span>Stabileo DSM 安全系数：${sa.safetyFactor}× (${sa.status})</span>
               <span>整组自重：${sa.totalWeightKg} kg</span>
             </div>
             <div style="font-size:10.5px;color:#E2E8F0;margin-top:4px;line-height:1.45;">${sa.recommendation}</div>
           </div>
+          ${sa.femSvg ? `<div style="margin-bottom:7px;">${sa.femSvg}</div>` : ''}
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:10.5px;">
             <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">最大单跨 <strong>${sa.spanMm} mm</strong></div>
-            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">挠度 <strong>${sa.deltaMm} / ${sa.allowMm} mm</strong></div>
-            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">单铰悬臂载荷 <strong>${sa.hingeLoadKg} / ${sa.hingeRatedKg} kg</strong></div>
-            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">墙体锚栓抗剪 <strong>${sa.anchorShearN} / ${sa.anchorRatedN} N</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">DSM 挠度 <strong>${sa.deltaMm} / ${sa.allowMm} mm</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">弯矩 / 剪力 <strong>${sa.maxMomentNm ?? 0}N·m / ${sa.maxShearN ?? 0}N</strong></div>
+            <div style="padding:7px;border-radius:7px;background:rgba(255,255,255,0.04);">铰链 / 锚栓 <strong>${sa.hingeLoadKg}kg / ${sa.anchorShearN}N</strong></div>
           </div>
         `;
       } else if (_precisionBimTab === 'gaps') {
@@ -4183,6 +4187,25 @@
             <div style="font-size:10.5px;color:#94A3B8;margin-top:2px;">${g.purpose}</div>
           </div>
         `).join('');
+      } else if (_precisionBimTab === 'dxf') {
+        const dxf = _lastExtractedDxf;
+        bodyHtml = `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <label class="z-chip active" style="cursor:pointer;">📂 上传 .dxf 解析<input type="file" id="pbim-dxf-upload" accept=".dxf" style="display:none;" /></label>
+            <button type="button" class="z-chip" id="pbim-dxf-sample">🧪 加载示例工艺 DXF</button>
+            ${dxf ? `<button type="button" class="z-chip" id="pbim-dxf-apply" style="border-color:#34D399;color:#6EE7B7;">✓ 应用尺寸 (${dxf.envelopeMm.w}×${dxf.envelopeMm.d}×${dxf.envelopeMm.h})</button>` : ''}
+          </div>
+          ${dxf ? `
+            <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(56,189,248,0.3);font-size:10.5px;display:flex;flex-direction:column;gap:5px;">
+              <div style="color:#7DD3FC;font-weight:600;">${dxf.fileName} · ${dxf.entityCount} 个 DXF 实体 (${dxf.engine})</div>
+              <div>包围尺寸：<strong>${dxf.envelopeMm.w} × ${dxf.envelopeMm.d} × ${dxf.envelopeMm.h} mm</strong></div>
+              <div>图层 (${dxf.layers.length})：<span style="color:#CBD5E1;">${dxf.layers.join(', ') || '0'}</span></div>
+              <div>提取公差：<span style="color:#FDE68A;">${dxf.tolerances.join(' · ')}</span></div>
+              <div>识别材料：<span style="color:#6EE7B7;">${dxf.materials.join(' · ')}</span></div>
+              ${dxf.notes.length ? `<div style="color:#94A3B8;max-height:74px;overflow-y:auto;">标注摘要：${dxf.notes.join('；')}</div>` : ''}
+            </div>
+          ` : `<div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:11px;color:#94A3B8;">acadrust 免费开源解析器就绪：可上传本地 .dxf 机械/定制图纸自动提取尺寸、公差(±/H7/Ø/M螺丝)、材料与图层，免 Werk24 付费 API。</div>`}
+        `;
       } else {
         const bom = rep.bimHardwareBom;
         bodyHtml = `
@@ -4218,6 +4241,7 @@
             ${tabBtn('stress', '压力分析')}
             ${tabBtn('gaps', '性能缝隙')}
             ${tabBtn('bim', 'BIM 五金螺丝')}
+            ${tabBtn('dxf', 'DXF 解析')}
           </div>
           <div>${bodyHtml}</div>
         </div>
@@ -4238,7 +4262,36 @@
         document.getElementById('btn-precision-bim')?.setAttribute('aria-expanded', 'false');
         document.getElementById('btn-teardown-toggle')?.click();
       });
+      drawer.querySelector('#pbim-dxf-sample')?.addEventListener('click', () => {
+        _lastExtractedDxf = extractDxfEngineeringSpec(buildSampleEngineeringDxf(), '示例_定制柜体工艺.dxf');
+        refreshPrecisionBimDrawer();
+        showToast('acadrust 已解析示例 DXF：提取 2400×600×2400mm 与公差/螺丝规格');
+      });
+      drawer.querySelector('#pbim-dxf-upload')?.addEventListener('change', async (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const txt = await f.text();
+        _lastExtractedDxf = extractDxfEngineeringSpec(txt, f.name);
+        refreshPrecisionBimDrawer();
+        showToast(`acadrust 已解析 ${f.name}（${_lastExtractedDxf.entityCount} 实体）`);
+      });
+      drawer.querySelector('#pbim-dxf-apply')?.addEventListener('click', () => {
+        if (!_lastExtractedDxf?.envelopeMm) return;
+        state.dims = { ..._lastExtractedDxf.envelopeMm };
+        syncDimInputs();
+        applyDimsToTarget();
+        showToast(`已将 DXF 尺寸 ${_lastExtractedDxf.envelopeMm.w}×${_lastExtractedDxf.envelopeMm.d}×${_lastExtractedDxf.envelopeMm.h}mm 应用并重算 FEM/BIM`);
+      });
     }
+
+    document.getElementById('imp-dxf-extract')?.addEventListener('change', async (ev) => {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      _lastExtractedDxf = extractDxfEngineeringSpec(txt, f.name);
+      openPrecisionDrawerFn('dxf');
+      showToast(`acadrust 已解析 ${f.name}（${_lastExtractedDxf.entityCount} 实体）`);
+    });
 
     const openPrecisionDrawerFn = (tab = '') => {
       const drawer = document.getElementById('precision-bim-drawer');

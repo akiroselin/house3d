@@ -1,3 +1,5 @@
+import { solveBeamFrameDSM } from './stabileo_fem_solver.mjs?v=20261206_opt168';
+
 /**
  * Studio Precision Engineering & Fine BIM Hardware Analyzer
  * Provides deep component-level engineering data strictly inside `studio.html`:
@@ -90,17 +92,22 @@ export function analyzePrecisionEngineering({
         { order: 4, name: isMirror ? '防潮背板 + 5mm 环保无铜银镜粘接胶' : '背板：9mm 双面三胺防潮插槽背板', thickMm: 9.0, spec: '背面留 3mm 透气槽防结露', role: '背框拉结' },
       ];
 
-  // 2. Structural Stress & Deflection Analysis
+  // 2. Structural Stress & Deflection Analysis (powered by Stabileo-pattern DSM FEM Solver)
   const spanMm = isDoor ? w : Math.max(320, Math.round(w / bays));
   const depthLoadMm = Math.max(220, d);
   const boardThickMm = isDoor ? 45 : 18;
-  // Rectangular second moment of area I = b * t^3 / 12 (mm^4)
-  const inertiaMm4 = (depthLoadMm * Math.pow(boardThickMm, 3)) / 12;
-  // Uniform load wLine ~ 0.35 N/mm (~35 kg/m shelf load)
   const uniformLoadNPerMm = isFurniture ? 0.65 : 0.35;
-  const rawDefl = (5 * uniformLoadNPerMm * Math.pow(spanMm, 4)) / (384 * prof.coreModulusMpa * Math.max(1, inertiaMm4));
-  const deltaMm = Number(Math.max(0.04, rawDefl).toFixed(2));
-  const allowMm = Number((spanMm / 300).toFixed(2));
+  const fem = solveBeamFrameDSM({
+    spanMm,
+    depthMm: depthLoadMm,
+    thickMm: boardThickMm,
+    modulusMpa: prof.coreModulusMpa,
+    loadNPerMm: uniformLoadNPerMm,
+    supports: 'pinned-pinned',
+    numElements: 8,
+  });
+  const deltaMm = fem.maxDeflectionMm;
+  const allowMm = fem.allowDeflectionMm;
   const deflectionRatio = allowMm / Math.max(0.01, deltaMm);
 
   const areaM2 = ((w * h + w * d * Math.max(2, shelvesPerBay) + h * d * (bays + 1)) / 1_000_000);
@@ -114,9 +121,13 @@ export function analyzePrecisionEngineering({
   const stressPassed = safetyFactor >= 2.0 && deltaMm <= allowMm;
 
   const stressAnalysis = {
+    femEngine: fem.engine,
     spanMm,
     deltaMm,
     allowMm,
+    maxMomentNm: fem.maxMomentNm,
+    maxShearN: fem.maxShearN,
+    femSvg: fem.svgDiagram,
     totalWeightKg,
     singleDoorKg,
     hingeLoadKg,
@@ -126,8 +137,8 @@ export function analyzePrecisionEngineering({
     safetyFactor,
     status: stressPassed ? 'PASS' : 'WARN',
     recommendation: stressPassed
-      ? `最大层板挠度 ${deltaMm}mm <= 许用 ${allowMm}mm，结构余量 ${safetyFactor}× 充足。`
-      : `当前单跨 ${spanMm}mm 挠度偏大（${deltaMm}mm > ${allowMm}mm），建议增设竖向中立板或改用 25mm 加厚层板。`,
+      ? `Stabileo DSM 求解最大层板挠度 ${deltaMm}mm <= 许用 ${allowMm}mm（弯矩 ${fem.maxMomentNm} N·m），结构余量 ${safetyFactor}× 充足。`
+      : `当前单跨 ${spanMm}mm DSM 挠度偏大（${deltaMm}mm > ${allowMm}mm，弯矩 ${fem.maxMomentNm} N·m），建议增设竖向中立板或改用 25mm 加厚层板。`,
   };
 
   // 3. Precision Performance Gaps & Clearances

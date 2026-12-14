@@ -890,6 +890,15 @@
     .sh-row.active {
       border-color: rgba(200, 169, 110, 0.55); background: rgba(200, 169, 110, 0.14);
     }
+    #site-analysis-panel {
+      position: fixed; top: 64px; left: 16px; width: min(358px, calc(100vw - 32px));
+      max-height: calc(100vh - 150px); overflow-y: auto; z-index: 44;
+      display: none; flex-direction: column; gap: 8px; padding: 12px 13px;
+      background: rgba(15, 23, 42, 0.93); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 13px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); color: #E2E8F0; font-size: 11px;
+    }
+    #site-analysis-panel.open { display: flex; }
     .ctx-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -1648,10 +1657,12 @@
         </button>
         <a class="hud-seg-btn" href="materials.html" role="menuitem">材料温度板</a>
         <a class="hud-seg-btn" id="btn-open-graphify" href="graphify.html" role="menuitem">知识图谱</a>
+        <button type="button" class="hud-seg-btn" id="btn-site-analysis" aria-pressed="false" role="menuitem">☀ 日照 · 碳排评估</button>
         <button type="button" class="hud-seg-btn" id="btn-toggle-delivery" aria-pressed="false" role="menuitem">落地 · 造价</button>
         <a class="hud-seg-btn" id="zj-guide-link" href="guide.html" role="menuitem">使用指南</a>
       </div>
     </div>
+    <div id="site-analysis-panel" role="dialog" aria-label="场地日照采光与碳排评估 (Forma 开源平替)"></div>
     <button type="button" class="hud-pill-btn cta-gold-btn" id="btn-enter-collab" aria-pressed="false">
       <span id="btn-enter-collab-txt">协作</span>
     </button>
@@ -2595,14 +2606,15 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt167';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt167';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt167';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt167';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt167';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt167';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt167';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt167';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt168';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt168';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt168';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt168';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt168';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt168';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt168';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt168';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt168';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2698,7 +2710,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt167';
+    const VIEWER_BUILD = '20261206_opt168';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3411,6 +3423,143 @@
     document.getElementById('btn-focus-left-dlv-bom')?.addEventListener('click', () => setDeliveryPanelOpen(true));
     document.getElementById('btn-focus-left-dlv-lc')?.addEventListener('click', () => setDeliveryPanelOpen(true));
 
+    // Free Open-Source Autodesk Forma Alternative: Solar Position, 3D Daylight Heatmap & Embodied Carbon Panel
+    let _siteSeason = 'equinox';
+    let _siteHour = 10.5;
+    let _siteHeatmapOn = false;
+    let _siteHeatmapMesh = null;
+
+    function syncDaylightHeatmap3D() {
+      if (_siteHeatmapMesh && _siteHeatmapMesh.parent) {
+        _siteHeatmapMesh.parent.remove(_siteHeatmapMesh);
+        _siteHeatmapMesh.geometry?.dispose?.();
+        _siteHeatmapMesh.material?.map?.dispose?.();
+        _siteHeatmapMesh.material?.dispose?.();
+        _siteHeatmapMesh = null;
+      }
+      if (!_siteHeatmapOn) {
+        if (typeof markDirty === 'function') markDirty(4);
+        return;
+      }
+      const floorYMap = { '2F': 3.25, '1F': 0.08, 'B1': -2.85, 'B2': -5.65 };
+      const activeFk = (typeof currentFloorFilter !== 'undefined' && floorYMap[currentFloorFilter] !== undefined)
+        ? currentFloorFilter
+        : '1F';
+      const fg = floorGroups?.[activeFk];
+      let bounds = { minX: -7, maxX: 7, minZ: -6, maxZ: 6 };
+      if (fg) {
+        const b = new THREE.Box3().setFromObject(fg);
+        if (!b.isEmpty()) bounds = { minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z };
+      }
+      _siteHeatmapMesh = buildDaylightHeatmapMesh(THREE, {
+        bounds,
+        season: _siteSeason,
+        hour: _siteHour,
+        latDeg: 30.5,
+        floorY: floorYMap[activeFk] ?? 0.08,
+      });
+      scene.add(_siteHeatmapMesh);
+      if (typeof markDirty === 'function') markDirty(8);
+    }
+
+    function applySiteSolarToScene() {
+      const solar = computeSolarPosition({ latDeg: 30.5, season: _siteSeason, hour: _siteHour });
+      if (typeof sunLight !== 'undefined' && sunLight) {
+        sunLight.position.set(solar.sunVec[0] * 28, Math.max(3.5, solar.sunVec[1] * 28), solar.sunVec[2] * 28);
+        sunLight.intensity = Math.max(0.45, 2.0 * solar.daylightIntensity);
+        if (typeof refreshShadows === 'function') refreshShadows();
+      }
+      syncDaylightHeatmap3D();
+    }
+
+    function renderSiteAnalysisPanel() {
+      const panel = document.getElementById('site-analysis-panel');
+      if (!panel) return;
+      const rep = analyzeSiteEnvironment({
+        floor: typeof currentFloorFilter !== 'undefined' ? currentFloorFilter : '1F',
+        latDeg: 30.5,
+        season: _siteSeason,
+        hour: _siteHour,
+      });
+      const hh = Math.floor(_siteHour);
+      const mm = _siteHour % 1 >= 0.5 ? '30' : '00';
+      const seasonBtn = (id, lbl) => `<button type="button" class="ctx-pop-btn${_siteSeason === id ? ' active' : ''}" data-site-season="${id}" style="${_siteSeason === id ? 'border-color:#C8A96E;color:#FDE68A;background:rgba(200,169,110,0.22);' : ''}">${lbl}</button>`;
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:13px;color:#F8FAFC;">☀ 日照采光 · 碳排评估 (Forma 免费平替)</strong>
+            <div style="font-size:10px;color:#94A3B8;">太阳高度角 ${rep.solar.altitudeDeg}° · 方位角 ${rep.solar.azimuthDeg}° · 穿堂风 ${rep.ventilationScore}%</div>
+          </div>
+          <button type="button" class="ctx-pop-btn" id="btn-site-close">关闭</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;">
+          <div style="display:flex;gap:4px;">
+            ${seasonBtn('summer', '夏至')}
+            ${seasonBtn('equinox', '春分/秋分')}
+            ${seasonBtn('winter', '冬至')}
+          </div>
+          <button type="button" class="ctx-pop-btn" id="btn-site-heatmap" style="${_siteHeatmapOn ? 'border-color:#38BDF8;color:#7DD3FC;background:rgba(56,189,248,0.18);' : ''}">${_siteHeatmapOn ? '✓ 3D 采光热力图开启' : '开启 3D 采光热力图'}</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="white-space:nowrap;color:#CBD5E1;">时刻 ${String(hh).padStart(2, '0')}:${mm}</span>
+          <input type="range" id="site-hour-range" min="6" max="20" step="0.5" value="${_siteHour}" style="flex:1;accent-color:#C8A96E;" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${rep.zones.map((z) => `
+            <div style="display:flex;justify-content:space-between;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,0.04);">
+              <span>${z.room}</span>
+              <span style="color:#FDE68A;font-family:var(--font-mono);">${z.sunHours}h · DF ${z.daylightFactorPct}% · ${z.noiseDb}dB</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="padding:7px 9px;border-radius:8px;background:rgba(16,185,129,0.09);border:1px solid rgba(52,211,153,0.34);">
+          <div style="display:flex;justify-content:space-between;color:#6EE7B7;font-weight:600;">
+            <span>全屋隐含碳估算：${rep.carbon.co2PerM2} kgCO₂e/m²</span>
+            <span>总计 ${(rep.carbon.totalCo2Kg / 1000).toFixed(1)} t</span>
+          </div>
+          <div style="font-size:10px;color:#CBD5E1;margin-top:2px;">${rep.carbon.grade}</div>
+          <div style="font-size:10px;color:#94A3B8;margin-top:3px;">${rep.tip}</div>
+        </div>
+      `;
+
+      panel.querySelector('#btn-site-close')?.addEventListener('click', () => {
+        panel.classList.remove('open');
+        document.getElementById('btn-site-analysis')?.setAttribute('aria-pressed', 'false');
+      });
+      panel.querySelectorAll('[data-site-season]').forEach((b) => {
+        b.addEventListener('click', () => {
+          _siteSeason = b.dataset.siteSeason;
+          applySiteSolarToScene();
+          renderSiteAnalysisPanel();
+        });
+      });
+      panel.querySelector('#site-hour-range')?.addEventListener('input', (ev) => {
+        _siteHour = Number(ev.target.value);
+        applySiteSolarToScene();
+        renderSiteAnalysisPanel();
+      });
+      panel.querySelector('#btn-site-heatmap')?.addEventListener('click', () => {
+        _siteHeatmapOn = !_siteHeatmapOn;
+        syncDaylightHeatmap3D();
+        renderSiteAnalysisPanel();
+        if (typeof showToast === 'function') showToast(_siteHeatmapOn ? '已叠加 3D 场地日照采光热力图' : '已关闭 3D 采光热力图');
+      });
+    }
+
+    document.getElementById('btn-site-analysis')?.addEventListener('click', () => {
+      const panel = document.getElementById('site-analysis-panel');
+      if (!panel) return;
+      if (typeof closeViewPopover === 'function') closeViewPopover();
+      const next = panel.classList.toggle('open');
+      document.getElementById('btn-site-analysis')?.setAttribute('aria-pressed', String(next));
+      document.getElementById('hud-more-menu')?.classList.remove('open');
+      if (next) {
+        applySiteSolarToScene();
+        renderSiteAnalysisPanel();
+      }
+    });
+
     document.addEventListener('pointerdown', (e) => {
       if (viewPopEl.classList.contains('open') && !viewPopEl.contains(e.target) && !viewBtnEl.contains(e.target)) {
         closeViewPopover();
@@ -3428,7 +3577,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt167';
+    const ASSET_VERSION = '20261206_opt168';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
