@@ -1534,7 +1534,11 @@
       <button type="button" class="hud-seg-btn" id="btn-neon-plan-edit" aria-pressed="false" title="全屋水电/暖通/电器/智能/网络透视">
         <span id="btn-neon-plan-txt">透视</span>
       </button>
+      <button type="button" class="hud-seg-btn" id="btn-box-select-main" aria-pressed="false" title="在 3D 场景中拖拽框选一片区域，进行一句话批量改造 (或按住 Shift+左键拖拽)">
+        <span>框选</span>
+      </button>
     </div>
+    <div id="main-marquee-box" style="position:fixed;display:none;z-index:999;pointer-events:none;border:1.5px dashed #C8A96E;background:rgba(200,169,110,0.16);border-radius:4px;"></div>
     <a class="hud-pill-btn studio-entry-pill" id="btn-open-studio-page" href="studio.html" title="单品造物与结构平面">
       <span>造物 ↗</span>
     </a>
@@ -2488,12 +2492,12 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt164';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt164';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt164';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt164';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt164';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt164';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt165';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt165';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt165';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt165';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt165';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt165';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2589,7 +2593,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt164';
+    const VIEWER_BUILD = '20261206_opt165';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3313,7 +3317,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt164';
+    const ASSET_VERSION = '20261206_opt165';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -8935,6 +8939,152 @@
     window.addEventListener('pointercancel', () => { finishRightOrbitDrag(); finishPeekDrag(); });
     window.addEventListener('blur', () => { finishRightOrbitDrag(); finishPeekDrag(); });
 
+    // Capture-phase 3D Marquee Box-Select (top HUD 框选 button or Shift+Drag)
+    let mainBoxSelectMode = false;
+    let mainMarqueeStart = null;
+    let mainMarqueeDragging = false;
+    const mainMarqueeEl = document.getElementById('main-marquee-box');
+    const mainBoxSelBtn = document.getElementById('btn-box-select-main');
+    function setMainBoxSelectMode(on) {
+      mainBoxSelectMode = !!on;
+      if (mainBoxSelBtn) {
+        mainBoxSelBtn.classList.toggle('active', mainBoxSelectMode);
+        mainBoxSelBtn.setAttribute('aria-pressed', String(mainBoxSelectMode));
+      }
+      controls.enabled = !mainBoxSelectMode;
+      renderer.domElement.style.cursor = mainBoxSelectMode ? 'crosshair' : '';
+    }
+    mainBoxSelBtn?.addEventListener('click', () => {
+      setMainBoxSelectMode(!mainBoxSelectMode);
+      if (mainBoxSelectMode && typeof showToast === 'function') {
+        showToast('请在 3D 场景拖拽框选区域（松手后可在底部一句话改造）');
+      }
+    });
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      if (ev.button === 0 && (mainBoxSelectMode || ev.shiftKey) && toolMode === 'orbit') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        mainMarqueeDragging = true;
+        mainMarqueeStart = { x: ev.clientX, y: ev.clientY };
+        controls.enabled = false;
+        if (mainMarqueeEl) {
+          mainMarqueeEl.style.left = `${ev.clientX}px`;
+          mainMarqueeEl.style.top = `${ev.clientY}px`;
+          mainMarqueeEl.style.width = '0px';
+          mainMarqueeEl.style.height = '0px';
+          mainMarqueeEl.style.display = 'block';
+        }
+      }
+    }, { capture: true });
+    window.addEventListener('pointermove', (ev) => {
+      if (!mainMarqueeDragging || !mainMarqueeStart || !mainMarqueeEl) return;
+      mainMarqueeEl.style.left = `${Math.min(mainMarqueeStart.x, ev.clientX)}px`;
+      mainMarqueeEl.style.top = `${Math.min(mainMarqueeStart.y, ev.clientY)}px`;
+      mainMarqueeEl.style.width = `${Math.abs(ev.clientX - mainMarqueeStart.x)}px`;
+      mainMarqueeEl.style.height = `${Math.abs(ev.clientY - mainMarqueeStart.y)}px`;
+    });
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && (mainBoxSelectMode || mainMarqueeDragging)) {
+        mainMarqueeDragging = false;
+        mainMarqueeStart = null;
+        if (mainMarqueeEl) mainMarqueeEl.style.display = 'none';
+        setMainBoxSelectMode(false);
+      }
+    });
+    window.addEventListener('pointerup', (ev) => {
+      if (!mainMarqueeDragging || !mainMarqueeStart) return;
+      mainMarqueeDragging = false;
+      const sx0 = Math.min(mainMarqueeStart.x, ev.clientX);
+      const sy0 = Math.min(mainMarqueeStart.y, ev.clientY);
+      const sx1 = Math.max(mainMarqueeStart.x, ev.clientX);
+      const sy1 = Math.max(mainMarqueeStart.y, ev.clientY);
+      mainMarqueeStart = null;
+      if (mainMarqueeEl) mainMarqueeEl.style.display = 'none';
+      const wasActiveMode = mainBoxSelectMode;
+      setMainBoxSelectMode(false);
+      if ((sx1 - sx0) < 12 && (sy1 - sy0) < 12) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      const v = new THREE.Vector3();
+      const candidates = [];
+      const fallbackStruct = [];
+      const scanRoot = (root) => {
+        if (!root || !root.visible) return;
+        root.traverse((ch) => {
+          if (!ch.isMesh || !ch.visible || !ch.geometry) return;
+          if (typeof isStructuralMesh === 'function' && isStructuralMesh(ch)) fallbackStruct.push(ch);
+          else candidates.push(ch);
+        });
+      };
+      Object.values(floorGroups || {}).forEach(scanRoot);
+      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) scanRoot(customAssetsGroup);
+
+      const pickFrom = (list) => {
+        const out = [];
+        for (const m of list) {
+          m.updateMatrixWorld(true);
+          const mb = new THREE.Box3().setFromObject(m);
+          if (mb.isEmpty()) continue;
+          const ctr = mb.getCenter(new THREE.Vector3());
+          v.copy(ctr).project(camera);
+          const cx = rect.left + (v.x * 0.5 + 0.5) * rect.width;
+          const cy = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
+          const cIn = v.z <= 1 && cx >= sx0 && cx <= sx1 && cy >= sy0 && cy <= sy1;
+          const corners = [
+            new THREE.Vector3(mb.min.x, mb.min.y, mb.min.z),
+            new THREE.Vector3(mb.max.x, mb.min.y, mb.min.z),
+            new THREE.Vector3(mb.min.x, mb.max.y, mb.min.z),
+            new THREE.Vector3(mb.max.x, mb.max.y, mb.min.z),
+            new THREE.Vector3(mb.min.x, mb.min.y, mb.max.z),
+            new THREE.Vector3(mb.max.x, mb.min.y, mb.max.z),
+            new THREE.Vector3(mb.min.x, mb.max.y, mb.max.z),
+            new THREE.Vector3(mb.max.x, mb.max.y, mb.max.z),
+          ];
+          let cornerHits = 0;
+          let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+          for (const p of corners) {
+            v.copy(p).project(camera);
+            if (v.z > 1) continue;
+            const px = rect.left + (v.x * 0.5 + 0.5) * rect.width;
+            const py = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
+            pMinX = Math.min(pMinX, px); pMaxX = Math.max(pMaxX, px);
+            pMinY = Math.min(pMinY, py); pMaxY = Math.max(pMaxY, py);
+            if (px >= sx0 && px <= sx1 && py >= sy0 && py <= sy1) cornerHits += 1;
+          }
+          const fullyEnclosed = pMinX >= sx0 && pMaxX <= sx1 && pMinY >= sy0 && pMaxY <= sy1;
+          const interW = Math.max(0, Math.min(pMaxX, sx1) - Math.max(pMinX, sx0));
+          const interH = Math.max(0, Math.min(pMaxY, sy1) - Math.max(pMinY, sy0));
+          const projArea = Math.max(1, (pMaxX - pMinX) * (pMaxY - pMinY));
+          const overlapRatio = Number.isFinite(pMinX) ? ((interW * interH) / projArea) : 0;
+          if (cIn || cornerHits >= 2 || fullyEnclosed || overlapRatio >= 0.22) {
+            out.push({ m, dist: ctr.distanceTo(camera.position) });
+          }
+        }
+        out.sort((a, b) => a.dist - b.dist);
+        return out.slice(0, 60).map((x) => x.m);
+      };
+
+      let picked = pickFrom(candidates);
+      if (!picked.length && wasActiveMode) picked = pickFrom(fallbackStruct);
+      if (picked.length) {
+        selectedMeshes.clear();
+        picked.forEach((m) => selectedMeshes.add(m));
+        selectedMesh = picked[0];
+        lastClickedHit = null;
+        updateObjectContextBarUI();
+        markDirty(6);
+        const qaDock = document.getElementById('bottom-dock');
+        if (qaDock) qaDock.classList.add('qa-open');
+        setTimeout(() => document.getElementById('house-qa-input')?.focus(), 40);
+        if (typeof showToast === 'function') {
+          showToast(`已框选 ${picked.length} 件构件，可在底部输入一句话改造（如「改成新中式博古架」「改成胡桃木」「去掉」）`);
+        }
+      } else if (typeof showToast === 'function') {
+        showToast('框选区域内未命中可见构件');
+      }
+    });
+
     // Contextual Object Action Bar Event Wiring
     document.getElementById('ctx-btn-close').addEventListener('click', () => {
       selectedMesh = null;
@@ -13418,6 +13568,23 @@
 
       // 1. Restore original appearance
       if (/(还原|恢复|变回|换回|取消改造)/.test(cmd)) {
+        if (mesh.userData?._hiddenByRegionRebuild || mesh.userData?._replacedRegionMeshes) {
+          const fkR = detectFloor(mesh) || '2F';
+          const grpKey = resolveGraphifyGroup(mesh.name || '').groupId || mesh.name;
+          const oldGrp = customAssetsGroup?.getObjectByName?.(`GroupRebuild_${grpKey}`);
+          if (oldGrp) customAssetsGroup.remove(oldGrp);
+          const listR = Array.isArray(mesh.userData?._replacedRegionMeshes) ? mesh.userData._replacedRegionMeshes : [mesh];
+          listR.forEach((rm) => {
+            rm.visible = rm.userData?._origVisBeforeRebuild !== undefined ? rm.userData._origVisBeforeRebuild : true;
+            if (rm.userData) { delete rm.userData._hiddenByRegionRebuild; delete rm.userData._replacedRegionMeshes; }
+          });
+          clearGroupEdit(mesh.name, grpKey);
+        }
+        if (mesh.userData._origVisUserHide !== undefined) {
+          mesh.visible = mesh.userData._origVisUserHide;
+          userHiddenMeshes?.delete?.(mesh);
+          recordLiveEdit('hide', mesh.name, false);
+        }
         if (mesh.userData._mirrorState === 'rebuilt' || mesh.userData._mirrorSourceMesh) {
           rebuildMirrorPanelsLive(mesh, 4, { ...opts, restore: true });
         }
@@ -13669,6 +13836,90 @@
       const mirrorSpec = parseMirrorExpansionSpec(cmd);
       const isHiddenDoorCmd = /(隐形门|平墙门|无框门|暗门)/.test(targetCmdPart);
       const isRestoreCmd = /(还原|恢复|变回|换回)/.test(cmd);
+      const isPureHideCmd = !isRestoreCmd && !/(换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成)/.test(cmd) && /(去掉|删除|删掉|隐藏|移除|拆掉)/.test(cmd);
+
+      if (isPureHideCmd) {
+        let hideCnt = 0;
+        for (const m of list) {
+          if (!m.userData) m.userData = {};
+          if (m.userData._origVisUserHide === undefined) m.userData._origVisUserHide = m.visible;
+          m.visible = false;
+          userHiddenMeshes?.add?.(m);
+          if (m.name) recordLiveEdit('hide', m.name, true);
+          hideCnt++;
+        }
+        if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
+        if (typeof markDirty === 'function') markDirty(10);
+        lastBatchTransformMeshes = list.slice();
+        return { changed: hideCnt > 0, count: hideCnt, label: '已隐藏区域', summary: `已隐藏框选的 ${hideCnt} 件构件` };
+      }
+
+      if (!isRestoreCmd && !mirrorSpec && !isHiddenDoorCmd && list.length >= 1) {
+        const regBox = new THREE.Box3();
+        list.forEach((m) => { m.updateMatrixWorld(true); regBox.expandByObject(m); });
+        if (!regBox.isEmpty()) {
+          const rSz = new THREE.Vector3(); const rCtr = new THREE.Vector3();
+          regBox.getSize(rSz); regBox.getCenter(rCtr);
+          const boxDims = {
+            w: Math.max(200, Math.round(rSz.x * 1000)),
+            d: Math.max(120, Math.round(rSz.z * 1000)),
+            h: Math.max(200, Math.round(rSz.y * 1000)),
+          };
+          const parsedReg = parseNaturalDesignCommand(cmd, boxDims, { currentArchetype: /mirror|镜/i.test(list[0]?.name || '') ? 'mirror_cabinet' : 'cabinet' });
+          const hasArchRebuild = parsedReg.intent === 'rebuild_region'
+            && parsedReg.archetype !== 'mirror_cabinet'
+            && parsedReg.archetype !== 'hidden_door'
+            && (/(博古|多宝格|茶室|榻榻米|拱形|壁龛|格栅|护墙|玻璃柜|展示柜|开放柜|书架|书柜|沙发|卡座|餐桌|书桌|茶几)/.test(cmd) || parsedReg.expandWidth || parsedReg.doorCount);
+          if (hasArchRebuild) {
+            const anchorM = list[0];
+            const fkR = detectFloor(anchorM) || '2F';
+            const gidR = resolveGraphifyGroup(anchorM.name || '').groupId || anchorM.name;
+            const rebuiltName = `GroupRebuild_${gidR}`;
+            if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+              const oldG = customAssetsGroup.getObjectByName(rebuiltName);
+              if (oldG) customAssetsGroup.remove(oldG);
+            }
+            list.forEach((m) => {
+              if (!m.userData) m.userData = {};
+              if (m.userData._origVisBeforeRebuild === undefined) m.userData._origVisBeforeRebuild = m.visible;
+              m.visible = false;
+              m.userData._hiddenByRegionRebuild = true;
+              m.userData._replacedRegionMeshes = list;
+            });
+            const rebuiltGrp = buildRedesignedRegionGroup(THREE, parsedReg, { center: rCtr, minY: regBox.min.y, origWM: rSz.x });
+            if (rebuiltGrp) {
+              rebuiltGrp.name = rebuiltName;
+              rebuiltGrp.userData = {
+                _sourceMesh: anchorM,
+                _groupId: gidR,
+                _replacedRegionMeshes: list,
+                floor: fkR,
+                buildStageIdx: anchorM.userData?.buildStageIdx ?? 5,
+              };
+              rebuiltGrp.traverse((ch) => {
+                if (!ch.isMesh) return;
+                ch.userData = { ...(ch.userData || {}), _sourceMesh: anchorM, _groupId: gidR, _replacedRegionMeshes: list, floor: fkR };
+              });
+              if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) customAssetsGroup.add(rebuiltGrp);
+              else if (anchorM.parent) anchorM.parent.add(rebuiltGrp);
+              if (anchorM.name) {
+                upsertGroupEdit(anchorM.name, fkR, {
+                  groupId: gidR,
+                  parametricRebuild: { archetype: parsedReg.archetype, mirrorPanels: parsedReg.mirrorPanels, nlCmd: cmd, dims: parsedReg.dimsMm },
+                  dims: parsedReg.dimsMm,
+                });
+              }
+              selectedMeshes.clear();
+              if (rebuiltGrp.children[0]) { selectedMeshes.add(rebuiltGrp.children[0]); selectedMesh = rebuiltGrp.children[0]; }
+              updateObjectContextBarUI();
+              if (typeof markDirty === 'function') markDirty(10);
+              lastBatchTransformMeshes = list.slice();
+              return { changed: true, count: list.length, label: `${parsedReg.style.name}·${parsedReg.archetype}`, summary: `已将框选区域（${list.length}件）重做为：${parsedReg.summary}` };
+            }
+          }
+        }
+      }
+
       let changedCount = 0;
       let lastLabel = targetCmdPart.slice(0, 16);
       const seenDoorPrefixes = new Set();
@@ -14001,7 +14252,7 @@
       const fk = floorOverride || (selectedMesh ? detectFloor(selectedMesh) : '');
       const explicitFloor = extractExplicitFloorFromQuestion(q);
 
-      if (/(换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换|还原|恢复|变回)/.test(q)) {
+      if (/(换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换|还原|恢复|变回|去掉|删除|删掉|隐藏|移除|拆掉|扩展|加宽|拓宽|加高|加深)/.test(q)) {
         const batchTargets = resolveTargetsFromCommand(q, selectedMesh);
         if (batchTargets.length > 0) {
           await initGraphifyKB();

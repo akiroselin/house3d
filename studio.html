@@ -1049,26 +1049,26 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt164';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt164';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt164';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt164';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt164';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt164';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt164';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt164';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt164';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt164';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt164';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt164';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt164';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt164';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt164';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt164';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt164';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt164';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt165';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt165';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt165';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt165';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt165';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt165';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt165';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt165';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt165';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt165';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt165';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt165';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt165';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt165';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt165';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt165';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt165';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt165';
 
-    const BUILD_TAG = '20261206_opt164';
+    const BUILD_TAG = '20261206_opt165';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -3488,11 +3488,16 @@
     btnBoxSel?.addEventListener('click', () => {
       state.boxSelectMode = !state.boxSelectMode;
       btnBoxSel.classList.toggle('active', state.boxSelectMode);
+      controls.enabled = !state.boxSelectMode;
       renderer.domElement.style.cursor = state.boxSelectMode ? 'crosshair' : '';
-      if (state.boxSelectMode) showToast('拖拽框选当前单品局部构件，或在底部一句话改造');
+      if (state.boxSelectMode) showToast('直接在画布拖拽框选局部构件（或 Shift+拖拽），松手后底部一句话改造');
     });
     document.getElementById('btn-clear-region')?.addEventListener('click', () => {
       state.regionMeshes = [];
+      state.boxSelectMode = false;
+      btnBoxSel?.classList.remove('active');
+      controls.enabled = true;
+      renderer.domElement.style.cursor = '';
       document.getElementById('region-sel-pill').style.display = 'none';
       const baseTgt = state.lockedTargetMesh || state.targetMesh;
       if (baseTgt) selectTargetMesh(baseTgt);
@@ -3502,7 +3507,10 @@
     let marqueeActive = false;
     renderer.domElement.addEventListener('pointerdown', (ev) => {
       ptrDown = { x: ev.clientX, y: ev.clientY };
-      if (state.mode === 'zaowu' && state.viewMode !== 'cad' && (state.boxSelectMode || ev.shiftKey)) {
+      if (ev.button === 0 && state.mode === 'zaowu' && state.viewMode !== 'cad' && (state.boxSelectMode || ev.shiftKey)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
         marqueeActive = true;
         controls.enabled = false;
         if (marqueeBoxEl) {
@@ -3513,7 +3521,7 @@
           marqueeBoxEl.style.display = 'block';
         }
       }
-    });
+    }, { capture: true });
     window.addEventListener('pointermove', (ev) => {
       if (!marqueeActive || !ptrDown || !marqueeBoxEl) return;
       const x = Math.min(ptrDown.x, ev.clientX);
@@ -3524,6 +3532,16 @@
       marqueeBoxEl.style.top = `${y}px`;
       marqueeBoxEl.style.width = `${w}px`;
       marqueeBoxEl.style.height = `${h}px`;
+    });
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && (state.boxSelectMode || marqueeActive)) {
+        state.boxSelectMode = false;
+        marqueeActive = false;
+        controls.enabled = true;
+        btnBoxSel?.classList.remove('active');
+        renderer.domElement.style.cursor = '';
+        if (marqueeBoxEl) marqueeBoxEl.style.display = 'none';
+      }
     });
     window.addEventListener('pointerup', (ev) => {
       if (marqueeActive) {
@@ -3538,9 +3556,14 @@
           const rect = renderer.domElement.getBoundingClientRect();
           const v = new THREE.Vector3();
           const picked = [];
-          const lockScope = (state.lockedAssemblySet && state.lockedAssemblySet.size)
-            ? Array.from(state.lockedAssemblySet)
-            : state.editableMeshes;
+          const lockScope = [];
+          if (state.replacementMesh) {
+            state.replacementMesh.traverse((ch) => { if (ch.isMesh) lockScope.push(ch); });
+          } else if (state.lockedAssemblySet && state.lockedAssemblySet.size) {
+            lockScope.push(...state.lockedAssemblySet);
+          } else {
+            lockScope.push(...state.editableMeshes);
+          }
           for (const m of lockScope) {
             if (!m.geometry || !m.visible || m.userData?._nlHidden) continue;
             m.updateWorldMatrix(true, true);
@@ -3575,13 +3598,17 @@
               if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1) cornerHits += 1;
             }
             const fullyEnclosed = pMinX >= x0 && pMaxX <= x1 && pMinY >= y0 && pMaxY <= y1;
-            if (cIn || cornerHits >= 4 || fullyEnclosed) picked.push(m);
+            const interW = Math.max(0, Math.min(pMaxX, x1) - Math.max(pMinX, x0));
+            const interH = Math.max(0, Math.min(pMaxY, y1) - Math.max(pMinY, y0));
+            const projArea = Math.max(1, (pMaxX - pMinX) * (pMaxY - pMinY));
+            const overlapRatio = Number.isFinite(pMinX) ? ((interW * interH) / projArea) : 0;
+            if (cIn || cornerHits >= 2 || fullyEnclosed || overlapRatio >= 0.22) picked.push(m);
           }
           state.boxSelectMode = false;
           btnBoxSel?.classList.remove('active');
           renderer.domElement.style.cursor = '';
           if (picked.length) {
-            if (state.replacementMesh && state.replacementMesh.parent) {
+            if (state.replacementMesh && state.replacementMesh.parent && !picked.some((p) => p.parent === state.replacementMesh)) {
               state.replacementMesh.parent.remove(state.replacementMesh);
               state.replacementMesh = null;
             }
@@ -3610,6 +3637,7 @@
             document.getElementById('insp-obj-name').textContent = `框选区域 (${picked.length}件)`;
             document.getElementById('pick-mesh-label').textContent = `框选 ${picked.length} 件`;
             if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+            document.getElementById('nl-cmd-input')?.focus();
             showToast(`已框选 ${picked.length} 个构件 (${rw}×${rd}×${rh} mm)，可在底部一句话改造`);
           } else {
             showToast('框选仅限当前锁定单品子件；切换其他构件请先退出返回主页');
