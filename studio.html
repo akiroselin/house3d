@@ -1049,27 +1049,28 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt162';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt162';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt162';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt162';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt162';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt162';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt162';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt162';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt162';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt162';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt162';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt162';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt162';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt162';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt162';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt162';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt162';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt163';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt163';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt163';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt163';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt163';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt163';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt163';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt163';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt163';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt163';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt163';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt163';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt163';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt163';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt163';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt163';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt163';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt163';
 
-    const BUILD_TAG = '20261206_opt162';
+    const BUILD_TAG = '20261206_opt163';
     const GLB_VERSION = '20261206_opt158';
-    const STORAGE_KEY = 'house4d_live_edits_v1';
+    const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
 
     const SWATCHES = HOUSE_MATERIALS;
@@ -1081,13 +1082,8 @@
       quiet:      { hex: '#8F887D', rough: 0.60, metal: 0.14, warm: 3500, voidPct: 45 },
     };
 
-    const LAST_SEL_KEY = 'house4d_studio_last_v1';
-    function readLastSel() {
-      try { return JSON.parse(localStorage.getItem(LAST_SEL_KEY) || '{}') || {}; } catch { return {}; }
-    }
-    function writeLastSel(floor, meshName) {
-      try { localStorage.setItem(LAST_SEL_KEY, JSON.stringify({ floor, mesh: meshName })); } catch {}
-    }
+    function readLastSel() { return readStudioCursor(); }
+    function writeLastSel(floor, meshName) { writeStudioCursor(floor, meshName); }
 
     const params = new URLSearchParams(window.location.search);
     const initModeRaw = params.get('mode');
@@ -1126,6 +1122,8 @@
       boxSelectMode: false,
       matUserEdited: false,
       formArch: 'bogu',
+      mirrorPanels: null,
+      lastNlCmd: '',
       impactTab: 'files',
       impactFlowStep: 0,
       impactFlowTimer: null,
@@ -1327,25 +1325,9 @@
       if (cadBtn) cadBtn.textContent = `导出 DXF (${q.remaining}/${q.limit})`;
     }
 
-    function readStore() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
-          matcaps: parsed.matcaps && typeof parsed.matcaps === 'object' ? parsed.matcaps : {},
-          doors: parsed.doors && typeof parsed.doors === 'object' ? parsed.doors : {},
-          zaowu: parsed.zaowu && typeof parsed.zaowu === 'object' ? parsed.zaowu : {},
-          planEdits: parsed.planEdits && typeof parsed.planEdits === 'object' ? parsed.planEdits : {},
-        };
-      } catch {
-        return { hidden: [], matcaps: {}, doors: {}, zaowu: {}, planEdits: {} };
-      }
-    }
+    function readStore() { return readComponentStore(); }
 
-    function writeStore(store) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
-    }
+    function writeStore(store) { return writeComponentStore(store); }
 
     function isStructuralName(n) {
       return /(wall|floor|slab|ceiling|roof|stair|beam|column|terrain|ground|glass_house|garden|pool|外墙|墙体|楼板|吊顶|楼梯|梁|柱)/i.test(n || '');
@@ -1781,6 +1763,11 @@
       if (nlR) nlR.style.display = 'none';
       state.matUserEdited = false;
       state.clayMode = false;
+      state.mirrorPanels = null;
+      state.lastNlCmd = '';
+      if (state.targetMesh?.name) {
+        state.formArch = /mirror|镜/i.test(state.targetMesh.name) ? 'mirror_cabinet' : (/bogu|博古/i.test(state.targetMesh.name) ? 'bogu' : (/glass|玻|laundryentry/i.test(state.targetMesh.name) ? 'glass_cabinet' : 'cabinet'));
+      }
 
       const origSet = Array.from(getOriginalSelectedSet());
       const box = new THREE.Box3();
@@ -1818,11 +1805,7 @@
         state.dims = { w, d, h };
       }
       if (state.targetMesh?.name) {
-        const store = readStore();
-        if (store.zaowu && store.zaowu[state.targetMesh.name]) {
-          delete store.zaowu[state.targetMesh.name];
-          writeStore(store);
-        }
+        clearGroupEdit(state.targetMesh.name);
       }
       if (state.targetMesh) {
         const origMat = state.origMatMap.get(state.targetMesh);
@@ -2023,7 +2006,9 @@
 
       state.targetOrig = { w, d, h, scale: mesh.scale.clone(), center: center.clone(), minY: box.min.y };
       state.dims = { w, d, h };
-      state.formArch = /bogu|博古/i.test(mesh.name || '') ? 'bogu' : (/glass|玻/i.test(mesh.name || '') ? 'glass_cabinet' : 'cabinet');
+      state.formArch = /mirror|镜/i.test(mesh.name || '') ? 'mirror_cabinet' : (/bogu|博古/i.test(mesh.name || '') ? 'bogu' : (/glass|玻|laundryentry/i.test(mesh.name || '') ? 'glass_cabinet' : 'cabinet'));
+      state.mirrorPanels = null;
+      state.lastNlCmd = '';
 
       const origMat = state.origMatMap.get(mesh);
       const mat = Array.isArray(origMat) ? origMat[0] : origMat;
@@ -2033,11 +2018,16 @@
         state.mat.metal = typeof mat.metalness === 'number' ? +mat.metalness.toFixed(2) : 0.08;
       }
 
-      const store = readStore();
-      const saved = store.zaowu && store.zaowu[mesh.name];
+      const saved = getGroupEdit(mesh.name);
       if (saved) {
+        const recArch = saved.parametricRebuild?.archetype || saved.formArch || (saved.doorRetrofit === 'hidden' ? 'hidden_door' : '');
+        const recPanels = saved.parametricRebuild?.mirrorPanels ?? saved.mirrorPanels ?? null;
+        const recCmd = saved.parametricRebuild?.nlCmd || saved.nlCmd || '';
         if (saved.dims) state.dims = { ...saved.dims };
-        if (saved.mat) {
+        if (recArch) state.formArch = recArch;
+        if (recPanels >= 2) state.mirrorPanels = recPanels;
+        if (recCmd) state.lastNlCmd = recCmd;
+        if (saved.mat && saved.mat.hex) {
           state.mat = { ...state.mat, ...saved.mat };
           state.matUserEdited = true;
         }
@@ -3870,6 +3860,8 @@
       };
       const grp = buildRedesignedRegionGroup(THREE, parsed, anchor);
       state.formArch = parsed.archetype;
+      state.mirrorPanels = parsed.mirrorPanels || parsed.doorCount || null;
+      state.lastNlCmd = cmdText;
       state.matUserEdited = true;
       state.mat.hex = parsed.colorOverride || parsed.style.primaryHex;
       state.mat.rough = parsed.style.rough;
@@ -4246,32 +4238,63 @@
 
     // Apply back to main index.html & Export ReTrace Q3 Patch JSON (Gap B)
     function persistCurrentState() {
-      const store = readStore();
       if (state.targetMesh && state.targetMesh.name && state.targetOrig) {
         const partNames = [];
+        const hiddenSubparts = [];
+        const subpartMats = {};
+        for (const root of getOriginalSelectedSet()) {
+          if (!root?.isMesh || !root.name) continue;
+          if (root.userData?._nlHidden) hiddenSubparts.push(root.name);
+          const ov = root.userData?._nlMatOverride;
+          if (ov && ov.color) {
+            subpartMats[root.name] = {
+              hex: `#${ov.color.getHexString()}`,
+              rough: typeof ov.roughness === 'number' ? ov.roughness : state.mat.rough,
+              metal: typeof ov.metalness === 'number' ? ov.metalness : state.mat.metal,
+            };
+          }
+        }
         getActiveAssemblyMeshes().forEach((root) => {
           root.traverse((n) => { if (n.isMesh && n.name) partNames.push(n.name); });
         });
-        store.zaowu[state.targetMesh.name] = {
-          floor: state.floor, dims: { ...state.dims },
-          engine: state.activeEngine,
-          regionCount: state.regionMeshes.length,
+        const gInfo = resolveGraphifyGroup(state.targetMesh.name);
+        const isHiddenDoor = state.formArch === 'hidden_door' && !!state.replacementMesh;
+        const parametricRebuild = (!isHiddenDoor && state.replacementMesh)
+          ? {
+              archetype: state.formArch || 'cabinet',
+              mirrorPanels: state.mirrorPanels || null,
+              nlCmd: state.lastNlCmd || '',
+              dims: { ...state.dims },
+            }
+          : null;
+        upsertGroupEdit(state.targetMesh.name, state.floor, {
+          groupId: gInfo?.groupId || '',
+          anchorMesh: state.targetMesh.name,
+          doorRetrofit: isHiddenDoor ? 'hidden' : null,
+          parametricRebuild,
+          formArch: state.formArch || 'cabinet',
+          mirrorPanels: state.mirrorPanels || null,
+          nlCmd: state.lastNlCmd || '',
+          dims: { ...state.dims },
           scale: [
             state.dims.w / Math.max(1, state.targetOrig.w),
             state.dims.h / Math.max(1, state.targetOrig.h),
             state.dims.d / Math.max(1, state.targetOrig.d),
           ],
-          mat: { hex: state.mat.hex, rough: state.mat.rough, metal: state.mat.metal },
+          mat: state.matUserEdited ? { hex: state.mat.hex, rough: state.mat.rough, metal: state.mat.metal } : null,
+          hiddenSubparts,
+          subpartMats,
           craft: { ...state.craft },
           price: recalcPricing(),
+          engine: state.activeEngine,
           modularParts: partNames,
+          regionCount: state.regionMeshes.length,
           sopStatus: state.lastAudit?.status || 'pass',
-          updatedAt: Date.now(),
-        };
+        });
       }
+      const store = readStore();
       store.planEdits[state.floor] = planEditor.getPersistableEdits();
-      writeStore(store);
-      return store;
+      return writeStore(store);
     }
 
     document.getElementById('btn-studio-undo')?.addEventListener('click', undoStudioHistory);
@@ -4295,6 +4318,7 @@
         profile: 'current_4floor_house',
         exportedAt: new Date().toISOString(),
         llmCalls: 0,
+        groups: store.groups || {},
         zaowu: store.zaowu || {},
         planEdits: store.planEdits || {},
         keptLedger: loadKeptLedger(),

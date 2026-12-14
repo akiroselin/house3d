@@ -2488,9 +2488,12 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt162';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt162';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt162';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt163';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt163';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt163';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt163';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt163';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt163';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2586,7 +2589,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt162';
+    const VIEWER_BUILD = '20261206_opt163';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -2848,29 +2851,14 @@
     const selectedMeshes = new Set();
     let multiSelectMode = false;
     const userHiddenMeshes = new Set();
-    const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
+    const LIVE_EDITS_STORAGE_KEY = SHARED_EDITS_KEY;
 
     function loadLiveEditsStore() {
-      try {
-        const raw = localStorage.getItem(LIVE_EDITS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            return {
-              hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
-              matcaps: parsed.matcaps && typeof parsed.matcaps === 'object' ? parsed.matcaps : {},
-              doors: parsed.doors && typeof parsed.doors === 'object' ? parsed.doors : {},
-              zaowu: parsed.zaowu && typeof parsed.zaowu === 'object' ? parsed.zaowu : {},
-              planEdits: parsed.planEdits && typeof parsed.planEdits === 'object' ? parsed.planEdits : {},
-            };
-          }
-        }
-      } catch (_) {}
-      return { hidden: [], matcaps: {}, doors: {}, zaowu: {}, planEdits: {} };
+      return readComponentStore();
     }
 
     function saveLiveEditsStore(store) {
-      try { localStorage.setItem(LIVE_EDITS_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+      return writeComponentStore(store);
     }
 
     function recordLiveEdit(kind, name, val) {
@@ -2900,61 +2888,46 @@
     function applySavedLiveEditsToFloor(fg) {
       if (!fg) return;
       const st = loadLiveEditsStore();
-      const hiddenSet = new Set(st.hidden || []);
-      const doorKeys = Object.keys(st.doors || {});
-      const matKeys = Object.keys(st.matcaps || {});
-      if (!hiddenSet.size && !doorKeys.length && !matKeys.length) return;
-
-      const doorMeshes = [];
-      const otherMeshes = [];
-      fg.traverse((ch) => {
-        if (!ch.isMesh || !ch.name) return;
-        if (st.doors[ch.name] === 'hidden') doorMeshes.push(ch);
-        otherMeshes.push(ch);
+      const fk = Object.entries(typeof floorGroups === 'object' && floorGroups ? floorGroups : {}).find(([, g]) => g === fg)?.[0]
+        || fg.name
+        || '';
+      replayGroupEditsOnFloor(THREE, fg, fk, typeof customAssetsGroup !== 'undefined' ? customAssetsGroup : null, {
+        convertDoorMeshLive: typeof convertDoorMeshLive === 'function' ? convertDoorMeshLive : null,
+        rebuildMirrorPanelsLive: typeof rebuildMirrorPanelsLive === 'function' ? rebuildMirrorPanelsLive : null,
+        parseNaturalDesignCommand,
+        buildRedesignedRegionGroup,
       });
-      for (const m of doorMeshes) {
-        if (typeof convertDoorMeshLive === 'function') {
-          convertDoorMeshLive(m, 'hidden', { skipRender: true, silent: true });
+
+      const hiddenSet = new Set(st.hidden || []);
+      const matKeys = Object.keys(st.matcaps || {});
+      if (hiddenSet.size || matKeys.length) {
+        const otherMeshes = [];
+        fg.traverse((ch) => { if (ch.isMesh && ch.name) otherMeshes.push(ch); });
+        if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+          customAssetsGroup.traverse((ch) => { if (ch.isMesh && ch.name) otherMeshes.push(ch); });
         }
-      }
-      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
-        customAssetsGroup.traverse((ch) => {
-          if (ch.isMesh && ch.name) otherMeshes.push(ch);
-        });
-      }
-      for (const ch of otherMeshes) {
-        if (st.zaowu && st.zaowu[ch.name]) {
-          const zv = st.zaowu[ch.name];
-          if (Array.isArray(zv.scale) && zv.scale.length === 3) {
-            if (!ch.userData._origScaleZaowu) ch.userData._origScaleZaowu = [ch.scale.x, ch.scale.y, ch.scale.z];
-            const b0 = ch.userData._origScaleZaowu;
-            ch.scale.set(b0[0] * zv.scale[0], b0[1] * zv.scale[1], b0[2] * zv.scale[2]);
+        for (const ch of otherMeshes) {
+          if (st.matcaps[ch.name] && typeof applyMatcapToMesh === 'function') {
+            applyMatcapToMesh(ch, st.matcaps[ch.name], false, true);
           }
-          if (zv.mat && zv.mat.hex) {
-            const targetMats = Array.isArray(ch.material) ? ch.material : [ch.material];
-            const nextMats = targetMats.map((m) => {
-              const cm = m && typeof m.clone === 'function' ? m.clone() : new THREE.MeshStandardMaterial();
-              if (cm.color) cm.color.set(zv.mat.hex);
-              if (typeof zv.mat.rough === 'number') cm.roughness = zv.mat.rough;
-              if (typeof zv.mat.metal === 'number') cm.metalness = zv.mat.metal;
-              return cm;
-            });
-            ch.material = Array.isArray(ch.material) ? nextMats : nextMats[0];
+          if (hiddenSet.has(ch.name)) {
+            if (!ch.userData) ch.userData = {};
+            if (ch.userData._origVisUserHide === undefined) ch.userData._origVisUserHide = ch.visible;
+            ch.visible = false;
+            userHiddenMeshes.add(ch);
           }
-        }
-        if (st.matcaps[ch.name] && typeof applyMatcapToMesh === 'function') {
-          applyMatcapToMesh(ch, st.matcaps[ch.name], false, true);
-        }
-        if (hiddenSet.has(ch.name)) {
-          if (!ch.userData) ch.userData = {};
-          if (ch.userData._origVisUserHide === undefined) ch.userData._origVisUserHide = ch.visible;
-          ch.visible = false;
-          userHiddenMeshes.add(ch);
         }
       }
       if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
       if (typeof markDirty === 'function') markDirty(6);
     }
+    window.addEventListener('storage', (e) => {
+      if (e.key === LIVE_EDITS_STORAGE_KEY && typeof floorGroups === 'object' && floorGroups) {
+        Object.values(floorGroups).forEach((fg) => {
+          if (fg) applySavedLiveEditsToFloor(fg);
+        });
+      }
+    });
     window.loadLiveEditsStore = loadLiveEditsStore;
     window.applySavedLiveEditsToFloor = applySavedLiveEditsToFloor;
     let lastClickedHit = null;
@@ -3340,7 +3313,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt162';
+    const ASSET_VERSION = '20261206_opt163';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3811,15 +3784,26 @@
       if (bar) bar.classList.remove('ctx-expanded');
       const moreBtn = document.getElementById('ctx-more-toggle');
       if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
-      const friendlyName = placedRec?.title || placedRoot?.userData?.placedTitle || humanizeMeshName(selectedMesh.name, fk);
+      const realMesh = selectedMesh.userData?._retrofitSourceMesh || selectedMesh.userData?._mirrorSourceMesh || selectedMesh.userData?._sourceMesh || selectedMesh;
+      const realName = realMesh.name || name;
+      const realFk = detectFloor(realMesh) || fk;
+      const friendlyName = placedRec?.title || placedRoot?.userData?.placedTitle || humanizeMeshName(realName, realFk);
       document.getElementById('ctx-obj-name').textContent = selectedMeshes.size > 1 ? `${friendlyName} 等${selectedMeshes.size}件` : friendlyName;
       document.getElementById('ctx-obj-dims').textContent = dims;
       const zaowuLink = document.getElementById('ctx-zaowu-link');
       const flowLink = document.getElementById('ctx-flow-link');
-      const encFk = encodeURIComponent(fk);
-      const encName = encodeURIComponent(name);
-      const isStructTarget = /wall|slab|floor|ceiling|beam|column|stair|partition|window|外墙|墙体|隔墙|楼板|吊顶|门洞|窗洞|楼梯/i.test(name);
-      const isMepTarget = /ac|hvac|aircon|erv|fresh|floorheat|purifier|water|pipe|plumb|fridge|oven|hood|washer|dryer|tv|elec|panel|socket|switch|light|lamp|led|router|wifi|smart|sensor|空调|新风|地暖|净水|冰箱|烤箱|洗衣|电视|电气|强电|弱电|智能|网络|灯|水电|暖通/i.test(name);
+      const topStudioLink = document.getElementById('btn-open-studio-page');
+      const sideZaowuLink = document.querySelector('a[href^="studio.html?mode=zaowu"]');
+      const encFk = encodeURIComponent(realFk);
+      const encName = encodeURIComponent(realName);
+      const isStructTarget = /wall|slab|floor|ceiling|beam|column|stair|partition|window|外墙|墙体|隔墙|楼板|吊顶|门洞|窗洞|楼梯/i.test(realName);
+      const isMepTarget = /ac|hvac|aircon|erv|fresh|floorheat|purifier|water|pipe|plumb|fridge|oven|hood|washer|dryer|tv|elec|panel|socket|switch|light|lamp|led|router|wifi|smart|sensor|空调|新风|地暖|净水|冰箱|烤箱|洗衣|电视|电气|强电|弱电|智能|网络|灯|水电|暖通/i.test(realName);
+      if (!placedRoot && ['2F', '1F', 'B1', 'B2'].includes(realFk) && realName && realName !== '(未命名构件)') {
+        writeStudioCursor(realFk, realName);
+      }
+      const zaowuHref = `studio.html?mode=zaowu&floor=${encFk}&mesh=${encName}`;
+      if (topStudioLink) topStudioLink.href = zaowuHref;
+      if (sideZaowuLink) sideZaowuLink.href = zaowuHref;
       if (zaowuLink) {
         if (isMepTarget) {
           zaowuLink.href = `studio.html?mode=appliance&floor=${encFk}&mesh=${encName}`;
@@ -3830,7 +3814,7 @@
           zaowuLink.querySelector('span').textContent = '修改结构 ↗';
           if (flowLink) { flowLink.href = `studio.html?mode=flow&floor=${encFk}`; flowLink.style.display = ''; }
         } else {
-          zaowuLink.href = `studio.html?mode=zaowu&floor=${encFk}&mesh=${encName}`;
+          zaowuLink.href = zaowuHref;
           zaowuLink.querySelector('span').textContent = '造物 ↗';
           if (flowLink) flowLink.style.display = 'none';
         }
@@ -13100,7 +13084,7 @@
         delete srcMesh.userData._doorRetrofitState;
         delete srcMesh.userData._hiddenSlabMesh;
         if (!opts.silent) {
-          recordLiveEdit('door', name, null);
+          clearGroupEdit(name);
           recordLiveEdit('matcap', slabName, null);
           selectedMesh = srcMesh;
         }
@@ -13164,7 +13148,7 @@
       srcMesh.userData._doorRetrofitState = 'hidden';
       srcMesh.userData._hiddenSlabMesh = slab;
       if (!opts.silent) {
-        recordLiveEdit('door', name, 'hidden');
+        upsertGroupEdit(name, fk, { doorRetrofit: 'hidden' });
         selectedMesh = slab;
         if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
         if (typeof showToast === 'function') showToast(`已替换 3D 隐形门：${name}`);
@@ -13176,6 +13160,196 @@
       return { changed: true, mode: 'hidden', affectedCount, slabName };
     }
 
+    function parseMirrorPanelCountCommand(cmd) {
+      const s = String(cmd || '').trim();
+      const targetSeg = s.split(/(?:变成|改成|换成|改为|做成|分成|拆成|替换为?)/).pop() || s;
+      const CN_NUM = { '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10, '十一': 11, '十二': 12 };
+      const r1 = /(?:变成|改成|换成|改为|做成|分成|拆成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|镜柜)/;
+      const r2 = /(\d+|[一二两三四五六七八九十]{1,2})\s*(?:面镜|扇镜|块镜|个镜)/;
+      const m = targetSeg.match(r1) || targetSeg.match(r2) || s.match(r1) || s.match(r2);
+      if (!m) return null;
+      const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : (CN_NUM[m[1]] ?? null);
+      if (!n || n < 2) return null;
+      return Math.max(2, Math.min(12, n));
+    }
+
+    function rebuildMirrorPanelsLive(mesh, panelCount, opts = {}) {
+      if (!mesh) return { changed: false };
+      const count = Math.max(2, Math.min(12, parseInt(panelCount, 10) || 6));
+      const srcMesh = mesh.userData?._mirrorSourceMesh || mesh;
+      const name = srcMesh.name || 'MirrorCabinet';
+      const fk = typeof detectFloor === 'function' ? detectFloor(srcMesh) : 'B2';
+      const grp = typeof floorGroups !== 'undefined' && floorGroups[fk] ? floorGroups[fk] : srcMesh.parent;
+      const prefix = name.replace(/(_Door_Panel_\d+|_Door_EdgePull_\d+|_Carcass.*|_Niche.*|_Plinth.*|_Perimeter.*|_Door\d*|_Batch_M\d+)$/i, '');
+      const slabName = `MirrorPanelsGroup_${prefix || name}`;
+      const removeMirrorGroup = () => {
+        if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+          const old = customAssetsGroup.getObjectByName(slabName);
+          if (old) customAssetsGroup.remove(old);
+        }
+        if (srcMesh.parent && typeof srcMesh.parent.getObjectByName === 'function') {
+          const oldP = srcMesh.parent.getObjectByName(slabName);
+          if (oldP) srcMesh.parent.remove(oldP);
+        }
+      };
+
+      const siblings = [];
+      if (grp && typeof grp.traverse === 'function' && prefix.length >= 4) {
+        grp.traverse((ch) => {
+          if (!ch.isMesh || !ch.name) return;
+          if (ch.name.startsWith(prefix) && /(_Door_Panel_|_Door_EdgePull_|Door.*Mirror|Mirror.*Door|Mirror.*Panel)/i.test(ch.name)) {
+            siblings.push(ch);
+          }
+        });
+      }
+      if (!siblings.length && !/_Carcass|_Niche|_Plinth|_Perimeter/i.test(name)) {
+        siblings.push(srcMesh);
+      }
+      if (!siblings.length) return { changed: false };
+
+      if (opts.restore) {
+        removeMirrorGroup();
+        const list = Array.isArray(srcMesh.userData?._mirrorSiblings) && srcMesh.userData._mirrorSiblings.length
+          ? srcMesh.userData._mirrorSiblings
+          : siblings;
+        for (const ch of list) {
+          if (ch.userData && ch.userData._origVisBeforeMirror !== undefined) {
+            ch.visible = ch.userData._origVisBeforeMirror;
+          } else {
+            ch.visible = true;
+          }
+          if (ch.userData) delete ch.userData._hiddenByMirror;
+        }
+        delete srcMesh.userData._mirrorState;
+        delete srcMesh.userData._mirrorPanelCount;
+        delete srcMesh.userData._mirrorGroup;
+        if (!opts.silent) {
+          clearGroupEdit(name);
+          selectedMesh = srcMesh;
+          if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+        }
+        if (typeof markDirty === 'function') markDirty(10);
+        return { changed: true, mode: 'restore', count: 4 };
+      }
+
+      const panelMeshes = siblings.filter((m) => !/EdgePull|Pull|Handle/i.test(m.name || ''));
+      const boxSrc = panelMeshes.length ? panelMeshes : siblings;
+      const panelBox = new THREE.Box3();
+      for (const ch of boxSrc) {
+        const prevVis = ch.visible;
+        ch.visible = true;
+        ch.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(ch);
+        ch.visible = prevVis;
+        if (!b.isEmpty()) panelBox.union(b);
+      }
+      if (panelBox.isEmpty()) return { changed: false };
+
+      const bSz = new THREE.Vector3();
+      const bCtr = new THREE.Vector3();
+      panelBox.getSize(bSz);
+      panelBox.getCenter(bCtr);
+      const spanX = bSz.x >= bSz.z;
+      const spanLen = Math.max(0.4, spanX ? bSz.x : bSz.z);
+      const thickLen = Math.max(0.018, Math.min(0.05, spanX ? bSz.z : bSz.x));
+      const heightLen = Math.max(0.4, bSz.y);
+
+      for (const ch of siblings) {
+        if (!ch.userData) ch.userData = {};
+        if (ch.userData._origVisBeforeMirror === undefined) ch.userData._origVisBeforeMirror = ch.visible;
+        ch.visible = false;
+        ch.userData._hiddenByMirror = true;
+      }
+
+      removeMirrorGroup();
+      const gInfo = resolveGraphifyGroup(name);
+      const mGrp = new THREE.Group();
+      mGrp.name = slabName;
+      mGrp.userData = {
+        _mirrorSourceMesh: srcMesh,
+        _groupId: gInfo?.groupId || '',
+        _mirrorState: 'rebuilt',
+        _mirrorPanelCount: count,
+        floor: fk,
+        buildStageIdx: srcMesh.userData?.buildStageIdx ?? 5,
+      };
+      const mirrorMat = new THREE.MeshStandardMaterial({
+        color: 0xd8e0e8,
+        metalness: 0.92,
+        roughness: 0.06,
+      });
+      const pullMat = new THREE.MeshStandardMaterial({
+        color: 0x9b7a4a,
+        metalness: 0.85,
+        roughness: 0.25,
+      });
+      const gap = 0.004;
+      const step = spanLen / count;
+      const pSpan = Math.max(0.08, step - gap);
+      const pullThick = 0.01;
+      for (let i = 0; i < count; i++) {
+        const offset = -spanLen * 0.5 + step * (i + 0.5);
+        const px = spanX ? bCtr.x + offset : bCtr.x;
+        const pz = spanX ? bCtr.z : bCtr.z + offset;
+        const pGeom = spanX
+          ? new THREE.BoxGeometry(pSpan, heightLen, thickLen)
+          : new THREE.BoxGeometry(thickLen, heightLen, pSpan);
+        const panelMesh = new THREE.Mesh(pGeom, mirrorMat.clone());
+        panelMesh.name = `${slabName}_Panel_${i + 1}`;
+        panelMesh.position.set(px, bCtr.y, pz);
+        panelMesh.userData = {
+          _mirrorSourceMesh: srcMesh,
+          _groupId: gInfo?.groupId || '',
+          _mirrorState: 'rebuilt',
+          _mirrorPanelCount: count,
+          floor: fk,
+          buildStageIdx: srcMesh.userData?.buildStageIdx ?? 5,
+        };
+        mGrp.add(panelMesh);
+
+        const edgeDir = (i % 2 === 0 ? 1 : -1) * (pSpan * 0.5 - 0.004);
+        const pullGeom = spanX
+          ? new THREE.BoxGeometry(0.007, Math.min(0.24, heightLen * 0.14), pullThick)
+          : new THREE.BoxGeometry(pullThick, Math.min(0.24, heightLen * 0.14), 0.007);
+        const pullMesh = new THREE.Mesh(pullGeom, pullMat);
+        pullMesh.name = `${slabName}_Pull_${i + 1}`;
+        pullMesh.position.set(
+          spanX ? px + edgeDir : px + (thickLen * 0.5 + pullThick * 0.5),
+          bCtr.y,
+          spanX ? pz + (thickLen * 0.5 + pullThick * 0.5) : pz + edgeDir
+        );
+        pullMesh.userData = { ...panelMesh.userData };
+        mGrp.add(pullMesh);
+      }
+
+      if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
+        customAssetsGroup.add(mGrp);
+      } else if (srcMesh.parent) {
+        srcMesh.parent.add(mGrp);
+      }
+      if (!srcMesh.userData) srcMesh.userData = {};
+      srcMesh.userData._mirrorSiblings = siblings;
+      srcMesh.userData._mirrorState = 'rebuilt';
+      srcMesh.userData._mirrorPanelCount = count;
+      srcMesh.userData._mirrorGroup = mGrp;
+
+      if (!opts.silent) {
+        upsertGroupEdit(name, fk, {
+          parametricRebuild: {
+            archetype: 'mirror_cabinet',
+            mirrorPanels: count,
+            nlCmd: opts.commandText || `改成${count}个镜面`,
+          },
+        });
+        selectedMesh = mGrp.children[0] || srcMesh;
+        if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
+        if (typeof showToast === 'function') showToast(`已将「${prefix || name}」分幅改为 ${count} 扇镜面`);
+      }
+      if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
+      if (typeof markDirty === 'function') markDirty(10);
+      return { changed: true, mode: 'mirror_panels', count, label: `${count}扇镜面`, summary: `已将镜面柜分幅重做为 ${count} 扇无框镜面门` };
+    }
+
     function applyLiveDesignTransform(mesh, commandText, opts = {}) {
       if (!mesh) return { changed: false, kind: 'none', summary: '请先在 3D 中点击目标构件' };
       const cmd = String(commandText || '').trim();
@@ -13185,13 +13359,16 @@
 
       // 1. Restore original appearance
       if (/(还原|恢复|变回|换回|取消改造)/.test(cmd)) {
+        if (mesh.userData._mirrorState === 'rebuilt' || mesh.userData._mirrorSourceMesh) {
+          rebuildMirrorPanelsLive(mesh, 4, { ...opts, restore: true });
+        }
         if (mesh.userData._doorRetrofitState === 'hidden') {
           convertDoorMeshLive(mesh, 'restore', opts);
         }
         if (mesh.userData._origLiveMat !== undefined) mesh.material = mesh.userData._origLiveMat;
         delete mesh.userData.customMatcapId;
+        clearGroupEdit(mesh.userData?._mirrorSourceMesh?.name || mesh.userData?._retrofitSourceMesh?.name || mesh.name);
         recordLiveEdit('matcap', mesh.name, null);
-        recordLiveEdit('door', mesh.name, null);
         if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(mesh);
         if (typeof markDirty === 'function') markDirty(8);
         if (typeof showToast === 'function') showToast(`已现场还原「${mesh.name || '构件'}」原始 3D 样式`);
@@ -13202,6 +13379,12 @@
       if (/(隐形门|平墙门|无框门|暗门|gd_hid)/.test(cmd)) {
         const res = convertDoorMeshLive(mesh, 'hidden', opts);
         return { changed: !!res?.changed, kind: 'hidden_door', summary: `已现场将「${mesh.name || '构件'}」改为平墙无框隐形门（隐框+同墙哑光白）` };
+      }
+
+      // 2.5 Mirror cabinet panel subdivision (e.g. 4 -> 6 panels)
+      const mirrorCnt = parseMirrorPanelCountCommand(cmd);
+      if (mirrorCnt) {
+        return rebuildMirrorPanelsLive(mesh, mirrorCnt, { ...opts, commandText: cmd });
       }
 
       // 3. Glass / Fluted / Champagne Glass variants
@@ -13320,6 +13503,7 @@
         [/花园|庭院|温泉/, /garden|onsen/i],
       ];
       const catPatterns = [
+        [/镜面柜|镜柜|镜面|镜门/, /mirror/i],
         [/玻璃门/, /(door.*glass|glass.*door|laundryentry|balcony.*leaf_glass|sidelight)/i],
         [/隐形门/, /(hiddendoorslab|door.*leaf)/i],
         [/柜门/, /(cab.*door|wardrobe.*door|door_\d|doorL|doorR)/i],
@@ -13351,7 +13535,11 @@
         }
       }
 
-      if (!isGlobalScope && !explicitFloor && !roomRe && fallbackMesh && (!targetPart || /^(?:把|将)?(?:这|此|该|它|当前|选中)/.test(targetPart))) {
+      if (!isGlobalScope && !explicitFloor && !roomRe && fallbackMesh && (
+        !targetPart
+        || /^(?:把|将)?(?:这|此|该|它|当前|选中)/.test(targetPart)
+        || (catRe && (catRe.test(fallbackMesh.name || '') || fallbackMesh.userData?._mirrorSourceMesh || fallbackMesh.userData?._retrofitSourceMesh))
+      )) {
         return [fallbackMesh];
       }
 
@@ -13419,14 +13607,26 @@
       const cmd = String(commandText || '').trim();
       const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换为?)/, '') || cmd;
 
+      const mirrorCnt = parseMirrorPanelCountCommand(cmd);
       const isHiddenDoorCmd = /(隐形门|平墙门|无框门|暗门)/.test(targetCmdPart);
       const isRestoreCmd = /(还原|恢复|变回|换回)/.test(cmd);
       let changedCount = 0;
       let lastLabel = targetCmdPart.slice(0, 16);
       const seenDoorPrefixes = new Set();
+      const seenMirrorPrefixes = new Set();
 
       for (const m of list) {
-        if (isHiddenDoorCmd || (isRestoreCmd && /(door|leaf|hiddendoorslab)/i.test(m.name || ''))) {
+        if (mirrorCnt && !isRestoreCmd) {
+          const srcM = m.userData?._mirrorSourceMesh || m;
+          const mPref = (srcM.name || '').replace(/(_Door_Panel_\d+|_Door_EdgePull_\d+|_Carcass.*|_Niche.*|_Plinth.*|_Perimeter.*|_Door\d*|_Batch_M\d+)$/i, '');
+          if (mPref && seenMirrorPrefixes.has(mPref)) continue;
+          if (mPref) seenMirrorPrefixes.add(mPref);
+          const mRes = rebuildMirrorPanelsLive(m, mirrorCnt, { skipRender: true, commandText: cmd });
+          if (mRes?.changed) {
+            changedCount++;
+            lastLabel = mRes.label || `${mirrorCnt}扇镜面`;
+          }
+        } else if (isHiddenDoorCmd || (isRestoreCmd && /(door|leaf|hiddendoorslab)/i.test(m.name || ''))) {
           const src = m.userData?._retrofitSourceMesh || m;
           const pref = (src.name || '').replace(/(_Batch_M\d+|_Leaf_.*|_Sidelight.*|_TopFrame|_Jamb.*|_Mullion|_Pull.*|_Brass.*|_Frame.*|_Glass|_Panel|_Handle.*|_Hinge.*|_Thresh|_Reveal.*|_Door\d*|GlassDoor)$/i, '');
           if (pref && seenDoorPrefixes.has(pref)) continue;
@@ -13495,6 +13695,26 @@
           graphFocus: name,
           priceHidden: !showPrice,
         };
+      }
+
+      const wantMirrorCount = parseMirrorPanelCountCommand(q);
+      if (wantMirrorCount) {
+        const mRes = rebuildMirrorPanelsLive(mesh, wantMirrorCount, { commandText: q });
+        if (mRes?.changed) {
+          return {
+            ok: true,
+            answer: mRes.summary,
+            highlights: [
+              { label: '空间', value: `${floor} 镜面柜` },
+              { label: '分幅', value: `${wantMirrorCount} 扇镜面` },
+              { label: '持久化', value: '已写入构件组账本' },
+            ],
+            presetId: info.presetId,
+            presetName: info.presetName,
+            graphFocus: mesh.userData?._mirrorSourceMesh?.name || name,
+            priceHidden: !showPrice,
+          };
+        }
       }
 
       const roomLabel = sg?.compNode?.meta?.r || `${floor} ${info.title}`;

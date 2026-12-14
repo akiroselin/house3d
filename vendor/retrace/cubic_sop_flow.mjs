@@ -1,18 +1,18 @@
 /**
- * Auto-generated single-source-of-truth from ontology/build_kernel.py (20261210_opt156_kernel_v3).
+ * Auto-generated single-source-of-truth from ontology/build_kernel.py (20261214_opt163_kernel_v4).
  * DO NOT EDIT BY HAND — run `python3 ontology/build_kernel.py` to regenerate.
  */
 
 export const CUBIC_KERNEL_META = {
-  "version": "20261210_opt156_kernel_v3",
+  "version": "20261214_opt163_kernel_v4",
   "bfoVersion": "BFO 2.0",
   "bfoClasses": 20,
-  "h4dClasses": 129,
-  "totalClasses": 149,
+  "h4dClasses": 135,
+  "totalClasses": 155,
   "agentCount": 6,
   "gateCount": 12,
   "stageCount": 6,
-  "capabilityCount": 16
+  "capabilityCount": 19
 };
 
 export const STUDIO_CAPABILITY_ALIGNMENTS = [
@@ -234,6 +234,48 @@ export const STUDIO_CAPABILITY_ALIGNMENTS = [
       "Q12"
     ],
     "summary_zh": "3D/CAD无限导入；免费5张DXF/天；付费($50/月)10张DXF + 10个GLB/OBJ/USDZ/天"
+  },
+  {
+    "id": "graphify_group_mat_sync",
+    "label_zh": "Graphify 组归属与同组门板联动换色",
+    "category": "持久化存储与组协同",
+    "engine": "graphify_groups.mjs (258 AssemblyGroups)",
+    "process_class": "https://house4d.local/ontology/GroupMaterialSyncProcess",
+    "spec_or_output_class": "https://house4d.local/ontology/ComponentGroupEditRecord",
+    "gates": [
+      "L2",
+      "L3",
+      "Q7"
+    ],
+    "summary_zh": "点选柜门自动联动整组门板/抽屉/柜体换色，保留玻璃、拉手、灯带与软装"
+  },
+  {
+    "id": "parametric_subdivision_retrofit",
+    "label_zh": "镜面分幅重组与隐形门平墙改装",
+    "category": "持久化存储与组协同",
+    "engine": "nl_shape_engine + rebuildMirrorPanelsLive + convertDoorMeshLive",
+    "process_class": "https://house4d.local/ontology/ParametricSubdivisionEditProcess",
+    "spec_or_output_class": "https://house4d.local/ontology/ComponentGroupEditRecord",
+    "gates": [
+      "L2",
+      "L3",
+      "Q5"
+    ],
+    "summary_zh": "支持4扇→6扇等镜面动态分幅及玻璃门→平墙无框隐形门双端即时改装"
+  },
+  {
+    "id": "unified_edit_store_replay",
+    "label_zh": "全屋构件统一编辑存储、接力与自动回放",
+    "category": "持久化存储与组协同",
+    "engine": "component_store.mjs (house4d_edits_v2)",
+    "process_class": "https://house4d.local/ontology/PersistedStateReplayProcess",
+    "spec_or_output_class": "https://house4d.local/ontology/EngineeringSyncPatchSpec",
+    "gates": [
+      "L3",
+      "Q10",
+      "Q12"
+    ],
+    "summary_zh": "主页与造物工作室共享258组持久化账本，支持刷新自动回放、跨页接力与Blender补丁同步"
   }
 ];
 
@@ -1004,6 +1046,9 @@ export const CLASS_ZH_MAP = {
   "SpatialViolationRecord": "三维红闪违规记录",
   "RoomMoodboardSpec": "房间材质温度板规范",
   "ArtSystemPaletteSpec": "艺术体系推荐配材规范",
+  "ComponentGroupEditRecord": "构件组持久化编辑记录",
+  "SelectionHandoffRecord": "跨页选中构件接力记录",
+  "EngineeringSyncPatchSpec": "离线工程同步补丁规范",
   "StakeholderAgent": "协作参与主体",
   "ProjectStakeholderRole": "项目协作角色",
   "SpatialInteractionProcess": "三维空间交互过程",
@@ -1062,6 +1107,9 @@ export const CLASS_ZH_MAP = {
   "RenovationFlowSimulationProcess": "全屋装修工序推演过程",
   "MoodboardPaletteApplyProcess": "全屋材质与温度板应用过程",
   "ArtStylePairingRecommendProcess": "跨艺术体系温度板推荐过程",
+  "GroupMaterialSyncProcess": "构件组材质同步过程",
+  "ParametricSubdivisionEditProcess": "参数分幅与门扇改装过程",
+  "PersistedStateReplayProcess": "持久化状态回放过程",
   "RequirementAuthoringProcess": "需求管理过程",
   "SupplierTaskCoordinationProcess": "供应商待办协同过程",
   "ChangeProposalProcess": "版本变更提交过程",

@@ -152,12 +152,21 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     return { intent: 'restore', action: 'restore', isRestore: true, summary: '已还原区域原始 3D 构件' };
   }
 
-  const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
+  const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|镜面柜|镜柜|镜面|镜门|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
   const hasExplicitStyle = /(新中式|宋式|宋代|青瓷|雅宋|侘寂|奶油|微水泥|洞石|法式|轻奢|日式|原木|japandi|工业|暗黑|黑钢|中古|复古|樱桃木|现代极简)/i.test(cmd);
-  const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组)/.test(cmd);
+  const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组|分成|拆成|改为)/.test(cmd);
   const hasHideVerb = /(去掉|删除|删掉|隐藏|移除|拆掉|拆了|拿掉|不要|取消)/.test(cmd);
   const hasShowVerb = /(显示|装回|恢复显示|加回)/.test(cmd);
-  const mentionsSubPart = /(玻璃门|柜门|翻门|门板|门|抽屉|拉手|把手|玻璃|层板|隔板|背板|茶壶|茶杯|摆件|桌子|茶桌|椅子|禅椅|灯带)/.test(cmd);
+  const mentionsSubPart = /(玻璃门|镜面|镜门|镜子|柜门|翻门|门板|门|抽屉|拉手|把手|玻璃|层板|隔板|背板|茶壶|茶杯|摆件|桌子|茶桌|椅子|禅椅|灯带)/.test(cmd);
+  const targetSeg = cmd.split(/(?:变成|改成|换成|改为|做成|分成|拆成|替换为?)/).pop() || cmd;
+  const panelRe1 = /(?:变成|改成|换成|改为|做成|分成|拆成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|玻璃门|柜门|门扇|门板|门)/;
+  const panelRe2 = /(\d+|[一二两三四五六七八九十]{1,2})\s*(?:面镜|扇镜|块镜|个镜)/;
+  const panelMatch = targetSeg.match(panelRe1) || targetSeg.match(panelRe2) || cmd.match(panelRe1) || cmd.match(panelRe2);
+  let doorCount = null;
+  if (panelMatch) {
+    const parsedCnt = parseCnOrInt(panelMatch[1]);
+    if (parsedCnt !== null) doorCount = Math.max(2, Math.min(12, parsedCnt));
+  }
 
   const wRaw = parseDimToken(cmd, [/宽\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
   const dRaw = parseDimToken(cmd, [/深\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
@@ -178,7 +187,7 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   const hasGlassStyle = /(长虹|磨砂|油砂|无框玻璃|清玻|透明玻璃|玻璃)/.test(cmd);
 
   // Classify incremental sub-part / resize edits BEFORE full replacement rebuild
-  if (!hasExplicitArchetype) {
+  if (!hasExplicitArchetype && doorCount === null) {
     if (hasHideVerb && mentionsSubPart) {
       return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
     }
@@ -191,12 +200,12 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     if ((wRaw !== null || dRaw !== null || hRaw !== null) && !hasExplicitStyle) {
       return { intent: 'subpart_edit', action: 'resize', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: `调整尺寸至 ${w}×${d}×${h} mm` };
     }
-  } else if (hasHideVerb && !hasRebuildVerb && !hasExplicitStyle) {
+  } else if (hasHideVerb && !hasRebuildVerb && !hasExplicitStyle && doorCount === null) {
     // e.g. "去掉里面的博古格" without style/rebuild intent -> hide matching sub-parts instead of destroying real model
     return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
   }
 
-  if (!hasExplicitArchetype && !hasExplicitStyle && !hasRebuildVerb) {
+  if (!hasExplicitArchetype && !hasExplicitStyle && !hasRebuildVerb && doorCount === null) {
     return { intent: 'unknown', action: null, isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
   }
 
@@ -210,7 +219,8 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   else if (/(中古|复古|樱桃木|柚木|包豪斯)/.test(cmd)) style = STYLE_PRESETS.vintage;
 
   let archetype = 'cabinet';
-  if (/(博古|多宝格|展示格)/.test(cmd)) archetype = 'bogu';
+  if (/(镜面柜|镜柜|镜面|镜门|镜子)/.test(cmd)) archetype = 'mirror_cabinet';
+  else if (/(博古|多宝格|展示格)/.test(cmd)) archetype = 'bogu';
   else if (/(茶室|榻榻米|禅意茶|矮桌|蒲团|茶台)/.test(cmd)) archetype = 'tatami_tea';
   else if (/(拱形|圆拱|拱门|壁龛)/.test(cmd)) archetype = 'arch_niche';
   else if (/(格栅|护墙|木饰面|背景墙)/.test(cmd)) archetype = 'slat_wall';
@@ -243,6 +253,7 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   else if (/(无框玻璃|玻璃门|清玻)/.test(cmd)) glassMode = 'frameless';
 
   const hasLed = !/(不要灯|无灯|关灯)/.test(cmd) && (/(灯带|暖光|氛围灯|洗墙|灯槽)/.test(cmd) || archetype === 'bogu' || archetype === 'arch_niche' || archetype === 'slat_wall');
+  const mirrorPanels = archetype === 'mirror_cabinet' ? (doorCount || 4) : null;
 
   return {
     intent: 'rebuild_region',
@@ -256,7 +267,11 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     glassMode,
     hasLed,
     colorOverride,
-    summary: `${style.name} · ${archetype} (${w}×${d}×${h}mm)`,
+    doorCount,
+    mirrorPanels,
+    summary: mirrorPanels
+      ? `${style.name} · 镜面柜 ${mirrorPanels}扇镜面 (${w}×${d}×${h}mm)`
+      : (doorCount ? `${style.name} · ${archetype} ${doorCount}门 (${w}×${d}×${h}mm)` : `${style.name} · ${archetype} (${w}×${d}×${h}mm)`),
   };
 }
 
@@ -621,6 +636,32 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
     for (const [lx, lz, nm] of [[-1, -1, 'FL'], [1, -1, 'FR'], [-1, 1, 'BL'], [1, 1, 'BR']]) {
       addPart(THREE, grp, `${baseName}_TableLeg_${nm}`, 0.045, hM - 0.04, 0.045, lx * (wM * 0.42), y0 + (hM - 0.04) * 0.5, lz * (dM * 0.38), primaryMat);
     }
+  } else if (arch === 'mirror_cabinet') {
+    const toeH = 0.06;
+    const cols = Math.max(2, Math.min(12, parsed.mirrorPanels || parsed.doorCount || 4));
+    const mirrorMat = new THREE.MeshStandardMaterial({
+      color: 0xd8e0e8,
+      metalness: 0.92,
+      roughness: 0.06,
+    });
+    addPart(THREE, grp, `${baseName}_ToeKick`, wM - 0.02, toeH, dM - 0.04, 0, y0 + toeH * 0.5, 0, metalMat, { sopRole: 'toekick' });
+    addPart(THREE, grp, `${baseName}_Back`, wM, hM - toeH, t, 0, y0 + toeH + (hM - toeH) * 0.5, -dM * 0.5 + t * 0.5, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Side_L`, t, hM - toeH, dM, -wM * 0.5 + t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Side_R`, t, hM - toeH, dM, wM * 0.5 - t * 0.5, y0 + toeH + (hM - toeH) * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Top`, wM, t, dM, 0, y0 + hM - t * 0.5, 0, primaryMat, { preserveMat: false });
+    addPart(THREE, grp, `${baseName}_Bottom`, wM, t, dM, 0, y0 + toeH + t * 0.5, 0, primaryMat, { preserveMat: false });
+    const panelH = Math.max(0.4, hM - toeH - 0.008);
+    const panelY = y0 + toeH + panelH * 0.5 + 0.004;
+    const stepW = (wM - 0.008) / cols;
+    const gap = 0.004;
+    for (let i = 0; i < cols; i++) {
+      const px = -wM * 0.5 + 0.004 + stepW * (i + 0.5);
+      addPart(THREE, grp, `${baseName}_MirrorDoor_Panel_${i + 1}`, Math.max(0.08, stepW - gap), panelH, 0.018, px, panelY, dM * 0.5, mirrorMat, { preserveMat: true, sopRole: 'door' });
+      addPart(THREE, grp, `${baseName}_MirrorDoor_EdgePull_${i + 1}`, 0.008, Math.min(0.28, panelH * 0.25), 0.014, px + (i % 2 === 0 ? stepW * 0.42 : -stepW * 0.42), panelY, dM * 0.5 + 0.015, metalMat, { preserveMat: true, sopRole: 'handle' });
+    }
+    if (parsed.hasLed) {
+      addPart(THREE, grp, `${baseName}_CabinetLED`, wM - t * 3, 0.012, 0.014, 0, y0 + hM - t - 0.012, dM * 0.35, ledMat, { sopRole: 'led' });
+    }
   } else {
     // Unified glass_cabinet / open_shelf / hidden_door / cabinet
     const toeH = 0.06;
@@ -645,7 +686,9 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
         addPart(THREE, grp, `${baseName}_Drawer_${i + 1}`, dw - 0.006, drwH - 0.01, dM * 0.9, -wM * 0.5 + t + dw * (i + 0.5), y0 + toeH + t + drwH * 0.5, 0.01, accentMat, { sopRole: 'drawer' });
       }
     }
-    const cols = Math.max(1, Math.min(4, Math.round(wM / 0.52)));
+    const cols = parsed.doorCount
+      ? Math.max(1, Math.min(12, parsed.doorCount))
+      : Math.max(1, Math.min(6, Math.round(wM / 0.52)));
     const doorW = (wM - 0.012) / cols;
     if (arch === 'glass_cabinet' || parsed.glassMode !== 'none') {
       for (let i = 0; i < cols; i++) {
