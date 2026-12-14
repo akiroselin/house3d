@@ -1,8 +1,10 @@
-import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt169';
+import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt170';
 
 export const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
 export const LAST_SEL_STORAGE_KEY = 'house4d_studio_last_v1';
 export const STORE_SCHEMA_VERSION = 'house4d_edits_v2';
+export const TATAMI_BOGU_RESTORE_FLAG = 'house4d_restore_tatami_bogu_opt170';
+const TATAMI_WARDROBE_RE = /ChildTatami_Wardrobe|Tatami_Wardrobe|tatami[_-]?wardrobe|榻榻米.*(?:衣柜|柜|博古)/i;
 
 function getSafeStorage() {
   try {
@@ -94,7 +96,48 @@ export function normalizeComponentStore(parsed) {
   return st;
 }
 
+function matchesTatamiWardrobe(key, val) {
+  if (key && TATAMI_WARDROBE_RE.test(String(key))) return true;
+  if (val && typeof val === 'object') {
+    if (val.groupId && TATAMI_WARDROBE_RE.test(String(val.groupId))) return true;
+    if (val.anchorMesh && TATAMI_WARDROBE_RE.test(String(val.anchorMesh))) return true;
+  }
+  return false;
+}
+
+export function restoreTatamiBoguOnce() {
+  const storage = getSafeStorage();
+  if (!storage || storage.getItem(TATAMI_BOGU_RESTORE_FLAG) === 'done') {
+    return { restored: false, removedCount: 0 };
+  }
+  let removedCount = 0;
+  try {
+    const raw = storage.getItem(LIVE_EDITS_STORAGE_KEY);
+    if (raw) {
+      const st = normalizeComponentStore(JSON.parse(raw));
+      for (const dict of [st.groups, st.zaowu, st.doors, st.matcaps, st.planEdits]) {
+        for (const k of Object.keys(dict)) {
+          if (matchesTatamiWardrobe(k, dict[k])) {
+            delete dict[k];
+            removedCount += 1;
+          }
+        }
+      }
+      const prevHiddenLen = st.hidden.length;
+      st.hidden = st.hidden.filter((item) => !TATAMI_WARDROBE_RE.test(String(item)));
+      removedCount += prevHiddenLen - st.hidden.length;
+      if (removedCount > 0) {
+        st.schema = STORE_SCHEMA_VERSION;
+        storage.setItem(LIVE_EDITS_STORAGE_KEY, JSON.stringify(st));
+      }
+    }
+    storage.setItem(TATAMI_BOGU_RESTORE_FLAG, 'done');
+  } catch (_) {}
+  return { restored: removedCount > 0, removedCount };
+}
+
 export function readComponentStore() {
+  restoreTatamiBoguOnce();
   const storage = getSafeStorage();
   if (!storage) return emptyStore();
   try {
@@ -176,6 +219,20 @@ export function clearGroupEdit(meshName, groupId = '') {
   if (meshName) {
     if (st.zaowu[meshName]) delete st.zaowu[meshName];
     if (st.doors[meshName]) delete st.doors[meshName];
+    if (st.matcaps[meshName]) delete st.matcaps[meshName];
+  }
+  if (gid) {
+    for (const k of Object.keys(st.zaowu)) {
+      if (st.zaowu[k]?.groupId === gid || resolveGraphifyGroup(k).groupId === gid) {
+        delete st.zaowu[k];
+      }
+    }
+    for (const dict of [st.doors, st.matcaps]) {
+      for (const k of Object.keys(dict)) {
+        if (resolveGraphifyGroup(k).groupId === gid) delete dict[k];
+      }
+    }
+    st.hidden = st.hidden.filter((k) => k !== meshName && resolveGraphifyGroup(k).groupId !== gid);
   }
   writeComponentStore(st);
   return st;

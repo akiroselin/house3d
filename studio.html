@@ -925,13 +925,20 @@
 
         <!-- BOTTOM FLOATING ONE-SENTENCE REDESIGN CAPSULE -->
         <div id="nl-command-dock" aria-label="一句话改区域">
+          <div id="nl-stage-bar" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;margin-bottom:6px;border-radius:7px;background:rgba(14,165,233,0.14);border:1px solid rgba(56,189,248,0.45);font-size:11px;">
+            <span style="color:#7DD3FC;font-weight:600;white-space:nowrap;">🧪 暂存预览</span>
+            <span id="nl-stage-summary" style="flex:1;min-width:120px;color:#E2E8F0;font-family:var(--font-mono);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <button type="button" class="btn-ghost" id="btn-stage-diff" style="padding:3px 8px;font-size:10.5px;border-color:rgba(56,189,248,0.5);color:#BAE6FD;">👁 叠图对比</button>
+            <button type="button" class="btn-brass" id="btn-stage-commit" style="padding:3px 9px;font-size:10.5px;">✓ 确认提交</button>
+            <button type="button" class="btn-ghost" id="btn-stage-discard" style="padding:3px 8px;font-size:10.5px;border-color:rgba(248,113,113,0.55);color:#FCA5A5;">✕ 放弃暂存</button>
+          </div>
           <div class="nl-input-row">
             <label class="btn-ghost" id="btn-nl-modly-img" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-color:rgba(200,169,110,0.55);color:#FDE68A;white-space:nowrap;flex-shrink:0;" title="上传参考图，通过 Modly + Mirage + img2threejs 生成 3D 模型">
               <span>📷 传图(Modly)</span>
               <input type="file" id="nl-img-upload" accept="image/png,image/jpeg,image/webp" style="display:none;" />
             </label>
             <img id="nl-img-thumb" alt="参考图" style="display:none;width:28px;height:28px;object-fit:cover;border-radius:5px;border:1px solid var(--border-brass);flex-shrink:0;" />
-            <input type="text" class="nl-input" id="nl-cmd-input" placeholder="传图造物(Modly)或输入一句话改造型/细节：如「新中式胡桃木博古架，无框玻璃」" />
+            <input type="text" class="nl-input" id="nl-cmd-input" placeholder="输入白话或命令（/w +600 · /doors 6 · /mat 胡桃木 · /explode 60 · /commit · /help）或点左侧传图(Modly)" />
             <button type="button" class="btn-brass" id="btn-nl-run" style="padding:6px 14px;font-size:11.5px;">生成</button>
             <button type="button" class="btn-ghost" id="btn-nl-restore" style="display:none;padding:6px 10px;font-size:11px;">还原</button>
           </div>
@@ -940,6 +947,7 @@
             <button type="button" class="z-chip" data-nl-preset="奶油侘寂极简开放柜，4层层板，无玻璃，暖光灯带">极简奶油柜</button>
             <button type="button" class="z-chip" data-nl-preset="宋式禅意榻榻米茶室，矮桌配双扶手禅椅">宋式禅意茶室</button>
             <button type="button" class="z-chip" data-nl-preset="法式轻奢拱形壁龛柜，4000K灯带，3格抽屉">拱形灯带壁龛</button>
+            <button type="button" class="z-chip" data-nl-preset="/help" style="border-color:rgba(56,189,248,0.45);color:#7DD3FC;">/help 命令</button>
           </div>
         </div>
 
@@ -1064,32 +1072,33 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt169';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt169';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt169';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt169';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt169';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt169';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt169';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt169';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt169';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt169';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt169';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt169';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt169';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt169';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt169';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt169';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt169';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt169';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt169';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt169';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt169';
-    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt169';
+    import { FLOOR_ZBASE, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt170';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt170';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt170';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt170';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt170';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt170';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt170';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt170';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt170';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt170';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt170';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt170';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt170';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt170';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt170';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt170';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt170';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt170';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt170';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt170';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt170';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt170';
+    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt170';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt169';
+    const BUILD_TAG = '20261206_opt170';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1150,6 +1159,7 @@
       impactFlowTimer: null,
       wireOverlay: null,
       replacementMesh: null,
+      staged: null,
       teardownProxyGroup: null,
       cadFocusPartMesh: null,
       highlightBimIfcName: '',
@@ -1847,6 +1857,7 @@
     }
 
     function resetCurrentSelectionToInitial() {
+      if (state.staged) discardStagedEdit(true);
       if (state.teardownActive) {
         state.teardownActive = false;
         teardownCtrl.detach();
@@ -1926,6 +1937,198 @@
       if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
       if (!state.isRestoringHistory) commitStudioHistory('还原初始');
       showToast('已完全还原至初始 3D 原貌');
+    }
+
+    function disposeGhostGroup(grp) {
+      if (!grp) return;
+      if (grp.parent) grp.parent.remove(grp);
+      grp.traverse((ch) => {
+        if (ch.geometry?.dispose) ch.geometry.dispose();
+        if (ch.material?.dispose) ch.material.dispose();
+      });
+    }
+
+    function beginStageSnapshot(label = '暂存修改') {
+      if (state.staged) {
+        state.staged.label = label || state.staged.label;
+        return state.staged;
+      }
+      const origSet = Array.from(getOriginalSelectedSet());
+      const origVisMap = new Map();
+      const origTransformMap = new Map();
+      const origMatSnapshot = new Map();
+      for (const m of origSet) {
+        origVisMap.set(m, {
+          visible: m.visible,
+          nlHidden: Boolean(m.userData?._nlHidden),
+        });
+        origTransformMap.set(m, {
+          pos: m.position.clone(),
+          rot: m.rotation.clone(),
+          scale: m.scale.clone(),
+        });
+        origMatSnapshot.set(m, {
+          material: m.material,
+          nlMatOverride: m.userData?._nlMatOverride || null,
+        });
+      }
+      const ghostGroup = new THREE.Group();
+      ghostGroup.name = '__stage_diff_ghost__';
+      ghostGroup.visible = false;
+      for (const root of getActiveAssemblyMeshes()) {
+        root.traverse((ch) => {
+          if (!ch.isMesh || !ch.geometry) return;
+          try {
+            ch.updateWorldMatrix(true, false);
+            const edges = new THREE.EdgesGeometry(ch.geometry, 18);
+            const mat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, depthTest: false });
+            const ls = new THREE.LineSegments(edges, mat);
+            ls.applyMatrix4(ch.matrixWorld);
+            ghostGroup.add(ls);
+          } catch (_) {}
+        });
+      }
+      scene.add(ghostGroup);
+      state.staged = {
+        label,
+        beforeDims: { ...state.dims },
+        beforeMat: { ...state.mat },
+        beforeMatUserEdited: state.matUserEdited,
+        beforeFormArch: state.formArch,
+        beforeMirrorPanels: state.mirrorPanels,
+        beforeLastNlCmd: state.lastNlCmd,
+        beforeReplacementMesh: state.replacementMesh || null,
+        origVisMap,
+        origTransformMap,
+        origMatSnapshot,
+        ghostGroup,
+        diffVisible: false,
+      };
+      return state.staged;
+    }
+
+    function showStageBar(label = '') {
+      if (!state.staged) return;
+      if (label) state.staged.label = label;
+      const diff = buildDiffSummary(
+        {
+          dims: state.staged.beforeDims,
+          matHex: state.staged.beforeMat?.hex,
+          formArch: state.staged.beforeFormArch,
+        },
+        {
+          dims: state.dims,
+          matHex: state.mat?.hex,
+          formArch: state.formArch,
+          label: state.staged.label,
+        }
+      );
+      const sumEl = document.getElementById('nl-stage-summary');
+      if (sumEl) sumEl.textContent = diff.lines.join(' · ') || state.staged.label || '已暂存预览';
+      const bar = document.getElementById('nl-stage-bar');
+      if (bar) bar.style.display = 'flex';
+      const dBtn = document.getElementById('btn-stage-diff');
+      if (dBtn) {
+        dBtn.classList.toggle('active', Boolean(state.staged.diffVisible));
+        dBtn.style.background = state.staged.diffVisible ? 'rgba(56,189,248,0.28)' : '';
+      }
+      state.hasAppliedLatest = false;
+      refreshHistoryButtons();
+    }
+
+    function toggleStageDiff() {
+      if (!state.staged) {
+        showToast('当前没有暂存中的修改');
+        return;
+      }
+      state.staged.diffVisible = !state.staged.diffVisible;
+      if (state.staged.ghostGroup) state.staged.ghostGroup.visible = state.staged.diffVisible;
+      const dBtn = document.getElementById('btn-stage-diff');
+      if (dBtn) {
+        dBtn.classList.toggle('active', state.staged.diffVisible);
+        dBtn.style.background = state.staged.diffVisible ? 'rgba(56,189,248,0.28)' : '';
+      }
+      markDirty(6);
+      showToast(state.staged.diffVisible ? '已开启青色原貌轮廓叠图对比' : '已关闭叠图对比');
+    }
+
+    function commitStagedEdit() {
+      if (!state.staged) {
+        showToast('当前没有待提交的暂存改动');
+        return false;
+      }
+      const label = state.staged.label || '暂存提交';
+      disposeGhostGroup(state.staged.ghostGroup);
+      state.staged = null;
+      const bar = document.getElementById('nl-stage-bar');
+      if (bar) bar.style.display = 'none';
+      commitStudioHistory(label);
+      persistCurrentState(label);
+      state.hasAppliedLatest = true;
+      refreshHistoryButtons();
+      showToast(`✓ 已确认提交并保存改动：${label}`);
+      return true;
+    }
+
+    function discardStagedEdit(silent = false) {
+      if (!state.staged) {
+        if (!silent) showToast('当前没有可放弃的暂存改动');
+        return false;
+      }
+      const stg = state.staged;
+      state.staged = null;
+      disposeGhostGroup(stg.ghostGroup);
+      if (state.replacementMesh && state.replacementMesh !== stg.beforeReplacementMesh && state.replacementMesh.parent) {
+        state.replacementMesh.parent.remove(state.replacementMesh);
+      }
+      state.replacementMesh = stg.beforeReplacementMesh || null;
+      if (state.replacementMesh && !state.replacementMesh.parent) {
+        (state.targetMesh?.parent || scene).add(state.replacementMesh);
+      }
+      for (const [m, visInfo] of stg.origVisMap.entries()) {
+        m.visible = visInfo.visible;
+        if (!m.userData) m.userData = {};
+        if (visInfo.nlHidden) m.userData._nlHidden = true;
+        else delete m.userData._nlHidden;
+      }
+      for (const [m, tf] of stg.origTransformMap.entries()) {
+        m.position.copy(tf.pos);
+        m.rotation.copy(tf.rot);
+        m.scale.copy(tf.scale);
+        m.updateWorldMatrix(true, true);
+      }
+      for (const [m, matInfo] of stg.origMatSnapshot.entries()) {
+        m.material = matInfo.material;
+        if (!m.userData) m.userData = {};
+        if (matInfo.nlMatOverride) m.userData._nlMatOverride = matInfo.nlMatOverride;
+        else delete m.userData._nlMatOverride;
+      }
+      state.dims = { ...stg.beforeDims };
+      state.mat = { ...stg.beforeMat };
+      state.matUserEdited = stg.beforeMatUserEdited;
+      state.formArch = stg.beforeFormArch;
+      state.mirrorPanels = stg.beforeMirrorPanels;
+      state.lastNlCmd = stg.beforeLastNlCmd;
+      syncDimInputs();
+      const cp = document.getElementById('mat-color-picker');
+      if (cp && state.mat?.hex) cp.value = state.mat.hex;
+      if (state.mat?.hex) document.getElementById('mat-hero-orb')?.style.setProperty('--orb-color', state.mat.hex);
+      document.querySelectorAll('[data-form-arch]').forEach((b) => b.classList.toggle('active', b.dataset.formArch === state.formArch));
+      const nlR = document.getElementById('btn-nl-restore');
+      if (nlR) nlR.style.display = state.replacementMesh ? '' : 'none';
+      const imgR = document.getElementById('btn-img-restore');
+      if (imgR) imgR.style.display = state.replacementMesh ? '' : 'none';
+      const bar = document.getElementById('nl-stage-bar');
+      if (bar) bar.style.display = 'none';
+      applyContextDimming();
+      recalcPricing();
+      if (state.viewMode === 'cad') renderCadViewsSvg();
+      runLiveSopAudit();
+      if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
+      markDirty(8);
+      refreshHistoryButtons();
+      if (!silent) showToast('✕ 已放弃暂存，恢复修改前状态');
+      return true;
     }
 
     function captureStudioSnapshot(label = '修改') {
@@ -4048,7 +4251,12 @@
       });
       if (typeof renderKeptLedgerUI === 'function') renderKeptLedgerUI();
       markDirty(10);
-      commitStudioHistory(engineLabel);
+      if (!state.staged) {
+        commitStudioHistory(engineLabel);
+      } else {
+        state.hasAppliedLatest = false;
+        refreshHistoryButtons();
+      }
     }
 
     async function runFormaBuild({ kind = 'cabinet', customPipe = '' } = {}) {
@@ -4179,7 +4387,7 @@
           state.dims = { ...parsed.dimsMm };
           syncDimInputs();
           applyDimsToTarget();
-          commitStudioHistory(parsed.summary || '改尺寸');
+          if (!state.staged) commitStudioHistory(parsed.summary || '改尺寸');
           const nlR = document.getElementById('btn-nl-restore');
           if (nlR) nlR.style.display = '';
           showToast(parsed.summary);
@@ -4196,7 +4404,7 @@
           if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
           if (state.teardownActive && state.mode === 'zaowu') refreshTeardownUI(true);
           markDirty(8);
-          commitStudioHistory(res.summary || '局部编辑');
+          if (!state.staged) commitStudioHistory(res.summary || '局部编辑');
         }
         showToast(res.summary);
         return;
@@ -4555,21 +4763,109 @@
       openPrecisionDrawerFn();
     });
     document.getElementById('precision-telemetry-pill')?.addEventListener('click', () => openPrecisionDrawerFn('stress'));
+    const ArchiCADApi = createArchiCadApi({
+      getDims: () => state.dims,
+      onExec: async (op) => {
+        if (!op || typeof op !== 'object') return { ok: false };
+        if (op.kind === 'error') {
+          showToast(op.message || '命令格式有误');
+          return { ok: false, error: op.message };
+        }
+        if (op.kind === 'help') {
+          showToast('命令: /w +600 · /d 500 · /h 2400 · /doors 6 · /shelves 3 · /mat 胡桃木 · /explode 60 · /cad · /diff · /commit · /discard · /reset');
+          return { ok: true };
+        }
+        if (op.kind === 'diff') { toggleStageDiff(); return { ok: true }; }
+        if (op.kind === 'commit') { return { ok: commitStagedEdit() }; }
+        if (op.kind === 'discard') { return { ok: discardStagedEdit(false) }; }
+        if (op.kind === 'reset') { resetCurrentSelectionToInitial(); return { ok: true }; }
+        if (op.kind === 'view') {
+          const btn = document.querySelector(`#bar-zaowu [data-view="${op.mode}"]`);
+          if (btn) btn.click();
+          else {
+            state.viewMode = op.mode;
+            document.getElementById('stage-cad').classList.toggle('active', state.viewMode === 'cad');
+            if (state.viewMode === 'cad') renderCadViewsSvg();
+            applyContextDimming();
+          }
+          showToast(op.label);
+          return { ok: true };
+        }
+        if (op.kind === 'explode') {
+          if (state.mode !== 'zaowu') setMode('zaowu');
+          if (!state.teardownActive) {
+            state.teardownActive = true;
+            document.getElementById('btn-teardown-toggle')?.classList.add('active');
+            document.getElementById('teardown-bar')?.classList.add('open');
+            refreshTeardownUI(true);
+          }
+          teardownCtrl.setProgress(op.pct / 100);
+          const tdS = document.getElementById('td-slider');
+          const tdP = document.getElementById('td-pct');
+          if (tdS) tdS.value = String(op.pct);
+          if (tdP) tdP.textContent = `${op.pct}%`;
+          markDirty(6);
+          showToast(op.label);
+          return { ok: true };
+        }
+        if (op.kind === 'dim') {
+          beginStageSnapshot(op.label);
+          state.dims[op.axis] = op.valueMm;
+          syncDimInputs();
+          applyDimsToTarget();
+          showStageBar(op.label);
+          showToast(`${op.label}（已暂存，点「确认提交」生效保存）`);
+          return { ok: true };
+        }
+        if (op.kind === 'mat') {
+          beginStageSnapshot(op.label);
+          applyMaterialPresetItem({
+            hex: op.hex,
+            name: op.name,
+            shortName: op.name,
+            rough: op.rough,
+            metal: op.metal,
+            rate: state.mat.rate || 1580,
+          });
+          showStageBar(op.label);
+          return { ok: true };
+        }
+        if (op.kind === 'nl' || op.kind === 'natural_language') {
+          const txt = op.cmd || '';
+          const parsed = parseNaturalDesignCommand(txt, state.dims, {
+            currentArchetype: state.formArch,
+            currentDoorCount: state.mirrorPanels || null,
+          });
+          const shouldStage = parsed.intent !== 'restore' && parsed.intent !== 'unknown';
+          if (shouldStage) beginStageSnapshot(op.label || txt);
+          applyNaturalDesignCommand(txt);
+          if (shouldStage) showStageBar(op.label || txt);
+          return { ok: true };
+        }
+        return { ok: false };
+      },
+    });
+    if (typeof window !== 'undefined') window.ArchiCADApi = ArchiCADApi;
+
+    document.getElementById('btn-stage-diff')?.addEventListener('click', toggleStageDiff);
+    document.getElementById('btn-stage-commit')?.addEventListener('click', commitStagedEdit);
+    document.getElementById('btn-stage-discard')?.addEventListener('click', () => discardStagedEdit(false));
+
     document.getElementById('btn-nl-run')?.addEventListener('click', () => {
-      applyNaturalDesignCommand(document.getElementById('nl-cmd-input')?.value || '');
+      ArchiCADApi.runCommand(document.getElementById('nl-cmd-input')?.value || '');
     });
     document.getElementById('nl-cmd-input')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') applyNaturalDesignCommand(e.currentTarget.value);
+      if (e.key === 'Enter') ArchiCADApi.runCommand(e.currentTarget.value);
     });
     document.querySelectorAll('#nl-presets [data-nl-preset]').forEach((btn) => {
       btn.onclick = () => {
         const txt = btn.dataset.nlPreset;
         const inp = document.getElementById('nl-cmd-input');
         if (inp) inp.value = txt;
-        applyNaturalDesignCommand(txt);
+        ArchiCADApi.runCommand(txt);
       };
     });
-    document.getElementById('btn-nl-restore')?.addEventListener('click', () => applyNaturalDesignCommand('还原'));
+    document.getElementById('btn-nl-restore')?.addEventListener('click', () => ArchiCADApi.runCommand('/reset'));
 
     function bindUnifiedCreationEngines() {
       const s3dBox = document.getElementById('studio-sand3d-grid');
