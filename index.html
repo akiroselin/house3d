@@ -2488,12 +2488,12 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt163';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt163';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt163';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt163';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt163';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt163';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt164';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt164';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt164';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt164';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt164';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt164';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2589,7 +2589,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt163';
+    const VIEWER_BUILD = '20261206_opt164';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3313,7 +3313,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt163';
+    const ASSET_VERSION = '20261206_opt164';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -13160,17 +13160,33 @@
       return { changed: true, mode: 'hidden', affectedCount, slabName };
     }
 
-    function parseMirrorPanelCountCommand(cmd) {
+    function parseMirrorExpansionSpec(cmd) {
       const s = String(cmd || '').trim();
-      const targetSeg = s.split(/(?:变成|改成|换成|改为|做成|分成|拆成|替换为?)/).pop() || s;
+      const splitRx = /(?:变成|改成|换成|改为|做成|分成|拆成|扩展为|扩展成|扩成|加到|增到|替换为?)/;
+      const parts = s.split(splitRx);
+      const fromSeg = parts.length > 1 ? parts[0] : '';
+      const targetSeg = parts[parts.length - 1] || s;
       const CN_NUM = { '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10, '十一': 11, '十二': 12 };
-      const r1 = /(?:变成|改成|换成|改为|做成|分成|拆成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|镜柜)/;
+      const toNum = (tok) => (!tok ? null : (/^\d+$/.test(tok) ? parseInt(tok, 10) : (CN_NUM[tok] ?? null)));
+      const r1 = /(?:变成|改成|换成|改为|做成|分成|拆成|扩展为|扩展成|扩成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|镜柜|柜门|门扇|门)/;
       const r2 = /(\d+|[一二两三四五六七八九十]{1,2})\s*(?:面镜|扇镜|块镜|个镜)/;
+      const fromM = fromSeg ? (fromSeg.match(r1) || fromSeg.match(r2)) : null;
+      const fromCount = fromM ? toNum(fromM[1]) : null;
       const m = targetSeg.match(r1) || targetSeg.match(r2) || s.match(r1) || s.match(r2);
-      if (!m) return null;
-      const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : (CN_NUM[m[1]] ?? null);
+      const n = m ? toNum(m[1]) : null;
       if (!n || n < 2) return null;
-      return Math.max(2, Math.min(12, n));
+      const negKeepOrig = /(?:不[是在实]?原尺寸|不是按原尺寸|而非原尺寸|不压缩|别压缩)/.test(s);
+      const forceKeepOrig = !negKeepOrig && /(原尺寸内|只改分格|总宽不变|保持总宽|不改变总宽|尺寸不变)/.test(s);
+      const expandWidth = !forceKeepOrig && (
+        /(横向扩展|横扩|横向加宽|加宽|拓宽|扩宽|拉宽|延展|延伸|向外扩|等宽扩展|保持单扇宽|按单扇|扩大尺寸|放大尺寸|增大尺寸|变宽|向右扩|向左扩|往右扩|往左扩)/.test(s)
+        || negKeepOrig
+      );
+      const expandDir = /(向右|往右|右侧扩展)/.test(s) ? 'right' : (/(向左|往左|左侧扩展)/.test(s) ? 'left' : 'center');
+      return { count: Math.max(2, Math.min(12, n)), fromCount, expandWidth, expandDir };
+    }
+
+    function parseMirrorPanelCountCommand(cmd) {
+      return parseMirrorExpansionSpec(cmd)?.count ?? null;
     }
 
     function rebuildMirrorPanelsLive(mesh, panelCount, opts = {}) {
@@ -13194,11 +13210,15 @@
       };
 
       const siblings = [];
+      const bodySiblings = [];
       if (grp && typeof grp.traverse === 'function' && prefix.length >= 4) {
         grp.traverse((ch) => {
           if (!ch.isMesh || !ch.name) return;
-          if (ch.name.startsWith(prefix) && /(_Door_Panel_|_Door_EdgePull_|Door.*Mirror|Mirror.*Door|Mirror.*Panel)/i.test(ch.name)) {
+          if (!ch.name.startsWith(prefix)) return;
+          if (/(_Door_Panel_|_Door_EdgePull_|Door.*Mirror|Mirror.*Door|Mirror.*Panel)/i.test(ch.name)) {
             siblings.push(ch);
+          } else {
+            bodySiblings.push(ch);
           }
         });
       }
@@ -13219,6 +13239,11 @@
             ch.visible = true;
           }
           if (ch.userData) delete ch.userData._hiddenByMirror;
+        }
+        const bList = Array.isArray(srcMesh.userData?._mirrorBodySiblings) ? srcMesh.userData._mirrorBodySiblings : bodySiblings;
+        for (const bh of bList) {
+          if (bh.userData?._origScaleMirror) bh.scale.set(...bh.userData._origScaleMirror);
+          if (bh.userData?._origPosMirror) bh.position.set(...bh.userData._origPosMirror);
         }
         delete srcMesh.userData._mirrorState;
         delete srcMesh.userData._mirrorPanelCount;
@@ -13250,9 +13275,31 @@
       panelBox.getSize(bSz);
       panelBox.getCenter(bCtr);
       const spanX = bSz.x >= bSz.z;
-      const spanLen = Math.max(0.4, spanX ? bSz.x : bSz.z);
+      const rawSpan = Math.max(0.4, spanX ? bSz.x : bSz.z);
+      const refFrom = Math.max(1, opts.fromCount || (panelMeshes.length >= 2 ? panelMeshes.length : 4));
+      const expandFactor = opts.expandWidth ? Math.max(0.25, Math.min(5.0, count / refFrom)) : 1.0;
+      const spanLen = Math.max(0.4, Math.min(12.0, rawSpan * expandFactor));
+      const dirSign = opts.expandDir === 'right' ? 1 : (opts.expandDir === 'left' ? -1 : 0);
+      const ctrShift = (spanLen - rawSpan) * 0.5 * dirSign;
+      if (spanX) bCtr.x += ctrShift;
+      else bCtr.z += ctrShift;
       const thickLen = Math.max(0.018, Math.min(0.05, spanX ? bSz.z : bSz.x));
       const heightLen = Math.max(0.4, bSz.y);
+
+      for (const bh of bodySiblings) {
+        if (!bh.userData) bh.userData = {};
+        if (!bh.userData._origScaleMirror) bh.userData._origScaleMirror = [bh.scale.x, bh.scale.y, bh.scale.z];
+        if (!bh.userData._origPosMirror) bh.userData._origPosMirror = [bh.position.x, bh.position.y, bh.position.z];
+        const os = bh.userData._origScaleMirror;
+        const op = bh.userData._origPosMirror;
+        if (spanX) {
+          bh.scale.set(os[0] * expandFactor, os[1], os[2]);
+          bh.position.set(op[0] + ctrShift, op[1], op[2]);
+        } else {
+          bh.scale.set(os[0], os[1], os[2] * expandFactor);
+          bh.position.set(op[0], op[1], op[2] + ctrShift);
+        }
+      }
 
       for (const ch of siblings) {
         if (!ch.userData) ch.userData = {};
@@ -13329,25 +13376,37 @@
       }
       if (!srcMesh.userData) srcMesh.userData = {};
       srcMesh.userData._mirrorSiblings = siblings;
+      srcMesh.userData._mirrorBodySiblings = bodySiblings;
       srcMesh.userData._mirrorState = 'rebuilt';
       srcMesh.userData._mirrorPanelCount = count;
       srcMesh.userData._mirrorGroup = mGrp;
 
+      const spanMm = Math.round(spanLen * 1000);
       if (!opts.silent) {
         upsertGroupEdit(name, fk, {
           parametricRebuild: {
             archetype: 'mirror_cabinet',
             mirrorPanels: count,
+            expandWidth: !!opts.expandWidth,
+            fromCount: refFrom,
+            expandDir: opts.expandDir || 'center',
             nlCmd: opts.commandText || `改成${count}个镜面`,
           },
         });
         selectedMesh = mGrp.children[0] || srcMesh;
         if (typeof updateObjectContextBarUI === 'function') updateObjectContextBarUI();
-        if (typeof showToast === 'function') showToast(`已将「${prefix || name}」分幅改为 ${count} 扇镜面`);
+        if (typeof showToast === 'function') showToast(`已将「${prefix || name}」改为 ${count} 扇（总宽 ${spanMm}mm）`);
       }
       if (!opts.skipRender && typeof renderDualStagePanels === 'function') renderDualStagePanels(srcMesh);
       if (typeof markDirty === 'function') markDirty(10);
-      return { changed: true, mode: 'mirror_panels', count, label: `${count}扇镜面`, summary: `已将镜面柜分幅重做为 ${count} 扇无框镜面门` };
+      return {
+        changed: true,
+        mode: 'mirror_panels',
+        count,
+        spanMm,
+        label: opts.expandWidth ? `${count}扇(横扩${spanMm}mm)` : `${count}扇镜面`,
+        summary: `已将柜体重做为 ${count} 扇${opts.expandWidth ? `（横向扩展至 ${spanMm}mm）` : '（原总宽分幅）'}`,
+      };
     }
 
     function applyLiveDesignTransform(mesh, commandText, opts = {}) {
@@ -13381,10 +13440,10 @@
         return { changed: !!res?.changed, kind: 'hidden_door', summary: `已现场将「${mesh.name || '构件'}」改为平墙无框隐形门（隐框+同墙哑光白）` };
       }
 
-      // 2.5 Mirror cabinet panel subdivision (e.g. 4 -> 6 panels)
-      const mirrorCnt = parseMirrorPanelCountCommand(cmd);
-      if (mirrorCnt) {
-        return rebuildMirrorPanelsLive(mesh, mirrorCnt, { ...opts, commandText: cmd });
+      // 2.5 Mirror cabinet panel subdivision (e.g. 4 -> 6 panels, optional horizontal expansion)
+      const mirrorSpec = parseMirrorExpansionSpec(cmd);
+      if (mirrorSpec) {
+        return rebuildMirrorPanelsLive(mesh, mirrorSpec.count, { ...opts, ...mirrorSpec, commandText: cmd });
       }
 
       // 3. Glass / Fluted / Champagne Glass variants
@@ -13607,7 +13666,7 @@
       const cmd = String(commandText || '').trim();
       const targetCmdPart = cmd.replace(/^.*?(?:换成|改成|变成|改为|做成|改造成|弄成|设计成|装成|打造成|整成|替换为?)/, '') || cmd;
 
-      const mirrorCnt = parseMirrorPanelCountCommand(cmd);
+      const mirrorSpec = parseMirrorExpansionSpec(cmd);
       const isHiddenDoorCmd = /(隐形门|平墙门|无框门|暗门)/.test(targetCmdPart);
       const isRestoreCmd = /(还原|恢复|变回|换回)/.test(cmd);
       let changedCount = 0;
@@ -13616,15 +13675,15 @@
       const seenMirrorPrefixes = new Set();
 
       for (const m of list) {
-        if (mirrorCnt && !isRestoreCmd) {
+        if (mirrorSpec && !isRestoreCmd) {
           const srcM = m.userData?._mirrorSourceMesh || m;
           const mPref = (srcM.name || '').replace(/(_Door_Panel_\d+|_Door_EdgePull_\d+|_Carcass.*|_Niche.*|_Plinth.*|_Perimeter.*|_Door\d*|_Batch_M\d+)$/i, '');
           if (mPref && seenMirrorPrefixes.has(mPref)) continue;
           if (mPref) seenMirrorPrefixes.add(mPref);
-          const mRes = rebuildMirrorPanelsLive(m, mirrorCnt, { skipRender: true, commandText: cmd });
+          const mRes = rebuildMirrorPanelsLive(m, mirrorSpec.count, { ...mirrorSpec, skipRender: true, commandText: cmd });
           if (mRes?.changed) {
             changedCount++;
-            lastLabel = mRes.label || `${mirrorCnt}扇镜面`;
+            lastLabel = mRes.label || `${mirrorSpec.count}扇镜面`;
           }
         } else if (isHiddenDoorCmd || (isRestoreCmd && /(door|leaf|hiddendoorslab)/i.test(m.name || ''))) {
           const src = m.userData?._retrofitSourceMesh || m;
@@ -13697,16 +13756,16 @@
         };
       }
 
-      const wantMirrorCount = parseMirrorPanelCountCommand(q);
-      if (wantMirrorCount) {
-        const mRes = rebuildMirrorPanelsLive(mesh, wantMirrorCount, { commandText: q });
+      const mirrorSpecQ = parseMirrorExpansionSpec(q);
+      if (mirrorSpecQ) {
+        const mRes = rebuildMirrorPanelsLive(mesh, mirrorSpecQ.count, { ...mirrorSpecQ, commandText: q });
         if (mRes?.changed) {
           return {
             ok: true,
             answer: mRes.summary,
             highlights: [
               { label: '空间', value: `${floor} 镜面柜` },
-              { label: '分幅', value: `${wantMirrorCount} 扇镜面` },
+              { label: '分幅', value: mRes.label || `${mirrorSpecQ.count} 扇` },
               { label: '持久化', value: '已写入构件组账本' },
             ],
             presetId: info.presetId,

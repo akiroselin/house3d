@@ -1,4 +1,4 @@
-import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt163';
+import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt164';
 
 export const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
 export const LAST_SEL_STORAGE_KEY = 'house4d_studio_last_v1';
@@ -251,11 +251,17 @@ export function replayGroupEditsOnFloor(THREE, floorRoot, floorKey, customAssets
       continue;
     }
 
-    // Case B: Mirror Cabinet panel subdivision (e.g. 4 -> 6 mirror panels)
+    // Case B: Mirror Cabinet panel subdivision (e.g. 4 -> 6 mirror panels, optional horizontal expansion)
     const rebuild = rec.parametricRebuild && typeof rec.parametricRebuild === 'object' ? rec.parametricRebuild : null;
     if (rebuild && rebuild.archetype === 'mirror_cabinet' && rebuild.mirrorPanels >= 2) {
       if (typeof helpers.rebuildMirrorPanelsLive === 'function') {
-        helpers.rebuildMirrorPanelsLive(anchorMesh, rebuild.mirrorPanels, { skipRender: true, silent: true });
+        helpers.rebuildMirrorPanelsLive(anchorMesh, rebuild.mirrorPanels, {
+          skipRender: true,
+          silent: true,
+          expandWidth: !!rebuild.expandWidth,
+          fromCount: rebuild.fromCount || null,
+          expandDir: rebuild.expandDir || 'center',
+        });
       }
       continue;
     }

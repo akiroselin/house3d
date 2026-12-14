@@ -119,13 +119,35 @@ function parseDimToken(cmd, reList, fallbackMm) {
     const val = parseFloat(m[1]);
     if (!Number.isFinite(val) || val <= 0) continue;
     const unit = (m[2] || '').toLowerCase();
-    const mm = (unit === 'm' || unit === '米' || val < 25) ? Math.round(val * 1000) : Math.round(val);
-    return Math.max(80, Math.min(8000, mm));
+    const mm = (unit === 'cm' || unit === '厘米')
+      ? Math.round(val * 10)
+      : ((unit === 'm' || unit === '米' || (!unit && val < 25)) ? Math.round(val * 1000) : Math.round(val));
+    return Math.max(80, Math.min(12000, mm));
   }
   return fallbackMm;
 }
 
-export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450, h: 2400 }) {
+function parseRelDimDeltaMm(cmd, incRe, decRe) {
+  const mInc = cmd.match(incRe);
+  if (mInc) {
+    const val = parseFloat(mInc[1]);
+    if (Number.isFinite(val) && val > 0) {
+      const u = (mInc[2] || '').toLowerCase();
+      return (u === 'cm' || u === '厘米') ? Math.round(val * 10) : ((u === 'm' || u === '米' || (!u && val < 25)) ? Math.round(val * 1000) : Math.round(val));
+    }
+  }
+  const mDec = cmd.match(decRe);
+  if (mDec) {
+    const val = parseFloat(mDec[1]);
+    if (Number.isFinite(val) && val > 0) {
+      const u = (mDec[2] || '').toLowerCase();
+      return -((u === 'cm' || u === '厘米') ? Math.round(val * 10) : ((u === 'm' || u === '米' || (!u && val < 25)) ? Math.round(val * 1000) : Math.round(val)));
+    }
+  }
+  return 0;
+}
+
+export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450, h: 2400 }, context = {}) {
   const cmd = String(text || '').trim();
   const baseW = Math.max(200, Math.round(fallbackDims?.w || 1200));
   const baseD = Math.max(120, Math.round(fallbackDims?.d || 450));
@@ -154,26 +176,91 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
 
   const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|镜面柜|镜柜|镜面|镜门|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
   const hasExplicitStyle = /(新中式|宋式|宋代|青瓷|雅宋|侘寂|奶油|微水泥|洞石|法式|轻奢|日式|原木|japandi|工业|暗黑|黑钢|中古|复古|樱桃木|现代极简)/i.test(cmd);
-  const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组|分成|拆成|改为)/.test(cmd);
+  const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组|分成|拆成|改为|扩展|扩成|加到|增到|加宽|拓宽|扩宽|加高|加深)/.test(cmd);
   const hasHideVerb = /(去掉|删除|删掉|隐藏|移除|拆掉|拆了|拿掉|不要|取消)/.test(cmd);
   const hasShowVerb = /(显示|装回|恢复显示|加回)/.test(cmd);
   const mentionsSubPart = /(玻璃门|镜面|镜门|镜子|柜门|翻门|门板|门|抽屉|拉手|把手|玻璃|层板|隔板|背板|茶壶|茶杯|摆件|桌子|茶桌|椅子|禅椅|灯带)/.test(cmd);
-  const targetSeg = cmd.split(/(?:变成|改成|换成|改为|做成|分成|拆成|替换为?)/).pop() || cmd;
-  const panelRe1 = /(?:变成|改成|换成|改为|做成|分成|拆成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|玻璃门|柜门|门扇|门板|门)/;
+
+  const splitRx = /(?:变成|改成|换成|改为|做成|分成|拆成|扩展为|扩展成|扩成|加到|增到|替换为?)/;
+  const splitParts = cmd.split(splitRx);
+  const fromSeg = splitParts.length > 1 ? splitParts[0] : '';
+  const targetSeg = splitParts[splitParts.length - 1] || cmd;
+  const panelRe1 = /(?:变成|改成|换成|改为|做成|分成|拆成|扩展为|扩展成|扩成|到|为)?\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]\s*(?:镜面|镜门|镜子|玻璃门|柜门|门扇|门板|门)/;
   const panelRe2 = /(\d+|[一二两三四五六七八九十]{1,2})\s*(?:面镜|扇镜|块镜|个镜)/;
+
+  let fromCount = null;
+  if (fromSeg) {
+    const fm = fromSeg.match(panelRe1) || fromSeg.match(panelRe2);
+    if (fm) {
+      const fc = parseCnOrInt(fm[1]);
+      if (fc !== null) fromCount = Math.max(1, Math.min(12, fc));
+    }
+  }
+  const addDoorM = cmd.match(/(?:增加|多加|再加|扩增|加上)\s*(\d+|[一二两三四五六七八九十]{1,2})\s*[个扇块格面幅]?\s*(?:镜面|镜门|柜门|门扇|门)/);
   const panelMatch = targetSeg.match(panelRe1) || targetSeg.match(panelRe2) || cmd.match(panelRe1) || cmd.match(panelRe2);
   let doorCount = null;
-  if (panelMatch) {
+  if (addDoorM && splitParts.length <= 1) {
+    const addN = parseCnOrInt(addDoorM[1]);
+    if (addN !== null) {
+      const refF = fromCount || context?.currentDoorCount || Math.max(2, Math.round(baseW / 600));
+      fromCount = refF;
+      doorCount = Math.max(2, Math.min(12, refF + addN));
+    }
+  } else if (panelMatch) {
     const parsedCnt = parseCnOrInt(panelMatch[1]);
     if (parsedCnt !== null) doorCount = Math.max(2, Math.min(12, parsedCnt));
   }
 
-  const wRaw = parseDimToken(cmd, [/宽\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
-  const dRaw = parseDimToken(cmd, [/深\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
-  const hRaw = parseDimToken(cmd, [/高\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)?/i, /H\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|m)?/i], null);
-  const w = wRaw ?? baseW;
-  const d = dRaw ?? baseD;
-  const h = hRaw ?? baseH;
+  const negKeepOrig = /(?:不[是在实]?原尺寸|不是按原尺寸|而非原尺寸|不压缩|别压缩)/.test(cmd);
+  const forceKeepOrig = !negKeepOrig && /(原尺寸内|只改分格|总宽不变|保持总宽|不改变总宽|尺寸不变)/.test(cmd);
+  const wantsExpandWidth = !forceKeepOrig && (
+    /(横向扩展|横扩|横向加宽|加宽|拓宽|扩宽|拉宽|延展|延伸|向外扩|等宽扩展|保持单扇宽|按单扇|扩大尺寸|放大尺寸|增大尺寸|变宽|向右扩|向左扩|往右扩|往左扩)/.test(cmd)
+    || negKeepOrig
+    || Boolean(addDoorM)
+  );
+  const expandDir = /(向右|往右|右侧扩展)/.test(cmd) ? 'right' : (/(向左|往左|左侧扩展)/.test(cmd) ? 'left' : 'center');
+
+  const wRaw = parseDimToken(cmd, [/(?<![加拓扩拉缩减变收增])宽[度]?\s*[:=到为成]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i, /W\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i], null);
+  const dRaw = parseDimToken(cmd, [/(?<![加减缩改])深[度]?\s*[:=到为成]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i, /D\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i], null);
+  const hRaw = parseDimToken(cmd, [/(?<![加增减降改])高[度]?\s*[:=到为成]?\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i, /H\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)?/i], null);
+
+  const relWDelta = parseRelDimDeltaMm(
+    cmd,
+    /(?:加宽|宽增加|宽度增加|拓宽|扩宽|拉宽)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i,
+    /(?:缩窄|减宽|变窄|收窄)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i
+  );
+  const relDDelta = parseRelDimDeltaMm(
+    cmd,
+    /(?:加深|深度增加)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i,
+    /(?:减深|缩浅|改浅)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i
+  );
+  const relHDelta = parseRelDimDeltaMm(
+    cmd,
+    /(?:加高|增高|高度增加)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i,
+    /(?:减高|降低|改矮)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|cm|厘米|m|米)?/i
+  );
+  const scaleMultM = cmd.match(/(?:横向|宽度|整体)\s*(?:扩大|放大|增加)\s*(\d+(?:\.\d+)?)\s*(%|倍)/);
+
+  let w = wRaw ?? baseW;
+  if (wRaw === null) {
+    if (relWDelta !== 0) {
+      w = Math.max(300, Math.min(12000, baseW + relWDelta));
+    } else if (scaleMultM) {
+      const mv = parseFloat(scaleMultM[1]);
+      if (Number.isFinite(mv) && mv > 0) {
+        const fac = scaleMultM[2] === '%' ? (1 + mv / 100) : mv;
+        w = Math.max(300, Math.min(12000, Math.round(baseW * fac)));
+      }
+    } else if (wantsExpandWidth && doorCount !== null) {
+      const refFrom = fromCount || context?.currentDoorCount || Math.max(2, Math.round(baseW / 600));
+      w = Math.max(400, Math.min(12000, Math.round(baseW * (doorCount / Math.max(1, refFrom)))));
+    } else if (wantsExpandWidth) {
+      w = Math.max(400, Math.min(12000, Math.round(baseW * 1.25)));
+    }
+  }
+  const d = dRaw ?? Math.max(120, Math.min(3000, baseD + relDDelta));
+  const h = hRaw ?? Math.max(200, Math.min(6000, baseH + relHDelta));
+  const hasDimChange = (w !== baseW) || (d !== baseD) || (h !== baseH);
 
   let colorOverride = null;
   if (/(朱砂|红漆|中国红)/.test(cmd)) colorOverride = '#94211E';
@@ -187,7 +274,7 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   const hasGlassStyle = /(长虹|磨砂|油砂|无框玻璃|清玻|透明玻璃|玻璃)/.test(cmd);
 
   // Classify incremental sub-part / resize edits BEFORE full replacement rebuild
-  if (!hasExplicitArchetype && doorCount === null) {
+  if (!hasExplicitArchetype && doorCount === null && !wantsExpandWidth) {
     if (hasHideVerb && mentionsSubPart) {
       return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
     }
@@ -197,15 +284,15 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     if (mentionsSubPart && (colorOverride || hasGlassStyle || hasExplicitStyle)) {
       return { intent: 'subpart_edit', action: 'material', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
     }
-    if ((wRaw !== null || dRaw !== null || hRaw !== null) && !hasExplicitStyle) {
+    if ((wRaw !== null || dRaw !== null || hRaw !== null || hasDimChange) && !hasExplicitStyle) {
       return { intent: 'subpart_edit', action: 'resize', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: `调整尺寸至 ${w}×${d}×${h} mm` };
     }
-  } else if (hasHideVerb && !hasRebuildVerb && !hasExplicitStyle && doorCount === null) {
+  } else if (hasHideVerb && !hasRebuildVerb && !hasExplicitStyle && doorCount === null && !wantsExpandWidth) {
     // e.g. "去掉里面的博古格" without style/rebuild intent -> hide matching sub-parts instead of destroying real model
     return { intent: 'subpart_edit', action: 'hide', isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
   }
 
-  if (!hasExplicitArchetype && !hasExplicitStyle && !hasRebuildVerb && doorCount === null) {
+  if (!hasExplicitArchetype && !hasExplicitStyle && !hasRebuildVerb && doorCount === null && !wantsExpandWidth) {
     return { intent: 'unknown', action: null, isRestore: false, dimsMm: { w, d, h }, colorOverride, summary: cmd };
   }
 
@@ -218,7 +305,7 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   else if (/(工业|暗黑|黑钢|铁艺|loft)/i.test(cmd)) style = STYLE_PRESETS.industrial;
   else if (/(中古|复古|樱桃木|柚木|包豪斯)/.test(cmd)) style = STYLE_PRESETS.vintage;
 
-  let archetype = 'cabinet';
+  let archetype = context?.currentArchetype || 'cabinet';
   if (/(镜面柜|镜柜|镜面|镜门|镜子)/.test(cmd)) archetype = 'mirror_cabinet';
   else if (/(博古|多宝格|展示格)/.test(cmd)) archetype = 'bogu';
   else if (/(茶室|榻榻米|禅意茶|矮桌|蒲团|茶台)/.test(cmd)) archetype = 'tatami_tea';
@@ -253,7 +340,8 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   else if (/(无框玻璃|玻璃门|清玻)/.test(cmd)) glassMode = 'frameless';
 
   const hasLed = !/(不要灯|无灯|关灯)/.test(cmd) && (/(灯带|暖光|氛围灯|洗墙|灯槽)/.test(cmd) || archetype === 'bogu' || archetype === 'arch_niche' || archetype === 'slat_wall');
-  const mirrorPanels = archetype === 'mirror_cabinet' ? (doorCount || 4) : null;
+  const mirrorPanels = archetype === 'mirror_cabinet' ? (doorCount || context?.currentDoorCount || 4) : null;
+  const expandTag = wantsExpandWidth && w !== baseW ? ` · 横扩 ${baseW}→${w}mm` : '';
 
   return {
     intent: 'rebuild_region',
@@ -267,11 +355,14 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     glassMode,
     hasLed,
     colorOverride,
+    fromCount,
     doorCount,
     mirrorPanels,
+    expandWidth: wantsExpandWidth,
+    expandDir,
     summary: mirrorPanels
-      ? `${style.name} · 镜面柜 ${mirrorPanels}扇镜面 (${w}×${d}×${h}mm)`
-      : (doorCount ? `${style.name} · ${archetype} ${doorCount}门 (${w}×${d}×${h}mm)` : `${style.name} · ${archetype} (${w}×${d}×${h}mm)`),
+      ? `${style.name} · 镜面柜 ${mirrorPanels}扇镜面${expandTag} (${w}×${d}×${h}mm)`
+      : (doorCount ? `${style.name} · ${archetype} ${doorCount}门${expandTag} (${w}×${d}×${h}mm)` : `${style.name} · ${archetype}${expandTag} (${w}×${d}×${h}mm)`),
   };
 }
 
@@ -449,7 +540,9 @@ export function buildRedesignedRegionGroup(THREE, parsed, anchor = {}) {
   const dM = Math.max(0.12, dims.d / 1000);
   const hM = Math.max(0.2, dims.h / 1000);
   const minY = Number.isFinite(anchor?.minY) ? anchor.minY : 0;
-  const cx = Number.isFinite(anchor?.center?.x) ? anchor.center.x : 0;
+  const origWM = Number.isFinite(anchor?.origWM) ? anchor.origWM : wM;
+  const dirShiftX = parsed?.expandDir === 'right' ? (wM - origWM) * 0.5 : (parsed?.expandDir === 'left' ? -(wM - origWM) * 0.5 : 0);
+  const cx = (Number.isFinite(anchor?.center?.x) ? anchor.center.x : 0) + dirShiftX;
   const cz = Number.isFinite(anchor?.center?.z) ? anchor.center.z : 0;
 
   const baseName = `${parsed?.archetype || 'region'}_${Date.now().toString().slice(-4)}`;
