@@ -22,17 +22,29 @@ const CONCEPT_FIELDS = {
   BudgetTierAffinity: 'tier',
   ShapeAffinity: 'shape',
   ConflictPolicy: 'conflict',
+  WorkflowStagePolicy: 'stage',
+  ApprovalPolicy: 'approval',
 };
 
 const BASELINE_SCHEMA = {
   version: 1,
-  concepts: ['StyleAffinity', 'MaterialAffinity', 'BudgetTierAffinity', 'ShapeAffinity', 'ConflictPolicy'],
+  concepts: [
+    'StyleAffinity',
+    'MaterialAffinity',
+    'BudgetTierAffinity',
+    'ShapeAffinity',
+    'ConflictPolicy',
+    'WorkflowStagePolicy',
+    'ApprovalPolicy',
+  ],
   relations: [
     ['User', 'PREFERS_STYLE', 'StyleAffinity'],
     ['User', 'PREFERS_MATERIAL', 'MaterialAffinity'],
     ['User', 'PREFERS_TIER', 'BudgetTierAffinity'],
     ['User', 'PREFERS_SHAPE', 'ShapeAffinity'],
     ['User', 'RESOLVES_CONFLICT_BY', 'ConflictPolicy'],
+    ['User', 'GOVERNS_STAGE', 'WorkflowStagePolicy'],
+    ['Manager', 'APPROVES_CHANGE', 'ApprovalPolicy'],
   ],
 };
 
@@ -67,7 +79,7 @@ function emptyOntologyDoc(userId) {
       relations: BASELINE_SCHEMA.relations.map((r) => [...r]),
     },
     content: {
-      weights: { style: {}, material: {}, tier: {}, shape: {}, conflict: {} },
+      weights: { style: {}, material: {}, tier: {}, shape: {}, conflict: {}, stage: {}, approval: {} },
       trajectories: [],
       evolutionLog: [],
     },
@@ -171,6 +183,8 @@ export function evolveOntology(userId = getActiveEvoUserId(), preloadedDoc = nul
     ['tier', 'BudgetTierAffinity', latest.tier],
     ['shape', 'ShapeAffinity', latest.shape],
     ['conflict', 'ConflictPolicy', latest.choice],
+    ['stage', 'WorkflowStagePolicy', latest.stageId],
+    ['approval', 'ApprovalPolicy', latest.approvalVerdict],
   ];
 
   for (const [bucket, concept, val] of pairs) {
@@ -235,6 +249,8 @@ export function recordTrajectory(userId = getActiveEvoUserId(), event = {}) {
     tier: event.tier ? String(event.tier) : '',
     shape: event.shape ? String(event.shape) : '',
     choice: event.choice ? String(event.choice) : '',
+    stageId: event.stageId ? String(event.stageId) : '',
+    approvalVerdict: event.approvalVerdict ? String(event.approvalVerdict) : '',
     conflictType: event.conflictType ? String(event.conflictType) : '',
     outcome: event.outcome === 'rejected' ? 'rejected' : (event.outcome === 'accepted' ? 'accepted' : (event.outcome === 'conflict_choice' ? 'conflict_choice' : 'preview')),
   };

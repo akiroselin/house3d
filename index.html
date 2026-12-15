@@ -1785,8 +1785,11 @@
       <span>造物 ↗</span>
     </a>
     <a class="hud-pill-btn studio-entry-pill" id="btn-open-bim-page" href="bim.html" style="border-color:rgba(56,189,248,0.6);color:#BAE6FD;" title="切换到独立 BIM 建模与 IFC4 工作区">
-      <span>🧱 BIM ↗</span>
+      <span>BIM ↗</span>
     </a>
+    <button type="button" class="hud-pill-btn studio-entry-pill" id="btn-platform-flow" aria-expanded="false" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;" title="现场采集 → 视频/平面重建 → 方案 → 3D/BIM → 规范提升 → 落地下单全流程">
+      <span>全流程</span>
+    </button>
     <div class="hud-more-wrap">
       <button type="button" class="hud-pill-btn" id="btn-hud-more" aria-expanded="false" aria-haspopup="menu">
         <span>更多 ▾</span>
@@ -2749,21 +2752,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt178';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt178';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt178';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt178';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt178';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt178';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt178';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt178';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt178';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt178';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt178';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt178';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt178';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt178';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt178';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt179';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt179';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt179';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt179';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt179';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt179';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt179';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt179';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt179';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt179';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt179';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt179';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt179';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt179';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt179';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2859,7 +2862,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt178';
+    const VIEWER_BUILD = '20261206_opt179';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3193,21 +3196,6 @@
             userHiddenMeshes.add(ch);
           }
         }
-      }
-      if (_autoHealEnabled && fk && !fg.userData?._autoHealedOnce && typeof autoHealFloorRedlines === 'function') {
-        if (!fg.userData) fg.userData = {};
-        fg.userData._autoHealedOnce = true;
-        setTimeout(() => {
-          try {
-            autoHealFloorRedlines(THREE, fg, fk, {
-              mode: 'fit_cabinets',
-              resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
-              extraRoots: typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [],
-            });
-            _floorAnalyticsCache?.delete?.(fk);
-            if (typeof markDirty === 'function') markDirty(4);
-          } catch (_) {}
-        }, 900);
       }
       if (typeof scheduleVlxPerception === 'function') scheduleVlxPerception();
       if (typeof syncHiddenPillUI === 'function') syncHiddenPillUI();
@@ -3742,7 +3730,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt178';
+    const ASSET_VERSION = '20261206_opt179';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3913,14 +3901,11 @@
         updateBriefSummary();
         markDirty(10);
       }
-      const concurrency = 3;
-      const workers = Array.from({ length: concurrency }, async () => {
-        while (restQueue.length > 0) {
-          const [fk, u] = restQueue.shift();
-          await loadFloorModel(fk, u);
-        }
-      });
-      await Promise.all(workers);
+      // Stream remaining floors one at a time with 400ms yield so UI stays responsive on load
+      for (const [fk, u] of restQueue) {
+        await new Promise((r) => setTimeout(r, 400));
+        await loadFloorModel(fk, u);
+      }
       modelsLoaded = true;
       applyCeilingVisibility();
       applyWallVisibility();
@@ -3929,12 +3914,6 @@
       syncBodyState();
       updateBriefSummary();
       markDirty(8);
-      // Defer non-critical KB & analytics parse until browser is idle after 3D geometry is loaded
-      const runIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1800));
-      runIdle(() => {
-        if (typeof initGraphifyKB === 'function') initGraphifyKB();
-        if (typeof renderAnalyticsTab === 'function') renderAnalyticsTab();
-      });
     }
 
     loadAllFloorsProgressive().catch((err) => {
@@ -16571,6 +16550,228 @@
   (function tryTab(){ var b = document.querySelector('[data-tab="' + tab.replace(/[^a-z]/g, '') + '"]');
     if (b) { b.click(); return; } if (n++ < 40) setTimeout(tryTab, 250); })();
 })();
+</script>
+<style>
+  #platform-flow-drawer {
+    position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
+    background: rgba(10, 12, 16, 0.72); backdrop-filter: blur(8px); padding: 16px;
+  }
+  #platform-flow-drawer.open { display: flex; }
+  .pflow-card {
+    width: min(860px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 14px;
+    background: #141720; border: 1px solid rgba(255,255,255,0.1); padding: 16px;
+    color: #F4F4F5; font-size: 12px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .pflow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 700px) { .pflow-steps { grid-template-columns: repeat(2, 1fr); } }
+  .pflow-step {
+    padding: 7px 8px; border-radius: 9px; text-align: left; cursor: pointer;
+    background: #1B1F2A; border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1;
+    display: flex; flex-direction: column; gap: 2px; font-size: 11px;
+  }
+  .pflow-step.active { border-color: #C8A26B; background: rgba(200,162,107,0.16); color: #FDE68A; }
+  .pflow-step.done { border-color: rgba(52,211,153,0.45); }
+  .pflow-box { padding: 11px 12px; border-radius: 10px; background: #181B24; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
+  .pflow-btn {
+    padding: 5px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: #F4F4F5; font-size: 11px; cursor: pointer;
+  }
+  .pflow-btn.gold { border-color: #C8A26B; background: rgba(200,162,107,0.22); color: #FDE68A; font-weight: 600; }
+  .pflow-btn.green { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.16); color: #6EE7B7; font-weight: 600; }
+  .pflow-issue { padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 5px; }
+</style>
+<div id="platform-flow-drawer" role="dialog" aria-label="筑境全流程与协作审批工作台"></div>
+<script type="module">
+  (function initPlatformFlowDrawer() {
+    const btn = document.getElementById('btn-platform-flow');
+    const drawer = document.getElementById('platform-flow-drawer');
+    if (!btn || !drawer) return;
+    let modPromise = null;
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt179'));
+
+    async function renderFlow(focusStageId = '') {
+      const m = await getMod();
+      const st = m.loadWorkflowState();
+      const activeId = focusStageId || st.currentStage || 'intake';
+      const activeStage = m.PLATFORM_STAGES.find((s) => s.id === activeId) || m.PLATFORM_STAGES[0];
+      const closure = m.getClosureSummary(st);
+      const canDone = m.canCompleteProject(st);
+      const stageIssues = (st.issues || []).filter((it) => it.stageId === activeId);
+
+      const stepBtns = m.PLATFORM_STAGES.map((s) => {
+        const isDone = st.completedStages.includes(s.id);
+        const openN = (st.issues || []).filter((i) => i.stageId === s.id && i.status === 'open').length;
+        return `<button type="button" class="pflow-step ${s.id === activeId ? 'active' : ''} ${isDone ? 'done' : ''}" data-pflow-stage="${s.id}">
+          <b>${s.step}. ${s.title}${openN ? ` (${openN})` : ''}</b>
+          <span style="font-size:9.5px;color:#94A3B8;">${isDone ? '已完成' : '待推进'}</span>
+        </button>`;
+      }).join('');
+
+      const capPills = (activeStage.capabilities || []).map((c) => `<span style="padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:10px;color:#E2E8F0;">${c}</span>`).join('');
+      const stageLinks = (activeStage.links || []).map((lk) => `<a href="${lk.href}" class="pflow-btn" style="text-decoration:none;border-color:rgba(200,162,107,0.45);color:#FDE68A;">${lk.label} ↗</a>`).join('');
+      let bodyHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="color:#CBD5E1;">${activeStage.desc}</span>
+          <span style="font-size:10px;color:#7DD3FC;font-family:monospace;">${m.ONTOLOGY_WORKFLOW_ALIGNMENT?.bfoVersion || 'BFO 2.0'} · ${activeStage.ontologyProcessClass || ''} · 门禁 ${(activeStage.gates || []).join('/')}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${capPills}${stageLinks}</div>
+      `;
+      if (activeId === 'intake') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="pflow-file-input" multiple accept="image/*,video/*,.pdf,.dwg,.dxf" style="font-size:11px;" />
+            <button type="button" class="pflow-btn" id="pflow-sample-video">模拟无图仅传扫视视频</button>
+            <button type="button" class="pflow-btn gold" id="pflow-sample-plan">模拟照片+平面图建档</button>
+          </div>
+          <div style="font-size:11px;color:#CBD5E1;">当前已入库：照片 ${st.media.photos.length} 张 · 平面图 ${st.media.floorPlans.length} 张 · 视频 ${st.media.videos.length} 段</div>
+        `;
+      } else if (activeId === 'plan_reconstruct') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pflow-btn gold" id="pflow-run-reconstruct">${st.hasFloorPlan ? '矢量化当前平面图' : '无平面图 · 从现场视频重建平面图'}</button>
+          </div>
+          ${st.reconstructedPlan ? `<div style="color:#6EE7B7;">${st.reconstructedPlan.sourceLabel} · 识别 ${st.reconstructedPlan.rooms.map((r) => `${r.name}(${r.areaM2}m²)`).join(' / ')}</div>` : ''}
+        `;
+      } else if (activeId === 'plan_design') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;"><button type="button" class="pflow-btn gold" id="pflow-run-plan">调用理解甲方+规划设计生成方案</button></div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            ${(st.planProposals || []).map((p) => `<button type="button" class="pflow-step ${p.selected ? 'active' : ''}" data-pick-prop="${p.id}"><b>方案 ${p.id} · ${p.name} (¥${p.estWan}万)</b><span style="color:#94A3B8;">${p.summary}</span></button>`).join('')}
+          </div>
+        `;
+      } else if (activeId === 'dual_3d_bim') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pflow-btn gold" id="pflow-build-dual">同步生成 Three.js 3D 与 BIM IFC4 模型</button>
+            <a href="bim.html" class="pflow-btn" style="text-decoration:none;">打开独立 BIM 工作区 ↗</a>
+          </div>
+          ${st.dualModels ? `<div style="color:#6EE7B7;">3D + ${st.dualModels.bimSchema} 双模就绪 · 含 ${st.dualModels.elementCount} 个基准 IFC4 构件</div>` : ''}
+        `;
+      } else if (activeId === 'user_3d_design') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pflow-btn" id="pflow-close-to-3d">回到当前 3D 房间自由选品/换风格/查价格</button>
+            <button type="button" class="pflow-btn gold" id="pflow-to-bim-review">设计已确定 · 送交 BIM 生产端审查 →</button>
+          </div>
+        `;
+      } else if (activeId === 'bim_compliance') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pflow-btn" id="pflow-run-bim-rev">刷新 BIM 规范检查与提升方案</button>
+            ${st.bimReview && !st.userApprovedUpgrades ? `<button type="button" class="pflow-btn green" id="pflow-approve-upgrades">✓ 用户同意提升方案 (+¥${st.bimReview.totalUpgradeYuan})</button>` : ''}
+          </div>
+          ${st.bimReview ? `<div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="color:#6EE7B7;">已通过规范：${st.bimReview.passedGates.join(' · ')}</div>
+            ${st.bimReview.upgrades.map((u) => `<div>• ${u.title}（${u.benefit}，+¥${u.deltaYuan}）</div>`).join('')}
+          </div>` : ''}
+        `;
+      } else if (activeId === 'craft_order') {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pflow-btn gold" id="pflow-run-order">细化工艺图纸 (DXF/STEP/BOM) 并落地下单</button>
+            <a href="studio.html?mode=zaowu" class="pflow-btn" style="text-decoration:none;">进入造物导出 CAD/BOM ↗</a>
+          </div>
+          ${st.craftOrderSummary ? `<div style="color:#6EE7B7;">已下单 (${st.craftOrderSummary.orderNo}) · DXF ${st.craftOrderSummary.dxfSheets}张 · BOM ${st.craftOrderSummary.bomRows}项</div>` : ''}
+        `;
+      } else {
+        bodyHtml += `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <a href="studio.html?mode=flow" class="pflow-btn gold" style="text-decoration:none;">进入施工 6 工位排程 ↗</a>
+            <span style="color:${canDone ? '#6EE7B7' : '#FBBF24'};">${canDone ? '✓ 所有阶段与协作事项已全部解决并落地' : `尚有 ${closure.openCount} 项协作修改待解决或第7步未下单`}</span>
+          </div>
+        `;
+      }
+
+      drawer.innerHTML = `
+        <div class="pflow-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <b style="font-size:14px;color:#FDE68A;">筑境全流程引擎（采集 → 重建 → 3D/BIM → 落地下单 → 施工闭环）</b>
+              <div style="font-size:10.5px;color:#94A3B8;">协作闭环：${closure.resolvedCount}/${closure.total} 已解决（经理审批 ${closure.managerApprovedCount} · 模型自判留痕 ${closure.modelJudgedCount}）</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="pflow-btn" id="pflow-reset">重置流程</button>
+              <button type="button" class="pflow-btn" id="pflow-close">关闭</button>
+            </div>
+          </div>
+          <div class="pflow-steps">${stepBtns}</div>
+          <div class="pflow-box">${bodyHtml}</div>
+          <div class="pflow-box">
+            <b style="color:#BAE6FD;">本阶段协作意见与经理审批（未批复时由智能体自判并留痕）</b>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <select id="pflow-issue-role" class="pflow-btn" style="background:#111318;">
+                <option value="设计师">设计师</option>
+                <option value="水电工程师">水电工程师</option>
+                <option value="木作厂家">木作厂家</option>
+                <option value="现场监理">现场监理</option>
+                <option value="甲方业主">甲方业主</option>
+              </select>
+              <input id="pflow-issue-text" type="text" placeholder="输入本阶段修改意见，例如：洗衣柜底层需加防水托盘…" style="flex:1;min-width:180px;padding:5px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.14);background:#111318;color:#F4F4F5;" />
+              <button type="button" class="pflow-btn gold" id="pflow-issue-submit">提交协作意见</button>
+            </div>
+            ${stageIssues.length ? stageIssues.map((it) => `
+              <div class="pflow-issue">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span><b>${it.role}</b>：${it.text}</span>
+                  <span style="font-size:10px;color:${it.status === 'open' ? '#FBBF24' : '#6EE7B7'};">${it.status === 'open' ? '待处理' : (it.managerDecision === 'approved' ? '经理已同意' : (it.modelJudgment ? '模型自判已落盘' : '经理已驳回'))}</span>
+                </div>
+                ${it.modelJudgment ? `<div style="font-size:10px;color:#7DD3FC;">模型自判记录：${it.modelJudgment.rationale}</div>` : ''}
+                ${it.status === 'open' ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="pflow-btn green" data-mgr-act="approved" data-issue-id="${it.id}">经理同意</button>
+                  <button type="button" class="pflow-btn" data-mgr-act="rejected" data-issue-id="${it.id}">经理驳回</button>
+                  <button type="button" class="pflow-btn gold" data-ai-judge="${it.id}">经理未回应 · 模型自判并留痕</button>
+                </div>` : ''}
+              </div>
+            `).join('') : '<div style="color:#64748B;">本阶段暂无待审协作修改事项</div>'}
+          </div>
+        </div>
+      `;
+
+      drawer.querySelector('#pflow-close').onclick = () => { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+      drawer.querySelector('#pflow-reset').onclick = () => { m.resetWorkflowState(); renderFlow('intake'); };
+      drawer.querySelectorAll('[data-pflow-stage]').forEach((el) => {
+        el.onclick = () => renderFlow(el.dataset.pflowStage);
+      });
+      drawer.querySelector('#pflow-file-input')?.addEventListener('change', (ev) => {
+        const files = Array.from(ev.target.files || []).map((f) => ({ name: f.name, type: f.type, size: f.size }));
+        if (files.length) { m.ingestSiteMedia(files); renderFlow('plan_reconstruct'); }
+      });
+      drawer.querySelector('#pflow-sample-video')?.addEventListener('click', () => { m.ingestSiteMedia([{ name: '现场扫视.mp4', kind: 'video' }, { name: '客厅实拍.jpg', kind: 'photo' }]); renderFlow('plan_reconstruct'); });
+      drawer.querySelector('#pflow-sample-plan')?.addEventListener('click', () => { m.ingestSiteMedia([{ name: '原始户型平面图.dxf', kind: 'plan' }, { name: '洗衣房实拍.jpg', kind: 'photo' }]); renderFlow('plan_reconstruct'); });
+      drawer.querySelector('#pflow-run-reconstruct')?.addEventListener('click', () => { m.reconstructFloorPlan(); renderFlow('plan_design'); });
+      drawer.querySelector('#pflow-run-plan')?.addEventListener('click', () => { m.generatePlanProposals(); renderFlow('plan_design'); });
+      drawer.querySelectorAll('[data-pick-prop]').forEach((el) => {
+        el.onclick = () => { m.selectPlanProposal(el.dataset.pickProp); renderFlow('dual_3d_bim'); };
+      });
+      drawer.querySelector('#pflow-build-dual')?.addEventListener('click', () => { m.buildDualModels(); renderFlow('user_3d_design'); });
+      drawer.querySelector('#pflow-close-to-3d')?.addEventListener('click', () => { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+      drawer.querySelector('#pflow-to-bim-review')?.addEventListener('click', () => { m.runBimProductionReview(); renderFlow('bim_compliance'); });
+      drawer.querySelector('#pflow-run-bim-rev')?.addEventListener('click', () => { m.runBimProductionReview(); renderFlow('bim_compliance'); });
+      drawer.querySelector('#pflow-approve-upgrades')?.addEventListener('click', () => { m.approveUpgradesByUser(); renderFlow('craft_order'); });
+      drawer.querySelector('#pflow-run-order')?.addEventListener('click', () => {
+        try { m.finalizeCraftAndOrders(); renderFlow('construction'); } catch (err) { alert(err.message); }
+      });
+      drawer.querySelector('#pflow-issue-submit')?.addEventListener('click', () => {
+        const role = drawer.querySelector('#pflow-issue-role')?.value || '设计师';
+        const text = drawer.querySelector('#pflow-issue-text')?.value || '';
+        if (text.trim()) { m.submitCollaboratorIssue(activeId, { role, author: role, text }); renderFlow(activeId); }
+      });
+      drawer.querySelectorAll('[data-mgr-act]').forEach((el) => {
+        el.onclick = () => { m.managerDecideIssue(el.dataset.issueId, el.dataset.mgrAct); renderFlow(activeId); };
+      });
+      drawer.querySelectorAll('[data-ai-judge]').forEach((el) => {
+        el.onclick = () => { m.aiJudgePendingIssue(el.dataset.aiJudge); renderFlow(activeId); };
+      });
+    }
+
+    btn.addEventListener('click', () => {
+      const nextOpen = !drawer.classList.contains('open');
+      drawer.classList.toggle('open', nextOpen);
+      btn.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) renderFlow();
+    });
+  })();
 </script>
 </body>
 </html>
