@@ -2752,21 +2752,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt179';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt179';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt179';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt179';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt179';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt179';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt179';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt179';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt179';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt179';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt179';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt179';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt179';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt179';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt179';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt180';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt180';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt180';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt180';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt180';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt180';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt180';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt180';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt180';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt180';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt180';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt180';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt180';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt180';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt180';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2862,7 +2862,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt179';
+    const VIEWER_BUILD = '20261206_opt180';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3730,7 +3730,8 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt179';
+    const ASSET_VERSION = '20261206_opt180';
+    const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -3820,7 +3821,7 @@
     function loadFloorModel(floorKey, url) {
       return new Promise((resolve, reject) => {
         loader.load(
-          `${url}?v=${ASSET_VERSION}`,
+          `${url}?v=${GLB_ASSET_VERSION}`,
           async (gltf) => {
             const root = gltf.scene;
             root.traverse((child) => {
@@ -3865,7 +3866,6 @@
             if (typeof applySavedLiveEditsToFloor === 'function') applySavedLiveEditsToFloor(floorGroups[floorKey]);
             loadedCount += 1;
             floorBytesLoaded[floorKey] = FLOOR_BYTES_EST[floorKey];
-            refreshShadows();
             syncBodyState();
             updateBriefSummary();
             markDirty(6);
@@ -4381,8 +4381,20 @@
         THREE,
       });
       _vlxLastCtx = ctx;
-      const hScore = ctx.harmony?.score ?? 86;
-      txt.textContent = `${ctx.zone} › ${ctx.focusName} · 和谐 ${hScore}% · ${ctx.issue}`;
+      const jd = typeof vlxDecideJudgment === 'function'
+        ? vlxDecideJudgment({
+            zone: ctx.zone,
+            floor: ctx.floor,
+            friendlyName: ctx.focusName,
+            realName: ctx.realName,
+            kgGroup: typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(ctx.realName) : null,
+            evoProfile: typeof getUserPersonaSummary === 'function' ? getUserPersonaSummary(getActiveEvoUserId()) : null,
+          })
+        : null;
+      txt.textContent = jd
+        ? `VLX 决断：${jd.verdictLabel} · ${jd.headline}`
+        : `${ctx.zone} › ${ctx.focusName} · 和谐 ${ctx.harmony?.score ?? 86}% · ${ctx.issue}`;
+      if (jd) pill.title = jd.rationale;
       pill.classList.add('show');
     }
 
@@ -4616,7 +4628,7 @@
     function getCachedFloorAnalytics(fk, supplierMult, vlxScore, estYuan) {
       const now = Date.now();
       const cached = fk ? _floorAnalyticsCache.get(fk) : null;
-      if (cached && (now - cached.ts) < 5000 && cached.supplierMult === supplierMult) {
+      if (cached && (now - cached.ts) < 30000 && cached.supplierMult === supplierMult) {
         return cached;
       }
       const extraList = typeof customAssetsGroup !== 'undefined' && customAssetsGroup ? [customAssetsGroup] : [];
@@ -4628,13 +4640,7 @@
           })
         : { floor: fk, datumMm: typeof getFloorDatumMm === 'function' ? getFloorDatumMm(fk) : 2500, totalChecked: 1, violations: [], maxOverrunMm: 0 };
 
-      const graphAudit = (fgObj && typeof auditAndHealPlanGraph === 'function')
-        ? auditAndHealPlanGraph(THREE, fgObj, fk, {
-            autoHeal: false,
-            resolveGroupId: (n) => resolveGraphifyGroup(n).groupId,
-            extraRoots: extraList,
-          })
-        : { floor: fk, minAisleMm: 1200, violations: [] };
+      const graphAudit = { floor: fk, minAisleMm: 1200, violations: [] };
 
       const liveKpis = (fgObj && typeof computeFloorOptionKpis === 'function')
         ? computeFloorOptionKpis(THREE, fgObj, fk, {
@@ -16498,7 +16504,7 @@
             tx.offset.x = (tx.offset.x - dt * 0.42) % 1;
             tx.offset.y = (tx.offset.y - dt * 0.28) % 1;
           });
-          if (nowMs - lastWaterRenderMs >= 42) {
+          if (nowMs - lastWaterRenderMs >= 450) {
             lastWaterRenderMs = nowMs;
             dirtyFrames = Math.max(dirtyFrames, 1);
           }
@@ -16529,7 +16535,7 @@
           if (dirtyFrames > 0) dirtyFrames -= 1;
         }
 
-        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || waterFlowActive || ptRunning || realShaderAnim;
+        stillNeedFrames = dirtyFrames > 0 || camMoved || hasHardAnim || autoRotateEnabled || pivotRing.visible || ptRunning || realShaderAnim;
       } finally {
         inAnimate = false;
       }
@@ -16588,7 +16594,7 @@
     const drawer = document.getElementById('platform-flow-drawer');
     if (!btn || !drawer) return;
     let modPromise = null;
-    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt179'));
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt180'));
 
     async function renderFlow(focusStageId = '') {
       const m = await getMod();

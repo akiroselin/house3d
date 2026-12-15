@@ -9,9 +9,10 @@
  */
 
 import { autoInvokeClientAndPlanningSkills } from './agent_skill_orchestrator.mjs';
-import { getActiveEvoUserId, recordTrajectory } from './evo_ontology_agent.mjs';
+import { getActiveEvoUserId, recordTrajectory, getUserPersonaSummary } from './evo_ontology_agent.mjs';
 import { createBimModel } from './bim_model_kernel.mjs';
 import { CUBIC_KERNEL_META } from './cubic_sop_flow.mjs';
+import { vlxDecideJudgment } from './vlx_decide_context.mjs';
 
 export const WORKFLOW_META = {
   engine: 'platform-workflow-pipeline-mit',
@@ -457,22 +458,32 @@ export function aiJudgePendingIssue(issueId, userId = getActiveEvoUserId()) {
   if (issue.managerDecision !== 'pending') return issue;
 
   const stg = PLATFORM_STAGES.find((s) => s.id === issue.stageId) || PLATFORM_STAGES[0];
-  const gateTxt = (stg.gates || []).join('/');
-  const ontoTag = `${stg.ontologyProcessClass}(${gateTxt})`;
+  let evoProfile = null;
+  try { evoProfile = getUserPersonaSummary(userId); } catch (_) {}
+  const jd = vlxDecideJudgment({
+    stageId: issue.stageId,
+    friendlyName: issue.role,
+    issueText: issue.text,
+    ontologyProcessClass: stg.ontologyProcessClass,
+    gates: stg.gates,
+    evoProfile,
+  });
 
-  const txt = issue.text || '';
-  const touchesStructure = /(拆|承重墙|改梁|改柱|扩门洞)/.test(txt);
-  const verdict = touchesStructure ? 'auto_revised' : 'auto_approved_safe';
-  const rationale = touchesStructure
-    ? `涉及结构安全红线 [${ontoTag}]：模型已转为局部加固非破坏方案并留档待复核`
-    : `经理暂未批复：模型依 ${ontoTag} 与甲方偏好判定安全可行并已自动落盘`;
+  const verdict = jd.verdict === 'escalate'
+    ? 'auto_revised'
+    : (jd.verdict === 'adjust' ? 'auto_approved_safe' : 'auto_approved_safe');
+  const rationale = jd.verdict === 'escalate'
+    ? `涉及结构/关键红线 [${stg.ontologyProcessClass}]：${jd.rationale}（已转为非破坏加固方案并留档）`
+    : `经理暂未批复，VLX 决断自动落盘：${jd.rationale}`;
 
   issue.modelJudgment = {
     verdict,
+    vlxVerdict: jd.verdict,
+    pillars: jd.pillars,
     rationale,
     ontologyProcessClass: stg.ontologyProcessClass,
     gates: stg.gates,
-    evaluatedBy: `EvoOntology(${userId}) + ${CUBIC_KERNEL_META.bfoVersion}`,
+    evaluatedBy: `VLX-Decide + EvoOntology(${userId}) + ${CUBIC_KERNEL_META.bfoVersion}`,
     ts: Date.now(),
   };
   issue.status = 'model_resolved';

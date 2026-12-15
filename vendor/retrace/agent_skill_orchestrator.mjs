@@ -12,6 +12,7 @@ import {
   resolveSemantics,
   getUserPersonaSummary,
 } from './evo_ontology_agent.mjs';
+import { vlxDecideJudgment } from './vlx_decide_context.mjs';
 
 export const SKILL_ORCHESTRATOR_META = {
   engine: 'agent-skill-orchestrator-mit',
@@ -180,6 +181,16 @@ export function autoInvokeClientAndPlanningSkills(ctx = {}) {
   const headline = `${recommendedStyle} · ${tierText}适合这里`;
   const recommendedCmd = STYLE_CMD_MAP[recommendedStyle] || '整体改成宋式禅意风格';
 
+  const vlxDecision = vlxDecideJudgment({
+    floor: ctx.floor,
+    friendlyName: ctx.friendlyName,
+    styleLabel: ctx.styleLabel,
+    matLabel: ctx.matLabel,
+    supplierTierId: recommendedTier,
+    cmdText: ctx.cmdText,
+    evoProfile: { topStyle: recommendedStyle, topTier: recommendedTier },
+  });
+
   const traceCount = appendSkillTrace(uid, {
     ts: Date.now(),
     trigger: ctx.trigger || 'select',
@@ -188,19 +199,21 @@ export function autoInvokeClientAndPlanningSkills(ctx = {}) {
     skills: invokedSkills.map((s) => s.id),
     recommendedStyle,
     recommendedTier,
+    vlxVerdict: vlxDecision.verdict,
   });
 
   return {
     userId: uid,
     invokedSkills,
-    badge: invokedSkills.slice(0, 2).map((s) => s.cn).join(' · '),
-    headline,
-    clientBrief: `${clientBrief}（${sopNote}）`,
-    planAdvice,
+    badge: `${invokedSkills.slice(0, 2).map((s) => s.cn).join(' · ')} · VLX`,
+    headline: vlxDecision.headline || headline,
+    clientBrief: `${clientBrief}（${vlxDecision.pillars.norm}）`,
+    planAdvice: `${planAdvice} · ${vlxDecision.pillars.func}`,
     actionLabel: '采纳',
     recommendedStyle,
     recommendedCmd,
     recommendedTier,
+    vlxDecision,
     traceCount,
   };
 }

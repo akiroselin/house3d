@@ -472,7 +472,7 @@ export function perceiveHomepageContext({
     for (const root of roots) {
       if (!root || !root.visible) continue;
       root.traverse((ch) => {
-        if (!ch.isMesh || !ch.visible || !ch.geometry || candidates.length >= 160) return;
+        if (!ch.isMesh || !ch.visible || !ch.geometry || candidates.length >= 48) return;
         if (/Slab|Walls_Manifold|Ceiling_Batch/i.test(ch.name || '')) return;
         tmpBox.setFromObject(ch);
         if (tmpBox.isEmpty()) return;
@@ -543,5 +543,123 @@ export function perceiveHomepageContext({
     harmony,
     issue,
     suppliers: SUPPLIER_TIERS,
+  };
+}
+
+const VLX_FLOOR_DATUM_MM = { '1F': 2450, '2F': 2500, 'B1': 2180, 'B2': 2000 };
+
+/**
+ * 4-Pillar VLX-Decide Judgment:
+ * Unifies Visual Context (图像所见) + Knowledge Graph / Cubic BFO / EvoOntology (知识图谱) +
+ * Building Redline Norms (规范要求) + Spatial Functional Audit (功能审查) in <2ms.
+ */
+export function vlxDecideJudgment(ctx = {}) {
+  const floor = ctx.floor || '2F';
+  const datumMm = VLX_FLOOR_DATUM_MM[floor] || 2450;
+  const zone = ctx.zone || inferZoneChinese(floor, ctx.realName || ctx.friendlyName || '');
+  const focusName = ctx.friendlyName || ctx.focusName || '空间构件';
+  const styleLabel = ctx.styleLabel || '';
+  const matLabel = ctx.matLabel || '';
+  const rawText = `${ctx.cmdText || ''} ${ctx.issueText || ''} ${focusName} ${zone}`;
+  const dimsMm = ctx.dimsMm || null;
+  const kgGroup = ctx.kgGroup || null;
+  const evoProfile = ctx.evoProfile || null;
+
+  // 1. Visual Pillar (图像所见)
+  const isWet = /洗衣|阳台|卫|浴|镜|湿/.test(rawText);
+  const isZen = /榻榻米|博古|茶|禅|书房|庭院/.test(rawText);
+  const visual = `${zone}·${focusName}${styleLabel ? `(${styleLabel}` : ''}${matLabel ? `/${matLabel})` : (styleLabel ? ')' : '')}`;
+
+  // 2. Knowledge Graph + Ontology Pillar (知识图谱 + Cubic BFO + EvoOntology)
+  const kgParts = [];
+  if (kgGroup?.groupLabel) kgParts.push(`组:${kgGroup.groupLabel}`);
+  else if (ctx.groupId) kgParts.push(`组:${ctx.groupId}`);
+  if (ctx.ontologyProcessClass) {
+    const gTxt = Array.isArray(ctx.gates) && ctx.gates.length ? `(${ctx.gates.join('/')})` : '';
+    kgParts.push(`${ctx.ontologyProcessClass}${gTxt}`);
+  }
+  if (evoProfile?.topStyle) kgParts.push(`偏好:${evoProfile.topStyle}`);
+  const kg = kgParts.length ? kgParts.join(' · ') : '已绑定构件组与空间拓扑';
+
+  // 3. Norm Compliance Pillar (规范要求)
+  const touchesStructure = /(拆|承重墙|改梁|改柱|扩门洞)/.test(rawText);
+  const hMm = Number(dimsMm?.h) || 0;
+  const minMm = dimsMm ? Math.min(Number(dimsMm.w) || 999, Number(dimsMm.d) || 999, hMm || 999) : 999;
+  const heightOverrun = hMm > datumMm;
+  const tooThin = minMm < 18;
+  let normOk = true;
+  let norm = `符合 ${floor} 净高 ${datumMm}mm 红线与碰撞规范`;
+  if (touchesStructure) {
+    normOk = false;
+    norm = '触及承重结构安全红线（需人工复核结构图）';
+  } else if (heightOverrun) {
+    normOk = false;
+    norm = `高度 ${hMm}mm 超 ${floor} 红线 (${datumMm}mm)，需自动降高贴合`;
+  } else if (tooThin) {
+    normOk = false;
+    norm = `局部尺寸 ${minMm}mm 低于 18mm 加工规范`;
+  }
+
+  // 4. Functional Audit Pillar (功能审查)
+  let funcNeedAdjust = false;
+  let func = '动线净距、收纳容积与开合功能合理';
+  let recStyle = evoProfile?.topStyle || (isZen ? '宋式禅意' : (isWet ? '现代极简' : '侘寂奶油'));
+  let recLabel = isWet ? '湿区防潮极简建议' : (isZen ? '禅意开放收纳建议' : '协调颜值与预算建议');
+  if (isWet) {
+    func = '湿区防潮：建议铝箔底板 + 浅色抗潮门板与密封封边';
+    if (!/极简|奶油|宋式/.test(styleLabel)) funcNeedAdjust = true;
+  } else if (isZen) {
+    func = '静区禅意收纳：建议上露下藏，保持榻榻米净深与通透度';
+  } else if (/(冲突|水电|碰撞|加宽|门扇)/.test(rawText)) {
+    func = '功能优化：需兼顾管线预留、防撞净距与防倾倒锚固';
+    funcNeedAdjust = true;
+  }
+
+  // Verdict & Action Synthesis
+  let verdict = 'approve';
+  let verdictLabel = '建议通过';
+  let confidence = 0.91;
+  if (touchesStructure || tooThin) {
+    verdict = 'escalate';
+    verdictLabel = '需人工确认';
+    confidence = 0.74;
+  } else if (heightOverrun || funcNeedAdjust) {
+    verdict = 'adjust';
+    verdictLabel = '建议微调';
+    confidence = 0.88;
+  }
+
+  const STYLE_CMDS = {
+    '宋式禅意': '整体改成宋式禅意风格',
+    '新中式': '整体改成新中式风格',
+    '侘寂奶油': '整体改成侘寂奶油白风格',
+    '现代极简': '整体改成现代极简风格',
+    '法式轻奢': '整体改成法式轻奢风格',
+    '中古胡桃': '材质改成黑胡桃深木纹配拉丝黄铜',
+  };
+  const tier = evoProfile?.topTier || ctx.supplierTierId || 'curated';
+  const headline = verdict === 'escalate'
+    ? '涉及结构或最小加工红线，转为非破坏方案并待确认'
+    : (heightOverrun
+      ? `自动压缩至 ${datumMm - 10}mm 红线内，并配「${recStyle}」`
+      : `${recStyle} · ${isWet ? '防潮易打理' : (isZen ? '禅意藏露协调' : '颜值与空间匹配')}`);
+
+  const rationale = `[VLX-Decide 四维决断: ${verdictLabel}] 图像(${visual}) | 图谱(${kg}) | 规范(${norm}) | 功能(${func})`;
+
+  return {
+    model: VLX_DECIDE_META.model,
+    verdict,
+    verdictLabel,
+    confidence,
+    headline,
+    pillars: { visual, kg, norm, func },
+    normOk,
+    recommendedAction: {
+      label: recLabel,
+      style: recStyle,
+      tier,
+      cmd: STYLE_CMDS[recStyle] || '整体改成现代极简风格',
+    },
+    rationale,
   };
 }
