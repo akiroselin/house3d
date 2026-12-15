@@ -2777,21 +2777,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt184';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt184';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt184';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt184';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor, readSavedVersions, savePersistentVersion, restoreSavedVersionStore } from './vendor/retrace/component_store.mjs?v=20261206_opt184';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt184';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt184';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt184';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt184';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt184';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt184';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt184';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt184';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt184';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt184';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt185';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt185';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt185';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt185';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor, readSavedVersions, savePersistentVersion, restoreSavedVersionStore } from './vendor/retrace/component_store.mjs?v=20261206_opt185';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt185';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt185';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt185';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt185';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt185';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt185';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt185';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt185';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt185';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt185';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2887,7 +2887,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt184';
+    const VIEWER_BUILD = '20261206_opt185';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3467,7 +3467,13 @@
       btn.className = 'preset-btn' + (idx === 0 ? ' active' : '');
       btn.dataset.presetId = p.id;
       btn.textContent = p.name;
-      btn.addEventListener('click', () => {
+      window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
         animateToPreset(p);
         closeViewPopover();
       });
@@ -3755,7 +3761,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt184';
+    const ASSET_VERSION = '20261206_opt185';
     const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
@@ -6704,7 +6710,13 @@
         btn.type = 'button';
         btn.className = 'lc-chip' + (lifecycleFilterStage === st ? ' active' : '');
         btn.textContent = `${st}(${cnt})`;
-        btn.addEventListener('click', () => {
+        window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
           lifecycleFilterStage = st;
           renderLifecycleTab();
         });
@@ -6848,7 +6860,13 @@
             }).join('')
           : '<div style="font-size:10.5px;color:var(--text-secondary);">暂无 Blender 精模任务，可在「造物」点击「Blender 精模生成 (.glb)」。</div>';
         blList.querySelectorAll('[data-bl-spawn]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
             const url = btn.dataset.blSpawn;
             const fl = btn.dataset.blFloor || '1F';
             const pos = [controls.target.x, Math.max(-4.55, controls.target.y), controls.target.z];
@@ -6882,7 +6900,13 @@
           ? videoCapturesList.map((c) => `<div style="font-size:10.5px;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>[${escapeHtml(c.floor)}] ${escapeHtml(c.room)} (${c.frameCount || 0}帧)</span><button type="button" class="mini-btn" data-anchor-id="${escapeHtml(c.id)}">定位3D锚点</button></div>`).join('')
           : '<div style="font-size:10.5px;color:var(--text-secondary);">暂无现场视频采集记录</div>';
         vidList.querySelectorAll('[data-anchor-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
             const cap = videoCapturesList.find((x) => x.id === btn.dataset.anchorId);
             if (cap) placeScannedAnchorInScene(cap.room || '现场扫描', cap.floor || '1F', cap.contactSheetUrl);
           });
@@ -8379,7 +8403,13 @@
         btn.className = 'mini-btn';
         btn.style.cssText = 'display:block;width:100%;text-align:left;margin-bottom:3px;';
         btn.textContent = `@${c.name} ${c.role ? '(' + c.role + ')' : ''}`;
-        btn.addEventListener('click', () => {
+        window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
           chatInputEl.value = val.replace(/@([^\s@]*)$/, `@${c.name} `);
           mentionPopup.style.display = 'none';
           chatInputEl.focus();
@@ -8656,7 +8686,13 @@
           btn.dataset.matcapId = item.id;
           btn.title = `${item.name} (nidorx/matcaps 免UV球面捕获)`;
           btn.innerHTML = `<img src="${item.file}?v=${ASSET_VERSION}" alt="${escapeHtml(item.name)}" loading="lazy" /><span>${escapeHtml(item.name)}</span>`;
-          btn.addEventListener('click', () => {
+          window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
             if (selectedMesh) {
               applyMatcapToMesh(selectedMesh, item.id, true);
               if (typeof renderDualStagePanels === 'function') renderDualStagePanels(selectedMesh);
@@ -9166,7 +9202,13 @@
         </div>`;
       }).join('');
       listEl.querySelectorAll('[data-pa-act]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
           const rec = findPlacedRecord(btn.dataset.paId);
           if (!rec) return;
           const act = btn.dataset.paAct;
@@ -13210,7 +13252,13 @@
     });
 
     document.querySelectorAll('#studio-seg-bar .st-seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-st-pane');
         document.querySelectorAll('#studio-seg-bar .st-seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
         document.querySelectorAll('#tab-studio .st-pane').forEach((p) => p.classList.toggle('active', p.id === `st-pane-${key}`));
@@ -13395,7 +13443,13 @@
       setTimeout(() => qaSugg.classList.remove('open'), 160);
     });
     document.querySelectorAll('.qa-sugg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
         const q = btn.dataset.q || btn.textContent;
         qaInput.value = q;
         qaSugg.classList.remove('open');
@@ -13963,7 +14017,13 @@
           sibEl.innerHTML = `<span style="font-size:9.5px;color:var(--text-secondary);">关联:</span>`
             + sibs.map((sn) => `<button type="button" class="dlv-sib-chip" data-dlv-sib="${escapeHtml(sn)}" title="点击定位 ${escapeHtml(sn)}">${escapeHtml(sn.length > 22 ? sn.slice(0, 21) + '…' : sn)}</button>`).join('');
           sibEl.querySelectorAll('[data-dlv-sib]').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
               if (typeof selectAndFocusMeshByName === 'function') selectAndFocusMeshByName(btn.dataset.dlvSib);
             });
           });
@@ -14245,7 +14305,13 @@
       }
       resEl.innerHTML = cards.join('');
       resEl.querySelectorAll('[data-apply-ecom-3d]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
           if (!selectedMesh) { showToast('请先在 3D 中点击目标构件再套用供应商样式'); return; }
           if (typeof applyLiveDesignTransform === 'function') applyLiveDesignTransform(selectedMesh, btn.dataset.applyEcom3d);
         });
@@ -14407,7 +14473,13 @@
         lanesEl.innerHTML = mkLane('相似款现货（淘宝 / 京东 / 天猫 / 拼多多）', 'rgba(56,189,248,0.55)', res.similar)
           + mkLane(`完全定制源头厂（${res.belt}）`, 'rgba(52,211,153,0.55)', res.custom);
         lanesEl.querySelectorAll('[data-apply-ecom-3d]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
+
+    btn.addEventListener('click', () => {
             if (!selectedMesh) { showToast('请先在 3D 中点击目标构件再套用供应商样式'); return; }
             if (typeof applyLiveDesignTransform === 'function') applyLiveDesignTransform(selectedMesh, btn.dataset.applyEcom3d);
           });
@@ -16154,7 +16226,7 @@
       lastModalOpener = null;
     }
 
-    function finishLogin(name, role, color) {
+    function finishLogin(name, role, color, opts = {}) {
       currentUser = { name: name || '协作者', role: role || '客户/业主', color: color || USER_COLORS[0] };
       localStorage.setItem('house3d_profile', JSON.stringify(currentUser));
       closeLoginModal();
@@ -16163,6 +16235,9 @@
       try { renderPinsTab(); renderMeasuresTab(); } catch (_) {}
       renderVersionsTab();
       connectCollab();
+      if (opts.fromManualLogin && localStorage.getItem('house4d_onboarding_done_v1') !== '1') {
+        setTimeout(() => { window.openPlatformFlowStage?.('intake'); }, 120);
+      }
     }
 
     try {
@@ -16191,7 +16266,7 @@
 
     document.getElementById('login-submit-btn').addEventListener('click', () => {
       const name = document.getElementById('login-name').value.trim() || `${selectedRole}${Math.floor(10 + Math.random() * 89)}`;
-      finishLogin(name, selectedRole, selectedColor);
+      finishLogin(name, selectedRole, selectedColor, { fromManualLogin: true });
     });
     document.getElementById('login-name').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('login-submit-btn').click();
@@ -16755,32 +16830,54 @@
 <style>
   #platform-flow-drawer {
     position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
-    background: rgba(10, 12, 16, 0.72); backdrop-filter: blur(8px); padding: 16px;
+    background: rgba(8, 10, 15, 0.82); backdrop-filter: blur(14px); padding: 18px;
   }
   #platform-flow-drawer.open { display: flex; }
   .pflow-card {
-    width: min(860px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 14px;
-    background: #141720; border: 1px solid rgba(255,255,255,0.1); padding: 16px;
-    color: #F4F4F5; font-size: 12px; display: flex; flex-direction: column; gap: 12px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    width: min(940px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(20, 23, 32, 0.98), rgba(11, 13, 18, 0.98));
+    border: 1px solid rgba(200, 162, 107, 0.24); padding: 20px;
+    color: #F4F4F5; font-size: 12px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .pflow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  @media (max-width: 700px) { .pflow-steps { grid-template-columns: repeat(2, 1fr); } }
+  .pflow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  @media (max-width: 720px) { .pflow-steps { grid-template-columns: repeat(2, 1fr); } }
   .pflow-step {
-    padding: 7px 8px; border-radius: 9px; text-align: left; cursor: pointer;
-    background: #1B1F2A; border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1;
-    display: flex; flex-direction: column; gap: 2px; font-size: 11px;
+    padding: 8px 10px; border-radius: 10px; text-align: left; cursor: pointer;
+    background: rgba(24, 27, 36, 0.92); border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1;
+    display: flex; flex-direction: column; gap: 3px; font-size: 11px;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
   }
-  .pflow-step.active { border-color: #C8A26B; background: rgba(200,162,107,0.16); color: #FDE68A; }
+  .pflow-step:hover { transform: translateY(-1px); border-color: rgba(200,162,107,0.45); }
+  .pflow-step.active { border-color: #C8A26B; background: rgba(200,162,107,0.16); color: #FDE68A; box-shadow: 0 0 0 1px rgba(200,162,107,0.22); }
   .pflow-step.done { border-color: rgba(52,211,153,0.45); }
-  .pflow-box { padding: 11px 12px; border-radius: 10px; background: #181B24; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
-  .pflow-btn {
-    padding: 5px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); color: #F4F4F5; font-size: 11px; cursor: pointer;
+  .pflow-box { padding: 14px; border-radius: 12px; background: rgba(22, 25, 34, 0.88); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 10px; }
+  .pflow-dropzone {
+    border: 1.5px dashed rgba(200,162,107,0.48); border-radius: 12px; padding: 16px;
+    background: rgba(200,162,107,0.05); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
   }
+  .pflow-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pflow-kpi-tile {
+    padding: 9px 10px; border-radius: 10px; background: #12151D; border: 1px solid rgba(255,255,255,0.07);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .pflow-kpi-tile small { font-size: 10px; color: #9CA3AF; }
+  .pflow-kpi-tile b { font-size: 15px; color: #F4F4F5; font-family: 'JetBrains Mono', monospace; }
+  .pflow-plan-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch; }
+  @media (max-width: 720px) { .pflow-plan-grid { grid-template-columns: 1fr; } }
+  .pflow-svg-preview {
+    border-radius: 10px; background: #0D1017; border: 1px solid rgba(255,255,255,0.08);
+    padding: 10px; display: flex; align-items: center; justify-content: center; min-height: 150px;
+  }
+  .pflow-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: #F4F4F5; font-size: 11px; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .pflow-btn:hover { border-color: rgba(200,162,107,0.6); background: rgba(255,255,255,0.1); }
   .pflow-btn.gold { border-color: #C8A26B; background: rgba(200,162,107,0.22); color: #FDE68A; font-weight: 600; }
   .pflow-btn.green { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.16); color: #6EE7B7; font-weight: 600; }
-  .pflow-issue { padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 5px; }
+  .pflow-issue { padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 5px; }
 </style>
 <div id="platform-flow-drawer" role="dialog" aria-label="筑境全流程与协作审批工作台"></div>
 <script type="module">
@@ -16789,7 +16886,13 @@
     const drawer = document.getElementById('platform-flow-drawer');
     if (!btn || !drawer) return;
     let modPromise = null;
-    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt184'));
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt185'));
+
+    function enterHomepage3D() {
+      try { localStorage.setItem('house4d_onboarding_done_v1', '1'); } catch (_) {}
+      drawer.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
 
     async function renderFlow(focusStageId = '') {
       const m = await getMod();
@@ -16803,36 +16906,72 @@
       const stepBtns = m.PLATFORM_STAGES.map((s) => {
         const isDone = st.completedStages.includes(s.id);
         const openN = (st.issues || []).filter((i) => i.stageId === s.id && i.status === 'open').length;
+        const num = String(s.step).padStart(2, '0');
         return `<button type="button" class="pflow-step ${s.id === activeId ? 'active' : ''} ${isDone ? 'done' : ''}" data-pflow-stage="${s.id}">
-          <b>${s.step}. ${s.title}${openN ? ` (${openN})` : ''}</b>
-          <span style="font-size:9.5px;color:#94A3B8;">${isDone ? '已完成' : '待推进'}</span>
+          <b>${num} · ${s.title}${openN ? ` (${openN})` : ''}</b>
+          <span style="font-size:9.5px;color:${isDone ? '#6EE7B7' : '#94A3B8'};">${isDone ? '已完成' : '待推进'}</span>
         </button>`;
       }).join('');
 
-      const capPills = (activeStage.capabilities || []).map((c) => `<span style="padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:10px;color:#E2E8F0;">${c}</span>`).join('');
+      const capPills = (activeStage.capabilities || []).map((c) => `<span style="padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:10px;color:#E2E8F0;">${c}</span>`).join('');
       const stageLinks = (activeStage.links || []).map((lk) => `<a href="${lk.href}" class="pflow-btn" style="text-decoration:none;border-color:rgba(200,162,107,0.45);color:#FDE68A;">${lk.label} ↗</a>`).join('');
       let bodyHtml = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="color:#CBD5E1;">${activeStage.desc}</span>
-          <span style="font-size:10px;color:#7DD3FC;font-family:monospace;">${m.ONTOLOGY_WORKFLOW_ALIGNMENT?.bfoVersion || 'BFO 2.0'} · ${activeStage.ontologyProcessClass || ''} · 门禁 ${(activeStage.gates || []).join('/')}</span>
+          <span style="color:#E2E8F0;font-weight:500;">${activeStage.desc}</span>
+          <span style="font-size:10px;color:#7DD3FC;font-family:'JetBrains Mono',monospace;">${m.ONTOLOGY_WORKFLOW_ALIGNMENT?.bfoVersion || 'BFO 2.0'} · ${activeStage.ontologyProcessClass || ''} · 门禁 ${(activeStage.gates || []).join('/')}</span>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${capPills}${stageLinks}</div>
       `;
       if (activeId === 'intake') {
         bodyHtml += `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="file" id="pflow-file-input" multiple accept="image/*,video/*,.pdf,.dwg,.dxf" style="font-size:11px;" />
-            <button type="button" class="pflow-btn" id="pflow-sample-video">模拟无图仅传扫视视频</button>
-            <button type="button" class="pflow-btn gold" id="pflow-sample-plan">模拟照片+平面图建档</button>
+          <div class="pflow-kpi-row">
+            <div class="pflow-kpi-tile"><small>现场实拍</small><b>${st.media.photos.length} 张</b></div>
+            <div class="pflow-kpi-tile"><small>原始平面图</small><b>${st.media.floorPlans.length} 张</b></div>
+            <div class="pflow-kpi-tile"><small>扫视视频</small><b>${st.media.videos.length} 段</b></div>
           </div>
-          <div style="font-size:11px;color:#CBD5E1;">当前已入库：照片 ${st.media.photos.length} 张 · 平面图 ${st.media.floorPlans.length} 张 · 视频 ${st.media.videos.length} 段</div>
+          <div class="pflow-dropzone">
+            <div style="font-size:12.5px;color:#FDE68A;font-weight:600;">第 1 阶段 · 上传现场照片 / CAD 平面图 / 扫视视频</div>
+            <div style="font-size:11px;color:#9CA3AF;">支持 JPG/PNG、DXF/DWG/PDF、MP4/MOV；无平面图时可仅传视频直接进入第 2 阶段重建</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;">
+              <label class="pflow-btn gold" style="cursor:pointer;">选择本地文件<input type="file" id="pflow-file-input" multiple accept="image/*,video/*,.pdf,.dwg,.dxf" style="display:none;" /></label>
+              <button type="button" class="pflow-btn" id="pflow-sample-video">体验：无图仅传扫视视频</button>
+              <button type="button" class="pflow-btn" id="pflow-sample-plan">体验：照片 + 平面图建档</button>
+              <button type="button" class="pflow-btn green" id="pflow-next-s2">下一步：平面图重建 →</button>
+            </div>
+          </div>
         `;
       } else if (activeId === 'plan_reconstruct') {
+        const rooms = st.reconstructedPlan?.rooms || [
+          { name: '儿童榻榻米房', areaM2: 14.2 },
+          { name: '家政洗衣房', areaM2: 6.4 },
+          { name: '主卧套间', areaM2: 26.8 },
+        ];
         bodyHtml += `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="pflow-btn gold" id="pflow-run-reconstruct">${st.hasFloorPlan ? '矢量化当前平面图' : '无平面图 · 从现场视频重建平面图'}</button>
+          <div class="pflow-plan-grid">
+            <div class="pflow-svg-preview">
+              <svg viewBox="0 0 260 150" width="100%" height="140" aria-hidden="true">
+                <rect x="12" y="12" width="236" height="126" rx="4" fill="#131822" stroke="#C8A26B" stroke-width="1.5"/>
+                <rect x="18" y="18" width="96" height="62" fill="rgba(200,162,107,0.12)" stroke="#64748B" stroke-width="1"/>
+                <text x="66" y="52" text-anchor="middle" fill="#E5C99B" font-size="9">榻榻米区</text>
+                <rect x="118" y="18" width="124" height="62" fill="rgba(56,189,248,0.08)" stroke="#64748B" stroke-width="1"/>
+                <text x="180" y="52" text-anchor="middle" fill="#BAE6FD" font-size="9">主卧/套卫</text>
+                <rect x="18" y="84" width="66" height="48" fill="rgba(52,211,153,0.09)" stroke="#64748B" stroke-width="1"/>
+                <text x="51" y="111" text-anchor="middle" fill="#6EE7B7" font-size="9">洗衣区</text>
+                <rect x="88" y="84" width="154" height="48" fill="rgba(255,255,255,0.04)" stroke="#64748B" stroke-width="1"/>
+                <text x="165" y="111" text-anchor="middle" fill="#CBD5E1" font-size="9">走廊/起居动线</text>
+              </svg>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${rooms.map((r) => `<span class="pflow-kpi-tile" style="flex:1 1 90px;padding:6px 8px;"><small>${r.name}</small><b style="font-size:12px;">${r.areaM2} m²</b></span>`).join('')}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="pflow-btn" id="pflow-run-reconstruct">${st.hasFloorPlan ? '矢量化当前平面图' : '无图 · 从视频抽帧重建平面图'}</button>
+                <button type="button" class="pflow-btn gold" id="pflow-enter-home-3d">完成第 1-2 阶段 · 进入 3D 主页 →</button>
+              </div>
+              ${st.reconstructedPlan ? `<div style="color:#6EE7B7;font-size:11px;">已完成：${st.reconstructedPlan.sourceLabel} · 构件组已绑定</div>` : ''}
+            </div>
           </div>
-          ${st.reconstructedPlan ? `<div style="color:#6EE7B7;">${st.reconstructedPlan.sourceLabel} · 识别 ${st.reconstructedPlan.rooms.map((r) => `${r.name}(${r.areaM2}m²)`).join(' / ')}</div>` : ''}
         `;
       } else if (activeId === 'plan_design') {
         bodyHtml += `
@@ -16891,7 +17030,8 @@
               <b style="font-size:14px;color:#FDE68A;">筑境全流程引擎（采集 → 重建 → 3D/BIM → 落地下单 → 施工闭环）</b>
               <div style="font-size:10.5px;color:#94A3B8;">协作闭环：${closure.resolvedCount}/${closure.total} 已解决（经理审批 ${closure.managerApprovedCount} · 模型自判留痕 ${closure.modelJudgedCount}）</div>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pflow-btn green" id="pflow-skip-to-3d">直接进入 3D 主页 →</button>
               <button type="button" class="pflow-btn" id="pflow-reset">重置流程</button>
               <button type="button" class="pflow-btn" id="pflow-close">关闭</button>
             </div>
@@ -16929,7 +17069,13 @@
         </div>
       `;
 
-      drawer.querySelector('#pflow-close').onclick = () => { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+      drawer.querySelector('#pflow-close').onclick = enterHomepage3D;
+      drawer.querySelector('#pflow-skip-to-3d')?.addEventListener('click', enterHomepage3D);
+      drawer.querySelector('#pflow-next-s2')?.addEventListener('click', () => renderFlow('plan_reconstruct'));
+      drawer.querySelector('#pflow-enter-home-3d')?.addEventListener('click', () => {
+        if (!st.reconstructedPlan) m.reconstructFloorPlan();
+        enterHomepage3D();
+      });
       drawer.querySelector('#pflow-reset').onclick = () => { m.resetWorkflowState(); renderFlow('intake'); };
       drawer.querySelectorAll('[data-pflow-stage]').forEach((el) => {
         el.onclick = () => renderFlow(el.dataset.pflowStage);
@@ -16965,6 +17111,12 @@
         el.onclick = () => { m.aiJudgePendingIssue(el.dataset.aiJudge); renderFlow(activeId); };
       });
     }
+
+    window.openPlatformFlowStage = (stageId = 'intake') => {
+      drawer.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      renderFlow(stageId);
+    };
 
     btn.addEventListener('click', () => {
       const nextOpen = !drawer.classList.contains('open');

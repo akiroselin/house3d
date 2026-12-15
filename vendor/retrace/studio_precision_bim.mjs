@@ -1,4 +1,4 @@
-import { solveBeamFrameDSM } from './stabileo_fem_solver.mjs?v=20261206_opt184';
+import { solveBeamFrameDSM } from './stabileo_fem_solver.mjs?v=20261206_opt185';
 
 /**
  * Studio Precision Engineering & Fine BIM Hardware Analyzer
