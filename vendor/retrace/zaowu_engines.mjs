@@ -421,7 +421,64 @@ export function buildFormaDsl({ kind = 'cabinet', wMm = 1200, dMm = 450, hMm = 2
     + `doorR = box(${doorW}, 0.02, ${Math.max(0.06, hM - 0.08).toFixed(3)}, z0=0.06, at=(${doorX},${doorY},0)) | bevel("all", 0.002) | mat("trim", color=(0.90,0.88,0.84), roughness=0.42)`;
 }
 
-export const buildScultaDsl = buildFormaDsl;
+export function buildScultaDsl({ kind = 'cabinet', wMm = 1200, dMm = 450, hMm = 2400, customPipe = '', panelCount = 4 } = {}) {
+  const cp = String(customPipe || '').trim();
+  if (cp) return cp;
+  const wM = Math.max(0.2, (Number(wMm) || 1200) / 1000);
+  const dM = Math.max(0.12, (Number(dMm) || 450) / 1000);
+  const hM = Math.max(0.2, (Number(hMm) || 2400) / 1000);
+
+  if (kind === 'glass_cabinet' || kind === 'neo_art_deco') {
+    const isDeco = kind === 'neo_art_deco';
+    const frameC = isDeco ? '(0.78,0.64,0.42)' : '(0.22,0.24,0.28)';
+    const bodyC = isDeco ? '(0.95,0.94,0.91)' : '(0.36,0.25,0.20)';
+    const doorW = (wM * 0.485).toFixed(3);
+    const dx = (wM * 0.245).toFixed(3);
+    const dy = (-(dM * 0.5 + 0.012)).toFixed(3);
+    return `body = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${(hM - 0.06).toFixed(3)}, z0=0.06) | bevel("vertical", 0.004) | mat("carcass", color=${bodyC}, roughness=0.42)\n`
+      + `toe = box(${wM.toFixed(3)}, ${Math.max(0.05, dM - 0.02).toFixed(3)}, 0.06, z0=0) | mat("brass", color=${frameC}, metallic=0.65, roughness=0.32)\n`
+      + `glassL = box(${doorW}, 0.018, ${(hM - 0.1).toFixed(3)}, z0=0.08, at=(-${dx},${dy},0)) | bevel("all", 0.002) | mat("bronze_glass", color=(0.45,0.40,0.36), roughness=0.12)\n`
+      + `glassR = box(${doorW}, 0.018, ${(hM - 0.1).toFixed(3)}, z0=0.08, at=(${dx},${dy},0)) | bevel("all", 0.002) | mat("bronze_glass", color=(0.45,0.40,0.36), roughness=0.12)`;
+  }
+
+  if (kind === 'mirror_cabinet') {
+    const n = Math.max(2, Math.min(8, Number(panelCount) || 4));
+    const pw = Math.max(0.18, (wM - (n - 1) * 0.004) / n);
+    const dy = (-(dM * 0.5 + 0.011)).toFixed(3);
+    const rows = [`carcass = box(${wM.toFixed(3)}, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0) | bevel("vertical", 0.003) | mat("carcass", color=(0.90,0.89,0.86), roughness=0.45)`];
+    for (let i = 0; i < n; i++) {
+      const px = (-wM * 0.5 + pw * 0.5 + i * (pw + 0.004)).toFixed(3);
+      rows.push(`mirror_${i} = box(${pw.toFixed(3)}, 0.016, ${(hM - 0.01).toFixed(3)}, z0=0.005, at=(${px},${dy},0)) | bevel("all", 0.002) | mat("mirror", color=(0.82,0.88,0.92), metallic=0.85, roughness=0.06)`);
+    }
+    return rows.join('\n');
+  }
+
+  if (kind === 'slat_wall') {
+    const count = Math.max(4, Math.min(18, Math.round(wM / 0.09)));
+    const step = wM / count;
+    const rows = [`back = box(${wM.toFixed(3)}, ${Math.max(0.02, dM * 0.35).toFixed(3)}, ${hM.toFixed(3)}, z0=0) | mat("back", color=(0.28,0.22,0.18), roughness=0.58)`];
+    for (let i = 0; i < count; i++) {
+      const sx = (-wM * 0.5 + step * (i + 0.5)).toFixed(3);
+      rows.push(`slat_${i} = box(0.028, ${Math.max(0.03, dM * 0.55).toFixed(3)}, ${hM.toFixed(3)}, z0=0, at=(${sx},${(-dM * 0.2).toFixed(3)},0)) | bevel("vertical", 0.002) | mat("walnut", color=(0.45,0.32,0.22), roughness=0.48)`);
+    }
+    return rows.join('\n');
+  }
+
+  if (kind === 'open_shelf' || kind === 'arch_niche') {
+    const tiers = 5;
+    const rows = [
+      `sideL = box(0.024, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0, at=(${(-wM * 0.5 + 0.012).toFixed(3)},0,0)) | mat("oak", color=(0.56,0.43,0.30), roughness=0.52)`,
+      `sideR = box(0.024, ${dM.toFixed(3)}, ${hM.toFixed(3)}, z0=0, at=(${(wM * 0.5 - 0.012).toFixed(3)},0,0)) | mat("oak", color=(0.56,0.43,0.30), roughness=0.52)`,
+    ];
+    for (let t = 0; t <= tiers; t++) {
+      const pz = ((t / tiers) * (hM - 0.024)).toFixed(3);
+      rows.push(`shelf_${t} = box(${(wM - 0.048).toFixed(3)}, ${dM.toFixed(3)}, 0.024, z0=${pz}) | bevel("vertical", 0.002) | mat("oak", color=(0.58,0.45,0.32), roughness=0.50)`);
+    }
+    return rows.join('\n');
+  }
+
+  return buildFormaDsl({ kind, wMm, dMm, hMm, customPipe });
+}
 
 export function buildFallbackStep(name = 'ArchiSpace_Part', wMm = 1200, dMm = 450, hMm = 2400) {
   const safe = String(name).replace(/[^A-Za-z0-9_]/g, '_') || 'ArchiSpace_Part';
