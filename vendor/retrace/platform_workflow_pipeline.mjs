@@ -13,6 +13,9 @@ import { getActiveEvoUserId, recordTrajectory, getUserPersonaSummary } from './e
 import { createBimModel } from './bim_model_kernel.mjs';
 import { CUBIC_KERNEL_META } from './cubic_sop_flow.mjs';
 import { vlxDecideJudgment } from './vlx_decide_context.mjs';
+import { OPENBIM_19_SKILLS, getSkillsForStage, executeOpenBimSkill } from './openbim_19_skills_pack.mjs';
+
+export { OPENBIM_19_SKILLS, getSkillsForStage, executeOpenBimSkill };
 
 export const WORKFLOW_META = {
   engine: 'platform-workflow-pipeline-mit',

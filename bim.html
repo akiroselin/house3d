@@ -217,8 +217,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt186';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt186';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt187';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt187';
     import {
       BIM_KERNEL_META,
       BIM_STOREYS,
@@ -228,15 +228,16 @@
       exportIfc4Step,
       parseIfc4Step,
       exportScheduleCsv,
-    } from './vendor/retrace/bim_model_kernel.mjs?v=20261206_opt186';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt186';
-    import { STABILEO_META, solveBeamFrameDSM } from './vendor/retrace/stabileo_fem_solver.mjs?v=20261206_opt186';
-    import { ACADRUST_META, extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt186';
-    import { FORMA_ALT_META, analyzeSiteEnvironment } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt186';
-    import { REDLINE_SOLVER_META, auditFloorRedlines, autoHealFloorRedlines } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt186';
-    import { FINCH_GRAPH_META, auditAndHealPlanGraph, computeFloorOptionKpis } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt186';
-    import { CUBIC_KERNEL_META, classifyMeshToCubicClass } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt186';
-    import { projectObjectToOrthoViews, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt186';
+    } from './vendor/retrace/bim_model_kernel.mjs?v=20261206_opt187';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt187';
+    import { STABILEO_META, solveBeamFrameDSM } from './vendor/retrace/stabileo_fem_solver.mjs?v=20261206_opt187';
+    import { ACADRUST_META, extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt187';
+    import { FORMA_ALT_META, analyzeSiteEnvironment } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt187';
+    import { REDLINE_SOLVER_META, auditFloorRedlines, autoHealFloorRedlines } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt187';
+    import { FINCH_GRAPH_META, auditAndHealPlanGraph, computeFloorOptionKpis } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt187';
+    import { CUBIC_KERNEL_META, classifyMeshToCubicClass } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt187';
+    import { projectObjectToOrthoViews, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt187';
+    import { OPENBIM_19_SKILLS, executeOpenBimSkill } from './vendor/retrace/openbim_19_skills_pack.mjs?v=20261206_opt187';
 
     const host = document.getElementById('bim-canvas-host');
     const scene = new THREE.Scene();
@@ -468,17 +469,17 @@
 
     function renderSkillsPane() {
       const pane = document.getElementById('bim-skills-pane');
-      const cats = Array.from(new Set(BIM_AI_SKILLS_19.map((s) => s.cat)));
+      const cats = Array.from(new Set(OPENBIM_19_SKILLS.map((s) => s.phaseLabel)));
       pane.innerHTML = `
-        <div style="font-size:10.5px;color:var(--muted);">全 19 个 BIM+AI 技能已离线对接内置 IFC4 内核，点击即在当前模型执行：</div>
+        <div style="font-size:10.5px;color:var(--muted);">全 19 个 BIM+AI 开源技能包（ConstructCraft × BIMCraft × OpenBIM.rs × Sculta）已离线接入，点击即执行：</div>
         <div id="skill-output-box" class="skill-out">等待执行 Skill...</div>
         ${cats.map((c) => `
           <div class="skill-cat">${c}</div>
           <div class="skill-grid">
-            ${BIM_AI_SKILLS_19.filter((s) => s.cat === c).map((s) => `
-              <button type="button" class="skill-btn" data-skill-id="${s.id}">
-                <b>${s.name}</b>
-                <small>${s.desc}</small>
+            ${OPENBIM_19_SKILLS.filter((s) => s.phaseLabel === c).map((s) => `
+              <button type="button" class="skill-btn" data-skill-id="${s.id}" title="${s.outputs.join(' / ')}">
+                <b>${s.num}·${s.title}</b>
+                <small>${s.steps[0]}</small>
               </button>
             `).join('')}
           </div>
@@ -486,9 +487,12 @@
       `;
       pane.querySelectorAll('[data-skill-id]').forEach((b) => {
         b.onclick = () => {
-          const r = bimModel.runBimSkill(b.dataset.skillId);
-          document.getElementById('skill-output-box').textContent = r.text;
-          showToast(`已运行：${r.skill?.name || b.dataset.skillId}`);
+          const r = executeOpenBimSkill(b.dataset.skillId, {
+            floor: activeStorey === 'ALL' ? '全屋4层' : activeStorey,
+            bimCount: bimModel.elements.size,
+          });
+          document.getElementById('skill-output-box').textContent = `[${r.num} ${r.title}] ${r.summary}\n产出物: ${r.outputs.join(' / ')} | 禁忌: ${r.forbidden}`;
+          showToast(`已运行：${r.num} ${r.title}`);
         };
       });
     }

@@ -2777,23 +2777,23 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt186';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt186';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt186';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt186';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor, readSavedVersions, savePersistentVersion, restoreSavedVersionStore } from './vendor/retrace/component_store.mjs?v=20261206_opt186';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt186';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt186';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt186';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt186';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt186';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt186';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt186';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt186';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt186';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt186';
-    import { compileScultaAsset, inspectScultaBrep } from './vendor/retrace/sculta_brep_bridge.mjs?v=20261206_opt186';
-    import { buildScultaDsl } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt186';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt187';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt187';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt187';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt187';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor, readSavedVersions, savePersistentVersion, restoreSavedVersionStore } from './vendor/retrace/component_store.mjs?v=20261206_opt187';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt187';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt187';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt187';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt187';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt187';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt187';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt187';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt187';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt187';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt187';
+    import { compileScultaAsset, inspectScultaBrep } from './vendor/retrace/sculta_brep_bridge.mjs?v=20261206_opt187';
+    import { buildScultaDsl } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt187';
 
     window.__SCULTA_BREP__ = { compileScultaAsset, inspectScultaBrep, buildScultaDsl };
 
@@ -2891,7 +2891,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt186';
+    const VIEWER_BUILD = '20261206_opt187';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3765,7 +3765,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt186';
+    const ASSET_VERSION = '20261206_opt187';
     const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
@@ -16890,7 +16890,7 @@
     const drawer = document.getElementById('platform-flow-drawer');
     if (!btn || !drawer) return;
     let modPromise = null;
-    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt186'));
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt187'));
 
     function enterHomepage3D() {
       try { localStorage.setItem('house4d_onboarding_done_v1', '1'); } catch (_) {}
@@ -16919,12 +16919,21 @@
 
       const capPills = (activeStage.capabilities || []).map((c) => `<span style="padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:10px;color:#E2E8F0;">${c}</span>`).join('');
       const stageLinks = (activeStage.links || []).map((lk) => `<a href="${lk.href}" class="pflow-btn" style="text-decoration:none;border-color:rgba(200,162,107,0.45);color:#FDE68A;">${lk.label} ↗</a>`).join('');
+      const stageSkills = typeof m.getSkillsForStage === 'function' ? m.getSkillsForStage(activeId) : [];
+      const skillChipsHtml = stageSkills.length
+        ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);">
+            <span style="font-size:10px;color:#9CA3AF;">19-Skill 本阶段技能：</span>
+            ${stageSkills.map((sk) => `<button type="button" class="pflow-btn" data-run-skill="${sk.id}" title="${sk.outputs.join(' / ')}">${sk.num}·${sk.title}</button>`).join('')}
+          </div>
+          <div id="pflow-skill-out" style="display:none;padding:7px 9px;border-radius:8px;background:#10141E;border:1px solid rgba(200,162,107,0.35);font-size:11px;color:#E2E8F0;line-height:1.45;"></div>`
+        : '';
       let bodyHtml = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="color:#E2E8F0;font-weight:500;">${activeStage.desc}</span>
           <span style="font-size:10px;color:#7DD3FC;font-family:'JetBrains Mono',monospace;">${m.ONTOLOGY_WORKFLOW_ALIGNMENT?.bfoVersion || 'BFO 2.0'} · ${activeStage.ontologyProcessClass || ''} · 门禁 ${(activeStage.gates || []).join('/')}</span>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${capPills}${stageLinks}</div>
+        ${skillChipsHtml}
       `;
       if (activeId === 'intake') {
         bodyHtml += `
@@ -17083,6 +17092,21 @@
       drawer.querySelector('#pflow-reset').onclick = () => { m.resetWorkflowState(); renderFlow('intake'); };
       drawer.querySelectorAll('[data-pflow-stage]').forEach((el) => {
         el.onclick = () => renderFlow(el.dataset.pflowStage);
+      });
+      drawer.querySelectorAll('[data-run-skill]').forEach((el) => {
+        el.onclick = () => {
+          if (typeof m.executeOpenBimSkill !== 'function') return;
+          const res = m.executeOpenBimSkill(el.dataset.runSkill, {
+            floor: '2F',
+            friendlyName: '当前整屋空间',
+            userRole: typeof currentUser !== 'undefined' ? currentUser?.role : '业主',
+          });
+          const outEl = drawer.querySelector('#pflow-skill-out');
+          if (outEl) {
+            outEl.style.display = 'block';
+            outEl.innerHTML = `<b style="color:#FDE68A;">[${res.num} ${res.title}]</b> ${res.summary}<br><span style="color:#9CA3AF;font-size:10px;">产出物：${(res.outputs || []).join(' · ')} ｜ 禁忌：${res.forbidden}</span>`;
+          }
+        };
       });
       drawer.querySelector('#pflow-file-input')?.addEventListener('change', (ev) => {
         const files = Array.from(ev.target.files || []).map((f) => ({ name: f.name, type: f.type, size: f.size }));
