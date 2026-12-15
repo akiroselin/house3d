@@ -46,7 +46,7 @@ export async function inspectScultaBrep({
   const script = String(dsl || '').trim();
   if (!script) return { ok: false, parts: 0 };
   const { mod, wasm } = await getScultaRuntime({ wasmUrl, wasmBytes });
-  const obs = await mod.evalScript(script, { wasm });
+  const obs = await mod.evalPipe(script, { wasm });
   return {
     ok: true,
     engine: 'sculta-wasm',
