@@ -2777,21 +2777,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt182';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt182';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt182';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt182';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt182';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt182';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt182';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt182';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt182';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt182';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt182';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt182';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt182';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt182';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt182';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt183';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt183';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt183';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt183';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor, readSavedVersions, savePersistentVersion, restoreSavedVersionStore } from './vendor/retrace/component_store.mjs?v=20261206_opt183';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt183';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt183';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt183';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt183';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt183';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt183';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt183';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt183';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt183';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt183';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2887,7 +2887,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt182';
+    const VIEWER_BUILD = '20261206_opt183';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3755,7 +3755,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt182';
+    const ASSET_VERSION = '20261206_opt183';
     const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
@@ -4248,12 +4248,54 @@
         row.appendChild(b);
         pop.appendChild(row);
       });
+
+      const savedVers = typeof readSavedVersions === 'function' ? readSavedVersions().slice().reverse() : [];
+      const verHdr = document.createElement('div');
+      verHdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 0 4px;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);';
+      verHdr.innerHTML = `<strong style="color:#6EE7B7;">已保存版本 · 永久可还原 (${savedVers.length})</strong>`;
+      const factoryBtn = document.createElement('button');
+      factoryBtn.type = 'button';
+      factoryBtn.className = 'ctx-pop-btn';
+      factoryBtn.textContent = '全屋还原原厂';
+      factoryBtn.addEventListener('click', () => {
+        applyRestoredStoreLive({}, '全屋原厂初始态');
+      });
+      verHdr.appendChild(factoryBtn);
+      pop.appendChild(verHdr);
+      savedVers.forEach((ver) => {
+        const vRow = document.createElement('div');
+        vRow.className = 'sh-row';
+        const tm = new Date(ver.ts || Date.now()).toTimeString().slice(0, 5);
+        vRow.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(ver.versionTag)} [${escapeHtml(ver.floor || '全屋')}] ${escapeHtml(ver.label)}${ver.summary ? ' · ' + escapeHtml(ver.summary) : ''} (${tm})</span>`;
+        const vb = document.createElement('button');
+        vb.type = 'button';
+        vb.className = 'ctx-pop-btn';
+        vb.textContent = '一键还原';
+        vb.addEventListener('click', () => {
+          const r = restoreSavedVersionStore(ver.id);
+          if (r?.ok) applyRestoredStoreLive(r.targetStore, r.label);
+        });
+        vRow.appendChild(vb);
+        pop.appendChild(vRow);
+      });
     }
 
     function applyRestoredStoreLive(targetStore, label = '上一步') {
       if (_isRestoringSession) return;
       _isRestoringSession = true;
       try {
+        if (selectedMesh && (selectedMesh.userData?._retrofitSourceMesh || selectedMesh.userData?._mirrorSourceMesh || selectedMesh.userData?._sourceMesh)) {
+          selectedMesh = selectedMesh.userData._retrofitSourceMesh || selectedMesh.userData._mirrorSourceMesh || selectedMesh.userData._sourceMesh;
+        }
+        if (selectedMeshes && selectedMeshes.size > 0) {
+          const rescued = new Set();
+          selectedMeshes.forEach((m) => {
+            const orig = m?.userData?._retrofitSourceMesh || m?.userData?._mirrorSourceMesh || m?.userData?._sourceMesh || m;
+            if (orig) rescued.add(orig);
+          });
+          selectedMeshes.clear();
+          rescued.forEach((m) => selectedMeshes.add(m));
+        }
         // 1. Cleanly remove dynamically spawned replacement/retrofit meshes in customAssetsGroup
         if (typeof customAssetsGroup !== 'undefined' && customAssetsGroup) {
           const toRm = [];
@@ -4305,6 +4347,12 @@
             }
             delete ch.userData.customMatcapId;
             delete ch.userData._appliedFinishLabel;
+            delete ch.userData._appliedStyleLabel;
+            delete ch.userData._appliedKelvin;
+            delete ch.userData._designConfirmed;
+            delete ch.userData._selectedCrafts;
+            delete ch.userData._customCraftNotes;
+            delete ch.userData._shapeQuery;
           });
         });
 
@@ -4830,6 +4878,7 @@
               templates,
               liveKpis,
               savedOptions,
+              savedVersions: typeof readSavedVersions === 'function' ? readSavedVersions().slice(-3).reverse() : [],
               optionDiff,
             },
             evoProfile: typeof getUserPersonaSummary === 'function' ? getUserPersonaSummary(evoUid) : null,
@@ -5035,8 +5084,17 @@
                 });
                 return { changed: true };
               });
+              const ver = typeof savePersistentVersion === 'function'
+                ? savePersistentVersion({
+                    label: `${friendlyName}·定稿`,
+                    floor: fk,
+                    target: realName,
+                    summary: `${styleLabel}·${leadSup?.shortBrand || matLabel}`,
+                    store: readComponentStore(),
+                  })
+                : null;
               updateObjectContextBarUI();
-              if (typeof showToast === 'function' && leadSup) showToast(`已匹配可信供应商：${leadSup.brand}（可信度 ${leadSup.trustScore}%）`);
+              if (typeof showToast === 'function' && leadSup) showToast(`已匹配可信供应商：${leadSup.brand}（可信度 ${leadSup.trustScore}%${ver ? ` · 已存 ${ver.versionTag}` : ''}）`);
             },
             onReopenDesign: () => {
               realMesh.userData._designConfirmed = false;
@@ -5056,9 +5114,25 @@
                 selectedCrafts,
                 customCraftNotes,
               });
-              writeComponentStore(readComponentStore());
+              const savedSt = writeComponentStore(readComponentStore());
+              const ver = typeof savePersistentVersion === 'function'
+                ? savePersistentVersion({
+                    label: friendlyName,
+                    floor: fk,
+                    target: realName,
+                    summary: `${styleLabel}·${matLabel}`,
+                    store: savedSt,
+                  })
+                : null;
               updateObjectContextBarUI();
-              if (typeof showToast === 'function') showToast(`✓ 已应用并保存「${friendlyName}」当前设计方案`);
+              if (typeof showToast === 'function') showToast(`✓ 已应用并保存${ver ? ` ${ver.versionTag}` : ''}「${friendlyName}」，随时可一键还原`);
+            },
+            onRestoreVersion: (verId) => {
+              if (typeof restoreSavedVersionStore !== 'function') return;
+              const res = restoreSavedVersionStore(verId);
+              if (res?.ok && typeof applyRestoredStoreLive === 'function') {
+                applyRestoredStoreLive(res.targetStore, res.label);
+              }
             },
             onRestore: () => {
               try { recordTrajectory(getActiveEvoUserId(), { action: 'restore', kind, floor: fk, style: styleLabel, material: matLabel, tier: supplierTierId, outcome: 'rejected' }); } catch (_) {}
@@ -16714,7 +16788,7 @@
     const drawer = document.getElementById('platform-flow-drawer');
     if (!btn || !drawer) return;
     let modPromise = null;
-    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt182'));
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt183'));
 
     async function renderFlow(focusStageId = '') {
       const m = await getMod();

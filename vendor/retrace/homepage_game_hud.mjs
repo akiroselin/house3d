@@ -681,6 +681,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       `;
 
     const savedOpts = finchInfo?.savedOptions || { A: null, B: null };
+    const savedVers = Array.isArray(finchInfo?.savedVersions) ? finchInfo.savedVersions.slice(0, 3) : [];
     const optDiff = finchInfo?.optionDiff || null;
     let diffText = '';
     if (optDiff) {
@@ -711,6 +712,11 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
           ${savedOpts.A ? '<button type="button" class="ghud-mini-btn sky" data-load-opt="A">看A</button>' : ''}
           ${savedOpts.B ? '<button type="button" class="ghud-mini-btn accent" data-load-opt="B">看B</button>' : ''}
         </div>
+        ${savedVers.length ? `
+          <div class="ghud-action-row" style="flex-wrap:wrap;">
+            ${savedVers.map((v) => `<button type="button" class="ghud-mini-btn" data-restore-ver="${esc(v.id)}" title="一键还原至 ${esc(v.versionTag)} · ${esc(v.label)} (${esc(v.summary || '')})" style="flex:0 1 auto;padding:4px 7px;">还原 ${esc(v.versionTag)}</button>`).join('')}
+          </div>
+        ` : ''}
         ${agentAdvice?.headline ? `
           <div class="ghud-agent-strip" title="${esc(agentAdvice.clientBrief || '')} | ${esc(agentAdvice.planAdvice || '')}">
             <div class="ghud-agent-copy">
@@ -797,6 +803,12 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();
         actions.onLoadOption?.(b.dataset.loadOpt);
+      });
+    });
+    rightEl.querySelectorAll('[data-restore-ver]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        actions.onRestoreVersion?.(b.dataset.restoreVer);
       });
     });
     rightEl.querySelector('[data-hud-act="accept-skill-advice"]')?.addEventListener('click', (ev) => {

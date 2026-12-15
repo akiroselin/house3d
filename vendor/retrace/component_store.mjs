@@ -1,10 +1,13 @@
-import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt182';
+import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt183';
 
 export const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
 export const LAST_SEL_STORAGE_KEY = 'house4d_studio_last_v1';
 export const STORE_SCHEMA_VERSION = 'house4d_edits_v2';
 export const TATAMI_BOGU_RESTORE_FLAG = 'house4d_restore_tatami_bogu_opt170';
+export const LAUNDRY_ORIGINAL_RESTORE_FLAG = 'house4d_restore_laundry_orig_opt183';
+export const SAVED_VERSIONS_STORAGE_KEY = 'house4d_saved_versions_v1';
 const TATAMI_WARDROBE_RE = /ChildTatami_Wardrobe|Tatami_Wardrobe|tatami[_-]?wardrobe|榻榻米.*(?:衣柜|柜|博古)/i;
+const LAUNDRY_ORIGINAL_RE = /2F_Door_SW_LaundryEntry|2F_SW_Laundry|SW_Laundry|Laundry.*(?:Door|Cab|Cabinet|Shelf|Wardrobe|Storage)|洗衣房.*(?:门|柜)/i;
 
 function getSafeStorage() {
   try {
@@ -136,8 +139,49 @@ export function restoreTatamiBoguOnce() {
   return { restored: removedCount > 0, removedCount };
 }
 
+function matchesLaundryOriginal(key, val) {
+  if (key && LAUNDRY_ORIGINAL_RE.test(String(key))) return true;
+  if (val && typeof val === 'object') {
+    if (val.groupId && LAUNDRY_ORIGINAL_RE.test(String(val.groupId))) return true;
+    if (val.anchorMesh && LAUNDRY_ORIGINAL_RE.test(String(val.anchorMesh))) return true;
+  }
+  return false;
+}
+
+export function restoreLaundryOriginalOnce() {
+  const storage = getSafeStorage();
+  if (!storage || storage.getItem(LAUNDRY_ORIGINAL_RESTORE_FLAG) === 'done') {
+    return { restored: false, removedCount: 0 };
+  }
+  let removedCount = 0;
+  try {
+    const raw = storage.getItem(LIVE_EDITS_STORAGE_KEY);
+    if (raw) {
+      const st = normalizeComponentStore(JSON.parse(raw));
+      for (const dict of [st.groups, st.zaowu, st.doors, st.matcaps, st.planEdits]) {
+        for (const k of Object.keys(dict)) {
+          if (matchesLaundryOriginal(k, dict[k])) {
+            delete dict[k];
+            removedCount += 1;
+          }
+        }
+      }
+      const prevHiddenLen = st.hidden.length;
+      st.hidden = st.hidden.filter((item) => !LAUNDRY_ORIGINAL_RE.test(String(item)));
+      removedCount += prevHiddenLen - st.hidden.length;
+      if (removedCount > 0) {
+        st.schema = STORE_SCHEMA_VERSION;
+        storage.setItem(LIVE_EDITS_STORAGE_KEY, JSON.stringify(st));
+      }
+    }
+    storage.setItem(LAUNDRY_ORIGINAL_RESTORE_FLAG, 'done');
+  } catch (_) {}
+  return { restored: removedCount > 0, removedCount };
+}
+
 export function readComponentStore() {
   restoreTatamiBoguOnce();
+  restoreLaundryOriginalOnce();
   const storage = getSafeStorage();
   if (!storage) return emptyStore();
   try {
@@ -146,6 +190,61 @@ export function readComponentStore() {
   } catch (_) {
     return emptyStore();
   }
+}
+
+export function readSavedVersions() {
+  const storage = getSafeStorage();
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(SAVED_VERSIONS_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((v) => v && v.id && v.store) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+export function savePersistentVersion({ label = '已保存方案', floor = '', target = '', summary = '', store = null } = {}) {
+  const storage = getSafeStorage();
+  const snapshotStore = normalizeComponentStore(store || readComponentStore());
+  const versions = readSavedVersions();
+  const nextJson = JSON.stringify(snapshotStore);
+  const last = versions[versions.length - 1];
+  if (last && JSON.stringify(normalizeComponentStore(last.store)) === nextJson) {
+    return last;
+  }
+  const maxSeq = versions.reduce((mx, v) => Math.max(mx, Number(v.seq || 0)), 0);
+  const seq = maxSeq + 1;
+  const entry = {
+    id: `ver_${Date.now().toString(36)}_${seq}`,
+    seq,
+    versionTag: `v${seq}`,
+    ts: Date.now(),
+    floor: floor || '',
+    target: target || '',
+    label: String(label || '已保存方案').slice(0, 32),
+    summary: String(summary || '').slice(0, 48),
+    store: snapshotStore,
+  };
+  const nextList = [...versions, entry].slice(-40);
+  if (storage) {
+    try {
+      storage.setItem(SAVED_VERSIONS_STORAGE_KEY, JSON.stringify(nextList));
+    } catch (_) {}
+  }
+  return entry;
+}
+
+export function restoreSavedVersionStore(versionId) {
+  const versions = readSavedVersions();
+  const found = versions.find((v) => v.id === versionId);
+  if (!found) return { ok: false, reason: '未找到该保存版本' };
+  return {
+    ok: true,
+    version: found,
+    targetStore: normalizeComponentStore(found.store),
+    label: `${found.versionTag} · ${found.label}`,
+  };
 }
 
 export function writeComponentStore(store) {
