@@ -23,7 +23,9 @@
   {
     "imports": {
       "three": "./vendor/three/build/three.module.js",
-      "three/addons/": "./vendor/three/examples/jsm/"
+      "three/addons/": "./vendor/three/examples/jsm/",
+      "three-mesh-bvh": "./vendor/three-mesh-bvh/build/index.module.js",
+      "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer/build/index.module.js"
     }
   }
   </script>
@@ -1655,7 +1657,10 @@
       <button type="button" class="mini-btn" id="btn-real-shader-daylight" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">日光</button>
       <button type="button" class="mini-btn" id="btn-real-shader-dusk" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">暮光</button>
       <button type="button" class="mini-btn" id="btn-real-cycles" style="border-color:rgba(255,255,255,0.16);color:#CBD5E1;font-size:10px;padding:3px 9px;">标准</button>
+      <button type="button" class="mini-btn" id="btn-real-lightmap" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:10px;padding:3px 9px;">Cycles烘焙</button>
       <button type="button" class="mini-btn" id="btn-real-pathtracer" style="border-color:rgba(56,189,248,0.55);color:#7DD3FC;font-size:10px;padding:3px 9px;">光追</button>
+      <button type="button" class="mini-btn" id="btn-real-3dgs" style="border-color:rgba(167,139,250,0.55);color:#C4B5FD;font-size:10px;padding:3px 9px;">3DGS</button>
+      <button type="button" class="mini-btn" id="btn-real-ue5" style="border-color:rgba(251,146,60,0.55);color:#FDBA74;font-size:10px;padding:3px 9px;">UE5推流</button>
       <a class="mini-btn" href="rt_compare.html" target="_blank" style="border-color:rgba(245,158,11,0.55);color:#FCD34D;font-size:10px;padding:3px 9px;text-decoration:none;">对比 ↗</a>
       <span id="real-pt-status" style="display:none;font-family:var(--font-mono);font-size:10px;color:#A5F3FC;"></span>
     </div>
@@ -3767,7 +3772,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt188';
+    const ASSET_VERSION = '20261206_opt189';
     const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
@@ -12664,12 +12669,13 @@
       if (stEl) stEl.textContent = '加载光追核心中...';
       try {
         if (!realPathTracer) {
-          const mod = await import('https://esm.sh/three-gpu-pathtracer@0.0.30?external=three');
+          const mod = await import('three-gpu-pathtracer');
           const PTClass = mod.WebGLPathTracer;
           if (!PTClass) throw new Error('WebGLPathTracer export missing');
           realPathTracer = new PTClass(renderer);
           realPathTracer.bounces = 4;
           realPathTracer.renderScale = IS_MOBILE ? 0.5 : 0.75;
+          realPathTracer.multipleImportanceSampling = true;
         }
         if (stEl) stEl.textContent = '构建 BVH 光追场景...';
         if (typeof realPathTracer.setSceneAsync === 'function') {
@@ -12731,6 +12737,131 @@
     document.getElementById('btn-real-shader-dusk')?.addEventListener('click', () => setRealShaderPreset('dusk'));
     document.getElementById('btn-real-cycles')?.addEventListener('click', () => setRealShaderPreset('basic'));
     document.getElementById('btn-real-pathtracer')?.addEventListener('click', () => setRealPathTracer(true));
+
+    let realRtModesPromise = null;
+    function getRealtimeModesModule() {
+      if (!realRtModesPromise) realRtModesPromise = import('./vendor/retrace/realtime_render_modes.mjs?v=' + ASSET_VERSION);
+      return realRtModesPromise;
+    }
+
+    let bakedLightmapApplied = false;
+    document.getElementById('btn-real-lightmap')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-real-lightmap');
+      const stEl = document.getElementById('real-pt-status');
+      try {
+        if (stEl) { stEl.style.display = 'inline'; stEl.textContent = '加载 Cycles 烘焙贴图...'; }
+        const { applyBakedLightmapToGroup } = await getRealtimeModesModule();
+        const f1 = floorGroups['1F'];
+        if (!f1) throw new Error('1F 模型尚未加载');
+        // Swap 1F_baked.glb UV1 or apply 1F_lightmap.png onto existing 1F group if UV1 present, else load 1F_baked.glb
+        let res = await applyBakedLightmapToGroup(f1, `${MODELS_BASE}/1F_lightmap.png?v=${ASSET_VERSION}`, 1.25);
+        if (!res.applied) {
+          const bakedGltf = await loader.loadAsync(`${MODELS_BASE}/1F_baked.glb?v=${ASSET_VERSION}`);
+          if (bakedGltf?.scene) {
+            const uv1ByName = new Map();
+            bakedGltf.scene.traverse((m) => {
+              if (m.isMesh && m.geometry && (m.geometry.getAttribute('uv1') || m.geometry.getAttribute('uv2'))) {
+                uv1ByName.set(m.name, m.geometry.getAttribute('uv1') || m.geometry.getAttribute('uv2'));
+              }
+            });
+            f1.traverse((m) => {
+              if (m.isMesh && m.geometry && uv1ByName.has(m.name)) {
+                m.geometry.setAttribute('uv1', uv1ByName.get(m.name));
+              }
+            });
+            res = await applyBakedLightmapToGroup(f1, `${MODELS_BASE}/1F_lightmap.png?v=${ASSET_VERSION}`, 1.25);
+          }
+        }
+        bakedLightmapApplied = Boolean(res.applied);
+        if (btn) btn.classList.toggle('active', bakedLightmapApplied);
+        if (stEl) stEl.textContent = bakedLightmapApplied ? `Cycles烘焙已启用 (${res.applied} 材质) · 60fps` : '未检测到 UV1 烘焙通道';
+        if (typeof showToast === 'function') showToast(bakedLightmapApplied ? `已加载 1F Cycles 光照烘焙（${res.applied} 材质，60fps）` : '1F_lightmap 未匹配到 UV1');
+        markDirty(12);
+      } catch (err) {
+        if (stEl) stEl.textContent = `烘焙加载失败: ${err?.message || err}`;
+        if (typeof showToast === 'function') showToast(`Cycles 烘焙加载失败: ${err?.message || err}`);
+      }
+    });
+
+    let gsBridge = null;
+    document.getElementById('btn-real-3dgs')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-real-3dgs');
+      const stEl = document.getElementById('real-pt-status');
+      const { createGaussianSplatBridge } = await getRealtimeModesModule();
+      if (!gsBridge) gsBridge = createGaussianSplatBridge({ scene });
+      if (gsBridge.hasSplats()) {
+        gsBridge.clear();
+        if (btn) btn.classList.remove('active');
+        if (stEl) stEl.textContent = '3DGS 已关闭';
+        markDirty(10);
+        return;
+      }
+      const splatUrl = window.prompt('输入 3DGS .splat 文件地址（可用 retrace/export_3dgs_dataset.py 导出多视角训练）:', './models/1F.splat');
+      if (!splatUrl) return;
+      try {
+        if (stEl) { stEl.style.display = 'inline'; stEl.textContent = '加载 3DGS 点云...'; }
+        const res = await gsBridge.loadSplatUrl(splatUrl);
+        if (btn) btn.classList.add('active');
+        if (stEl) stEl.textContent = `3DGS 已加载 (${res.count.toLocaleString()} splats) · 60fps`;
+        markDirty(12);
+      } catch (err) {
+        if (stEl) stEl.textContent = `3DGS 未就绪（请先用 export_3dgs_dataset.py 训练 .splat）`;
+        if (typeof showToast === 'function') showToast(`3DGS 加载失败: ${err?.message || err}（已备好 retrace/export_3dgs_dataset.py）`);
+      }
+    });
+
+    let ue5Client = null;
+    document.getElementById('btn-real-ue5')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-real-ue5');
+      let modal = document.getElementById('ue5-pixel-streaming-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'ue5-pixel-streaming-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(8,10,14,0.88);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);';
+        modal.innerHTML = `
+          <div style="width:min(960px,95vw);background:#14171d;border:1px solid rgba(251,146,60,0.45);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.65);color:#F1F5F9;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+              <div style="font-size:13px;font-weight:600;color:#FDBA74;">UE5 Lumen + Pixel Streaming 实时推流</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="ue5-ws-input" type="text" value="ws://127.0.0.1:88" style="background:#0b0d11;border:1px solid rgba(255,255,255,0.16);color:#E2E8F0;padding:4px 8px;border-radius:6px;font-size:11px;width:190px;" />
+                <button id="ue5-ws-connect" type="button" class="mini-btn" style="border-color:rgba(251,146,60,0.6);color:#FDBA74;font-size:11px;padding:4px 10px;">连接推流</button>
+                <button id="ue5-ws-close" type="button" class="mini-btn" style="font-size:11px;padding:4px 10px;">关闭</button>
+              </div>
+            </div>
+            <div style="position:relative;aspect-ratio:16/9;background:#090b0f;display:flex;align-items:center;justify-content:center;">
+              <video id="ue5-ps-video" autoplay playsinline style="width:100%;height:100%;object-fit:contain;"></video>
+              <div id="ue5-ps-hint" style="position:absolute;text-align:center;font-size:12px;color:#94A3B8;padding:16px;pointer-events:none;">
+                在 UE5 编辑器运行 <code>retrace/ue5_lumen_importer.py</code> 并启动 Pixel Streaming SignallingServer 后点击“连接推流”
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+        document.getElementById('ue5-ws-close').onclick = () => {
+          if (ue5Client) ue5Client.disconnect();
+          modal.style.display = 'none';
+          if (btn) btn.classList.remove('active');
+        };
+        document.getElementById('ue5-ws-connect').onclick = async () => {
+          const { createUE5PixelStreamingClient } = await getRealtimeModesModule();
+          const videoEl = document.getElementById('ue5-ps-video');
+          const hintEl = document.getElementById('ue5-ps-hint');
+          const wsVal = document.getElementById('ue5-ws-input').value.trim();
+          if (!ue5Client) {
+            ue5Client = createUE5PixelStreamingClient({
+              videoEl,
+              wsUrl: wsVal,
+              onStatus: (s) => {
+                if (hintEl) hintEl.style.display = s === 'streaming' ? 'none' : 'block';
+                if (hintEl && s !== 'streaming') hintEl.textContent = s === 'error' ? `无法连接 ${wsVal}（请先在 UE5 主机启动 SignallingServer）` : `状态: ${s}`;
+              },
+            });
+          }
+          await ue5Client.connect(wsVal);
+        };
+      }
+      modal.style.display = 'flex';
+      if (btn) btn.classList.add('active');
+    });
 
     function applyTimeOfDayLighting(hourVal = 10.5) {
       const h = Math.max(6, Math.min(22, Number(hourVal) || 10.5));
