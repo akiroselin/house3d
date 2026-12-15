@@ -174,7 +174,7 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
     return { intent: 'restore', action: 'restore', isRestore: true, summary: '已还原区域原始 3D 构件' };
   }
 
-  const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|镜面柜|镜柜|镜面|镜门|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
+  const hasExplicitArchetype = /(博古架|博古柜|多宝格|展示格|茶室|榻榻米|禅意茶|矮桌|蒲团|茶台|拱形|圆拱|拱门|壁龛|格栅|护墙|木饰面|背景墙|镜面柜|镜柜|镜面|镜门|玻璃柜|展示柜|酒柜|开放柜|开放格|书架|书柜|衣柜|平板|对开门|隐形门|平墙门|暗门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd);
   const hasExplicitStyle = /(新中式|宋式|宋代|青瓷|雅宋|侘寂|奶油|微水泥|洞石|法式|轻奢|日式|原木|japandi|工业|暗黑|黑钢|中古|复古|樱桃木|现代极简)/i.test(cmd);
   const hasRebuildVerb = /(改成|换成|变成|做成|改造成|重构|重做|生成|设计成|整个|整组|分成|拆成|改为|扩展|扩成|加到|增到|加宽|拓宽|扩宽|加高|加深)/.test(cmd);
   const hasHideVerb = /(去掉|删除|删掉|隐藏|移除|拆掉|拆了|拿掉|不要|取消)/.test(cmd);
@@ -297,8 +297,8 @@ export function parseNaturalDesignCommand(text, fallbackDims = { w: 1200, d: 450
   }
 
   let style = STYLE_PRESETS.minimal;
-  if (/(新中式|中式|禅意|博古|多宝)/.test(cmd)) style = STYLE_PRESETS.xinzs;
-  else if (/(宋式|宋代|青瓷|雅宋)/.test(cmd)) style = STYLE_PRESETS.song;
+  if (/(宋式|宋代|青瓷|雅宋)/.test(cmd)) style = STYLE_PRESETS.song;
+  else if (/(新中式|中式|禅意|博古|多宝)/.test(cmd)) style = STYLE_PRESETS.xinzs;
   else if (/(侘寂|奶油|微水泥|洞石)/.test(cmd)) style = STYLE_PRESETS.wabi;
   else if (/(法式|轻奢|雕花|线框)/.test(cmd)) style = STYLE_PRESETS.french;
   else if (/(日式|原木|白橡|MUJI|japandi)/i.test(cmd)) style = STYLE_PRESETS.japandi;

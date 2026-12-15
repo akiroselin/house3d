@@ -2777,21 +2777,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt181';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt181';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt181';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt181';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt181';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt181';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt181';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt181';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt181';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt181';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt181';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt181';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt181';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt181';
-    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt181';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt182';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt182';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt182';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt182';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt182';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt182';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec, vlxDecideJudgment } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt182';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt182';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt182';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt182';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt182';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt182';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt182';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt182';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt182';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2887,7 +2887,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt181';
+    const VIEWER_BUILD = '20261206_opt182';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3755,7 +3755,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt181';
+    const ASSET_VERSION = '20261206_opt182';
     const GLB_ASSET_VERSION = '20261206_opt158';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
@@ -15303,8 +15303,8 @@
         return { changed: true, kind: 'lighting_variant', summary: `已现场升级「${cTemp}」灯带效果` };
       }
 
-      // 5. Role-Coordinated Architectural Style (宋式禅意 / 新中式 / 侘寂奶油 / 现代极简)
-      if (/(宋代|宋式|禅意|新中式|侘寂|奶油风|现代极简|极简风)/.test(cmd)) {
+      // 5. Role-Coordinated Architectural Style (宋式禅意 / 新中式 / 侘寂奶油 / 现代极简 / 法式轻奢 / 中古胡桃)
+      if (/(宋代|宋式|禅意|新中式|侘寂|奶油|现代极简|极简风|法式|轻奢|中古)/.test(cmd)) {
         const mn = String(mesh.name || '');
         const gInfo = typeof resolveGraphifyGroup === 'function' ? resolveGraphifyGroup(mn) : { partRole: '' };
         const compK = typeof classifyHomepageComponent === 'function' ? classifyHomepageComponent(mn, '') : 'cabinet';
@@ -15540,10 +15540,12 @@
                 h: Math.max(200, Math.round(rSz.y * 1000)),
               };
           const parsedReg = parseNaturalDesignCommand(cmd, boxDims, { currentArchetype: /mirror|镜/i.test(origList[0]?.name || '') ? 'mirror_cabinet' : 'cabinet' });
-          const hasArchRebuild = parsedReg.intent === 'rebuild_region'
+          const isStructuralShell = /^(Walls_|Floor_|Slab_|Ceiling_|Soffit)/i.test(origList[0]?.name || '');
+          const hasArchRebuild = !isStructuralShell
+            && parsedReg.intent === 'rebuild_region'
             && parsedReg.archetype !== 'mirror_cabinet'
             && parsedReg.archetype !== 'hidden_door'
-            && (/(博古|多宝格|茶室|榻榻米|拱形|壁龛|格栅|护墙|玻璃柜|展示柜|开放柜|书架|书柜|沙发|卡座|餐桌|书桌|茶几)/.test(cmd) || parsedReg.expandWidth || parsedReg.doorCount);
+            && (/(博古|多宝格|茶室|榻榻米|拱形|拱门|壁龛|格栅|护墙|玻璃柜|展示柜|开放柜|书架|书柜|衣柜|平板|对开门|沙发|卡座|餐桌|书桌|茶几)/.test(cmd) || parsedReg.expandWidth || parsedReg.doorCount);
           if (hasArchRebuild) {
             const anchorM = origList[0];
             const fkR = detectFloor(anchorM) || '2F';
@@ -16712,7 +16714,7 @@
     const drawer = document.getElementById('platform-flow-drawer');
     if (!btn || !drawer) return;
     let modPromise = null;
-    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt181'));
+    const getMod = () => modPromise || (modPromise = import('./vendor/retrace/platform_workflow_pipeline.mjs?v=20261206_opt182'));
 
     async function renderFlow(focusStageId = '') {
       const m = await getMod();

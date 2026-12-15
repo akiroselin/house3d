@@ -106,12 +106,12 @@ const MARKET_TRUSTED_SUPPLIERS = [
 ];
 
 export const STYLE_CARD_PRESETS = [
-  { id: 'song', name: '宋式禅意', tags: '留白·雅木', colors: ['#C2A882', '#6E553D', '#E6DFD3'], cmd: '整体改成宋式禅意风格', kelvin: 3600 },
-  { id: 'xinzs', name: '新中式', tags: '胡桃·朱砂', colors: ['#5B3E2B', '#2E1E14', '#A94132'], cmd: '整体改成新中式风格', kelvin: 3400 },
-  { id: 'cream', name: '侘寂奶油', tags: '柔光·微水泥', colors: ['#EAE0D2', '#CBBBA6', '#8E7B68'], cmd: '整体改成侘寂奶油白风格', kelvin: 3200 },
-  { id: 'minimal', name: '现代极简', tags: '一门到顶', colors: ['#F0EEE9', '#383C42', '#9CA3AF'], cmd: '整体改成现代极简风格', kelvin: 4000 },
-  { id: 'french', name: '法式轻奢', tags: '线条·香槟', colors: ['#EDE6DC', '#B89B6A', '#6A5B4D'], cmd: '整体改成法式轻奢风格', kelvin: 3500 },
-  { id: 'midcentury', name: '中古胡桃', tags: '焦糖·黄铜', colors: ['#784B32', '#3F271B', '#C8A96E'], cmd: '材质改成黑胡桃深木纹配拉丝黄铜', kelvin: 3000 },
+  { id: 'song', name: '宋式禅意', tags: '留白·雅木', colors: ['#C2A882', '#6E553D', '#E6DFD3'], cmd: '整体改成宋式禅意格栅开放柜', kelvin: 3600 },
+  { id: 'xinzs', name: '新中式', tags: '胡桃·朱砂', colors: ['#5B3E2B', '#2E1E14', '#A94132'], cmd: '整体改成新中式博古架展示柜', kelvin: 3400 },
+  { id: 'cream', name: '侘寂奶油', tags: '柔光·微水泥', colors: ['#EAE0D2', '#CBBBA6', '#8E7B68'], cmd: '整体改成侘寂奶油白拱形壁龛柜', kelvin: 3200 },
+  { id: 'minimal', name: '现代极简', tags: '一门到顶', colors: ['#F0EEE9', '#383C42', '#9CA3AF'], cmd: '整体改成现代极简一门到顶平板对开门衣柜', kelvin: 4000 },
+  { id: 'french', name: '法式轻奢', tags: '线条·香槟', colors: ['#EDE6DC', '#B89B6A', '#6A5B4D'], cmd: '整体改成法式轻奢拱门玻璃展示柜', kelvin: 3500 },
+  { id: 'midcentury', name: '中古胡桃', tags: '焦糖·黄铜', colors: ['#784B32', '#3F271B', '#C8A96E'], cmd: '整体改成中古胡桃木开放展示柜配拉丝黄铜', kelvin: 3000 },
 ];
 
 export const QUICK_COLOR_PALETTES = [
