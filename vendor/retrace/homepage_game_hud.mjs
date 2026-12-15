@@ -209,6 +209,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     vlxScore = 88,
     tailoredMats = [],
     finchInfo = null,
+    evoProfile = null,
     canUndo = false,
     sidesCollapsed = false,
   } = state;
@@ -249,9 +250,10 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     const tierTabs = Object.values(BRAND_SUPPLIER_CATALOG).map((t) => {
       const price = Math.round((baseAtMult1 * t.mult) / 100) * 100;
       const active = t.id === tierObj.id;
+      const isFavTier = evoProfile?.topTier && t.id === evoProfile.topTier;
       return `
-        <button type="button" class="ghud-tier-tab ${active ? 'active' : ''}" data-tier-id="${t.id}" title="${esc(t.brand)}">
-          <span>${esc(t.shortLabel)}</span>
+        <button type="button" class="ghud-tier-tab ${active ? 'active' : ''}" data-tier-id="${t.id}" title="${esc(t.brand)}${isFavTier ? ' · 猜你喜欢' : ''}">
+          <span>${esc(t.shortLabel)}${isFavTier ? '·懂你' : ''}</span>
           <b class="mono">${showPrice ? fmtShortYuan(price) : '—'}</b>
         </button>
       `;
@@ -379,12 +381,15 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       </button>
     `).join('');
 
-    const styleCards = STYLE_CARD_PRESETS.map((st, i) => `
-      <button type="button" class="ghud-style-card" data-style-idx="${i}">
+    const styleCards = STYLE_CARD_PRESETS.map((st, i) => {
+      const isFavStyle = evoProfile?.topStyle && st.name === evoProfile.topStyle;
+      return `
+      <button type="button" class="ghud-style-card" data-style-idx="${i}" title="${esc(st.name)}${isFavStyle ? ' · 懂你偏好' : ''}">
         <div class="ghud-style-vignette">${buildStyleVignetteSvg(st)}</div>
-        <b>${esc(st.name)}</b>
+        <b>${esc(st.name)}${isFavStyle ? ' <small style="color:#C8A26B;font-size:9px;">懂你</small>' : ''}</b>
       </button>
-    `).join('');
+    `;
+    }).join('');
 
     const savedOpts = finchInfo?.savedOptions || { A: null, B: null };
     const optDiff = finchInfo?.optionDiff || null;
@@ -413,7 +418,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
       <div class="ghud-card">
         <div class="ghud-head">
           <span class="ghud-head-title">${ICON.spark} 换颜色 · 颜值</span>
-          <span class="ghud-tag mono">${pct}分</span>
+          <span class="ghud-tag mono" title="${esc(evoProfile?.line || '智能颜值打分')}">${evoProfile?.badge ? `${esc(evoProfile.badge)} · ` : ''}${pct}分</span>
         </div>
         <div class="ghud-mat-grid">${matCards}</div>
         <div class="ghud-ring-row">

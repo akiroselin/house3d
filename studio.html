@@ -1073,35 +1073,37 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt176';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt176';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt176';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt176';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt176';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt176';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt176';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt176';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt176';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt176';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt176';
-    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt176';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt176';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt176';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt176';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt176';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt176';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt176';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt176';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt176';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt176';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt176';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt176';
-    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt176';
-    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt176';
+    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt177';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt177';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt177';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt177';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt177';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt177';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt177';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt177';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt177';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt177';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt177';
+    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt177';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt177';
+    import { autoFixRedlines, queueConflictForCollaborator } from './vendor/retrace/redline_autofix.mjs?v=20261206_opt177';
+    import { getActiveEvoUserId, recordTrajectory } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt177';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt177';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt177';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt177';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt177';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt177';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt177';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt177';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt177';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt177';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt177';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt177';
+    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt177';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt176';
+    const BUILD_TAG = '20261206_opt177';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1184,6 +1186,9 @@
       flowGroup: new THREE.Group(),
       teardownActive: false,
       autoHealRedline: true,
+      skipConflictFamilies: new Set(),
+      activeConflicts: [],
+      _inAutoFix: false,
     };
 
     // --- Three.js Setup ---
@@ -1478,8 +1483,10 @@
       document.querySelector('.viewport-wrap')?.classList.toggle('cad-fullscreen', state.mode === 'zaowu' && state.viewMode === 'cad');
       state.floorRoot.visible = state.mode === 'zaowu' ? true : (state.mode === 'plan' ? state.planShowOrigRef : false);
       const ghostMat = applyContextDimming._ghost || (applyContextDimming._ghost = new THREE.MeshStandardMaterial({
-        color: 0x3D4657, roughness: 0.9, metalness: 0.02, transparent: true, opacity: 0.48, depthWrite: true,
+        color: 0xC3CBD8, roughness: 0.92, metalness: 0.0, transparent: true, opacity: 0.16, depthWrite: false,
       }));
+      // Isolate mode: zero shadows anywhere around the selected component
+      keyLight.castShadow = !(state.mode === 'zaowu' && !state.showRoomContext);
       const lineFillMat = applyContextDimming._lineFill || (applyContextDimming._lineFill = new THREE.MeshBasicMaterial({
         color: 0x1D2230, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       }));
@@ -1541,8 +1548,9 @@
           else applyTargetMaterialToMesh(ch);
         } else {
           ch.visible = state.mode === 'zaowu' ? state.showRoomContext : state.planShowOrigRef;
-          ch.castShadow = state.showRoomContext;
-          ch.receiveShadow = state.showRoomContext;
+          // Translucent context never casts shadows onto the focused component
+          ch.castShadow = false;
+          ch.receiveShadow = false;
           ch.material = state.viewMode === 'lines'
             ? ctxFillMat
             : ((state.mode === 'zaowu' || state.mode === 'plan') ? ghostMat : state.origMatMap.get(ch));
@@ -1603,6 +1611,7 @@
     }
 
     function runLiveSopAudit() {
+      if (state._deferAudit) { state._auditPending = true; return; }
       const prevCount = state.lastAudit?.violations?.length || 0;
       const activeObj = state.replacementMesh || state.targetMesh;
       const activeMeshes = getActiveAssemblyMeshes();
@@ -1612,15 +1621,45 @@
       if (state.lockedAssemblySet && state.lockedAssemblySet.size > 0) {
         state.lockedAssemblySet.forEach((m) => { if (m) excludeForAudit.add(m); });
       }
-      const res = auditComponentSOP({
+      const runRawAudit = () => auditComponentSOP({
         floor: state.floor,
-        targetObj: activeObj,
-        activeMeshes,
+        targetObj: state.replacementMesh || state.targetMesh,
+        activeMeshes: getActiveAssemblyMeshes(),
         excludeSet: excludeForAudit,
         floorRoot: state.floorRoot,
         dimsMm: state.dims,
         partCount,
       });
+      let res;
+      let afFixes = [];
+      let afConflicts = [];
+      if (state.autoHealRedline && !state._inAutoFix) {
+        try {
+          state._inAutoFix = true;
+          const af = autoFixRedlines(THREE, {
+            roots: activeMeshes,
+            audit: runRawAudit,
+            floorKey: state.floor,
+            zBase: FLOOR_ZBASE[state.floor] ?? 0,
+            datumMm: getFloorDatumMm(state.floor),
+            skipIds: state.skipConflictFamilies,
+            onHeightChanged: (h) => { state.dims.h = h; syncDimInputs(); },
+          });
+          res = af.audit || runRawAudit();
+          afFixes = af.fixes || [];
+          afConflicts = af.conflicts || [];
+        } finally {
+          state._inAutoFix = false;
+        }
+      } else {
+        res = runRawAudit();
+      }
+      state.activeConflicts = afConflicts;
+      if (afFixes.length > 0 && state.mode === 'zaowu') {
+        recalcPricing();
+        if (state.viewMode === 'cad') renderCadViewsSvg();
+        showToast(`已按规范自动修复：${afFixes.join(' · ')}`);
+      }
       if (Array.isArray(res.violations)) {
         res.violations.forEach((v) => {
           if (v.rawMeshName) {
@@ -1656,6 +1695,19 @@
               <button type="button" class="z-chip ${state.clayMode ? 'active' : ''}" id="btn-toggle-clay">白模</button>
             </div>
           </div>
+          ${afConflicts.length ? `
+            <div style="display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);">
+              <div style="font-size:11px;font-weight:600;color:#FDE68A;">发现规则冲突，请确认如何处理：</div>
+              ${afConflicts.map((c, ci) => `
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="font-size:10.5px;color:#F3F4F6;">${c.reason}</div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${(c.options || []).map((o) => `<button type="button" class="z-chip" data-conflict-idx="${ci}" data-opt-id="${o.id}" style="border-color:rgba(200,162,107,0.55);color:#FDE68A;">${o.label}</button>`).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
           ${hasHeightRedline ? `
             <div style="display:flex;gap:5px;flex-wrap:wrap;padding:5px 7px;border-radius:7px;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.45);">
               <button type="button" class="z-chip" id="btn-sop-fit-cab" style="border-color:rgba(56,189,248,0.6);color:#BAE6FD;">📐 自动调柜高贴合红线</button>
@@ -1724,6 +1776,50 @@
         });
         pop.querySelectorAll('[data-pop-viol-idx]').forEach((b) => {
           b.onclick = () => focusViolationByIndex(Number(b.dataset.popViolIdx));
+        });
+        pop.querySelectorAll('[data-conflict-idx]').forEach((b) => {
+          b.onclick = () => {
+            const c = state.activeConflicts?.[Number(b.dataset.conflictIdx)];
+            const optId = b.dataset.optId;
+            if (!c || !optId) return;
+            try {
+              recordTrajectory(getActiveEvoUserId(), {
+                action: 'conflict_choice',
+                choice: optId,
+                conflictType: c.type,
+                floor: state.floor,
+                outcome: 'conflict_choice',
+              });
+            } catch (_) {}
+            if (optId === 'shrink') {
+              document.getElementById('btn-sop-fit-cab')?.click();
+              return;
+            }
+            if (optId === 'raise_slab') {
+              document.getElementById('btn-sop-raise-slab')?.click();
+              return;
+            }
+            if (optId === 'shrink_axis' && c.axis && c.needMm > 0) {
+              const cur = state.dims[c.axis === 'x' ? 'w' : 'd'] || 800;
+              const nextVal = Math.max(240, cur - Math.min(cur - 240, c.needMm + 10));
+              if (c.axis === 'x') state.dims.w = nextVal;
+              else state.dims.d = nextVal;
+              syncDimInputs();
+              applyDimsToTarget();
+              showToast(`已收缩尺寸适配空间（-${c.needMm + 10}mm）`);
+              return;
+            }
+            if (optId === 'collab') {
+              queueConflictForCollaborator(c, { floor: state.floor, meshKey: state.targetMesh?.name || '' });
+              state.skipConflictFamilies.add(c.family);
+              runLiveSopAudit();
+              showToast('已记录并转交设计师/协作方确认');
+              return;
+            }
+            state.skipConflictFamilies.add(c.family);
+            runLiveSopAudit();
+            showToast('已按您的确认保持现状');
+          };
         });
         document.getElementById('btn-toggle-clay')?.addEventListener('click', () => {
           state.clayMode = !state.clayMode;
@@ -2359,6 +2455,8 @@
         if (nlR) nlR.style.display = 'none';
       }
       state.regionMeshes = [];
+      state.skipConflictFamilies = new Set();
+      state.activeConflicts = [];
       state.matUserEdited = false;
       const regPill = document.getElementById('region-sel-pill');
       if (regPill) regPill.style.display = 'none';
@@ -2425,6 +2523,31 @@
       applyDimsToTarget();
       applyContextDimming();
       focusCameraOnBox(box);
+      // Replay the exact homepage design (e.g. 博古架) so studio shows what the user just chose
+      const replayRb = saved?.parametricRebuild;
+      if (replayRb?.nlCmd && replayRb.archetype && !['mirror_cabinet', 'hidden_door'].includes(replayRb.archetype) && !state.replacementMesh) {
+        try {
+          const parsedRp = parseNaturalDesignCommand(replayRb.nlCmd, replayRb.dims || state.dims, { currentArchetype: state.formArch });
+          if (parsedRp && parsedRp.intent === 'rebuild_region') {
+            parsedRp.dimsMm = { ...(replayRb.dims || parsedRp.dimsMm) };
+            const frRp = replayRb.frame6Dof || state.targetOrig.frame6Dof;
+            if (replayRb.frame6Dof) state.targetOrig.frame6Dof = replayRb.frame6Dof;
+            const grpRp = buildRedesignedRegionGroup(THREE, parsedRp, {
+              center: frRp ? new THREE.Vector3(frRp.cx, frRp.minY + frRp.hMm / 2000, frRp.cz) : state.targetOrig.center,
+              minY: frRp ? frRp.minY : state.targetOrig.minY,
+              origWM: (frRp?.wMm || state.targetOrig.w) / 1000,
+              frame6Dof: frRp,
+              yawRad: frRp?.yawRad || 0,
+            });
+            autopilotNormalizePlacement(THREE, [grpRp], state.floor);
+            state.formArch = parsedRp.archetype;
+            state.lastNlCmd = replayRb.nlCmd;
+            bindReplacementGroup(grpRp, '主页方案回放', { dimsMm: parsedRp.dimsMm });
+          }
+        } catch (err) {
+          console.warn('[studio] homepage rebuild replay failed', err);
+        }
+      }
       renderMeshPickerList();
       if (mesh.name) {
         upsertKeptRecord({
@@ -2553,6 +2676,8 @@
         }
       }
       if (!chosen) chosen = state.editableMeshes[0] || allMeshes[0];
+      state._deferAudit = true;
+      try {
       if (chosen) {
         selectTargetMesh(chosen);
         state.lockedTargetMesh = chosen;
@@ -2565,7 +2690,16 @@
         if (lockLbl) lockLbl.textContent = `当前单品 · ${lockLabelText}`;
         resetStudioHistory('初始原貌');
       }
-      if (typeof renderMoodboardPane === 'function') renderMoodboardPane(true);
+      } finally {
+        state._deferAudit = false;
+      }
+      ro.classList.remove('show');
+      markDirty(16);
+      // Show the model first; run heavy SOP audit + moodboard after the first painted frame
+      requestAnimationFrame(() => setTimeout(() => {
+        if (state._auditPending) { state._auditPending = false; runLiveSopAudit(); }
+        if (typeof renderMoodboardPane === 'function') renderMoodboardPane(true);
+      }, 90));
     }
 
     function renderCadViewsSvg() {
@@ -3998,8 +4132,10 @@
       e.currentTarget.classList.toggle('active', state.showRoomContext);
       e.currentTarget.textContent = state.showRoomContext ? '空间背景: 开' : '纯单品隔离';
       applyContextDimming();
+      const focusTgt = state.replacementMesh || state.targetMesh;
+      if (focusTgt) focusCameraOnObject(focusTgt);
       markDirty(8);
-      showToast(state.showRoomContext ? '已开启周围房间墙体与环境阴影对照' : '已切换为纯单品无背景隔离视图');
+      showToast(state.showRoomContext ? '已开启半透明空间背景对照' : '已切换为纯单品：无背景、无阴影，镜头只看当前构件');
     };
     function cycleEditableMesh(delta) {
       if (!state.editableMeshes.length) return;

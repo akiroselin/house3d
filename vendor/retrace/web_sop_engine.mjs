@@ -565,7 +565,8 @@ export function auditComponentSOP({
   }
 
   // 4. Anti-Tipping Slenderness Safety (Safety)
-  if (hMm >= 1500 && dMm > 0 && dMm <= 360 && (hMm / dMm) >= 5.2) {
+  const antiTipFixed = roots.some((r) => r?.userData?._antiTipAnchored);
+  if (hMm >= 1500 && dMm > 0 && dMm <= 360 && (hMm / dMm) >= 5.2 && !antiTipFixed) {
     const aspect = (hMm / dMm).toFixed(1);
     const sev = (hMm / dMm) >= 6.8 ? 'fail' : 'warn';
     const anchorBand = new THREE.Box3(
@@ -590,11 +591,19 @@ export function auditComponentSOP({
       level: sev,
       msg: `高厚比 ${aspect}:1 (高 ${hMm}mm / 深 ${dMm}mm)，需设防倾倒墙体锚固`,
     });
+  } else if (antiTipFixed) {
+    checks.push({
+      gate: '抗倾覆安全',
+      ok: true,
+      level: 'pass',
+      msg: '已自动加装防倾倒墙体锚固件',
+    });
   }
 
   // 5. Tall Glass / Door Safety Check (Safety) — skip short horizontal flap/drawer doors (<900mm tall) and test individual tall leaves
+  const glassFixed = roots.some((r) => r?.userData?._safetyGlassSpec);
   const glassMeshes = activeLeafMeshes.filter((m) => /glass|glaz|mirror|door|门|玻|镜/i.test(m.name || '') && !/flap/i.test(m.name || ''));
-  if (glassMeshes.length) {
+  if (glassMeshes.length && !glassFixed) {
     let worstGlassBox = null;
     let wideDoorMm = 0;
     let tallDoorMm = 0;
@@ -631,6 +640,13 @@ export function auditComponentSOP({
         msg: `超高或宽幅单扇门 (${tallDoorMm}mm)，建议钢化夹胶或加拉直器`,
       });
     }
+  } else if (glassFixed) {
+    checks.push({
+      gate: '门扇/玻璃安全',
+      ok: true,
+      level: 'pass',
+      msg: '已自动升级钢化夹胶 + 拉直器',
+    });
   }
 
   // 6. Q7: Finite geometry + minimum thickness rule

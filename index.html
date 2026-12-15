@@ -2741,19 +2741,20 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt176';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt176';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt176';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt176';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt176';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt176';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt176';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt176';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt176';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt176';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt176';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt176';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt176';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt177';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt177';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt177';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt177';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt177';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt177';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt177';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt177';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt177';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt177';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt177';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt177';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt177';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt177';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2849,7 +2850,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt176';
+    const VIEWER_BUILD = '20261206_opt177';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3732,7 +3733,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt176';
+    const ASSET_VERSION = '20261206_opt177';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4789,18 +4790,21 @@
               savedOptions,
               optionDiff,
             },
+            evoProfile: typeof getUserPersonaSummary === 'function' ? getUserPersonaSummary(getActiveEvoUserId()) : null,
             canUndo,
             sidesCollapsed: _gameHudSidesCollapsed,
           },
           actions: {
             onShape: (sp) => {
               _floorAnalyticsCache.delete(fk);
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'shape', kind, floor: fk, shape: sp.label, style: styleLabel, material: matLabel, tier: supplierTierId, outcome: 'preview' }); } catch (_) {}
               const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'rebuild');
               executeHomepageGameAction(sp.cmd, targets, sp.label, 'rebuild');
             },
             onStyle: (st) => {
               _floorAnalyticsCache.delete(fk);
               realMesh.userData._appliedStyleLabel = st.name;
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'style', kind, floor: fk, style: st.name, material: matLabel, tier: supplierTierId, outcome: 'preview' }); } catch (_) {}
               const baseTargets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
               const targets = (_linkedUnitsEnabled && typeof findLinkedGroupTargets === 'function')
                 ? Array.from(new Set([...baseTargets, ...findLinkedGroupTargets(floorGroups, kind, classifyHomepageComponent)]))
@@ -4808,6 +4812,7 @@
               executeHomepageGameAction(st.cmd, targets, st.name, 'style');
             },
             onMaterial: (m) => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'material', kind, floor: fk, style: styleLabel, material: m.label, tier: supplierTierId, outcome: 'preview' }); } catch (_) {}
               const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
               const linked = (_linkedUnitsEnabled && typeof findLinkedGroupTargets === 'function')
                 ? findLinkedGroupTargets(floorGroups, kind, classifyHomepageComponent)
@@ -4833,6 +4838,7 @@
               if (typeof showToast === 'function') showToast(`已${_linkedUnitsEnabled ? '联动全屋同类' : '将整组'} ${rbTargets.length} 个部件换为「${m.label}」`);
             },
             onSupplierTier: (t) => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'tier', kind, floor: fk, style: styleLabel, material: matLabel, tier: t.id, outcome: 'preview' }); } catch (_) {}
               withSessionJournalOp(`切换供应商档位：${t.shortLabel}`, fk, realName, () => {
                 upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: t.id, supplierBrand: t.brand });
                 realMesh.userData._supplierTier = t.id;
@@ -4843,6 +4849,7 @@
               if (typeof showToast === 'function') showToast(`已切换「${t.brand} · ${t.shortLabel}」（${t.board} · ${t.leadDays}天）`);
             },
             onBrandSwitch: (peer) => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'brand', kind, floor: fk, style: styleLabel, material: matLabel, tier: peer.tierId, outcome: 'preview' }); } catch (_) {}
               withSessionJournalOp(`切换同价位品牌：${peer.brand}`, fk, realName, () => {
                 upsertGroupEdit(realName, fk, { groupId: gInfo.groupId || realName, supplierTier: peer.tierId, supplierBrand: peer.brand });
                 realMesh.userData._supplierTier = peer.tierId;
@@ -4853,16 +4860,19 @@
               if (typeof showToast === 'function') showToast(`已切换同价位供应商「${peer.brand}」（${peer.board} · ${peer.leadDays}天）`);
             },
             onHarmony: () => {
-              const bestSpec = vlxRes?.recommendedSpec || tailoredMats[0];
+              const evoSem = typeof resolveSemantics === 'function' ? resolveSemantics(getActiveEvoUserId(), { kind, floor: fk }) : null;
+              const evoMat = evoSem?.topMaterial ? tailoredMats.find((m) => m.label === evoSem.topMaterial) : null;
+              const bestSpec = evoMat || vlxRes?.recommendedSpec || tailoredMats[0];
               const targets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'material');
-              withSessionJournalOp(`VLX环境配比：${bestSpec.label}`, fk, realName, () => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'harmony', kind, floor: fk, style: styleLabel, material: bestSpec.label, tier: supplierTierId, outcome: 'accepted' }); } catch (_) {}
+              withSessionJournalOp(`智能配色：${bestSpec.label}`, fk, realName, () => {
                 targets.forEach((tm) => applyCoordinatedPbrFinish(tm, bestSpec, true));
                 realMesh.userData._appliedFinishLabel = bestSpec.label;
                 if (typeof markDirty === 'function') markDirty(8);
                 return { changed: true };
               });
               updateObjectContextBarUI();
-              if (typeof showToast === 'function') showToast(`VLX 环境配比完成：已换为「${bestSpec.label}」`);
+              if (typeof showToast === 'function') showToast(`${evoMat ? '已按你的审美偏好' : '智能配色完成'}：换为「${bestSpec.label}」`);
             },
             onAutoFitCabinets: () => {
               if (!fk || !floorGroups?.[fk]) return;
@@ -4901,12 +4911,18 @@
               updateObjectContextBarUI();
               if (typeof showToast === 'function') showToast(_autoHealEnabled ? '已开启全屋红线自动纠错（生成/加载即自动校准）' : '已关闭自动纠错，仅手动触发');
             },
-            onUndo: () => { document.getElementById('btn-session-undo')?.click(); },
+            onUndo: () => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'undo', kind, floor: fk, style: styleLabel, material: matLabel, tier: supplierTierId, outcome: 'rejected' }); } catch (_) {}
+              document.getElementById('btn-session-undo')?.click();
+            },
             onApply: () => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'apply', kind, floor: fk, style: styleLabel, material: matLabel, tier: supplierTierId, outcome: 'accepted' }); } catch (_) {}
               writeComponentStore(readComponentStore());
+              updateObjectContextBarUI();
               if (typeof showToast === 'function') showToast(`✓ 已应用并保存「${friendlyName}」当前设计方案`);
             },
             onRestore: () => {
+              try { recordTrajectory(getActiveEvoUserId(), { action: 'restore', kind, floor: fk, style: styleLabel, material: matLabel, tier: supplierTierId, outcome: 'rejected' }); } catch (_) {}
               withSessionJournalOp(`还原「${friendlyName}」原貌`, fk, realName, () => {
                 clearGroupEdit(realName, gInfo.groupId || realName);
                 return { changed: true };
