@@ -217,8 +217,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt187';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt187';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt188';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt188';
     import {
       BIM_KERNEL_META,
       BIM_STOREYS,
@@ -228,16 +228,16 @@
       exportIfc4Step,
       parseIfc4Step,
       exportScheduleCsv,
-    } from './vendor/retrace/bim_model_kernel.mjs?v=20261206_opt187';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt187';
-    import { STABILEO_META, solveBeamFrameDSM } from './vendor/retrace/stabileo_fem_solver.mjs?v=20261206_opt187';
-    import { ACADRUST_META, extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt187';
-    import { FORMA_ALT_META, analyzeSiteEnvironment } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt187';
-    import { REDLINE_SOLVER_META, auditFloorRedlines, autoHealFloorRedlines } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt187';
-    import { FINCH_GRAPH_META, auditAndHealPlanGraph, computeFloorOptionKpis } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt187';
-    import { CUBIC_KERNEL_META, classifyMeshToCubicClass } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt187';
-    import { projectObjectToOrthoViews, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt187';
-    import { OPENBIM_19_SKILLS, executeOpenBimSkill } from './vendor/retrace/openbim_19_skills_pack.mjs?v=20261206_opt187';
+    } from './vendor/retrace/bim_model_kernel.mjs?v=20261206_opt188';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt188';
+    import { STABILEO_META, solveBeamFrameDSM } from './vendor/retrace/stabileo_fem_solver.mjs?v=20261206_opt188';
+    import { ACADRUST_META, extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt188';
+    import { FORMA_ALT_META, analyzeSiteEnvironment } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt188';
+    import { REDLINE_SOLVER_META, auditFloorRedlines, autoHealFloorRedlines } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt188';
+    import { FINCH_GRAPH_META, auditAndHealPlanGraph, computeFloorOptionKpis } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt188';
+    import { CUBIC_KERNEL_META, classifyMeshToCubicClass } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt188';
+    import { projectObjectToOrthoViews, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt188';
+    import { OPENBIM_19_SKILLS, executeOpenBimSkill } from './vendor/retrace/openbim_19_skills_pack.mjs?v=20261206_opt188';
 
     const host = document.getElementById('bim-canvas-host');
     const scene = new THREE.Scene();
