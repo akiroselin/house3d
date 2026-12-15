@@ -210,6 +210,7 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     tailoredMats = [],
     finchInfo = null,
     evoProfile = null,
+    agentAdvice = null,
     canUndo = false,
     sidesCollapsed = false,
   } = state;
@@ -437,6 +438,15 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
           ${savedOpts.A ? '<button type="button" class="ghud-mini-btn sky" data-load-opt="A">看A</button>' : ''}
           ${savedOpts.B ? '<button type="button" class="ghud-mini-btn accent" data-load-opt="B">看B</button>' : ''}
         </div>
+        ${agentAdvice?.headline ? `
+          <div class="ghud-agent-strip" title="${esc(agentAdvice.clientBrief || '')} | ${esc(agentAdvice.planAdvice || '')}">
+            <div class="ghud-agent-copy">
+              <small>${esc(agentAdvice.badge || '理解甲方 · 规划设计')}</small>
+              <span>${esc(agentAdvice.headline)}</span>
+            </div>
+            ${agentAdvice.recommendedCmd ? `<button type="button" class="ghud-mini-btn accent" data-hud-act="accept-skill-advice" style="flex:0 0 auto;padding:4px 8px;">${esc(agentAdvice.actionLabel || '采纳')}</button>` : ''}
+          </div>
+        ` : ''}
         ${diffText ? `<div class="ghud-reason mono">${esc(diffText)}</div>` : ''}
       </div>
     `;
@@ -471,6 +481,10 @@ export function renderHomepageGameHud({ leftEl, rightEl, bottomInfoEl, state = {
     rightEl.querySelector('[data-hud-act="harmony"]')?.addEventListener('click', (ev) => {
       ev.stopPropagation();
       actions.onHarmony?.();
+    });
+    rightEl.querySelector('[data-hud-act="accept-skill-advice"]')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      actions.onAcceptSkillAdvice?.(agentAdvice);
     });
   }
 }

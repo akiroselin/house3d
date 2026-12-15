@@ -988,6 +988,14 @@
     .ghud-kpi-tile span { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #9CA3AF; }
     .ghud-kpi-tile b { font-size: 10.5px; color: #F4F4F5; font-weight: 600; }
     .ghud-reason { font-size: 10px; color: #9CA3AF; line-height: 1.35; text-align: center; }
+    .ghud-agent-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border-radius: 9px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .ghud-agent-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .ghud-agent-copy small { font-size: 9px; color: #7DD3FC; font-weight: 600; }
+    .ghud-agent-copy span { font-size: 10px; color: #E4E4E7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #vlx-context-pill {
       display: none; align-items: center; gap: 7px; flex-wrap: wrap;
       padding: 5px 10px; border-radius: 999px;
@@ -2741,20 +2749,21 @@
     import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt177';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt177';
-    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt177';
-    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt177';
-    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt177';
-    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt177';
-    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt177';
-    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt177';
-    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt177';
-    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt177';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt177';
-    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt177';
-    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt177';
-    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt177';
+    import { createRealShaderController, detectShaderCapabilities, SHADER_PRESETS } from './vendor/shaders/real_shaders.mjs?v=20261206_opt178';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt178';
+    import { XRAY_SYSTEM_META, classifyXrayMesh, buildXrayMepOverlay } from './vendor/retrace/xray_mep_overlay.mjs?v=20261206_opt178';
+    import { resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt178';
+    import { LIVE_EDITS_STORAGE_KEY as SHARED_EDITS_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, writeStudioCursor, replayGroupEditsOnFloor } from './vendor/retrace/component_store.mjs?v=20261206_opt178';
+    import { parseNaturalDesignCommand, buildRedesignedRegionGroup, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt178';
+    import { VLX_DECIDE_META, SUPPLIER_TIERS, decideChoice, decideScore, perceiveHomepageContext, recommendMaterialsForComponent, resolveCoordinatedStyleSpec } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt178';
+    import { renderHomepageGameHud } from './vendor/retrace/homepage_game_hud.mjs?v=20261206_opt178';
+    import { auditFloorRedlines, autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt178';
+    import { auditAndHealPlanGraph, computeFloorOptionKpis, saveOptionSnapshot, readOptionSnapshots, compareOptions, readAllTemplates, saveUserTemplate, findLinkedGroupTargets } from './vendor/retrace/finch_graph_kpi.mjs?v=20261206_opt178';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt178';
+    import { initSessionJournal, getSessionJournal, recordSessionOp, undoSessionOp, redoSessionOp, restoreSessionToIndex, restoreSessionBaseline, clearSessionJournal } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt178';
+    import { computeSolarPosition, analyzeSiteEnvironment, buildDaylightHeatmapMesh } from './vendor/retrace/forma_site_analysis.mjs?v=20261206_opt178';
+    import { getActiveEvoUserId, recordTrajectory, resolveSemantics, getUserPersonaSummary } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt178';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt178';
 
     const URL_PARAMS = new URLSearchParams(window.location.search);
     const API_BASE = (URL_PARAMS.get('apiBase') || window.COLLAB_API_BASE || window.location.origin).replace(/\/$/, '');
@@ -2850,7 +2859,7 @@
     let shadowsEnabled = !IS_MOBILE;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autoRotateEnabled = !prefersReducedMotion;
-    const VIEWER_BUILD = '20261206_opt177';
+    const VIEWER_BUILD = '20261206_opt178';
     let rafId = 0;
     let inAnimate = false;
     let dirtyFrames = 14;
@@ -3733,7 +3742,7 @@
       ['2F', `${MODELS_BASE}/2F.glb`],
     ];
     const loader = new GLTFLoader();
-    const ASSET_VERSION = '20261206_opt177';
+    const ASSET_VERSION = '20261206_opt178';
     const animatedWaterTextures = new Set();
     let lastWaterRenderMs = 0;
     const MAX_TEX_ANISO = IS_MOBILE ? 2 : 4;
@@ -4750,6 +4759,20 @@
       const savedOptions = typeof readOptionSnapshots === 'function' ? readOptionSnapshots() : { A: null, B: null };
       const optionDiff = typeof compareOptions === 'function' ? compareOptions(savedOptions.A, savedOptions.B) : null;
       const templates = typeof readAllTemplates === 'function' ? readAllTemplates() : [];
+      const evoUid = typeof getActiveEvoUserId === 'function' ? getActiveEvoUserId() : 'guest';
+      const agentAdvice = typeof autoInvokeClientAndPlanningSkills === 'function'
+        ? autoInvokeClientAndPlanningSkills({
+            userId: evoUid,
+            trigger: 'select',
+            floor: fk,
+            kind,
+            friendlyName,
+            styleLabel,
+            matLabel,
+            supplierTierId,
+            estYuan,
+          })
+        : null;
 
       if (typeof renderHomepageGameHud === 'function') {
         renderHomepageGameHud({
@@ -4790,7 +4813,8 @@
               savedOptions,
               optionDiff,
             },
-            evoProfile: typeof getUserPersonaSummary === 'function' ? getUserPersonaSummary(getActiveEvoUserId()) : null,
+            evoProfile: typeof getUserPersonaSummary === 'function' ? getUserPersonaSummary(evoUid) : null,
+            agentAdvice,
             canUndo,
             sidesCollapsed: _gameHudSidesCollapsed,
           },
@@ -4873,6 +4897,25 @@
               });
               updateObjectContextBarUI();
               if (typeof showToast === 'function') showToast(`${evoMat ? '已按你的审美偏好' : '智能配色完成'}：换为「${bestSpec.label}」`);
+            },
+            onAcceptSkillAdvice: (adv) => {
+              if (!adv?.recommendedCmd) return;
+              _floorAnalyticsCache.delete(fk);
+              realMesh.userData._appliedStyleLabel = adv.recommendedStyle || styleLabel;
+              try {
+                recordTrajectory(getActiveEvoUserId(), {
+                  action: 'accept_skill_advice',
+                  kind,
+                  floor: fk,
+                  style: adv.recommendedStyle,
+                  material: matLabel,
+                  tier: adv.recommendedTier || supplierTierId,
+                  outcome: 'accepted',
+                });
+              } catch (_) {}
+              const baseTargets = collectGroupTargetsForGameAction(selectedMesh || realMesh, 'style');
+              executeHomepageGameAction(adv.recommendedCmd, baseTargets, adv.recommendedStyle || '推荐方案', 'style');
+              if (typeof showToast === 'function') showToast(`已采纳规划建议：${adv.headline}`);
             },
             onAutoFitCabinets: () => {
               if (!fk || !floorGroups?.[fk]) return;

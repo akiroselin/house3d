@@ -1073,37 +1073,38 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt177';
-    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt177';
-    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt177';
-    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt177';
-    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt177';
-    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt177';
-    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt177';
-    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt177';
-    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt177';
-    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt177';
-    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt177';
-    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt177';
-    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt177';
-    import { autoFixRedlines, queueConflictForCollaborator } from './vendor/retrace/redline_autofix.mjs?v=20261206_opt177';
-    import { getActiveEvoUserId, recordTrajectory } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt177';
-    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt177';
-    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt177';
-    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt177';
-    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt177';
-    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt177';
-    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt177';
-    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt177';
-    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt177';
-    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt177';
-    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt177';
-    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt177';
-    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt177';
+    import { FLOOR_ZBASE, FLOOR_CAB_DATUM_MM, buildModularMillworkGroup, buildCategoryFurnitureGroup, auditComponentSOP } from './vendor/retrace/web_sop_engine.mjs?v=20261206_opt178';
+    import { Plan2DEditor } from './vendor/retrace/plan2d_editor.mjs?v=20261206_opt178';
+    import { humanizeMeshName } from './vendor/retrace/humanize_cn.mjs?v=20261206_opt178';
+    import { createCanvasRecorder } from './vendor/retrace/canvas_recorder.mjs?v=20261206_opt178';
+    import { createTeardownController } from './vendor/retrace/teardown_controller.mjs?v=20261206_opt178';
+    import { APPLIANCE_CATALOG, createApplianceSim } from './vendor/retrace/appliance_sim.mjs?v=20261206_opt178';
+    import { createRenovationFlowSim } from './vendor/retrace/renovation_flow_sim.mjs?v=20261206_opt178';
+    import { buildR12Dxf, projectObjectToOrthoViews, renderOrthoFourViewSvg, renderFramedComponentSvg, renderCutlistComponentSvg, buildObjectFourViewDxf } from './vendor/retrace/dxf_writer.mjs?v=20261206_opt178';
+    import { SAND3D_CATALOG, buildSand3dGroup, buildFormaDsl, buildScultaDsl, buildFallbackStep, buildImg2ThreejsGroup, analyzeVideoToFrames, buildVideoScanGroup } from './vendor/retrace/zaowu_engines.mjs?v=20261206_opt178';
+    import { KEPT_STAGES, loadKeptLedger, upsertKeptRecord, recordKeptExport, advanceKeptStage, getHandoffCommand } from './vendor/retrace/kept_ledger.mjs?v=20261206_opt178';
+    import { STYLE_PRESETS, parseNaturalDesignCommand, buildRedesignedRegionGroup, applyIncrementalMeshCommand, detect6DofFrame } from './vendor/retrace/nl_shape_engine.mjs?v=20261206_opt178';
+    import { autoHealFloorRedlines, autoHealAssemblyToRedline, getFloorDatumMm } from './vendor/retrace/redline_height_solver.mjs?v=20261206_opt178';
+    import { sanitizeDimensionsForKind, autopilotNormalizePlacement } from './vendor/retrace/autopilot_guard.mjs?v=20261206_opt178';
+    import { autoFixRedlines, queueConflictForCollaborator } from './vendor/retrace/redline_autofix.mjs?v=20261206_opt178';
+    import { getActiveEvoUserId, recordTrajectory } from './vendor/retrace/evo_ontology_agent.mjs?v=20261206_opt178';
+    import { autoInvokeClientAndPlanningSkills } from './vendor/retrace/agent_skill_orchestrator.mjs?v=20261206_opt178';
+    import { analyzeComponentImpact, renderImpactDrawerHtml } from './vendor/retrace/impact_ripple.mjs?v=20261206_opt178';
+    import { HOUSE_MATERIALS, ART_SYSTEM_CATALOG, loadMergedMoodboards, computeMoodboardTemp, findHouseMaterial, recommendMaterialsForBoard } from './vendor/retrace/house_materials.mjs?v=20261206_opt178';
+    import { CUBIC_KERNEL_META, STUDIO_CAPABILITY_ALIGNMENTS, SOP_RENOVATION_PIPELINE, classifyMeshToCubicClass, mapViolationsToStages } from './vendor/retrace/cubic_sop_flow.mjs?v=20261206_opt178';
+    import { isPaidUser, getDxfQuotaStatus, consumeDxfQuota, get3DModelQuotaStatus, consume3DModelQuota, canExport3DModel } from './vendor/retrace/export_quota.mjs?v=20261206_opt178';
+    import { createViolationOverlay } from './vendor/retrace/violation_overlay.mjs?v=20261206_opt178';
+    import { GRAPHIFY_GROUP_META, resolveGraphifyGroup } from './vendor/retrace/graphify_groups.mjs?v=20261206_opt178';
+    import { LIVE_EDITS_STORAGE_KEY, readComponentStore, writeComponentStore, upsertGroupEdit, clearGroupEdit, getGroupEdit, readStudioCursor, writeStudioCursor } from './vendor/retrace/component_store.mjs?v=20261206_opt178';
+    import { analyzePrecisionEngineering } from './vendor/retrace/studio_precision_bim.mjs?v=20261206_opt178';
+    import { VLX_DECIDE_META, decideScore } from './vendor/retrace/vlx_decide_context.mjs?v=20261206_opt178';
+    import { initSessionJournal, recordSessionOp } from './vendor/retrace/session_history_journal.mjs?v=20261206_opt178';
+    import { extractDxfEngineeringSpec, buildSampleEngineeringDxf } from './vendor/retrace/acadrust_dxf_extractor.mjs?v=20261206_opt178';
+    import { AIRCAD_CLI_META, parseSlashCommand, buildDiffSummary, createArchiCadApi } from './vendor/retrace/aircad_stage_cli.mjs?v=20261206_opt178';
 
     try { initSessionJournal(readComponentStore()); } catch (_) {}
 
-    const BUILD_TAG = '20261206_opt177';
+    const BUILD_TAG = '20261206_opt178';
     const GLB_VERSION = '20261206_opt158';
     const STORAGE_KEY = LIVE_EDITS_STORAGE_KEY;
     const FLOOR_Y = FLOOR_ZBASE;
@@ -1189,6 +1190,7 @@
       skipConflictFamilies: new Set(),
       activeConflicts: [],
       _inAutoFix: false,
+      lastSkillAdvice: null,
     };
 
     // --- Three.js Setup ---
@@ -1695,6 +1697,13 @@
               <button type="button" class="z-chip ${state.clayMode ? 'active' : ''}" id="btn-toggle-clay">白模</button>
             </div>
           </div>
+          ${state.lastSkillAdvice ? `
+            <div style="display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:7px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.28);font-size:10.5px;">
+              <div style="color:#7DD3FC;font-weight:600;">智能体自动调用：${state.lastSkillAdvice.badge}</div>
+              <div style="color:#E2E8F0;">${state.lastSkillAdvice.clientBrief}</div>
+              <div style="color:#94A3B8;">${state.lastSkillAdvice.planAdvice}</div>
+            </div>
+          ` : ''}
           ${afConflicts.length ? `
             <div style="display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);">
               <div style="font-size:11px;font-weight:600;color:#FDE68A;">发现规则冲突，请确认如何处理：</div>
@@ -2521,6 +2530,17 @@
 
       syncDimInputs();
       applyDimsToTarget();
+      try {
+        state.lastSkillAdvice = autoInvokeClientAndPlanningSkills({
+          userId: getActiveEvoUserId(),
+          trigger: 'studio_select',
+          floor: state.floor,
+          kind: state.formArch,
+          friendlyName: friendlyLabel,
+          styleLabel: state.art?.preset || '',
+          matLabel: state.mat?.hex || '',
+        });
+      } catch (_) {}
       applyContextDimming();
       focusCameraOnBox(box);
       // Replay the exact homepage design (e.g. 博古架) so studio shows what the user just chose
@@ -4644,6 +4664,19 @@
 
       const nlR = document.getElementById('btn-nl-restore');
       if (nlR) nlR.style.display = '';
+      try {
+        state.lastSkillAdvice = autoInvokeClientAndPlanningSkills({
+          userId: getActiveEvoUserId(),
+          trigger: 'studio_command',
+          floor: state.floor,
+          kind: state.formArch,
+          friendlyName: document.getElementById('insp-obj-name')?.textContent || '',
+          styleLabel: parsed.style?.name || '',
+          matLabel: state.mat?.hex || '',
+          cmdText,
+          conflictCount: state.activeConflicts?.length || 0,
+        });
+      } catch (_) {}
       bindReplacementGroup(grp, `一句话(${parsed.style.name})`, { dimsMm: parsed.dimsMm });
       renderFormSchematicSvg();
       if (document.getElementById('impact-drawer')?.classList.contains('open')) refreshImpactDrawer();
