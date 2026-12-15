@@ -78,8 +78,8 @@ export function recordSessionOp({ page = 'home', label = '设计调整', floor =
   if (!j || !j.baselineStore) {
     j = defaultJournal(storeBefore || storeAfter);
   }
-  // Truncate forward redo branch when recording a new op from mid-history
-  const activeEntries = Array.isArray(j.entries) ? j.entries.slice(0, j.cursor + 1) : [];
+  // Preserve all previous session memories non-destructively even after restoring to #0 or an earlier step
+  const activeEntries = Array.isArray(j.entries) ? [...j.entries] : [];
   const entry = {
     id: `op_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     ts: Date.now(),

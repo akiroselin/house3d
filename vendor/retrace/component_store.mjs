@@ -1,13 +1,13 @@
-import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt183';
+import { resolveGraphifyGroup } from './graphify_groups.mjs?v=20261206_opt184';
 
 export const LIVE_EDITS_STORAGE_KEY = 'house4d_live_edits_v1';
 export const LAST_SEL_STORAGE_KEY = 'house4d_studio_last_v1';
 export const STORE_SCHEMA_VERSION = 'house4d_edits_v2';
 export const TATAMI_BOGU_RESTORE_FLAG = 'house4d_restore_tatami_bogu_opt170';
-export const LAUNDRY_ORIGINAL_RESTORE_FLAG = 'house4d_restore_laundry_orig_opt183';
+export const LAUNDRY_ORIGINAL_RESTORE_FLAG = 'house4d_restore_laundry_orig_opt184';
 export const SAVED_VERSIONS_STORAGE_KEY = 'house4d_saved_versions_v1';
 const TATAMI_WARDROBE_RE = /ChildTatami_Wardrobe|Tatami_Wardrobe|tatami[_-]?wardrobe|榻榻米.*(?:衣柜|柜|博古)/i;
-const LAUNDRY_ORIGINAL_RE = /2F_Door_SW_LaundryEntry|2F_SW_Laundry|SW_Laundry|Laundry.*(?:Door|Cab|Cabinet|Shelf|Wardrobe|Storage)|洗衣房.*(?:门|柜)/i;
+const LAUNDRY_ORIGINAL_RE = /2F_Door_SW_LaundryEntry|2F_SW_Laundry|2F_SW_Utility|2F_SW_WinCab|SW_Laundry|SW_Utility|SW_WinCab|HiddenDoorSlab_.*Laundry|Laundry.*(?:Door|Cab|Cabinet|Shelf|Wardrobe|Storage)|洗衣房.*(?:门|柜)/i;
 
 function getSafeStorage() {
   try {
